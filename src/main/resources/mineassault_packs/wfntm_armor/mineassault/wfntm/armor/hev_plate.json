@@ -63,7 +63,8 @@
    }
   ],
   "features": {
-   "wfntm:ntm_set": "hbm:hev_plate"
+   "wfntm:ntm_set": "hbm:hev_plate",
+   "wfntm:hud": "wfntm:hev"
   }
  },
  "modules": {

@@ -61,7 +61,8 @@
    }
   ],
   "features": {
-   "wfntm:ntm_set": "hbm:fau_plate"
+   "wfntm:ntm_set": "hbm:fau_plate",
+   "wfntm:hud": "wfntm:suit"
   }
  },
  "modules": {

@@ -63,7 +63,8 @@
   "features": {
    "wfntm:ntm_set": "hbm:dns_plate",
    "wfntm:dns_flight": {},
-   "wfntm:dns_shield": {}
+   "wfntm:dns_shield": {},
+   "wfntm:hud": "wfntm:suit"
   }
  },
  "modules": {

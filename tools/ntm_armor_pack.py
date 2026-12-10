@@ -419,6 +419,8 @@ def main():
                     if fsb:
                         s["features"] = {"wfntm:ntm_set": f"hbm:{chest}"}
                         s["features"].update({f"{NS}:{x}": {} for x in SUIT_FEATURES.get(suit, [])})
+                    if "maxPower" in items[chest]["fields"] and items[chest]["fields"]["maxPower"] not in (None, "None"):
+                        s.setdefault("features", {})[f"{NS}:hud"] = f"{NS}:{'hev' if fam == 'hev' else 'suit'}"
                 d["set"] = s
         d["modules"] = {"slots": [{"kind": f"{NS}:{k}"} for k in MODULE_SLOTS[slot] + SHARED_SLOTS]}
         if path in PIECE_FEATURES:

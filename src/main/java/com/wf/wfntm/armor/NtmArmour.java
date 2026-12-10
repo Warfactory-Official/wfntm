@@ -44,6 +44,8 @@ import org.jetbrains.annotations.Nullable;
 public final class NtmArmour {
     static final int SCAN_TICKS = 20;
     public static final ResourceLocation NTM_SET = ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "ntm_set");
+    /** Set feature: {@code wf_ui} layout id of the suit HUD ({@code armor.client.NtmSuitHud}). */
+    public static final ResourceLocation HUD = ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "hud");
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
             EquipmentSlot.FEET};
     @Nullable
@@ -54,6 +56,17 @@ public final class NtmArmour {
 
     public static void init(IEventBus modBus) {
         Features.REGISTRY.register(NTM_SET, new ArmorFeature<ResourceLocation>() {
+            @Override
+            public Codec<ResourceLocation> codec() {
+                return ResourceLocation.CODEC;
+            }
+
+            @Override
+            public Set<Target> targets() {
+                return Set.of(PackFeature.Target.ARMOR);
+            }
+        });
+        Features.REGISTRY.register(HUD, new ArmorFeature<ResourceLocation>() {
             @Override
             public Codec<ResourceLocation> codec() {
                 return ResourceLocation.CODEC;
@@ -101,6 +114,12 @@ public final class NtmArmour {
     @Nullable
     public static ArmorBonus.Set wornSet(LivingEntity entity) {
         return worn(entity, true);
+    }
+
+    /** Complete pack set worn; {@code requireEnabled}: every member powered. */
+    @Nullable
+    public static ArmorBonus.Set wornSet(LivingEntity entity, boolean requireEnabled) {
+        return worn(entity, requireEnabled);
     }
 
     /** Complete pack set in the armour slots (its declaring block); {@code requireEnabled}: every member powered. */

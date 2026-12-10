@@ -54,7 +54,8 @@
    }
   ],
   "features": {
-   "wfntm:ntm_set": "hbm:t51_plate"
+   "wfntm:ntm_set": "hbm:t51_plate",
+   "wfntm:hud": "wfntm:suit"
   }
  },
  "modules": {

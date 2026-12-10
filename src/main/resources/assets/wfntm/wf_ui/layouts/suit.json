@@ -1,0 +1,16 @@
+{
+ "scaling": "relative",
+ "constants": {"text": "#ffe6e6e6", "muted": "#ffa0a4a8", "ok": "#ff4c9a50", "low": "#ffc0902e", "bad": "#ffb82820"},
+ "root": {"type": "anchor", "at": "bottom_left", "margin": 4, "child": {
+  "type": "box", "background": "#a0101014", "pad": 3, "child": {"type": "column", "gap": 2, "children": [
+   {"type": "text", "text": "{suit.set|upper}", "color": "$text", "shadow": true, "scale": 0.7},
+   {"type": "when", "if": "suit.powered", "then": {"type": "column", "gap": 1, "children": [
+    {"type": "text", "text": "PWR {suit.charge * 100|.0}%", "color": "$muted", "scale": 0.6},
+    {"type": "bar", "w": 70, "h": 3, "value": "suit.charge", "back": "#a0303030",
+     "fill": "suit.charge > 0.25 ? $ok : suit.charge > 0 ? $low : $bad"}]}},
+   {"type": "text", "text": "ARM {suit.condition * 100|.0}%", "color": "$muted", "scale": 0.6},
+   {"type": "bar", "w": 70, "h": 2, "value": "suit.condition", "back": "#a0303030",
+    "fill": "suit.condition > 0.5 ? $ok : suit.condition > 0.2 ? $low : $bad"},
+   {"type": "text", "text": "RAD {suit.rads|.0} ({suit.rad_rate|+.1}/s)", "color": "suit.rad_rate > 0 ? $low : $muted",
+    "scale": 0.6}]}}}
+}

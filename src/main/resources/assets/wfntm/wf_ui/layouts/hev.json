@@ -1,0 +1,10 @@
+{
+ "scaling": "relative",
+ "constants": {"amber": "#ffff8000", "red": "#ffff0000"},
+ "root": {"type": "anchor", "at": "bottom_left", "margin": 4, "child": {"type": "column", "gap": 2, "children": [
+  {"type": "text", "text": "RAD {suit.rads|.0}  {suit.rad_rate|+.1}/s", "color": "$amber"},
+  {"type": "row", "gap": 14, "children": [
+   {"type": "text", "text": "+{suit.health * 5|.0}", "color": "suit.health * 5 > 15 ? $amber : $red", "scale": 2},
+   {"type": "text", "text": "||{suit.charge_sum * 25|.0}", "color": "suit.charge_sum * 25 > 15 ? $amber : $red",
+    "scale": 2}]}]}}
+}

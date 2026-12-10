@@ -46,6 +46,7 @@ public final class WfNtm {
         if (FMLEnvironment.dist == Dist.CLIENT) {
             CustomMissileLook.init();
             NtmPlayerClientHooks.init();
+            com.wf.wfntm.armor.client.NtmSuitHud.init(modBus);
         }
     }
 }

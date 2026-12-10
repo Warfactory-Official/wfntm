@@ -59,7 +59,8 @@
   ],
   "features": {
    "wfntm:ntm_set": "hbm:envsuit_plate",
-   "wfntm:envsuit_water": {}
+   "wfntm:envsuit_water": {},
+   "wfntm:hud": "wfntm:suit"
   }
  },
  "modules": {

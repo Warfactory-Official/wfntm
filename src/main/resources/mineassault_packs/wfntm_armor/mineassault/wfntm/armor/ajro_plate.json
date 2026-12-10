@@ -57,7 +57,8 @@
    }
   ],
   "features": {
-   "wfntm:ntm_set": "hbm:ajro_plate"
+   "wfntm:ntm_set": "hbm:ajro_plate",
+   "wfntm:hud": "wfntm:suit"
   }
  },
  "modules": {
