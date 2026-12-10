@@ -73,6 +73,10 @@ SUIT_FEATURES = {"ArmorDNT": ["dns_flight", "dns_shield"], "ArmorTrenchmaster": 
 SUIT_EFFECTS = {"ArmorEuphemium": [{"effect": e, "amplifier": 127} for e in (
     "minecraft:regeneration", "minecraft:resistance", "minecraft:fire_resistance", "minecraft:saturation")]}
 PIECE_FEATURES = {"bj_helmet": ["bj_lunar"]}
+# NTM armour-table slots per piece (NtmModules kinds); battery mods scale NTM-only charge => none
+MODULE_SLOTS = {"helmet": ["helmet_only"], "chestplate": ["plate_only", "kevlar"], "leggings": ["legs_only"],
+                "boots": ["boots_only"]}
+SHARED_SLOTS = ["servos", "cladding", "extra"]
 # NTM euphemium: x15M durability as "unbreakable"; MA condition = durability x100 must fit an int
 UNBREAKABLE_DURABILITY = 10000
 
@@ -416,11 +420,14 @@ def main():
                         s["features"] = {"wfntm:ntm_set": f"hbm:{chest}"}
                         s["features"].update({f"{NS}:{x}": {} for x in SUIT_FEATURES.get(suit, [])})
                 d["set"] = s
+        d["modules"] = {"slots": [{"kind": f"{NS}:{k}"} for k in MODULE_SLOTS[slot] + SHARED_SLOTS]}
         if path in PIECE_FEATURES:
             d["features"] = {f"{NS}:{x}": {} for x in PIECE_FEATURES[path]}
         (defs / f"{path}.json").write_text(json.dumps(d, indent=1) + "\n")
         lang[f"item.{NS}.{path}"] = o["name"]
 
+    for k in sorted({k for v in MODULE_SLOTS.values() for k in v} | set(SHARED_SLOTS)):
+        lang[f"module.kind.{NS}.{k}"] = k.replace("_only", "").replace("_", " ").capitalize()
     tex_out = PACK / f"assets/{NS}/textures/armor"
     tex_out.mkdir(parents=True, exist_ok=True)
     for t in sorted(textures):

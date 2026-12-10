@@ -71,5 +71,24 @@
    "wfntm:ntm_set": "hbm:trenchmaster_plate",
    "wfntm:trench_guard": {}
   }
+ },
+ "modules": {
+  "slots": [
+   {
+    "kind": "wfntm:plate_only"
+   },
+   {
+    "kind": "wfntm:kevlar"
+   },
+   {
+    "kind": "wfntm:servos"
+   },
+   {
+    "kind": "wfntm:cladding"
+   },
+   {
+    "kind": "wfntm:extra"
+   }
+  ]
  }
 }

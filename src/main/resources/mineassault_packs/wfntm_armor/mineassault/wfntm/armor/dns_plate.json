@@ -65,5 +65,24 @@
    "wfntm:dns_flight": {},
    "wfntm:dns_shield": {}
   }
+ },
+ "modules": {
+  "slots": [
+   {
+    "kind": "wfntm:plate_only"
+   },
+   {
+    "kind": "wfntm:kevlar"
+   },
+   {
+    "kind": "wfntm:servos"
+   },
+   {
+    "kind": "wfntm:cladding"
+   },
+   {
+    "kind": "wfntm:extra"
+   }
+  ]
  }
 }

@@ -59,5 +59,24 @@
    "wfntm:ntm_set": "hbm:euphemium_plate",
    "wfntm:slow_fall": {}
   }
+ },
+ "modules": {
+  "slots": [
+   {
+    "kind": "wfntm:plate_only"
+   },
+   {
+    "kind": "wfntm:kevlar"
+   },
+   {
+    "kind": "wfntm:servos"
+   },
+   {
+    "kind": "wfntm:cladding"
+   },
+   {
+    "kind": "wfntm:extra"
+   }
+  ]
  }
 }

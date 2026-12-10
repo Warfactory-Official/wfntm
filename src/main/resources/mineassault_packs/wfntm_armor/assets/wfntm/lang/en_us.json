@@ -119,5 +119,13 @@
  "item.wfntm.trenchmaster_helmet": "Trenchmaster's Helmet",
  "item.wfntm.trenchmaster_legs": "Trenchmaster's Leggings",
  "item.wfntm.trenchmaster_plate": "Trenchmaster's Chestplate",
- "item.wfntm.zirconium_legs": "Zirconium Pants"
+ "item.wfntm.zirconium_legs": "Zirconium Pants",
+ "module.kind.wfntm.boots_only": "Boots",
+ "module.kind.wfntm.cladding": "Cladding",
+ "module.kind.wfntm.extra": "Extra",
+ "module.kind.wfntm.helmet_only": "Helmet",
+ "module.kind.wfntm.kevlar": "Kevlar",
+ "module.kind.wfntm.legs_only": "Legs",
+ "module.kind.wfntm.plate_only": "Plate",
+ "module.kind.wfntm.servos": "Servos"
 }

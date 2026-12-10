@@ -22,5 +22,21 @@
  },
  "set": {
   "id": "wfntm:security"
+ },
+ "modules": {
+  "slots": [
+   {
+    "kind": "wfntm:helmet_only"
+   },
+   {
+    "kind": "wfntm:servos"
+   },
+   {
+    "kind": "wfntm:cladding"
+   },
+   {
+    "kind": "wfntm:extra"
+   }
+  ]
  }
 }

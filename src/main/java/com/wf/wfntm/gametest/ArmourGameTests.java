@@ -171,6 +171,27 @@ public final class ArmourGameTests {
     }
 
     @GameTest(template = "empty_80", timeoutTicks = 100, batch = "armour")
+    public static void ntmModulesLiveInPackModuleSlots(GameTestHelper helper) {
+        ItemStack plate = new ItemStack(item("wfntm:t51_plate"));
+        ItemStack kevlar = new ItemStack(item("hbm:insert_kevlar"));
+        helper.assertTrue(com.wf.wflib.armor.api.module.ModuleSlots.count(plate) == 5, "t51 plate module slots "
+                + com.wf.wflib.armor.api.module.ModuleSlots.of(plate));
+        helper.assertTrue(com.wf.wflib.armor.api.module.ModuleSlots.fits(plate, 1, kevlar), "kevlar fits the insert slot");
+        helper.assertFalse(com.wf.wflib.armor.api.module.ModuleSlots.fits(plate, 0, kevlar), "kevlar fits plate_only");
+        helper.assertTrue(com.hbm.handler.ArmorModHandler.isApplicable(plate, kevlar), "NTM refuses the pack plate");
+        com.hbm.handler.ArmorModHandler.applyMod(plate, kevlar);
+        helper.assertTrue(com.wf.wflib.armor.api.module.ModuleSlots.get(plate, 1).is(kevlar.getItem()),
+                "NTM install not in the WFLib slot");
+        helper.assertTrue(com.hbm.handler.ArmorModHandler.hasMods(plate)
+                && com.hbm.handler.ArmorModHandler.pryMod(plate, com.hbm.handler.ArmorModHandler.kevlar).is(kevlar.getItem()),
+                "NTM does not read it back");
+        helper.assertTrue(!com.hbm.items.ModDataComponents.ARMOR_MODS.has(plate), "hbm:armor_mods written too");
+        com.hbm.handler.ArmorModHandler.removeMod(plate, com.hbm.handler.ArmorModHandler.kevlar);
+        helper.assertTrue(com.wf.wflib.armor.api.module.ModuleSlots.installed(plate).isEmpty(), "removal");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_80", timeoutTicks = 100, batch = "armour")
     public static void ntmSeesPackPieceHazardData(GameTestHelper helper) {
         Double rad = ArmorDataMaps.RADIATION_RESISTANCE.get(item("wfntm:t51_plate"));
         helper.assertTrue(rad != null && Math.abs(rad - 0.4) < 1e-9, "t51 plate radiation resistance " + rad);

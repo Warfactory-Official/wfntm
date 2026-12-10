@@ -4,5 +4,21 @@
  "durability": 11250,
  "set": {
   "id": "wfntm:liquidator"
+ },
+ "modules": {
+  "slots": [
+   {
+    "kind": "wfntm:legs_only"
+   },
+   {
+    "kind": "wfntm:servos"
+   },
+   {
+    "kind": "wfntm:cladding"
+   },
+   {
+    "kind": "wfntm:extra"
+   }
+  ]
  }
 }

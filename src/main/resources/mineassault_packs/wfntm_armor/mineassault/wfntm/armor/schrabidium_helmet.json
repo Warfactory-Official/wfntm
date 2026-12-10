@@ -34,5 +34,21 @@
  },
  "set": {
   "id": "wfntm:schrabidium"
+ },
+ "modules": {
+  "slots": [
+   {
+    "kind": "wfntm:helmet_only"
+   },
+   {
+    "kind": "wfntm:servos"
+   },
+   {
+    "kind": "wfntm:cladding"
+   },
+   {
+    "kind": "wfntm:extra"
+   }
+  ]
  }
 }

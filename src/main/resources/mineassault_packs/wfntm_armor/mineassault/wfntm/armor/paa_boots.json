@@ -4,5 +4,21 @@
  "durability": 975,
  "set": {
   "id": "wfntm:paa"
+ },
+ "modules": {
+  "slots": [
+   {
+    "kind": "wfntm:boots_only"
+   },
+   {
+    "kind": "wfntm:servos"
+   },
+   {
+    "kind": "wfntm:cladding"
+   },
+   {
+    "kind": "wfntm:extra"
+   }
+  ]
  }
 }

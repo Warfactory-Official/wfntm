@@ -4,5 +4,21 @@
  "durability": 165,
  "set": {
   "id": "wfntm:robes"
+ },
+ "modules": {
+  "slots": [
+   {
+    "kind": "wfntm:helmet_only"
+   },
+   {
+    "kind": "wfntm:servos"
+   },
+   {
+    "kind": "wfntm:cladding"
+   },
+   {
+    "kind": "wfntm:extra"
+   }
+  ]
  }
 }

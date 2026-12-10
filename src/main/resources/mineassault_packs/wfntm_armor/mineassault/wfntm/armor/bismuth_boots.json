@@ -38,5 +38,21 @@
  "exposureCap": 1.0,
  "set": {
   "id": "wfntm:bismuth"
+ },
+ "modules": {
+  "slots": [
+   {
+    "kind": "wfntm:boots_only"
+   },
+   {
+    "kind": "wfntm:servos"
+   },
+   {
+    "kind": "wfntm:cladding"
+   },
+   {
+    "kind": "wfntm:extra"
+   }
+  ]
  }
 }

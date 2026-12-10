@@ -4,5 +4,21 @@
  "durability": 225,
  "set": {
   "id": "wfntm:robes"
+ },
+ "modules": {
+  "slots": [
+   {
+    "kind": "wfntm:legs_only"
+   },
+   {
+    "kind": "wfntm:servos"
+   },
+   {
+    "kind": "wfntm:cladding"
+   },
+   {
+    "kind": "wfntm:extra"
+   }
+  ]
  }
 }

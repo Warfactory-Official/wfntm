@@ -46,5 +46,24 @@
    "chargeRate": 10000,
    "perDamage": 1000
   }
+ },
+ "modules": {
+  "slots": [
+   {
+    "kind": "wfntm:plate_only"
+   },
+   {
+    "kind": "wfntm:kevlar"
+   },
+   {
+    "kind": "wfntm:servos"
+   },
+   {
+    "kind": "wfntm:cladding"
+   },
+   {
+    "kind": "wfntm:extra"
+   }
+  ]
  }
 }

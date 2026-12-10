@@ -1,5 +1,21 @@
 {
  "slot": "feet",
  "model": "wfntm:models/armor/hazmat_boots.gltf",
- "durability": 780
+ "durability": 780,
+ "modules": {
+  "slots": [
+   {
+    "kind": "wfntm:boots_only"
+   },
+   {
+    "kind": "wfntm:servos"
+   },
+   {
+    "kind": "wfntm:cladding"
+   },
+   {
+    "kind": "wfntm:extra"
+   }
+  ]
+ }
 }

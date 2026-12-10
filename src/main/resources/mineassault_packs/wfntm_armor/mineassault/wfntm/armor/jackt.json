@@ -15,5 +15,24 @@
    "dt": 1.0,
    "dr": 0.2
   }
+ },
+ "modules": {
+  "slots": [
+   {
+    "kind": "wfntm:plate_only"
+   },
+   {
+    "kind": "wfntm:kevlar"
+   },
+   {
+    "kind": "wfntm:servos"
+   },
+   {
+    "kind": "wfntm:cladding"
+   },
+   {
+    "kind": "wfntm:extra"
+   }
+  ]
  }
 }

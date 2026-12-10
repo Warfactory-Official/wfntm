@@ -1,5 +1,24 @@
 {
  "slot": "chest",
  "model": "wfntm:models/armor/hazmat_plate_red.gltf",
- "durability": 960
+ "durability": 960,
+ "modules": {
+  "slots": [
+   {
+    "kind": "wfntm:plate_only"
+   },
+   {
+    "kind": "wfntm:kevlar"
+   },
+   {
+    "kind": "wfntm:servos"
+   },
+   {
+    "kind": "wfntm:cladding"
+   },
+   {
+    "kind": "wfntm:extra"
+   }
+  ]
+ }
 }
