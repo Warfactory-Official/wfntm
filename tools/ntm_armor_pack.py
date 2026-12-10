@@ -62,7 +62,9 @@ PIVOT = {"head": (0, 0, 0), "body": (0, 0, 0), "right_arm": (-5, 2, 0), "left_ar
 CATEGORY = {"PHYS": ("kinetic", "sharp", "impact"), "FIRE": ("thermal",), "EXPL": ("blast",),
             "EN": ("electric", "thermal")}
 BLOCKABLE = ("kinetic", "sharp", "impact", "blast", "electric", "thermal", "chemical")
-EXPOSURE = {"chemical"}
+# NTM exact key (damage message id) -> type (wflib_protection_types.json); fall / drown bypass armour => exact only
+EXACT = {"laser": "wfntm:laser", "onfire": "wfntm:burning", "fall": "wfntm:fall", "drown": "wfntm:drown"}
+EXPOSURE = {"chemical", "wfntm:burning", "wfntm:fall", "wfntm:drown"}
 MAX_DR = 0.95
 EU_TO_FE = 4.0
 # hbm chest class -> wfntm set features (NtmSuitFeatures), extra set effects (1.7 armorTick-applied)
@@ -304,19 +306,10 @@ def stats_rows(stats):
         for t in BLOCKABLE:
             if t not in rows:
                 rows[t] = [stats["other"].get("threshold", 0.0), stats["other"].get("resistance", 0.0)]
+    for key, r in stats.get("exact", {}).items():
+        if key in EXACT:
+            rows[EXACT[key]] = [r.get("threshold", 0.0), r.get("resistance", 0.0)]
     return rows
-
-
-def exact_attributes(stats):
-    out = []
-    fall = stats.get("exact", {}).get("fall")
-    if fall:
-        if fall.get("resistance", 0.0) > 0:
-            out.append({"attribute": "minecraft:generic.fall_damage_multiplier", "amount": -fall["resistance"],
-                        "operation": "add_multiplied_total"})
-        if fall.get("threshold", 0.0) > 0:
-            out.append({"attribute": "minecraft:generic.safe_fall_distance", "amount": fall["threshold"]})
-    return out
 
 
 def effects(field):
@@ -394,10 +387,6 @@ def main():
             d["protection"] = prot_rows
         if cap > MAX_DR:
             d["exposureCap"] = round(cap, 4)
-        if path not in set_of and "hbm:" + path in dres:
-            attrs = exact_attributes(dres["hbm:" + path])
-            if attrs:
-                d["attributes"] = attrs
         if f.get("maxPower") not in (None, "None"):
             d["exo"] = {"drawPerSecond": round(int(f["drain"]) * 20 / EU_TO_FE, 4),
                         "unpowered": {"canSprint": True},
@@ -410,7 +399,7 @@ def main():
             bonus_from = items[chest]["fields"] if chest in items else f
             suit = items[chest]["classes"][0] if chest in items else None
             fx = effects(bonus_from.get("effects")) + SUIT_EFFECTS.get(suit, [])
-            attrs = exact_attributes(set_of[chest][1].get("resistance", {})) if chest in set_of else []
+            attrs = []
             step = int(bonus_from.get("stepSize") or 0)
             if step:
                 attrs.append({"attribute": "minecraft:generic.step_height", "amount": round(step - 0.6, 4)})

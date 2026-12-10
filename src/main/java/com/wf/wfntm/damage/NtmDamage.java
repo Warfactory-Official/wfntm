@@ -15,7 +15,6 @@ import com.wf.wflib.armor.api.ArmorSpec;
 import com.wf.wflib.armor.api.ProtectionRow;
 import com.wf.wflib.armor.api.ProtectionType;
 import com.wf.wfntm.WfNtm;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,6 +43,9 @@ public final class NtmDamage {
             "FIRE", List.of(ProtectionType.THERMAL),
             "EXPL", List.of(ProtectionType.BLAST),
             "EN", List.of(ProtectionType.ELECTRIC, ProtectionType.THERMAL));
+    /** NTM exact key (damage message id) -> wfntm type ({@code wflib_protection_types.json}). */
+    private static final Map<String, String> EXACT = Map.of("laser", "wfntm:laser", "onfire", "wfntm:burning",
+            "fall", "wfntm:fall", "drown", "wfntm:drown");
     private static final List<ProtectionType> BLOCKABLE = List.of(ProtectionType.KINETIC, ProtectionType.SHARP,
             ProtectionType.IMPACT, ProtectionType.BLAST, ProtectionType.ELECTRIC, ProtectionType.THERMAL,
             ProtectionType.CHEMICAL);
@@ -88,7 +90,15 @@ public final class NtmDamage {
             int condition = item.getDefaultInstance().getMaxDamage();
             ArmorSpec.Builder spec = ArmorSpec.builder(id.toString(),
                     condition > 0 ? condition : UNDAMAGEABLE_CONDITION);
-            rows.forEach((type, r) -> spec.row(type, ProtectionRow.of(r[0], Math.min(MAX_DR, r[1]))));
+            double cap = MAX_DR;
+            for (Map.Entry<ProtectionType, double[]> e : rows.entrySet()) {
+                double dr = Math.min(e.getKey().takesExposure() ? 1D : MAX_DR, e.getValue()[1]);
+                if (e.getKey().takesExposure()) {
+                    cap = Math.max(cap, dr);
+                }
+                spec.row(e.getKey(), ProtectionRow.of(e.getValue()[0], dr));
+            }
+            spec.exposureCap(cap);
             ArmorProfiles.author(id, spec.build());
         });
     }
@@ -110,7 +120,7 @@ public final class NtmDamage {
             return;
         }
         JsonObject json = ResistanceStats.CODEC.encodeStart(JsonOps.INSTANCE, stats).getOrThrow().getAsJsonObject();
-        Map<ProtectionType, double[]> rows = new EnumMap<>(ProtectionType.class);
+        Map<ProtectionType, double[]> rows = new HashMap<>();
         if (json.has("category")) {
             for (Map.Entry<String, JsonElement> e : json.getAsJsonObject("category").entrySet()) {
                 for (ProtectionType type : CATEGORY.getOrDefault(e.getKey(), List.of())) {
@@ -125,7 +135,15 @@ public final class NtmDamage {
                 }
             }
         }
-        Map<ProtectionType, double[]> piece = pieces.computeIfAbsent(item, k -> new EnumMap<>(ProtectionType.class));
+        if (json.has("exact")) {
+            for (Map.Entry<String, JsonElement> e : json.getAsJsonObject("exact").entrySet()) {
+                ProtectionType type = EXACT.containsKey(e.getKey()) ? ProtectionType.byName(EXACT.get(e.getKey())) : null;
+                if (type != null) {
+                    max(rows, type, e.getValue().getAsJsonObject());
+                }
+            }
+        }
+        Map<ProtectionType, double[]> piece = pieces.computeIfAbsent(item, k -> new HashMap<>());
         rows.forEach((type, r) -> {
             double[] sum = piece.computeIfAbsent(type, k -> new double[2]);
             sum[0] += r[0];

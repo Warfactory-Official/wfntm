@@ -30,9 +30,16 @@
   "thermal": {
    "dt": 100.0,
    "dr": 0.95
+  },
+  "wfntm:fall": {
+   "dr": 1.0
+  },
+  "wfntm:laser": {
+   "dt": 25.0,
+   "dr": 0.95
   }
  },
- "exposureCap": 0.99,
+ "exposureCap": 1.0,
  "exo": {
   "drawPerSecond": 0.0,
   "unpowered": {

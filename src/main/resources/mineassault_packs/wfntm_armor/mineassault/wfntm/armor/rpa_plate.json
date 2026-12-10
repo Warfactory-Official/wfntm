@@ -30,8 +30,12 @@
   "thermal": {
    "dt": 30.0,
    "dr": 0.9
+  },
+  "wfntm:fall": {
+   "dr": 1.0
   }
  },
+ "exposureCap": 1.0,
  "exo": {
   "drawPerSecond": 125.0,
   "unpowered": {
@@ -50,13 +54,6 @@
    {
     "effect": "minecraft:strength",
     "amplifier": 3
-   }
-  ],
-  "attributes": [
-   {
-    "attribute": "minecraft:generic.fall_damage_multiplier",
-    "amount": -1.0,
-    "operation": "add_multiplied_total"
    }
   ],
   "features": {

@@ -24,8 +24,16 @@
   "thermal": {
    "dt": 2.0,
    "dr": 0.75
+  },
+  "wfntm:drown": {
+   "dr": 1.0
+  },
+  "wfntm:fall": {
+   "dt": 5.0,
+   "dr": 0.75
   }
  },
+ "exposureCap": 1.0,
  "exo": {
   "drawPerSecond": 0.0,
   "unpowered": {
@@ -47,17 +55,6 @@
    },
    {
     "effect": "minecraft:jump_boost"
-   }
-  ],
-  "attributes": [
-   {
-    "attribute": "minecraft:generic.fall_damage_multiplier",
-    "amount": -0.75,
-    "operation": "add_multiplied_total"
-   },
-   {
-    "attribute": "minecraft:generic.safe_fall_distance",
-    "amount": 5.0
    }
   ],
   "features": {

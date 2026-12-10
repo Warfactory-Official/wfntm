@@ -30,8 +30,12 @@
   "thermal": {
    "dt": 5.0,
    "dr": 0.5
+  },
+  "wfntm:fall": {
+   "dr": 1.0
   }
  },
+ "exposureCap": 1.0,
  "set": {
   "id": "wfntm:bismuth",
   "pieces": 4,
@@ -50,13 +54,6 @@
    },
    {
     "effect": "minecraft:night_vision"
-   }
-  ],
-  "attributes": [
-   {
-    "attribute": "minecraft:generic.fall_damage_multiplier",
-    "amount": -1.0,
-    "operation": "add_multiplied_total"
    }
   ],
   "features": {

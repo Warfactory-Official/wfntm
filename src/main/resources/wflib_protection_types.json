@@ -1,0 +1,6 @@
+{
+ "wfntm:laser": {"wear": "impact", "parent": "wflib:thermal"},
+ "wfntm:burning": {"wear": "exposure", "parent": "wflib:thermal"},
+ "wfntm:fall": {"wear": "exposure"},
+ "wfntm:drown": {"wear": "exposure"}
+}

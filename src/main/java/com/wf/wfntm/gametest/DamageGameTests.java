@@ -32,7 +32,7 @@ public final class DamageGameTests {
     public static void ntmDamageTypesClassified(GameTestHelper helper) {
         Map<String, ProtectionType> expected = new java.util.HashMap<>();
         expected.put("bullet_physical", ProtectionType.KINETIC);
-        expected.put("laser", ProtectionType.THERMAL);
+        expected.put("laser", ProtectionType.byName("wfntm:laser"));
         expected.put("bullet_electric", ProtectionType.ELECTRIC);
         expected.put("acid", ProtectionType.CHEMICAL);
         expected.put("nuclear_blast", ProtectionType.BLAST);

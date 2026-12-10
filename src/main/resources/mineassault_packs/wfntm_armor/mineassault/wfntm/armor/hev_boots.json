@@ -30,8 +30,15 @@
   "thermal": {
    "dt": 0.5,
    "dr": 0.5
+  },
+  "wfntm:burning": {
+   "dr": 1.0
+  },
+  "wfntm:fall": {
+   "dt": 10.0
   }
  },
+ "exposureCap": 1.0,
  "exo": {
   "drawPerSecond": 0.0,
   "unpowered": {

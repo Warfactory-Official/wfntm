@@ -29,6 +29,10 @@
   },
   "thermal": {
    "dr": 0.25
+  },
+  "wfntm:fall": {
+   "dt": 4.0,
+   "dr": 0.5
   }
  },
  "set": {
@@ -40,15 +44,6 @@
    }
   ],
   "attributes": [
-   {
-    "attribute": "minecraft:generic.fall_damage_multiplier",
-    "amount": -0.5,
-    "operation": "add_multiplied_total"
-   },
-   {
-    "attribute": "minecraft:generic.safe_fall_distance",
-    "amount": 4.0
-   },
    {
     "attribute": "minecraft:generic.step_height",
     "amount": 0.4

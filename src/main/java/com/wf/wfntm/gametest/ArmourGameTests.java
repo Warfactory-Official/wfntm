@@ -147,6 +147,30 @@ public final class ArmourGameTests {
     }
 
     @GameTest(template = "empty_80", timeoutTicks = 100, batch = "armour")
+    public static void exactNtmResistancesAreProtectionTypes(GameTestHelper helper) {
+        var laser = com.wf.wflib.armor.api.ProtectionType.byName("wfntm:laser");
+        var burning = com.wf.wflib.armor.api.ProtectionType.byName("wfntm:burning");
+        var fall = com.wf.wflib.armor.api.ProtectionType.byName("wfntm:fall");
+        helper.assertTrue(laser != null && laser.parent() == com.wf.wflib.armor.api.ProtectionType.THERMAL
+                && burning != null && fall != null && fall.parent() == null, "types " + laser + " " + burning + " " + fall);
+        var sources = helper.getLevel().damageSources();
+        helper.assertTrue(com.wf.wflib.armor.ArmorProjection.typeFor(sources.onFire()) == burning, "on_fire -> "
+                + com.wf.wflib.armor.ArmorProjection.typeFor(sources.onFire()));
+        helper.assertTrue(com.wf.wflib.armor.ArmorProjection.typeFor(sources.fall()) == fall, "fall -> "
+                + com.wf.wflib.armor.ArmorProjection.typeFor(sources.fall()));
+        helper.assertTrue(com.wf.wflib.armor.ArmorProjection.typeFor(sources.inFire())
+                == com.wf.wflib.armor.api.ProtectionType.THERMAL, "in_fire stays thermal");
+        var hev = ArmorProfiles.specFor(new ItemStack(item("wfntm:hev_plate")));
+        helper.assertTrue(hev.row(burning).dr() == 1.0 && hev.row(laser) == hev.row(com.wf.wflib.armor.api.ProtectionType.THERMAL),
+                "hev burning " + hev.row(burning) + " laser " + hev.row(laser));
+        var trench = ArmorProfiles.specFor(new ItemStack(item("wfntm:trenchmaster_plate")));
+        helper.assertTrue(Math.abs(trench.row(laser).dr() - 0.9) < 1e-6, "trenchmaster laser " + trench.row(laser));
+        helper.assertTrue(ArmorProfiles.specFor(new ItemStack(item("wfntm:t51_boots"))).row(fall).dr() == 1.0,
+                "t51 fall");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_80", timeoutTicks = 100, batch = "armour")
     public static void ntmSeesPackPieceHazardData(GameTestHelper helper) {
         Double rad = ArmorDataMaps.RADIATION_RESISTANCE.get(item("wfntm:t51_plate"));
         helper.assertTrue(rad != null && Math.abs(rad - 0.4) < 1e-9, "t51 plate radiation resistance " + rad);
