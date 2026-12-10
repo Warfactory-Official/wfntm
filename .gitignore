@@ -1,0 +1,8 @@
+bin
+out
+.idea
+*.iml
+build
+.gradle
+run
+.claude/
