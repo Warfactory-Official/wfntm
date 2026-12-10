@@ -42,5 +42,8 @@
    "chargeRate": 10000,
    "perDamage": 1000
   }
+ },
+ "features": {
+  "wfntm:bj_lunar": {}
  }
 }

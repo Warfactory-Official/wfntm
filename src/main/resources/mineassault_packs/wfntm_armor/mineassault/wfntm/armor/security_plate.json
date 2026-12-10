@@ -19,5 +19,12 @@
    "dt": 5.0,
    "dr": 0.5
   }
+ },
+ "set": {
+  "id": "wfntm:security",
+  "pieces": 4,
+  "features": {
+   "wfntm:ntm_set": "hbm:security_plate"
+  }
  }
 }

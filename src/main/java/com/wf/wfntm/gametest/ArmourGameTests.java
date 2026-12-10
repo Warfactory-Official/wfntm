@@ -97,6 +97,55 @@ public final class ArmourGameTests {
         helper.succeed();
     }
 
+    private static ServerPlayer suited(GameTestHelper helper, String set, int pieces) {
+        ServerPlayer p = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), set));
+        String[] names = {set + "_helmet", set + "_plate", set + "_legs", set + "_boots"};
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        for (int i = 0; i < 4; i++) {
+            p.setItemSlot(slots[i], i < pieces ? new ItemStack(item("wfntm:" + names[i])) : ItemStack.EMPTY);
+        }
+        return p;
+    }
+
+    @GameTest(template = "empty_80", timeoutTicks = 100, batch = "armour")
+    public static void packSetStandsInForItsNtmSuit(GameTestHelper helper) {
+        ServerPlayer p = suited(helper, "t51", 4);
+        helper.assertTrue(com.hbm.items.armor.ArmorFSB.worn(p, true) == item("hbm:t51_plate"),
+                "t51 view " + com.hbm.items.armor.ArmorFSB.worn(p, true));
+        helper.assertTrue(com.hbm.items.armor.ArmorFSB.worn(suited(helper, "t51", 3), false) == null, "partial set seen");
+        ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
+        ExoStacks.setCharge(chest, ExoProfiles.of(chest).cell(), 0);
+        helper.assertTrue(com.hbm.items.armor.ArmorFSB.worn(p, true) == null, "dead suit enabled");
+        helper.assertTrue(com.hbm.items.armor.ArmorFSB.worn(p, false) == item("hbm:t51_plate"), "dead suit not worn");
+        helper.assertTrue(com.hbm.items.armor.ArmorPAWeapons.melee(suited(helper, "rpa", 4)) != null, "rpa melee");
+        helper.assertTrue(com.hbm.items.armor.ArmorPAWeapons.melee(p) == null, "t51 melee");
+        helper.succeed();
+    }
+
+    @SuppressWarnings("unchecked")
+    @GameTest(template = "empty_80", timeoutTicks = 100, batch = "armour")
+    public static void suitFeaturesFollowTheSet(GameTestHelper helper) {
+        ServerPlayer dns = suited(helper, "dns", 4);
+        com.wf.mineassault.pack.def.ArmorBonus.Set set = com.wf.wfntm.armor.NtmArmour.wornSet(dns);
+        helper.assertTrue(set != null && set.features().containsKey(ResourceLocation.parse("wfntm:dns_flight")),
+                "dns set features " + (set == null ? null : set.features().keySet()));
+        var shield = (com.wf.mineassault.pack.api.feature.ArmorFeature<Object>) com.wf.mineassault.pack.api.feature
+                .Features.REGISTRY.get(ResourceLocation.parse("wfntm:dns_shield"));
+        ItemStack plate = dns.getItemBySlot(EquipmentSlot.CHEST);
+        var def = ((PackArmorItem) plate.getItem()).def();
+        float melee = shield.hurt(dns, plate, def, net.minecraft.util.Unit.INSTANCE,
+                helper.getLevel().damageSources().generic(), 10F);
+        float blast = shield.hurt(dns, plate, def, net.minecraft.util.Unit.INSTANCE,
+                helper.getLevel().damageSources().explosion(null, null), 1000F);
+        helper.assertTrue(melee == 0F && Math.abs(blast - 1F) < 1e-4, "dns shield " + melee + " / " + blast);
+        ServerPlayer eu = suited(helper, "euphemium", 4);
+        ArmorFeatures.refresh(eu);
+        var regen = eu.getEffect(MobEffects.REGENERATION);
+        helper.assertTrue(regen != null && regen.getAmplifier() == 127, "euphemium regeneration " + regen);
+        helper.assertTrue(com.wf.wfntm.armor.NtmArmour.wornSet(suited(helper, "dns", 3)) == null, "partial dns set");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty_80", timeoutTicks = 100, batch = "armour")
     public static void ntmSeesPackPieceHazardData(GameTestHelper helper) {
         Double rad = ArmorDataMaps.RADIATION_RESISTANCE.get(item("wfntm:t51_plate"));

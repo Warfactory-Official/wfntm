@@ -52,6 +52,9 @@
     "effect": "minecraft:speed",
     "amplifier": 2
    }
-  ]
+  ],
+  "features": {
+   "wfntm:ntm_set": "hbm:schrabidium_plate"
+  }
  }
 }

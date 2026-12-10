@@ -59,6 +59,11 @@
     "effect": "minecraft:jump_boost",
     "amplifier": 2
    }
-  ]
+  ],
+  "features": {
+   "wfntm:ntm_set": "hbm:dns_plate",
+   "wfntm:dns_flight": {},
+   "wfntm:dns_shield": {}
+  }
  }
 }

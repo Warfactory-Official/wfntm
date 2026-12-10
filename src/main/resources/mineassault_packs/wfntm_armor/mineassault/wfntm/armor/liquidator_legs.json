@@ -1,5 +1,8 @@
 {
  "slot": "legs",
  "model": "wfntm:models/armor/liquidator_legs.gltf",
- "durability": 11250
+ "durability": 11250,
+ "set": {
+  "id": "wfntm:liquidator"
+ }
 }

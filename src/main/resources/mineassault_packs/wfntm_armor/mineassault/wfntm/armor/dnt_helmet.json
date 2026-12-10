@@ -1,5 +1,8 @@
 {
  "slot": "head",
  "model": "wfntm:models/armor/dnt_helmet.gltf",
- "durability": 33
+ "durability": 33,
+ "set": {
+  "id": "wfntm:dnt"
+ }
 }

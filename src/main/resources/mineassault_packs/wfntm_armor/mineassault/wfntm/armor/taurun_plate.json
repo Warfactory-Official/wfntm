@@ -53,6 +53,9 @@
     "attribute": "minecraft:generic.step_height",
     "amount": 0.4
    }
-  ]
+  ],
+  "features": {
+   "wfntm:ntm_set": "hbm:taurun_plate"
+  }
  }
 }

@@ -33,5 +33,31 @@
    "dr": 0.95
   }
  },
- "exposureCap": 1.0
+ "exposureCap": 1.0,
+ "set": {
+  "id": "wfntm:euphemium",
+  "pieces": 4,
+  "effects": [
+   {
+    "effect": "minecraft:regeneration",
+    "amplifier": 127
+   },
+   {
+    "effect": "minecraft:resistance",
+    "amplifier": 127
+   },
+   {
+    "effect": "minecraft:fire_resistance",
+    "amplifier": 127
+   },
+   {
+    "effect": "minecraft:saturation",
+    "amplifier": 127
+   }
+  ],
+  "features": {
+   "wfntm:ntm_set": "hbm:euphemium_plate",
+   "wfntm:slow_fall": {}
+  }
+ }
 }

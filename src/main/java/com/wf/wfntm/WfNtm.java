@@ -1,6 +1,7 @@
 package com.wf.wfntm;
 
 import com.wf.wfntm.armor.NtmArmour;
+import com.wf.wfntm.armor.NtmSuitFeatures;
 import com.wf.wfntm.colony.NtmGlyphids;
 import com.wf.wfntm.damage.NtmDamage;
 import com.wf.wfntm.demolition.NtmDetonators;
@@ -39,6 +40,7 @@ public final class WfNtm {
         NtmPlayerHooks.init();
         NtmCells.init();
         NtmArmour.init(modBus);
+        NtmSuitFeatures.init();
         if (FMLEnvironment.dist == Dist.CLIENT) {
             CustomMissileLook.init();
             NtmPlayerClientHooks.init();

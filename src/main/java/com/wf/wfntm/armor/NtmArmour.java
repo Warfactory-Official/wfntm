@@ -1,12 +1,22 @@
 package com.wf.wfntm.armor;
 
 import com.hbm.items.ModDataComponents;
+import com.hbm.items.armor.ArmorFSB;
+import com.mojang.serialization.Codec;
+import com.wf.mineassault.pack.PackArmorItem;
+import com.wf.mineassault.pack.api.feature.ArmorFeature;
+import com.wf.mineassault.pack.api.feature.FeatureConfig;
+import com.wf.mineassault.pack.api.feature.Features;
+import com.wf.mineassault.pack.api.feature.PackFeature;
+import com.wf.mineassault.pack.def.ArmorBonus;
+import com.wf.wflib.armor.api.exo.ArmorBattery;
 import com.wf.wfntm.WfNtm;
 import com.wf.wflib.armor.api.exo.ExoProfiles;
 import com.wf.wflib.armor.api.exo.ExoSpec;
 import com.wf.wflib.armor.api.exo.ExoStacks;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -28,10 +38,14 @@ import org.jetbrains.annotations.Nullable;
 /**
  * hbm armour with a {@code wfntm} pack piece (pack {@code wfntm_armor}, tools/ntm_armor_pack.py) is replaced by it:
  * player inventories (every {@link #SCAN_TICKS}), mob equipment and item entities on join; hidden from creative tabs.
- * Components carried over; NTM suit charge -> exo cell charge.
+ * Components carried over; NTM suit charge -> exo cell charge. Set feature {@link #NTM_SET} = hbm chestplate whose
+ * {@link ArmorFSB} config a complete pack set stands in for ({@link ArmorFSB#SET_VIEW}: VATS, thermal, sounds, ...).
  */
 public final class NtmArmour {
     static final int SCAN_TICKS = 20;
+    public static final ResourceLocation NTM_SET = ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "ntm_set");
+    private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
+            EquipmentSlot.FEET};
     @Nullable
     private static Map<Item, Item> replacements;
 
@@ -39,6 +53,18 @@ public final class NtmArmour {
     }
 
     public static void init(IEventBus modBus) {
+        Features.REGISTRY.register(NTM_SET, new ArmorFeature<ResourceLocation>() {
+            @Override
+            public Codec<ResourceLocation> codec() {
+                return ResourceLocation.CODEC;
+            }
+
+            @Override
+            public Set<Target> targets() {
+                return Set.of(PackFeature.Target.ARMOR);
+            }
+        });
+        ArmorFSB.SET_VIEW.register(NtmArmour::view);
         NeoForge.EVENT_BUS.addListener(NtmArmour::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(NtmArmour::onJoin);
         modBus.addListener(NtmArmour::onTabs);
@@ -61,6 +87,55 @@ public final class NtmArmour {
             replacements = r;
         }
         return r;
+    }
+
+    /** hbm chestplate of the complete pack set {@code entity} wears; {@code requireEnabled}: every member powered. */
+    @Nullable
+    static ArmorFSB view(LivingEntity entity, boolean requireEnabled) {
+        ArmorBonus.Set declared = worn(entity, requireEnabled);
+        FeatureConfig c = declared == null ? null : declared.features().get(NTM_SET);
+        return c != null && BuiltInRegistries.ITEM.get((ResourceLocation) c.config()) instanceof ArmorFSB fsb ? fsb : null;
+    }
+
+    /** Complete, powered pack set worn: its declaring block. */
+    @Nullable
+    public static ArmorBonus.Set wornSet(LivingEntity entity) {
+        return worn(entity, true);
+    }
+
+    /** Complete pack set in the armour slots (its declaring block); {@code requireEnabled}: every member powered. */
+    @Nullable
+    static ArmorBonus.Set worn(LivingEntity entity, boolean requireEnabled) {
+        if (!(entity.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof PackArmorItem)) {
+            return null;
+        }
+        Map<ResourceLocation, Integer> count = new HashMap<>();
+        ArmorBonus.Set declared = null;
+        for (EquipmentSlot slot : ARMOR) {
+            ItemStack s = entity.getItemBySlot(slot);
+            if (!(s.getItem() instanceof PackArmorItem piece) || piece.def().set() == null
+                    || requireEnabled && !powered(s)) {
+                continue;
+            }
+            ArmorBonus.Set set = piece.def().set();
+            count.merge(set.id(), 1, Integer::sum);
+            if (set.declares()) {
+                declared = set;
+            }
+        }
+        return declared == null || count.get(declared.id()) < declared.pieces() ? null : declared;
+    }
+
+    private static boolean powered(ItemStack s) {
+        ExoSpec exo = ExoProfiles.of(s);
+        if (exo == null || !exo.draws()) {
+            return true;
+        }
+        if (exo.cell() != null) {
+            return ExoStacks.charge(s, exo.cell()) > 0;
+        }
+        ItemStack battery = ExoStacks.battery(s);
+        return !battery.isEmpty() && ArmorBattery.stored(battery) > 0;
     }
 
     /** Replacement of {@code stack}, or null when it has none. */

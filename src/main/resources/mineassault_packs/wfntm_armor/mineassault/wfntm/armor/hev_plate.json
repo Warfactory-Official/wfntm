@@ -60,6 +60,9 @@
     "attribute": "minecraft:generic.safe_fall_distance",
     "amount": 10.0
    }
-  ]
+  ],
+  "features": {
+   "wfntm:ntm_set": "hbm:hev_plate"
+  }
  }
 }

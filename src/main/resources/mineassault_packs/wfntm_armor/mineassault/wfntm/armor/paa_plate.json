@@ -9,6 +9,9 @@
    {
     "effect": "minecraft:haste"
    }
-  ]
+  ],
+  "features": {
+   "wfntm:ntm_set": "hbm:paa_plate"
+  }
  }
 }

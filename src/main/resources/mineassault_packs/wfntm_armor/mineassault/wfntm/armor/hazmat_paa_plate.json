@@ -1,5 +1,12 @@
 {
  "slot": "chest",
  "model": "wfntm:models/armor/hazmat_paa_plate.gltf",
- "durability": 1200
+ "durability": 1200,
+ "set": {
+  "id": "wfntm:hazmat_paa",
+  "pieces": 3,
+  "features": {
+   "wfntm:ntm_set": "hbm:hazmat_paa_plate"
+  }
+ }
 }

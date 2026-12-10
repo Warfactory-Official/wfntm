@@ -1,5 +1,12 @@
 {
  "slot": "chest",
  "model": "wfntm:models/armor/robes_plate.gltf",
- "durability": 240
+ "durability": 240,
+ "set": {
+  "id": "wfntm:robes",
+  "pieces": 4,
+  "features": {
+   "wfntm:ntm_set": "hbm:robes_plate"
+  }
+ }
 }

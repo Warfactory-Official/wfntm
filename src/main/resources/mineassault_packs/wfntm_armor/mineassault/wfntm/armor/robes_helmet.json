@@ -1,5 +1,8 @@
 {
  "slot": "head",
  "model": "wfntm:models/armor/robes_helmet.gltf",
- "durability": 165
+ "durability": 165,
+ "set": {
+  "id": "wfntm:robes"
+ }
 }

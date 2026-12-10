@@ -31,5 +31,8 @@
    "dt": 1.0,
    "dr": 0.1
   }
+ },
+ "set": {
+  "id": "wfntm:starmetal"
  }
 }

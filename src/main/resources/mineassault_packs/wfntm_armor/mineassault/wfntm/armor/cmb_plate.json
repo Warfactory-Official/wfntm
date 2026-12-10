@@ -48,6 +48,9 @@
     "effect": "minecraft:strength",
     "amplifier": 4
    }
-  ]
+  ],
+  "features": {
+   "wfntm:ntm_set": "hbm:cmb_plate"
+  }
  }
 }

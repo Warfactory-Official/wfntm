@@ -1,5 +1,8 @@
 {
  "slot": "feet",
  "model": "wfntm:models/armor/liquidator_boots.gltf",
- "durability": 9750
+ "durability": 9750,
+ "set": {
+  "id": "wfntm:liquidator"
+ }
 }

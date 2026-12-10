@@ -58,6 +58,9 @@
     "amount": -1.0,
     "operation": "add_multiplied_total"
    }
-  ]
+  ],
+  "features": {
+   "wfntm:ntm_set": "hbm:rpa_plate"
+  }
  }
 }

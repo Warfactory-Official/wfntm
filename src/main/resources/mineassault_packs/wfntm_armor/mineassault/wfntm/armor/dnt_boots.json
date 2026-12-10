@@ -1,5 +1,8 @@
 {
  "slot": "feet",
  "model": "wfntm:models/armor/dnt_boots.gltf",
- "durability": 39
+ "durability": 39,
+ "set": {
+  "id": "wfntm:dnt"
+ }
 }

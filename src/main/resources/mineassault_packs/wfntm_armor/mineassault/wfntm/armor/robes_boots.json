@@ -1,5 +1,8 @@
 {
  "slot": "feet",
  "model": "wfntm:models/armor/robes_boots.gltf",
- "durability": 195
+ "durability": 195,
+ "set": {
+  "id": "wfntm:robes"
+ }
 }

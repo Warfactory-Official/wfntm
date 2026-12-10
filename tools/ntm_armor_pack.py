@@ -65,6 +65,12 @@ BLOCKABLE = ("kinetic", "sharp", "impact", "blast", "electric", "thermal", "chem
 EXPOSURE = {"chemical"}
 MAX_DR = 0.95
 EU_TO_FE = 4.0
+# hbm chest class -> wfntm set features (NtmSuitFeatures), extra set effects (1.7 armorTick-applied)
+SUIT_FEATURES = {"ArmorDNT": ["dns_flight", "dns_shield"], "ArmorTrenchmaster": ["trench_guard"],
+                 "ArmorEnvsuit": ["envsuit_water"], "ArmorEuphemium": ["slow_fall"]}
+SUIT_EFFECTS = {"ArmorEuphemium": [{"effect": e, "amplifier": 127} for e in (
+    "minecraft:regeneration", "minecraft:resistance", "minecraft:fire_resistance", "minecraft:saturation")]}
+PIECE_FEATURES = {"bj_helmet": ["bj_lunar"]}
 # NTM euphemium: x15M durability as "unbreakable"; MA condition = durability x100 must fit an int
 UNBREAKABLE_DURABILITY = 10000
 
@@ -402,12 +408,14 @@ def main():
         if chest and len(members) >= 2:
             fam = chest.replace("_plate", "")
             bonus_from = items[chest]["fields"] if chest in items else f
-            fx = effects(bonus_from.get("effects"))
+            suit = items[chest]["classes"][0] if chest in items else None
+            fx = effects(bonus_from.get("effects")) + SUIT_EFFECTS.get(suit, [])
             attrs = exact_attributes(set_of[chest][1].get("resistance", {})) if chest in set_of else []
             step = int(bonus_from.get("stepSize") or 0)
             if step:
                 attrs.append({"attribute": "minecraft:generic.step_height", "amount": round(step - 0.6, 4)})
-            if fx or attrs:
+            fsb = chest in items and "ArmorFSB" in items[chest]["classes"]
+            if fx or attrs or fsb:
                 s = {"id": f"{NS}:{fam}"}
                 if path == chest:
                     s["pieces"] = len(members)
@@ -415,7 +423,12 @@ def main():
                         s["effects"] = fx
                     if attrs:
                         s["attributes"] = attrs
+                    if fsb:
+                        s["features"] = {"wfntm:ntm_set": f"hbm:{chest}"}
+                        s["features"].update({f"{NS}:{x}": {} for x in SUIT_FEATURES.get(suit, [])})
                 d["set"] = s
+        if path in PIECE_FEATURES:
+            d["features"] = {f"{NS}:{x}": {} for x in PIECE_FEATURES[path]}
         (defs / f"{path}.json").write_text(json.dumps(d, indent=1) + "\n")
         lang[f"item.{NS}.{path}"] = o["name"]
 

@@ -1,5 +1,12 @@
 {
  "slot": "chest",
  "model": "wfntm:models/armor/dnt_plate.gltf",
- "durability": 48
+ "durability": 48,
+ "set": {
+  "id": "wfntm:dnt",
+  "pieces": 4,
+  "features": {
+   "wfntm:ntm_set": "hbm:dnt_plate"
+  }
+ }
 }

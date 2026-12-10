@@ -15,5 +15,12 @@
    "dt": 2.0,
    "dr": 0.1
   }
+ },
+ "set": {
+  "id": "wfntm:steel",
+  "pieces": 4,
+  "features": {
+   "wfntm:ntm_set": "hbm:steel_plate"
+  }
  }
 }

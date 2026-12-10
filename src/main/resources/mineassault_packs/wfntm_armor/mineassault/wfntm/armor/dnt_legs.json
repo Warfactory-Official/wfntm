@@ -1,5 +1,8 @@
 {
  "slot": "legs",
  "model": "wfntm:models/armor/dnt_legs.gltf",
- "durability": 45
+ "durability": 45,
+ "set": {
+  "id": "wfntm:dnt"
+ }
 }

@@ -1,5 +1,8 @@
 {
  "slot": "feet",
  "model": "wfntm:models/armor/hazmat_paa_boots.gltf",
- "durability": 975
+ "durability": 975,
+ "set": {
+  "id": "wfntm:hazmat_paa"
+ }
 }

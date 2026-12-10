@@ -1,5 +1,12 @@
 {
  "slot": "chest",
  "model": "wfntm:models/armor/liquidator_plate.gltf",
- "durability": 12000
+ "durability": 12000,
+ "set": {
+  "id": "wfntm:liquidator",
+  "pieces": 3,
+  "features": {
+   "wfntm:ntm_set": "hbm:liquidator_plate"
+  }
+ }
 }
