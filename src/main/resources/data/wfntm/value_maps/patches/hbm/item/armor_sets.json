@@ -1,0 +1,102 @@
+{
+ "values": {
+  "wfntm:asbestos_plate": {
+   "helmet": "wfntm:asbestos_helmet",
+   "legs": "wfntm:asbestos_legs",
+   "boots": "wfntm:asbestos_boots",
+   "checks": [
+    "asbestos"
+   ]
+  },
+  "wfntm:dns_plate": {
+   "helmet": "wfntm:dns_helmet",
+   "legs": "wfntm:dns_legs",
+   "boots": "wfntm:dns_boots",
+   "checks": [
+    "hazmat2",
+    "digamma"
+   ]
+  },
+  "wfntm:euphemium_plate": {
+   "helmet": "wfntm:euphemium_helmet",
+   "legs": "wfntm:euphemium_legs",
+   "boots": "wfntm:euphemium_boots",
+   "checks": [
+    "hazmat2"
+   ]
+  },
+  "wfntm:fau_plate": {
+   "helmet": "wfntm:fau_helmet",
+   "legs": "wfntm:fau_legs",
+   "boots": "wfntm:fau_boots",
+   "checks": [
+    "hazmat2",
+    "digamma"
+   ]
+  },
+  "wfntm:hazmat_paa_plate": {
+   "helmet": "hbm:hazmat_paa_helmet",
+   "legs": "wfntm:hazmat_paa_legs",
+   "boots": "wfntm:hazmat_paa_boots",
+   "checks": [
+    "hazmat2"
+   ]
+  },
+  "wfntm:hazmat_plate": {
+   "helmet": "hbm:hazmat_helmet",
+   "legs": "wfntm:hazmat_legs",
+   "boots": "wfntm:hazmat_boots",
+   "checks": [
+    "hazmat"
+   ]
+  },
+  "wfntm:hazmat_plate_grey": {
+   "helmet": "hbm:hazmat_helmet_grey",
+   "legs": "wfntm:hazmat_legs_grey",
+   "boots": "wfntm:hazmat_boots_grey",
+   "checks": [
+    "hazmat"
+   ]
+  },
+  "wfntm:hazmat_plate_red": {
+   "helmet": "hbm:hazmat_helmet_red",
+   "legs": "wfntm:hazmat_legs_red",
+   "boots": "wfntm:hazmat_boots_red",
+   "checks": [
+    "hazmat"
+   ]
+  },
+  "wfntm:liquidator_plate": {
+   "helmet": "hbm:liquidator_helmet",
+   "legs": "wfntm:liquidator_legs",
+   "boots": "wfntm:liquidator_boots",
+   "checks": [
+    "hazmat2"
+   ]
+  },
+  "wfntm:robes_plate": {
+   "helmet": "wfntm:robes_helmet",
+   "legs": "wfntm:robes_legs",
+   "boots": "wfntm:robes_boots",
+   "checks": [
+    "digamma2"
+   ]
+  },
+  "wfntm:rpa_plate": {
+   "helmet": "wfntm:rpa_helmet",
+   "legs": "wfntm:rpa_legs",
+   "boots": "wfntm:rpa_boots",
+   "checks": [
+    "hazmat2"
+   ]
+  },
+  "wfntm:schrabidium_plate": {
+   "helmet": "wfntm:schrabidium_helmet",
+   "legs": "wfntm:schrabidium_legs",
+   "boots": "wfntm:schrabidium_boots",
+   "checks": [
+    "hazmat"
+   ]
+  }
+ }
+}

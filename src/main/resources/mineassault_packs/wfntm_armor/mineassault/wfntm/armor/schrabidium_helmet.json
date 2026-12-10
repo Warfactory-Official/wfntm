@@ -1,0 +1,38 @@
+{
+ "slot": "head",
+ "model": "wfntm:models/armor/schrabidium_helmet.gltf",
+ "durability": 1100,
+ "protection": {
+  "blast": {
+   "dt": 5.0,
+   "dr": 0.5
+  },
+  "chemical": {
+   "dt": 5.0,
+   "dr": 0.5
+  },
+  "electric": {
+   "dt": 5.0,
+   "dr": 0.5
+  },
+  "impact": {
+   "dt": 10.0,
+   "dr": 0.65
+  },
+  "kinetic": {
+   "dt": 10.0,
+   "dr": 0.65
+  },
+  "sharp": {
+   "dt": 10.0,
+   "dr": 0.65
+  },
+  "thermal": {
+   "dt": 5.0,
+   "dr": 0.5
+  }
+ },
+ "set": {
+  "id": "wfntm:schrabidium"
+ }
+}

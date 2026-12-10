@@ -1,0 +1,9 @@
+{
+ "pack": {
+  "pack_format": 34,
+  "description": "[MA] NTM Armour"
+ },
+ "mineassault": {
+  "id": "wfntm.armor"
+ }
+}

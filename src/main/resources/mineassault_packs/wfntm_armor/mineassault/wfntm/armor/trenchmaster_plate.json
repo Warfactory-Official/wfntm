@@ -1,0 +1,72 @@
+{
+ "slot": "chest",
+ "model": "wfntm:models/armor/trenchmaster_plate.gltf",
+ "durability": 2400,
+ "unbreakable": true,
+ "protection": {
+  "blast": {
+   "dt": 5.0,
+   "dr": 0.25
+  },
+  "chemical": {
+   "dt": 5.0,
+   "dr": 0.25
+  },
+  "electric": {
+   "dt": 5.0,
+   "dr": 0.25
+  },
+  "impact": {
+   "dt": 5.0,
+   "dr": 0.5
+  },
+  "kinetic": {
+   "dt": 5.0,
+   "dr": 0.5
+  },
+  "sharp": {
+   "dt": 5.0,
+   "dr": 0.5
+  },
+  "thermal": {
+   "dt": 5.0,
+   "dr": 0.5
+  }
+ },
+ "set": {
+  "id": "wfntm:trenchmaster",
+  "pieces": 4,
+  "effects": [
+   {
+    "effect": "minecraft:strength",
+    "amplifier": 2
+   },
+   {
+    "effect": "minecraft:haste",
+    "amplifier": 1
+   },
+   {
+    "effect": "minecraft:jump_boost",
+    "amplifier": 1
+   },
+   {
+    "effect": "minecraft:speed"
+   }
+  ],
+  "attributes": [
+   {
+    "attribute": "minecraft:generic.fall_damage_multiplier",
+    "amount": -0.5,
+    "operation": "add_multiplied_total"
+   },
+   {
+    "attribute": "minecraft:generic.safe_fall_distance",
+    "amount": 10.0
+   },
+   {
+    "attribute": "minecraft:generic.step_height",
+    "amount": 0.4
+   }
+  ]
+ }
+}

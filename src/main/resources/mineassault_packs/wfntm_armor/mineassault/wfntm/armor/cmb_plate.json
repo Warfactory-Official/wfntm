@@ -1,0 +1,53 @@
+{
+ "slot": "chest",
+ "model": "wfntm:models/armor/cmb_plate.gltf",
+ "durability": 960,
+ "protection": {
+  "blast": {
+   "dt": 5.0,
+   "dr": 0.25
+  },
+  "chemical": {
+   "dt": 5.0,
+   "dr": 0.25
+  },
+  "electric": {
+   "dt": 5.0,
+   "dr": 0.25
+  },
+  "impact": {
+   "dt": 5.0,
+   "dr": 0.5
+  },
+  "kinetic": {
+   "dt": 5.0,
+   "dr": 0.5
+  },
+  "sharp": {
+   "dt": 5.0,
+   "dr": 0.5
+  },
+  "thermal": {
+   "dt": 5.0,
+   "dr": 0.25
+  }
+ },
+ "set": {
+  "id": "wfntm:cmb",
+  "pieces": 4,
+  "effects": [
+   {
+    "effect": "minecraft:speed",
+    "amplifier": 2
+   },
+   {
+    "effect": "minecraft:haste",
+    "amplifier": 2
+   },
+   {
+    "effect": "minecraft:strength",
+    "amplifier": 4
+   }
+  ]
+ }
+}

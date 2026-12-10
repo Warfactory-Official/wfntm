@@ -1,0 +1,11 @@
+{
+ "slot": "head",
+ "model": "wfntm:models/armor/asbestos_helmet.gltf",
+ "durability": 220,
+ "protection": {
+  "thermal": {
+   "dt": 10.0,
+   "dr": 0.9
+  }
+ }
+}

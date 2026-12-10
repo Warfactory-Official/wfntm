@@ -1,0 +1,8 @@
+{
+ "slot": "legs",
+ "model": "wfntm:models/armor/paa_legs.gltf",
+ "durability": 1125,
+ "set": {
+  "id": "wfntm:paa"
+ }
+}

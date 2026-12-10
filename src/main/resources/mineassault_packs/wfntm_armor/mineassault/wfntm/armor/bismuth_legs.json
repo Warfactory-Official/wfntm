@@ -1,0 +1,38 @@
+{
+ "slot": "legs",
+ "model": "wfntm:models/armor/bismuth_legs.gltf",
+ "durability": 1500,
+ "protection": {
+  "blast": {
+   "dt": 5.0,
+   "dr": 0.25
+  },
+  "chemical": {
+   "dt": 2.0,
+   "dr": 0.25
+  },
+  "electric": {
+   "dt": 2.0,
+   "dr": 0.25
+  },
+  "impact": {
+   "dt": 2.0,
+   "dr": 0.15
+  },
+  "kinetic": {
+   "dt": 2.0,
+   "dr": 0.15
+  },
+  "sharp": {
+   "dt": 2.0,
+   "dr": 0.15
+  },
+  "thermal": {
+   "dt": 5.0,
+   "dr": 0.5
+  }
+ },
+ "set": {
+  "id": "wfntm:bismuth"
+ }
+}

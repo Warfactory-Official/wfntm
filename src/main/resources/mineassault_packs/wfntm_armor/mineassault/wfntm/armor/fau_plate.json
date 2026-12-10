@@ -1,0 +1,64 @@
+{
+ "slot": "chest",
+ "model": "wfntm:models/armor/fau_plate.gltf",
+ "durability": 2400,
+ "protection": {
+  "blast": {
+   "dt": 50.0,
+   "dr": 0.95
+  },
+  "chemical": {
+   "dt": 100.0,
+   "dr": 0.99
+  },
+  "electric": {
+   "dt": 100.0,
+   "dr": 0.95
+  },
+  "impact": {
+   "dt": 100.0,
+   "dr": 0.95
+  },
+  "kinetic": {
+   "dt": 100.0,
+   "dr": 0.95
+  },
+  "sharp": {
+   "dt": 100.0,
+   "dr": 0.95
+  },
+  "thermal": {
+   "dt": 100.0,
+   "dr": 0.95
+  }
+ },
+ "exposureCap": 0.99,
+ "exo": {
+  "drawPerSecond": 0.0,
+  "unpowered": {
+   "canSprint": true
+  },
+  "cell": {
+   "capacity": 10000000,
+   "chargeRate": 10000,
+   "perDamage": 2500
+  }
+ },
+ "set": {
+  "id": "wfntm:fau",
+  "pieces": 4,
+  "effects": [
+   {
+    "effect": "minecraft:jump_boost",
+    "amplifier": 1
+   }
+  ],
+  "attributes": [
+   {
+    "attribute": "minecraft:generic.fall_damage_multiplier",
+    "amount": -1.0,
+    "operation": "add_multiplied_total"
+   }
+  ]
+ }
+}

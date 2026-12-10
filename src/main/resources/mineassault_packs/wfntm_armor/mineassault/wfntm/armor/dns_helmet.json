@@ -1,0 +1,49 @@
+{
+ "slot": "head",
+ "model": "wfntm:models/armor/dns_helmet.gltf",
+ "durability": 1650,
+ "protection": {
+  "blast": {
+   "dt": 100.0,
+   "dr": 0.95
+  },
+  "chemical": {
+   "dt": 1000.0,
+   "dr": 1.0
+  },
+  "electric": {
+   "dt": 1000.0,
+   "dr": 0.95
+  },
+  "impact": {
+   "dt": 1000.0,
+   "dr": 0.95
+  },
+  "kinetic": {
+   "dt": 1000.0,
+   "dr": 0.95
+  },
+  "sharp": {
+   "dt": 1000.0,
+   "dr": 0.95
+  },
+  "thermal": {
+   "dr": 0.95
+  }
+ },
+ "exposureCap": 1.0,
+ "exo": {
+  "drawPerSecond": 575.0,
+  "unpowered": {
+   "canSprint": true
+  },
+  "cell": {
+   "capacity": 1000000000,
+   "chargeRate": 1000000,
+   "perDamage": 100000
+  }
+ },
+ "set": {
+  "id": "wfntm:dns"
+ }
+}

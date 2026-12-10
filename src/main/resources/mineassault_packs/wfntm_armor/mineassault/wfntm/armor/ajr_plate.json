@@ -1,0 +1,63 @@
+{
+ "slot": "chest",
+ "model": "wfntm:models/armor/ajr_plate.gltf",
+ "durability": 2400,
+ "protection": {
+  "blast": {
+   "dt": 7.5,
+   "dr": 0.25
+  },
+  "chemical": {
+   "dr": 0.15
+  },
+  "electric": {
+   "dr": 0.15
+  },
+  "impact": {
+   "dt": 4.0,
+   "dr": 0.15
+  },
+  "kinetic": {
+   "dt": 4.0,
+   "dr": 0.15
+  },
+  "sharp": {
+   "dt": 4.0,
+   "dr": 0.15
+  },
+  "thermal": {
+   "dt": 0.5,
+   "dr": 0.35
+  }
+ },
+ "exo": {
+  "drawPerSecond": 125.0,
+  "unpowered": {
+   "canSprint": true
+  },
+  "cell": {
+   "capacity": 2500000,
+   "chargeRate": 10000,
+   "perDamage": 2000
+  }
+ },
+ "set": {
+  "id": "wfntm:ajr",
+  "pieces": 4,
+  "effects": [
+   {
+    "effect": "minecraft:jump_boost"
+   },
+   {
+    "effect": "minecraft:strength"
+   }
+  ],
+  "attributes": [
+   {
+    "attribute": "minecraft:generic.fall_damage_multiplier",
+    "amount": -1.0,
+    "operation": "add_multiplied_total"
+   }
+  ]
+ }
+}

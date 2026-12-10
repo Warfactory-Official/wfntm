@@ -1,5 +1,6 @@
 package com.wf.wfntm;
 
+import com.wf.wfntm.armor.NtmArmour;
 import com.wf.wfntm.colony.NtmGlyphids;
 import com.wf.wfntm.damage.NtmDamage;
 import com.wf.wfntm.demolition.NtmDetonators;
@@ -15,6 +16,7 @@ import com.wf.wfntm.missile.client.CustomMissileLook;
 import com.wf.wfntm.player.NtmPlayerHooks;
 import com.wf.wfntm.player.client.NtmPlayerClientHooks;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 
@@ -23,7 +25,7 @@ public final class WfNtm {
 
     public static final String MOD_ID = "wfntm";
 
-    public WfNtm() {
+    public WfNtm(IEventBus modBus) {
         NtmEmp.init();
         NtmMissiles.init();
         NtmAirDefence.init();
@@ -36,6 +38,7 @@ public final class WfNtm {
         NtmDetonators.init();
         NtmPlayerHooks.init();
         NtmCells.init();
+        NtmArmour.init(modBus);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             CustomMissileLook.init();
             NtmPlayerClientHooks.init();

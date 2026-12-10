@@ -1,0 +1,11 @@
+{
+ "slot": "legs",
+ "model": "wfntm:models/armor/asbestos_legs.gltf",
+ "durability": 300,
+ "protection": {
+  "thermal": {
+   "dt": 10.0,
+   "dr": 0.9
+  }
+ }
+}

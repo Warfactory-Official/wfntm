@@ -1,0 +1,35 @@
+{
+ "slot": "chest",
+ "model": "wfntm:models/armor/starmetal_plate.gltf",
+ "durability": 2400,
+ "protection": {
+  "blast": {
+   "dt": 1.0,
+   "dr": 0.1
+  },
+  "chemical": {
+   "dt": 1.0,
+   "dr": 0.1
+  },
+  "electric": {
+   "dt": 1.0,
+   "dr": 0.1
+  },
+  "impact": {
+   "dt": 3.0,
+   "dr": 0.25
+  },
+  "kinetic": {
+   "dt": 3.0,
+   "dr": 0.25
+  },
+  "sharp": {
+   "dt": 3.0,
+   "dr": 0.25
+  },
+  "thermal": {
+   "dt": 1.0,
+   "dr": 0.1
+  }
+ }
+}

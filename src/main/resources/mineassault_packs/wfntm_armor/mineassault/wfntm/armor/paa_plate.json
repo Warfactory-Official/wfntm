@@ -1,0 +1,14 @@
+{
+ "slot": "chest",
+ "model": "wfntm:models/armor/paa_plate.gltf",
+ "durability": 1200,
+ "set": {
+  "id": "wfntm:paa",
+  "pieces": 3,
+  "effects": [
+   {
+    "effect": "minecraft:haste"
+   }
+  ]
+ }
+}

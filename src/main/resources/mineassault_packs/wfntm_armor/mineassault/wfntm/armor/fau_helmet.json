@@ -1,0 +1,50 @@
+{
+ "slot": "head",
+ "model": "wfntm:models/armor/fau_helmet.gltf",
+ "durability": 1650,
+ "protection": {
+  "blast": {
+   "dt": 50.0,
+   "dr": 0.95
+  },
+  "chemical": {
+   "dt": 100.0,
+   "dr": 0.99
+  },
+  "electric": {
+   "dt": 100.0,
+   "dr": 0.95
+  },
+  "impact": {
+   "dt": 100.0,
+   "dr": 0.95
+  },
+  "kinetic": {
+   "dt": 100.0,
+   "dr": 0.95
+  },
+  "sharp": {
+   "dt": 100.0,
+   "dr": 0.95
+  },
+  "thermal": {
+   "dt": 100.0,
+   "dr": 0.95
+  }
+ },
+ "exposureCap": 0.99,
+ "exo": {
+  "drawPerSecond": 0.0,
+  "unpowered": {
+   "canSprint": true
+  },
+  "cell": {
+   "capacity": 10000000,
+   "chargeRate": 10000,
+   "perDamage": 2500
+  }
+ },
+ "set": {
+  "id": "wfntm:fau"
+ }
+}

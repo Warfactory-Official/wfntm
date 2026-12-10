@@ -1,0 +1,11 @@
+{
+ "slot": "chest",
+ "model": "wfntm:models/armor/asbestos_plate.gltf",
+ "durability": 320,
+ "protection": {
+  "thermal": {
+   "dt": 10.0,
+   "dr": 0.9
+  }
+ }
+}

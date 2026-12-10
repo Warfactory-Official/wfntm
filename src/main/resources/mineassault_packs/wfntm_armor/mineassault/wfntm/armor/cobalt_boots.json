@@ -1,0 +1,19 @@
+{
+ "slot": "feet",
+ "model": "wfntm:models/armor/cobalt_boots.gltf",
+ "durability": 910,
+ "protection": {
+  "impact": {
+   "dt": 2.0,
+   "dr": 0.1
+  },
+  "kinetic": {
+   "dt": 2.0,
+   "dr": 0.1
+  },
+  "sharp": {
+   "dt": 2.0,
+   "dr": 0.1
+  }
+ }
+}

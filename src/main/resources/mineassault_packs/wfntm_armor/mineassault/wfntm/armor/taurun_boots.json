@@ -1,0 +1,37 @@
+{
+ "slot": "feet",
+ "model": "wfntm:models/armor/taurun_boots.gltf",
+ "durability": 1950,
+ "unbreakable": true,
+ "protection": {
+  "blast": {
+   "dr": 0.25
+  },
+  "chemical": {
+   "dt": 2.0,
+   "dr": 0.1
+  },
+  "electric": {
+   "dt": 2.0,
+   "dr": 0.1
+  },
+  "impact": {
+   "dt": 2.0,
+   "dr": 0.15
+  },
+  "kinetic": {
+   "dt": 2.0,
+   "dr": 0.15
+  },
+  "sharp": {
+   "dt": 2.0,
+   "dr": 0.15
+  },
+  "thermal": {
+   "dr": 0.25
+  }
+ },
+ "set": {
+  "id": "wfntm:taurun"
+ }
+}

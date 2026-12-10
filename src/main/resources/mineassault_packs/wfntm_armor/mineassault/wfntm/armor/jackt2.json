@@ -1,0 +1,19 @@
+{
+ "slot": "chest",
+ "model": "wfntm:models/armor/jackt2.gltf",
+ "durability": 480,
+ "protection": {
+  "impact": {
+   "dt": 2.0,
+   "dr": 0.25
+  },
+  "kinetic": {
+   "dt": 2.0,
+   "dr": 0.25
+  },
+  "sharp": {
+   "dt": 2.0,
+   "dr": 0.25
+  }
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "slot": "feet",
+ "model": "wfntm:models/armor/euphemium_boots.gltf",
+ "durability": 10000,
+ "unbreakable": true,
+ "protection": {
+  "blast": {
+   "dt": 1000000.0,
+   "dr": 0.95
+  },
+  "chemical": {
+   "dt": 1000000.0,
+   "dr": 1.0
+  },
+  "electric": {
+   "dt": 1000000.0,
+   "dr": 0.95
+  },
+  "impact": {
+   "dt": 1000000.0,
+   "dr": 0.95
+  },
+  "kinetic": {
+   "dt": 1000000.0,
+   "dr": 0.95
+  },
+  "sharp": {
+   "dt": 1000000.0,
+   "dr": 0.95
+  },
+  "thermal": {
+   "dt": 1000000.0,
+   "dr": 0.95
+  }
+ },
+ "exposureCap": 1.0
+}

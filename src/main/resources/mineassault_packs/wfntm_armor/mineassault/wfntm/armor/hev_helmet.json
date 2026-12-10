@@ -1,0 +1,49 @@
+{
+ "slot": "head",
+ "model": "wfntm:models/armor/hev_helmet.gltf",
+ "durability": 1650,
+ "protection": {
+  "blast": {
+   "dt": 5.0,
+   "dr": 0.25
+  },
+  "chemical": {
+   "dt": 2.0,
+   "dr": 0.25
+  },
+  "electric": {
+   "dt": 2.0,
+   "dr": 0.25
+  },
+  "impact": {
+   "dt": 2.0,
+   "dr": 0.25
+  },
+  "kinetic": {
+   "dt": 2.0,
+   "dr": 0.25
+  },
+  "sharp": {
+   "dt": 2.0,
+   "dr": 0.25
+  },
+  "thermal": {
+   "dt": 0.5,
+   "dr": 0.5
+  }
+ },
+ "exo": {
+  "drawPerSecond": 0.0,
+  "unpowered": {
+   "canSprint": true
+  },
+  "cell": {
+   "capacity": 1000000,
+   "chargeRate": 10000,
+   "perDamage": 2500
+  }
+ },
+ "set": {
+  "id": "wfntm:hev"
+ }
+}

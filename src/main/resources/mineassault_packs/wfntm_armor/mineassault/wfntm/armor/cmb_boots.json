@@ -1,0 +1,38 @@
+{
+ "slot": "feet",
+ "model": "wfntm:models/armor/cmb_boots.gltf",
+ "durability": 780,
+ "protection": {
+  "blast": {
+   "dt": 5.0,
+   "dr": 0.25
+  },
+  "chemical": {
+   "dt": 5.0,
+   "dr": 0.25
+  },
+  "electric": {
+   "dt": 5.0,
+   "dr": 0.25
+  },
+  "impact": {
+   "dt": 5.0,
+   "dr": 0.5
+  },
+  "kinetic": {
+   "dt": 5.0,
+   "dr": 0.5
+  },
+  "sharp": {
+   "dt": 5.0,
+   "dr": 0.5
+  },
+  "thermal": {
+   "dt": 5.0,
+   "dr": 0.25
+  }
+ },
+ "set": {
+  "id": "wfntm:cmb"
+ }
+}

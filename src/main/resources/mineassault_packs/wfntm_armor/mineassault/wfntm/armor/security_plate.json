@@ -1,0 +1,23 @@
+{
+ "slot": "chest",
+ "model": "wfntm:models/armor/security_plate.gltf",
+ "durability": 1600,
+ "protection": {
+  "blast": {
+   "dt": 2.0,
+   "dr": 0.25
+  },
+  "impact": {
+   "dt": 5.0,
+   "dr": 0.5
+  },
+  "kinetic": {
+   "dt": 5.0,
+   "dr": 0.5
+  },
+  "sharp": {
+   "dt": 5.0,
+   "dr": 0.5
+  }
+ }
+}

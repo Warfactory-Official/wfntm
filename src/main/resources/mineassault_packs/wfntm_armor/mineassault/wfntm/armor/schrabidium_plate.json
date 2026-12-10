@@ -1,0 +1,57 @@
+{
+ "slot": "chest",
+ "model": "wfntm:models/armor/schrabidium_plate.gltf",
+ "durability": 1600,
+ "protection": {
+  "blast": {
+   "dt": 5.0,
+   "dr": 0.5
+  },
+  "chemical": {
+   "dt": 5.0,
+   "dr": 0.5
+  },
+  "electric": {
+   "dt": 5.0,
+   "dr": 0.5
+  },
+  "impact": {
+   "dt": 10.0,
+   "dr": 0.65
+  },
+  "kinetic": {
+   "dt": 10.0,
+   "dr": 0.65
+  },
+  "sharp": {
+   "dt": 10.0,
+   "dr": 0.65
+  },
+  "thermal": {
+   "dt": 5.0,
+   "dr": 0.5
+  }
+ },
+ "set": {
+  "id": "wfntm:schrabidium",
+  "pieces": 4,
+  "effects": [
+   {
+    "effect": "minecraft:haste",
+    "amplifier": 2
+   },
+   {
+    "effect": "minecraft:strength",
+    "amplifier": 2
+   },
+   {
+    "effect": "minecraft:jump_boost",
+    "amplifier": 1
+   },
+   {
+    "effect": "minecraft:speed",
+    "amplifier": 2
+   }
+  ]
+ }
+}

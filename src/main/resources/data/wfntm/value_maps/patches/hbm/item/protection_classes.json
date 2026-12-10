@@ -1,0 +1,137 @@
+{
+ "values": {
+  "wfntm:ajr_helmet": [
+   "PARTICLE_COARSE",
+   "PARTICLE_FINE",
+   "GAS_LUNG",
+   "BACTERIA",
+   "GAS_BLISTERING",
+   "GAS_MONOXIDE",
+   "LIGHT",
+   "SAND"
+  ],
+  "wfntm:ajro_helmet": [
+   "PARTICLE_COARSE",
+   "PARTICLE_FINE",
+   "GAS_LUNG",
+   "BACTERIA",
+   "GAS_BLISTERING",
+   "GAS_MONOXIDE",
+   "LIGHT",
+   "SAND"
+  ],
+  "wfntm:asbestos_helmet": [
+   "SAND",
+   "LIGHT"
+  ],
+  "wfntm:dns_helmet": [
+   "PARTICLE_COARSE",
+   "PARTICLE_FINE",
+   "GAS_LUNG",
+   "BACTERIA",
+   "GAS_BLISTERING",
+   "GAS_MONOXIDE",
+   "LIGHT",
+   "SAND"
+  ],
+  "wfntm:envsuit_helmet": [
+   "PARTICLE_COARSE",
+   "PARTICLE_FINE",
+   "GAS_LUNG",
+   "BACTERIA",
+   "GAS_BLISTERING",
+   "GAS_MONOXIDE",
+   "LIGHT",
+   "SAND"
+  ],
+  "wfntm:euphemium_helmet": [
+   "PARTICLE_COARSE",
+   "PARTICLE_FINE",
+   "GAS_LUNG",
+   "BACTERIA",
+   "GAS_BLISTERING",
+   "GAS_MONOXIDE",
+   "LIGHT",
+   "SAND"
+  ],
+  "wfntm:fau_helmet": [
+   "PARTICLE_COARSE",
+   "PARTICLE_FINE",
+   "GAS_LUNG",
+   "BACTERIA",
+   "GAS_BLISTERING",
+   "GAS_MONOXIDE",
+   "LIGHT",
+   "SAND"
+  ],
+  "wfntm:hev_helmet": [
+   "PARTICLE_COARSE",
+   "PARTICLE_FINE",
+   "GAS_LUNG",
+   "BACTERIA",
+   "GAS_BLISTERING",
+   "GAS_MONOXIDE",
+   "LIGHT",
+   "SAND"
+  ],
+  "wfntm:ncrpa_helmet": [
+   "PARTICLE_COARSE",
+   "PARTICLE_FINE",
+   "GAS_LUNG",
+   "BACTERIA",
+   "GAS_BLISTERING",
+   "GAS_MONOXIDE",
+   "LIGHT",
+   "SAND"
+  ],
+  "wfntm:rpa_helmet": [
+   "PARTICLE_COARSE",
+   "PARTICLE_FINE",
+   "GAS_LUNG",
+   "BACTERIA",
+   "GAS_BLISTERING",
+   "GAS_MONOXIDE",
+   "LIGHT",
+   "SAND"
+  ],
+  "wfntm:schrabidium_helmet": [
+   "PARTICLE_COARSE",
+   "PARTICLE_FINE",
+   "GAS_LUNG",
+   "BACTERIA",
+   "GAS_BLISTERING",
+   "GAS_MONOXIDE",
+   "LIGHT",
+   "SAND"
+  ],
+  "wfntm:t51_helmet": [
+   "PARTICLE_COARSE",
+   "PARTICLE_FINE",
+   "GAS_LUNG",
+   "BACTERIA",
+   "GAS_BLISTERING",
+   "GAS_MONOXIDE",
+   "SAND"
+  ],
+  "wfntm:taurun_helmet": [
+   "PARTICLE_COARSE",
+   "PARTICLE_FINE",
+   "GAS_LUNG",
+   "BACTERIA",
+   "GAS_BLISTERING",
+   "GAS_MONOXIDE",
+   "LIGHT",
+   "SAND"
+  ],
+  "wfntm:trenchmaster_helmet": [
+   "PARTICLE_COARSE",
+   "PARTICLE_FINE",
+   "GAS_LUNG",
+   "BACTERIA",
+   "GAS_BLISTERING",
+   "GAS_MONOXIDE",
+   "LIGHT",
+   "SAND"
+  ]
+ }
+}

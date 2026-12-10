@@ -1,0 +1,19 @@
+{
+ "slot": "head",
+ "model": "wfntm:models/armor/titanium_helmet.gltf",
+ "durability": 275,
+ "protection": {
+  "impact": {
+   "dt": 3.0,
+   "dr": 0.1
+  },
+  "kinetic": {
+   "dt": 3.0,
+   "dr": 0.1
+  },
+  "sharp": {
+   "dt": 3.0,
+   "dr": 0.1
+  }
+ }
+}

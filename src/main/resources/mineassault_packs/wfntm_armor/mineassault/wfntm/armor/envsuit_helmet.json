@@ -1,0 +1,43 @@
+{
+ "slot": "head",
+ "model": "wfntm:models/armor/envsuit_helmet.gltf",
+ "durability": 1650,
+ "protection": {
+  "blast": {
+   "dr": 0.1
+  },
+  "chemical": {
+   "dr": 0.1
+  },
+  "electric": {
+   "dr": 0.1
+  },
+  "impact": {
+   "dr": 0.1
+  },
+  "kinetic": {
+   "dr": 0.1
+  },
+  "sharp": {
+   "dr": 0.1
+  },
+  "thermal": {
+   "dt": 2.0,
+   "dr": 0.75
+  }
+ },
+ "exo": {
+  "drawPerSecond": 0.0,
+  "unpowered": {
+   "canSprint": true
+  },
+  "cell": {
+   "capacity": 100000,
+   "chargeRate": 1000,
+   "perDamage": 250
+  }
+ },
+ "set": {
+  "id": "wfntm:envsuit"
+ }
+}

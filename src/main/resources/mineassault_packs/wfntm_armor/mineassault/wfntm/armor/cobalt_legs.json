@@ -1,0 +1,19 @@
+{
+ "slot": "legs",
+ "model": "wfntm:models/armor/cobalt_legs.gltf",
+ "durability": 1050,
+ "protection": {
+  "impact": {
+   "dt": 2.0,
+   "dr": 0.1
+  },
+  "kinetic": {
+   "dt": 2.0,
+   "dr": 0.1
+  },
+  "sharp": {
+   "dt": 2.0,
+   "dr": 0.1
+  }
+ }
+}

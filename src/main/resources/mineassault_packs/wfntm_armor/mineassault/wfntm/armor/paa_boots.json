@@ -1,0 +1,8 @@
+{
+ "slot": "feet",
+ "model": "wfntm:models/armor/paa_boots.gltf",
+ "durability": 975,
+ "set": {
+  "id": "wfntm:paa"
+ }
+}

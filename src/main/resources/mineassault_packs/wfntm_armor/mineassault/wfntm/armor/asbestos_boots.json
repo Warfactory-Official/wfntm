@@ -1,0 +1,11 @@
+{
+ "slot": "feet",
+ "model": "wfntm:models/armor/asbestos_boots.gltf",
+ "durability": 260,
+ "protection": {
+  "thermal": {
+   "dt": 10.0,
+   "dr": 0.9
+  }
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "slot": "chest",
+ "model": "wfntm:models/armor/bismuth_plate.gltf",
+ "durability": 1600,
+ "protection": {
+  "blast": {
+   "dt": 5.0,
+   "dr": 0.25
+  },
+  "chemical": {
+   "dt": 2.0,
+   "dr": 0.25
+  },
+  "electric": {
+   "dt": 2.0,
+   "dr": 0.25
+  },
+  "impact": {
+   "dt": 2.0,
+   "dr": 0.15
+  },
+  "kinetic": {
+   "dt": 2.0,
+   "dr": 0.15
+  },
+  "sharp": {
+   "dt": 2.0,
+   "dr": 0.15
+  },
+  "thermal": {
+   "dt": 5.0,
+   "dr": 0.5
+  }
+ },
+ "set": {
+  "id": "wfntm:bismuth",
+  "pieces": 4,
+  "effects": [
+   {
+    "effect": "minecraft:jump_boost",
+    "amplifier": 6
+   },
+   {
+    "effect": "minecraft:speed",
+    "amplifier": 6
+   },
+   {
+    "effect": "minecraft:regeneration",
+    "amplifier": 1
+   },
+   {
+    "effect": "minecraft:night_vision"
+   }
+  ],
+  "attributes": [
+   {
+    "attribute": "minecraft:generic.fall_damage_multiplier",
+    "amount": -1.0,
+    "operation": "add_multiplied_total"
+   }
+  ]
+ }
+}
