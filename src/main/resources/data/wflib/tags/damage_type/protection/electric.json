@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "hbm:electric",
+      "required": false
+    },
+    {
+      "id": "hbm:bullet_electric",
+      "required": false
+    },
+    {
+      "id": "hbm:electrified",
+      "required": false
+    }
+  ]
+}

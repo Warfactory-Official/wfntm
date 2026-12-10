@@ -1,0 +1,148 @@
+{
+  "values": [
+    {
+      "id": "hbm:radiation",
+      "required": false
+    },
+    {
+      "id": "hbm:digamma",
+      "required": false
+    },
+    {
+      "id": "hbm:asbestos",
+      "required": false
+    },
+    {
+      "id": "hbm:blacklung",
+      "required": false
+    },
+    {
+      "id": "hbm:monoxide",
+      "required": false
+    },
+    {
+      "id": "hbm:lead",
+      "required": false
+    },
+    {
+      "id": "hbm:taint",
+      "required": false
+    },
+    {
+      "id": "hbm:mku",
+      "required": false
+    },
+    {
+      "id": "hbm:cloud",
+      "required": false
+    },
+    {
+      "id": "hbm:pink_cloud",
+      "required": false
+    },
+    {
+      "id": "hbm:ams",
+      "required": false
+    },
+    {
+      "id": "hbm:ams_core",
+      "required": false
+    },
+    {
+      "id": "hbm:bang",
+      "required": false
+    },
+    {
+      "id": "hbm:blackhole",
+      "required": false
+    },
+    {
+      "id": "hbm:blender",
+      "required": false
+    },
+    {
+      "id": "hbm:crucible",
+      "required": false
+    },
+    {
+      "id": "hbm:slicer",
+      "required": false
+    },
+    {
+      "id": "hbm:gluon",
+      "required": false
+    },
+    {
+      "id": "hbm:broadcast",
+      "required": false
+    },
+    {
+      "id": "hbm:vampire",
+      "required": false
+    },
+    {
+      "id": "hbm:electricity",
+      "required": false
+    },
+    {
+      "id": "hbm:enervation",
+      "required": false
+    },
+    {
+      "id": "hbm:lunar",
+      "required": false
+    },
+    {
+      "id": "hbm:microwave",
+      "required": false
+    },
+    {
+      "id": "hbm:overdose",
+      "required": false
+    },
+    {
+      "id": "hbm:boat",
+      "required": false
+    },
+    {
+      "id": "hbm:boxcar",
+      "required": false
+    },
+    {
+      "id": "hbm:building",
+      "required": false
+    },
+    {
+      "id": "hbm:exhaust",
+      "required": false
+    },
+    {
+      "id": "hbm:meteorite",
+      "required": false
+    },
+    {
+      "id": "hbm:euthanized_self",
+      "required": false
+    },
+    {
+      "id": "hbm:euthanized_self2",
+      "required": false
+    },
+    {
+      "id": "hbm:euthanized",
+      "required": false
+    },
+    {
+      "id": "hbm:mud_poisoning",
+      "required": false
+    },
+    {
+      "id": "hbm:spikes",
+      "required": false
+    },
+    {
+      "id": "hbm:hard_landing",
+      "required": false
+    }
+  ]
+}

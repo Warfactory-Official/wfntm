@@ -1,0 +1,64 @@
+{
+  "values": [
+    {
+      "id": "hbm:bullet_physical",
+      "required": false
+    },
+    {
+      "id": "hbm:bullet_other",
+      "required": false
+    },
+    {
+      "id": "hbm:bullet_piercing",
+      "required": false
+    },
+    {
+      "id": "hbm:revolver_bullet",
+      "required": false
+    },
+    {
+      "id": "hbm:emplacer",
+      "required": false
+    },
+    {
+      "id": "hbm:combine",
+      "required": false
+    },
+    {
+      "id": "hbm:tau",
+      "required": false
+    },
+    {
+      "id": "hbm:subatomic_1",
+      "required": false
+    },
+    {
+      "id": "hbm:subatomic_2",
+      "required": false
+    },
+    {
+      "id": "hbm:subatomic_3",
+      "required": false
+    },
+    {
+      "id": "hbm:subatomic_4",
+      "required": false
+    },
+    {
+      "id": "hbm:subatomic_5",
+      "required": false
+    },
+    {
+      "id": "hbm:rubble",
+      "required": false
+    },
+    {
+      "id": "hbm:shrapnel",
+      "required": false
+    },
+    {
+      "id": "hbm:suicide",
+      "required": false
+    }
+  ]
+}

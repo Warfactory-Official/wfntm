@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "hbm:acid",
+      "required": false
+    },
+    {
+      "id": "hbm:acid_player",
+      "required": false
+    }
+  ]
+}

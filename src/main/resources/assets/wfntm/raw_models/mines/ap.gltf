@@ -1,0 +1,130 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "wfntm tools/ntm_mines_gltf.py"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "name": "Scene",
+   "nodes": [
+    1
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "name": "ap_mesh",
+   "mesh": 0
+  },
+  {
+   "name": "NTM_ap_ROOT",
+   "children": [
+    0
+   ]
+  }
+ ],
+ "meshes": [
+  {
+   "name": "ap",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "material": 0
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "name": "mine_ap_grass",
+   "doubleSided": true,
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0.0
+   }
+  }
+ ],
+ "textures": [
+  {
+   "source": 0,
+   "sampler": 0
+  }
+ ],
+ "samplers": [
+  {
+   "magFilter": 9728,
+   "minFilter": 9728
+  }
+ ],
+ "images": [
+  {
+   "mimeType": "image/png",
+   "name": "mine_ap_grass",
+   "extras": {
+    "resourceLocation": "hbm:textures/models/bombs/mine_ap_grass.png"
+   }
+  }
+ ],
+ "buffers": [
+  {
+   "byteLength": 24960,
+   "extras": {
+    "resourceLocation": "wfntm:raw_models/mines/ap.bin"
+   }
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 9360
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 9360,
+   "byteLength": 9360
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 18720,
+   "byteLength": 6240
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 780,
+   "type": "VEC3",
+   "min": [
+    -0.2109375,
+    -0.265625,
+    -0.2109375
+   ],
+   "max": [
+    0.2109375,
+    -0.078125,
+    0.2109375
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 780,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 780,
+   "type": "VEC2"
+  }
+ ]
+}

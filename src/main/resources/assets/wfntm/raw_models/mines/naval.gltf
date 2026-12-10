@@ -1,0 +1,130 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "wfntm tools/ntm_mines_gltf.py"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "name": "Scene",
+   "nodes": [
+    1
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "name": "naval_mesh",
+   "mesh": 0
+  },
+  {
+   "name": "NTM_naval_ROOT",
+   "children": [
+    0
+   ]
+  }
+ ],
+ "meshes": [
+  {
+   "name": "naval",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "material": 0
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "name": "mine_naval",
+   "doubleSided": true,
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0.0
+   }
+  }
+ ],
+ "textures": [
+  {
+   "source": 0,
+   "sampler": 0
+  }
+ ],
+ "samplers": [
+  {
+   "magFilter": 9728,
+   "minFilter": 9728
+  }
+ ],
+ "images": [
+  {
+   "mimeType": "image/png",
+   "name": "mine_naval",
+   "extras": {
+    "resourceLocation": "hbm:textures/models/bombs/mine_naval.png"
+   }
+  }
+ ],
+ "buffers": [
+  {
+   "byteLength": 344640,
+   "extras": {
+    "resourceLocation": "wfntm:raw_models/mines/naval.bin"
+   }
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 129240
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 129240,
+   "byteLength": 129240
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 258480,
+   "byteLength": 86160
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 10770,
+   "type": "VEC3",
+   "min": [
+    -1.212592,
+    -0.8125,
+    -1.125
+   ],
+   "max": [
+    1.212592,
+    1.712592,
+    1.125
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 10770,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 10770,
+   "type": "VEC2"
+  }
+ ]
+}

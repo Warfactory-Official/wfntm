@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "hbm:explosive",
+      "required": false
+    },
+    {
+      "id": "hbm:nuclear_blast",
+      "required": false
+    },
+    {
+      "id": "hbm:bullet_explosive",
+      "required": false
+    },
+    {
+      "id": "hbm:tau_blast",
+      "required": false
+    }
+  ]
+}

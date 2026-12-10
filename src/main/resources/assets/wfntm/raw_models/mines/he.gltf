@@ -1,0 +1,130 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "wfntm tools/ntm_mines_gltf.py"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "name": "Scene",
+   "nodes": [
+    1
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "name": "he_mesh",
+   "mesh": 0
+  },
+  {
+   "name": "NTM_he_ROOT",
+   "children": [
+    0
+   ]
+  }
+ ],
+ "meshes": [
+  {
+   "name": "he",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "material": 0
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "name": "mine_marelet",
+   "doubleSided": true,
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0.0
+   }
+  }
+ ],
+ "textures": [
+  {
+   "source": 0,
+   "sampler": 0
+  }
+ ],
+ "samplers": [
+  {
+   "magFilter": 9728,
+   "minFilter": 9728
+  }
+ ],
+ "images": [
+  {
+   "mimeType": "image/png",
+   "name": "mine_marelet",
+   "extras": {
+    "resourceLocation": "hbm:textures/models/bombs/mine_marelet.png"
+   }
+  }
+ ],
+ "buffers": [
+  {
+   "byteLength": 24576,
+   "extras": {
+    "resourceLocation": "wfntm:raw_models/mines/he.bin"
+   }
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 9216
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 9216,
+   "byteLength": 9216
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 18432,
+   "byteLength": 6144
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 768,
+   "type": "VEC3",
+   "min": [
+    -0.312078,
+    0.0,
+    -0.25
+   ],
+   "max": [
+    0.25,
+    0.15625,
+    0.25
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 768,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 768,
+   "type": "VEC2"
+  }
+ ]
+}

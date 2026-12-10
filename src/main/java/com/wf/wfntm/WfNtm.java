@@ -1,7 +1,22 @@
 package com.wf.wfntm;
 
+import com.wf.wfntm.colony.NtmGlyphids;
+import com.wf.wfntm.damage.NtmDamage;
+import com.wf.wfntm.demolition.NtmDetonators;
 import com.wf.wfntm.emp.NtmEmp;
+import com.wf.wfntm.explosion.NtmBlasts;
+import com.wf.wfntm.gun.NtmCells;
+import com.wf.wfntm.hazard.NtmRadiation;
+import com.wf.wfntm.hazard.NtmRespiration;
+import com.wf.wfntm.mine.NtmMines;
+import com.wf.wfntm.missile.NtmAirDefence;
+import com.wf.wfntm.missile.NtmMissiles;
+import com.wf.wfntm.missile.client.CustomMissileLook;
+import com.wf.wfntm.player.NtmPlayerHooks;
+import com.wf.wfntm.player.client.NtmPlayerClientHooks;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 @Mod(WfNtm.MOD_ID)
 public final class WfNtm {
@@ -10,5 +25,20 @@ public final class WfNtm {
 
     public WfNtm() {
         NtmEmp.init();
+        NtmMissiles.init();
+        NtmAirDefence.init();
+        NtmBlasts.init();
+        NtmRadiation.init();
+        NtmRespiration.init();
+        NtmDamage.init();
+        NtmGlyphids.init();
+        NtmMines.init();
+        NtmDetonators.init();
+        NtmPlayerHooks.init();
+        NtmCells.init();
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            CustomMissileLook.init();
+            NtmPlayerClientHooks.init();
+        }
     }
 }

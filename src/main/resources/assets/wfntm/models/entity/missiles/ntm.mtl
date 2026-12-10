@@ -1,0 +1,5 @@
+newmtl None
+map_Kd #missile_texture
+
+newmtl Material.001
+map_Kd #missile_texture

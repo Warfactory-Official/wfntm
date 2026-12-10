@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "model": "hbm:models/missiles/missile_atlas.obj",
+  "mtl_override": "wfntm:models/entity/missiles/ntm.mtl",
+  "textures": {
+    "missile_texture": "hbm:models/missiles/missile_n2",
+    "particle": "hbm:models/missiles/missile_n2"
+  }
+}

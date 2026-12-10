@@ -1,0 +1,52 @@
+{
+  "values": [
+    {
+      "id": "hbm:fire",
+      "required": false
+    },
+    {
+      "id": "hbm:boil",
+      "required": false
+    },
+    {
+      "id": "hbm:bullet_fire",
+      "required": false
+    },
+    {
+      "id": "hbm:flamethrower",
+      "required": false
+    },
+    {
+      "id": "hbm:laser",
+      "required": false
+    },
+    {
+      "id": "hbm:bullet_laser",
+      "required": false
+    },
+    {
+      "id": "hbm:plasma",
+      "required": false
+    },
+    {
+      "id": "hbm:bullet_plasma",
+      "required": false
+    },
+    {
+      "id": "hbm:bullet_microwave",
+      "required": false
+    },
+    {
+      "id": "hbm:subatomic",
+      "required": false
+    },
+    {
+      "id": "hbm:bullet_subatomic",
+      "required": false
+    },
+    {
+      "id": "hbm:ice",
+      "required": false
+    }
+  ]
+}
