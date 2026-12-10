@@ -59,7 +59,7 @@ repositories {
         url = 'https://cursemaven.com'
         content { includeGroup 'curse.maven' }
     }
-    mavenLocal { content { includeGroupByRegex 'com\\.wf\\..*' } }
+    mavenLocal { content { includeGroup 'com.wf.wflib'; includeGroup 'com.wf.gemrender'; includeGroup 'com.wf.wfweight' } }
     maven {
         name = 'Warfactory Snapshots'
         url = 'https://repo.warfactory.co/snapshots'
@@ -76,6 +76,11 @@ repositories {
     mavenCentral()
 }
 
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
 configurations.all {
     resolutionStrategy.cacheChangingModulesFor(0, 'seconds')
 }
@@ -88,6 +93,8 @@ dependencies {
     implementation "com.wf.combinedassault:combinedassault:${combinedassault_version}-SNAPSHOT"
     implementation "com.wf.mineassault:mineassault:${mineassault_version}-SNAPSHOT"
     compileOnly "com.wf.gemrender:gemrender-1.21.1:[${gemrender_version}-SNAPSHOT,1)"
+    // MineAssault's gametests link the optional wfweight API
+    localRuntime "com.wf.wfweight:wfweight-1.21.1-neoforge:1.0.0-SNAPSHOT@jar"
 }
 
 tasks.named('processResources', ProcessResources).configure {
