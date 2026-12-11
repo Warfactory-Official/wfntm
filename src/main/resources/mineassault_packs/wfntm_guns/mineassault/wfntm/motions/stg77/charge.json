@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:stg77",
+  "action": "charge",
+  "model": "wfntm:models/motions/stg77/charge.glb",
+  "clip": "charge",
+  "start": 0.0,
+  "end": 2.08,
+  "speed": 1.0
+}

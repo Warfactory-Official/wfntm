@@ -1,0 +1,114 @@
+{
+  "ntm.weapon.fire.assault": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.assault",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.blackpowder": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.blackpowder",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.greasegun": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.greasegun",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.uzi": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.uzi",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.reload.dryfireclick": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.dryfireclick",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.reload.impact": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.impact",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.reload.maginsert": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.maginsert",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.reload.magremove": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.magremove",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.reload.magsmallinsert": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.magsmallinsert",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.reload.magsmallremove": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.magsmallremove",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.reload.openlatch": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.openlatch",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.reload.pistolcock": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.pistolcock",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.reload.revolverclose": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.revolverclose",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.reload.revolvercock": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.revolvercock",
+        "type": "event"
+      }
+    ]
+  }
+}

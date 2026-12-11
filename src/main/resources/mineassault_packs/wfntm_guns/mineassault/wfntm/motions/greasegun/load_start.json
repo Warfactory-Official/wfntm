@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:greasegun",
+  "action": "loadStart",
+  "model": "wfntm:models/motions/greasegun/load_start.glb",
+  "clip": "loadStart",
+  "start": 0.0,
+  "end": 2.266667,
+  "speed": 1.0
+}

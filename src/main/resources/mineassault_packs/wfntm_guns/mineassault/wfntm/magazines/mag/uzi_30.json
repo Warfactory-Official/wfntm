@@ -1,0 +1,25 @@
+{
+  "calibre": "wflib:9x19",
+  "capacity": 30,
+  "massKg": 0.25,
+  "model": "wfntm:models/mag_uzi_30.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.05504,
+        0.61619,
+        -0.05657
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        0.34096068952742514,
+        0.34096068952742514,
+        0.34096068952742514
+      ]
+    }
+  }
+}

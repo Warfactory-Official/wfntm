@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:greasegun",
+  "action": "unload",
+  "model": "wfntm:models/motions/greasegun/unload.glb",
+  "clip": "unload",
+  "start": 0.0,
+  "end": 0.733333,
+  "speed": 1.0
+}

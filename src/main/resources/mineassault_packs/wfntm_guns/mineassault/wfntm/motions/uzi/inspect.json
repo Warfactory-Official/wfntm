@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:uzi",
+  "action": "inspect",
+  "model": "wfntm:models/motions/uzi/inspect.glb",
+  "clip": "inspect",
+  "start": 0.0,
+  "end": 1.05,
+  "speed": 1.0
+}

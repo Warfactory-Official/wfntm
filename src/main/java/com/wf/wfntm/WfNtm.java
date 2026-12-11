@@ -1,9 +1,11 @@
 package com.wf.wfntm;
 
+import com.wf.wfntm.ammo.NtmAmmo;
 import com.wf.wfntm.armor.NtmArmour;
 import com.wf.wfntm.armor.NtmModules;
 import com.wf.wfntm.armor.NtmSuitFeatures;
 import com.wf.wfntm.colony.NtmGlyphids;
+import com.wf.wfntm.convert.NtmConversions;
 import com.wf.wfntm.damage.NtmDamage;
 import com.wf.wfntm.demolition.NtmDetonators;
 import com.wf.wfntm.emp.NtmEmp;
@@ -40,11 +42,15 @@ public final class WfNtm {
         NtmDetonators.init();
         NtmPlayerHooks.init();
         NtmCells.init();
+        NtmConversions.init();
         NtmArmour.init(modBus);
+        NtmAmmo.init(modBus);
         NtmSuitFeatures.init();
         NtmModules.init();
         if (FMLEnvironment.dist == Dist.CLIENT) {
             CustomMissileLook.init();
+            com.wf.wfntm.ammo.client.NtmAmmoClient.init();
+            com.wf.wfntm.gun.client.NtmGunDump.init();
             NtmPlayerClientHooks.init();
             com.wf.wfntm.armor.client.NtmSuitHud.init(modBus);
         }

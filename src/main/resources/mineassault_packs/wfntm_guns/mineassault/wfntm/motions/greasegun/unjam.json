@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:greasegun",
+  "action": "unjam",
+  "model": "wfntm:models/motions/greasegun/unjam.glb",
+  "clip": "unjam",
+  "start": 0.0,
+  "end": 2.75,
+  "speed": 1.0
+}

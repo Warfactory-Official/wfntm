@@ -1,0 +1,37 @@
+{
+  "calibre": "wflib:9x19",
+  "capacity": 30,
+  "massKg": 0.3,
+  "model": "wfntm:models/mag_greasegun_30.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.75207,
+        -0.09107
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        0.42358907103825133,
+        0.42358907103825133,
+        0.42358907103825133
+      ]
+    },
+    "gui": {
+      "rotate": [
+        -90.0,
+        -45.0,
+        -90.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  }
+}

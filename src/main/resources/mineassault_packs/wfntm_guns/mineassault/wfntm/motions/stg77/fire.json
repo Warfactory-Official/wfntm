@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:stg77",
+  "action": "fire",
+  "model": "wfntm:models/motions/stg77/fire.glb",
+  "clip": "fire",
+  "start": 0.0,
+  "end": 2.05,
+  "speed": 1.0
+}

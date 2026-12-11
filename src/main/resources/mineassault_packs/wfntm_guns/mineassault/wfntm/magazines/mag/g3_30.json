@@ -1,0 +1,37 @@
+{
+  "calibre": "wflib:5.56x45",
+  "capacity": 30,
+  "massKg": 0.2,
+  "model": "wfntm:models/mag_g3_30.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.05131,
+        0.76797,
+        -0.1061
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        0.43776,
+        0.43776,
+        0.43776
+      ]
+    },
+    "gui": {
+      "rotate": [
+        -90.0,
+        -45.0,
+        -90.0
+      ],
+      "scale": [
+        0.9456,
+        0.9456,
+        0.9456
+      ]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:greasegun",
+  "action": "inspectUnloaded",
+  "model": "wfntm:models/motions/greasegun/inspect_unloaded.glb",
+  "clip": "inspectUnloaded",
+  "start": 0.0,
+  "end": 1.55,
+  "speed": 1.0
+}

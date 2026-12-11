@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:stg77",
+  "action": "sprint",
+  "model": "wfntm:models/motions/stg77/sprint.glb",
+  "clip": "sprint",
+  "start": 0.0,
+  "end": 0.866667,
+  "speed": 1.2
+}

@@ -1,0 +1,10 @@
+{
+  "family": "wfntm:stg77",
+  "action": "reloadTactical",
+  "model": "wfntm:models/motions/stg77/reload_tactical.glb",
+  "clip": "reloadTactical",
+  "start": 0.0,
+  "end": 2.96,
+  "speed": 1.0,
+  "commit": 2.02
+}

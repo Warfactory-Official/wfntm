@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:stg77",
+  "action": "inspect",
+  "model": "wfntm:models/motions/stg77/inspect.glb",
+  "clip": "inspect",
+  "start": 0.0,
+  "end": 4.82,
+  "speed": 1.0
+}

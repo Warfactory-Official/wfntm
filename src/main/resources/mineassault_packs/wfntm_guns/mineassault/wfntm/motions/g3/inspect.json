@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:g3",
+  "action": "inspect",
+  "model": "wfntm:models/motions/g3/inspect.glb",
+  "clip": "inspect",
+  "start": 0.0,
+  "end": 1.65,
+  "speed": 1.0
+}

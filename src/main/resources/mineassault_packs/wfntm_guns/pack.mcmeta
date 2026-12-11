@@ -1,0 +1,20 @@
+{
+  "pack": {
+    "pack_format": 34,
+    "description": "[MA] NTM guns"
+  },
+  "mineassault": {
+    "id": "wfntm_guns",
+    "tab": "[MA] NTM",
+    "requires": [
+      "ma_synth",
+      "ma_recoil",
+      "ma_motions_bullpup",
+      "ma_motions_carbine",
+      "ma_motions_g3",
+      "ma_motions_garand",
+      "ma_motions_mp40",
+      "ma_motions_smg"
+    ]
+  }
+}

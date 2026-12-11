@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:stg77",
+  "action": "inspectEmpty",
+  "model": "wfntm:models/motions/stg77/inspect_empty.glb",
+  "clip": "inspectEmpty",
+  "start": 0.0,
+  "end": 4.82,
+  "speed": 1.0
+}

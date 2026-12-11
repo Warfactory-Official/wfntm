@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:g3",
+  "action": "charge",
+  "model": "wfntm:models/motions/g3/charge.glb",
+  "clip": "charge",
+  "start": 0.0,
+  "end": 0.6,
+  "speed": 1.0
+}

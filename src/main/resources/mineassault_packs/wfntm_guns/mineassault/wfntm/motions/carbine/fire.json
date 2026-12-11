@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:carbine",
+  "action": "fire",
+  "model": "wfntm:models/motions/carbine/fire.glb",
+  "clip": "fire",
+  "start": 0.0,
+  "end": 0.15,
+  "speed": 1.0
+}

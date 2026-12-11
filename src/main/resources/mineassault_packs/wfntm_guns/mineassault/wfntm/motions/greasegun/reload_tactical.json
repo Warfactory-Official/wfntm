@@ -1,0 +1,10 @@
+{
+  "family": "wfntm:greasegun",
+  "action": "reloadTactical",
+  "model": "wfntm:models/motions/greasegun/reload_tactical.glb",
+  "clip": "reloadTactical",
+  "start": 0.0,
+  "end": 3.0,
+  "speed": 1.0,
+  "commit": 1.46
+}

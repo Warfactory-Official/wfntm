@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:uzi",
+  "action": "unload",
+  "model": "wfntm:models/motions/uzi/unload.glb",
+  "clip": "unload",
+  "start": 0.0,
+  "end": 0.983333,
+  "speed": 1.0
+}

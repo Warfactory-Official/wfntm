@@ -1,0 +1,10 @@
+{
+  "family": "wfntm:carbine",
+  "action": "reloadEmpty",
+  "model": "wfntm:models/motions/carbine/reload_empty.glb",
+  "clip": "reloadEmpty",
+  "start": 0.0,
+  "end": 3.01,
+  "speed": 1.0,
+  "commit": 1.45
+}

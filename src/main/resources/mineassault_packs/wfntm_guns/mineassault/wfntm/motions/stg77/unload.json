@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:stg77",
+  "action": "unload",
+  "model": "wfntm:models/motions/stg77/unload.glb",
+  "clip": "unload",
+  "start": 0.0,
+  "end": 1.416667,
+  "speed": 1.0
+}

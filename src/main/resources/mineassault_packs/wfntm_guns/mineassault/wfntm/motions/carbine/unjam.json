@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:carbine",
+  "action": "unjam",
+  "model": "wfntm:models/motions/carbine/unjam.glb",
+  "clip": "unjam",
+  "start": 0.0,
+  "end": 3.0,
+  "speed": 1.0
+}

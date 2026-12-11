@@ -11,6 +11,7 @@ import com.wf.mineassault.pack.api.feature.PackFeature;
 import com.wf.mineassault.pack.def.ArmorBonus;
 import com.wf.wflib.armor.api.exo.ArmorBattery;
 import com.wf.wfntm.WfNtm;
+import com.wf.wfntm.convert.NtmConversions;
 import com.wf.wflib.armor.api.exo.ExoProfiles;
 import com.wf.wflib.armor.api.exo.ExoSpec;
 import com.wf.wflib.armor.api.exo.ExoStacks;
@@ -21,28 +22,22 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * hbm armour with a {@code wfntm} pack piece (pack {@code wfntm_armor}, tools/ntm_armor_pack.py) is replaced by it:
- * player inventories (every {@link #SCAN_TICKS}), mob equipment and item entities on join; hidden from creative tabs.
+ * hbm armour with a {@code wfntm} pack piece (pack {@code wfntm_armor}, tools/ntm_armor_pack.py) is replaced by it
+ * ({@link NtmConversions}); hidden from creative tabs.
  * Components carried over; NTM suit charge -> exo cell charge. Set feature {@link #NTM_SET} = hbm chestplate whose
  * {@link ArmorFSB} config a complete pack set stands in for ({@link ArmorFSB#SET_VIEW}: VATS, thermal, sounds, ...).
  */
 public final class NtmArmour {
-    static final int SCAN_TICKS = 20;
     public static final ResourceLocation NTM_SET = ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "ntm_set");
     /** Set feature: {@code wf_ui} layout id of the suit HUD ({@code armor.client.NtmSuitHud}). */
     public static final ResourceLocation HUD = ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "hud");
@@ -78,8 +73,7 @@ public final class NtmArmour {
             }
         });
         ArmorFSB.SET_VIEW.register(NtmArmour::view);
-        NeoForge.EVENT_BUS.addListener(NtmArmour::onPlayerTick);
-        NeoForge.EVENT_BUS.addListener(NtmArmour::onJoin);
+        NtmConversions.register(NtmArmour::convert);
         modBus.addListener(NtmArmour::onTabs);
     }
 
@@ -171,39 +165,6 @@ public final class NtmArmour {
             ExoStacks.setCharge(out, spec.cell(), charge);
         }
         return out;
-    }
-
-    private static void onPlayerTick(PlayerTickEvent.Post e) {
-        Player p = e.getEntity();
-        if (p.level().isClientSide() || p.tickCount % SCAN_TICKS != 0) {
-            return;
-        }
-        Inventory inv = p.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack converted = convert(inv.getItem(i));
-            if (converted != null) {
-                inv.setItem(i, converted);
-            }
-        }
-    }
-
-    private static void onJoin(EntityJoinLevelEvent e) {
-        if (e.getLevel().isClientSide()) {
-            return;
-        }
-        if (e.getEntity() instanceof ItemEntity item) {
-            ItemStack converted = convert(item.getItem());
-            if (converted != null) {
-                item.setItem(converted);
-            }
-        } else if (e.getEntity() instanceof LivingEntity living && !(living instanceof Player)) {
-            for (EquipmentSlot slot : EquipmentSlot.values()) {
-                ItemStack converted = convert(living.getItemBySlot(slot));
-                if (converted != null) {
-                    living.setItemSlot(slot, converted);
-                }
-            }
-        }
     }
 
     private static void onTabs(BuildCreativeModeTabContentsEvent e) {

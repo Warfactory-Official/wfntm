@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:uzi",
+  "action": "charge",
+  "model": "wfntm:models/motions/uzi/charge.glb",
+  "clip": "charge",
+  "start": 0.0,
+  "end": 1.25,
+  "speed": 1.0
+}
