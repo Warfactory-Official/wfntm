@@ -348,5 +348,13 @@
     "wear": {
       "spread": 0.414
     }
+  },
+  "slots": {
+    "sight": {
+      "accepts": [
+        "wfntm:stg77_scope"
+      ],
+      "default": "wfntm:stg77_scope"
+    }
   }
 }

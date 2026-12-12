@@ -1,6 +1,6 @@
 {
- "family": "rifle",
- "lengthM": 1.0,
- "massKg": 7.0,
+ "family": "pistol",
+ "lengthM": 0.4,
+ "massKg": 3.5,
  "calibre": "wfntm:coil"
 }

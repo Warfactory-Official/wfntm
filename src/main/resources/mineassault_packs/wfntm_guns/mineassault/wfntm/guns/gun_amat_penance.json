@@ -44,8 +44,8 @@
     "thirdPerson": {
       "translate": [
         -0.0625,
-        0.61067,
-        -0.12092
+        0.99794,
+        -0.05566
       ],
       "rotate": [
         -90,
@@ -303,6 +303,14 @@
     },
     "wear": {
       "spread": 0.272
+    }
+  },
+  "slots": {
+    "sight": {
+      "accepts": [
+        "wfntm:amat_penance_scope"
+      ],
+      "default": "wfntm:amat_penance_scope"
     }
   }
 }

@@ -4,5 +4,13 @@
  "massKg": 5.0,
  "kind": "energy",
  "round": "wfntm:ntm_energy/laser",
- "perShot": 1000
+ "perShot": 1000,
+ "scope": {
+  "zoom": 4.0,
+  "reticle": "fine_cross",
+  "massKg": 0.8,
+  "sensors": [
+   "thermal"
+  ]
+ }
 }

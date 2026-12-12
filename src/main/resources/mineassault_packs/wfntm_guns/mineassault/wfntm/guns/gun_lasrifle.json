@@ -239,5 +239,13 @@
       "volume": 1.0,
       "pitch": 1.0
     }
+  },
+  "slots": {
+    "sight": {
+      "accepts": [
+        "wfntm:lasrifle_scope"
+      ],
+      "default": "wfntm:lasrifle_scope"
+    }
   }
 }

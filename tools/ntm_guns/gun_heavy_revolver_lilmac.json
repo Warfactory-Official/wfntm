@@ -1,5 +1,10 @@
 {
  "family": "revolver",
  "lengthM": 0.35,
- "massKg": 1.6
+ "massKg": 1.6,
+ "scope": {
+  "zoom": 3.0,
+  "reticle": "german4",
+  "massKg": 0.4
+ }
 }

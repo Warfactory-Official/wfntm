@@ -104,5 +104,22 @@
   1.2,
   1.5
  ],
- "eyeBehind": 0.0
+ "eyeBehind": 0.0,
+ "scope": {
+  "zoom": 3.0,
+  "reticle": "fine_cross",
+  "group": "Gun",
+  "box": [
+   [
+    -0.32,
+    1.1,
+    -2.76
+   ],
+   [
+    0.32,
+    1.9,
+    1.51
+   ]
+  ]
+ }
 }

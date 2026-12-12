@@ -1,5 +1,29 @@
 {
  "family": "sniper",
  "lengthM": 1.4,
- "massKg": 13.0
+ "massKg": 13.0,
+ "grip_right": [
+  0,
+  -1.0,
+  -6.7
+ ],
+ "trigger": [
+  0,
+  -0.35,
+  -6.05
+ ],
+ "grip_left": [
+  0,
+  0.25,
+  -2.0
+ ],
+ "scope": {
+  "zoom": 5.0,
+  "reticle": "mildot",
+  "massKg": 0.9,
+  "rangefinder": {
+   "mode": "active",
+   "maxRange": 1500
+  }
+ }
 }

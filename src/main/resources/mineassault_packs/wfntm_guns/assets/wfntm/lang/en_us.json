@@ -85,5 +85,12 @@
  "item.wfntm.mag.mk108_30": "Grenade Machinegun magazine (30)",
  "item.wfntm.mag.star_f_15": "Target Pistol magazine (15)",
  "item.wfntm.mag.stg77_30": "StG 77 magazine (30)",
- "item.wfntm.mag.uzi_30": "Uzi magazine (30)"
+ "item.wfntm.mag.uzi_30": "Uzi magazine (30)",
+ "item.wfntm.amat_scope": "Anti-Materiel Rifle scope",
+ "item.wfntm.amat_penance_scope": "Penance scope",
+ "item.wfntm.amat_subtlety_scope": "Subtlety scope",
+ "item.wfntm.g3_zebra_scope": "Zebra Rifle scope",
+ "item.wfntm.heavy_revolver_lilmac_scope": "Little Macintosh scope",
+ "item.wfntm.lasrifle_scope": "Laser Rifle scope",
+ "item.wfntm.stg77_scope": "StG 77 scope"
 }

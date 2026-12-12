@@ -100,5 +100,13 @@
       "volume": 1.0,
       "pitch": 1.0
     }
+  },
+  "slots": {
+    "sight": {
+      "accepts": [
+        "wfntm:heavy_revolver_lilmac_scope"
+      ],
+      "default": "wfntm:heavy_revolver_lilmac_scope"
+    }
   }
 }

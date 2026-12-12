@@ -1,0 +1,66 @@
+{
+  "slot": "sight",
+  "model": "wfntm:models/amat_penance_scope.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.625,
+        0.0
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        10.666666666666666,
+        10.666666666666666,
+        10.666666666666666
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        10,
+        10,
+        10
+      ]
+    },
+    "frame": {
+      "scale": [
+        20,
+        20,
+        20
+      ]
+    }
+  },
+  "massKg": 0.9,
+  "sight": {
+    "zoom": [
+      5.0
+    ],
+    "pip": true,
+    "reticle": "mineassault:textures/reticle/mildot.png",
+    "reticleSize": 412.5,
+    "channels": [
+      {
+        "id": "main",
+        "zoom": [
+          5.0
+        ]
+      }
+    ],
+    "rangefinder": {
+      "mode": "active",
+      "maxRange": 1500
+    }
+  },
+  "rear": 133.7
+}

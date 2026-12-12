@@ -6,5 +6,10 @@
  "fireModes": [
   "auto",
   "semi"
- ]
+ ],
+ "scope": {
+  "zoom": 3.0,
+  "reticle": "fine_cross",
+  "massKg": 0.5
+ }
 }

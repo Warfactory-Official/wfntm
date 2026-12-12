@@ -83,3 +83,10 @@
 - `models/mag_star_f_15.glb` (gun_star_f magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
 - `models/mag_stg77_30.glb` (gun_stg77 magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
 - `models/mag_uzi_30.glb` (gun_uzi magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/amat_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/amat_penance_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/amat_subtlety_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/g3_zebra_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/heavy_revolver_lilmac_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/lasrifle_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/stg77_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model

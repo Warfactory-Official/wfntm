@@ -8,8 +8,10 @@ dump: client `WFNTM_GUN_ANIM_DUMP=<file>` (gun.client.NtmGunDump). Per gun from 
 their textures, held rest pose, aimed eye (= ADS cheek, sight line), NTM cues, magazine class / capacity / ammo,
 fire delay, auto. `ntm_guns/<gun>.json`: family + physical stats + overrides; geometry points (OBJ units, OBJ frame:
 +X gun left, +Z muzzle, rest pose) default to `auto_points`.
-prepare: groups at rest -> ../skech-models/prepared_ntm/<gun>/ (body glb, parts/magazine_1.glb, report.jsonl).
-build: MA `malib.sketchfab.build` (library call: no MA tree writes) -> pack (or --out).
+prepare: groups at rest -> ../skech-models/prepared_ntm/<gun>/ (body glb, parts/magazine_1.glb, parts/optic.glb,
+report.jsonl).
+build: MA `malib.sketchfab.build` (library call: no MA tree writes) -> pack (or --out); scoped guns' optics via
+`malib.sketchfab_attachments.build` into the same pack, fixed default of the gun's `sight` slot.
 motions: NTM cues -> MA keyed family `wfntm:<gun>` (malib.keyed); gun defs -> it + NTM fire / orchestra sounds.
 --probe: per gun resolved data (kind, calibre, parts, moving channels, auto points) as JSON, no build.
 """
@@ -43,6 +45,7 @@ FOLEY_FAMILIES = {'garand'}
 GENERIC_STRIP = ('parts', 'grips', 'chamber', 'cylinder', 'hammer', 'round', 'loadSocket', 'rocket', 'handguard', 'leaf',
                  'rail', 'optic_hides', 'boltGroup', 'gripAt', 'slots', 'railSlots', 'feed', 'irons')
 OPEN_ACTION = {'launcher', 'gl'}
+STOCKLESS = {'pistol', 'revolver'}
 # family key -> operation part -> node name in the prepared body (non-generic families)
 PART_NAMES = {'charging_handle': 'charging handle', 'bolt': 'bolt', 'trigger': 'trigger'}
 # motion channel -> rig role; generic part channels name their node `<channel>`
@@ -56,6 +59,10 @@ CELL_TAGS = {'energy': '#wfntm:ntm_batteries', 'fluid': '#wfntm:flamer_fuel'}
 # bullpup: eye this far (m) behind the rear sight; stocked: cheek this far (m) ahead of the butt (MA CHEEK_FROM_BUTT)
 EYE_BEHIND = 0.07
 CHEEK_FROM_BUTT = 0.16
+RETICLE_MOA = 412.5  # MA procedural scope reticles: 120 mrad image width
+# mm; NTM aimed camera sits inside the tube. 25 => MA PiP field ring fills the lens (black)
+EYE_RELIEF_MM = 80.0
+PISTOL_ADS_GRIP_MM = 400.0  # MA WeaponPose.PISTOL_ADS_GRIP_DEPTH: stockless ADS eye this far behind the grip
 # m per OBJ unit when an entry gives no lengthM (median of hand-set guns)
 UNIT_M = 0.0425
 DEFAULT_RECOIL = {
@@ -226,6 +233,19 @@ class Gun:
             modes = [{'mode': modes[0], 'volley': self.cfg['roundsPerCycle']}]
         self.modes = g.get('fireModes', modes)
         self.capacity = g.get('capacity', self.cfg['mag']['capacity'])
+        self.optic = self.auto_optic()
+
+    def auto_optic(self) -> dict | None:
+        """NTM scope overlay -> PiP optic: entry `scope` (zoom = NTM renderer FOV ratio) + optic geometry: group
+        `scope.group` (default `Scope`), with `scope.box` (OBJ units, gun frame) its welded islands inside the box."""
+        if 'scope' not in self.cfg:
+            return None
+        if 'scope' not in self.g:
+            raise SystemExit(f'{self.id}: NTM scoped gun; set "scope" {{"zoom": ...}}')
+        s = {'group': 'Scope', **self.g['scope']}
+        if s['group'] not in self.labels:
+            raise SystemExit(f'{self.id}: scope group {s["group"]} not drawn; set "scope.group" (+ "box")')
+        return s
 
     def auto_orient(self) -> np.ndarray:
         """Body OBJ frame -> gun frame (+Z muzzle, +Y up, +X gun left): aimed view rotation snapped to the nearest
@@ -310,7 +330,7 @@ class Gun:
         rear = pts[pts[:, 2] < z0 + 0.03 * length]
         bore = float(np.median(front[:, 1]))
         muzzle = [float(np.median(front[:, 0])), bore, float(z1 + 1e-3 * length)]  # ahead of the face vertices
-        stockless = self.family in ('pistol', 'revolver')
+        stockless = self.family in STOCKLESS
         lo, hi = (z0, z0 + 0.6 * length) if stockless else (z0 + 0.25 * length, z0 + 0.7 * length)
         band = pts[(pts[:, 2] >= lo) & (pts[:, 2] <= hi)]
         low = band[np.argmin(band[:, 1])]
@@ -411,6 +431,25 @@ def prepare(out: Path, gun: Gun) -> dict:
         groups[name] = (p[keep], uv[keep], None if n is None else n[keep], tex)
     textures = list(dict.fromkeys(q[3] for q in groups.values()))
     images = [(gun.resources / 'assets' / t.split(':')[0] / t.split(':', 1)[1]).read_bytes() for t in textures]
+    if gun.optic:
+        name = gun.optic['group']
+        p, uv, n, tex = groups[name]
+        inside = optic_mask(p, gun.optic['box']) if 'box' in gun.optic else np.ones(len(p) // 3, bool)
+        keep, take = np.repeat(~inside, 3), np.repeat(inside, 3)
+        if keep.any():
+            groups[name] = (p[keep], uv[keep], None if n is None else n[keep], tex)
+        else:
+            del groups[name]
+        body_z = np.concatenate([q[0][:, 2] for k, q in groups.items() if k not in gun.magazine])
+        metres = gun.g.get('lengthM', np.ptp(body_z) * UNIT_M) / np.ptp(body_z)
+        p, uv, n = p[take], uv[take], None if n is None else n[take]
+        glass = np.repeat(~lens_caps(canon(p) * metres), 3)
+        optic = Glb(images)
+        mesh = optic.mesh('optic', canon(p[glass]), uv[glass], None if n is None else canon(n[glass]),
+                          textures.index(tex))
+        optic.doc['scenes'][0]['nodes'] = [optic.node(name='optic', children=[mesh])]
+        (d / 'parts' / 'optic.glb').write_bytes(optic.encode())
+        gun.optic_bounds = np.array([canon(p[glass]).min(0), canon(p[glass]).max(0)])
     pt = gun.points
     roles = {r: pt[r] for r in ('muzzle', 'breech', 'eject', 'butt', 'grip_right', 'grip_left')}
     parts, files = [], [f'{gun.id}.glb']
@@ -462,6 +501,44 @@ def prepare(out: Path, gun: Gun) -> dict:
             'parts': parts, 'frames': {f'ma_{r}': 'ntm_gun_pack' for r in roles}, 'notes': []}
 
 
+def optic_mask(p: np.ndarray, box) -> np.ndarray:
+    """Triangle soup -> per-triangle mask: welded island (shared positions) wholly inside `box`."""
+    from malib.sketchfab_attachments import components
+    u, inv = np.unique(np.round(p, 4), axis=0, return_inverse=True)
+    tri = inv.reshape(-1, 3)
+    lo, hi = np.asarray(box, float)
+    out = np.zeros(len(tri), bool)
+    for c in components(tri, u):
+        out[c] = np.all((u[tri[c]] >= lo) & (u[tri[c]] <= hi))
+    return out
+
+
+def lens_caps(p: np.ndarray) -> np.ndarray:
+    """Metric canonical soup -> per-triangle mask: Z-facing faces eye-side of MA's eyepiece disc overlapping its ring
+    (NTM solid glass / caps / housing backs) => would occlude the PiP lens."""
+    from malib.sketchfab_attachments import EYEPIECE_FILL, eyepiece
+    disc = eyepiece(p).p
+    c, ring = disc[0, :2], np.linalg.norm(disc[1, :2] - disc[0, :2]) / EYEPIECE_FILL
+    t = p.reshape(-1, 3, 3)
+    f = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+    facing = np.abs(f[:, 2]) > 0.9 * np.linalg.norm(f, axis=1)
+    return facing & (t[:, :, 2].mean(1) >= disc[0, 2]) & (distance_2d(c, t[:, :, :2]) < ring)
+
+
+def distance_2d(c: np.ndarray, t: np.ndarray) -> np.ndarray:
+    """Point `c` -> triangles `t` [n, 3, 2]: distance (0 inside)."""
+    edges = []
+    for i in range(3):
+        a, b = t[:, i], t[:, (i + 1) % 3]
+        ab = b - a
+        u = np.clip(np.einsum('ij,ij->i', c - a, ab) / np.maximum(np.einsum('ij,ij->i', ab, ab), 1e-18), 0, 1)
+        edges.append(np.linalg.norm(a + ab * u[:, None] - c, axis=1))
+    side = [np.sign((t[:, (i + 1) % 3, 0] - t[:, i, 0]) * (c[1] - t[:, i, 1])
+                    - (t[:, (i + 1) % 3, 1] - t[:, i, 1]) * (c[0] - t[:, i, 0])) for i in range(3)]
+    inside = (side[0] == side[1]) & (side[1] == side[2])
+    return np.where(inside, 0.0, np.min(edges, axis=0))
+
+
 def generic(gun: Gun) -> bool:
     return FAMILIES[gun.family][2]
 
@@ -505,7 +582,7 @@ def family_of(ma: Path, key: str) -> dict:
 def spec(ma: Path, guns: dict[str, Gun], rows: dict) -> dict:
     keys = {gun.family for gun in guns.values()} | FOLEY_FAMILIES
     families = {k: family_of(ma, k) for k in keys}
-    out, mags = {}, {}
+    out, mags, optics = {}, {}, {}
     for gun_id, gun in guns.items():
         g, pt = gun.g, gun.points
         length = gun.length = g.get('lengthM', round(rows[gun_id]['length'] * UNIT_M, 3))
@@ -580,6 +657,20 @@ def spec(ma: Path, guns: dict[str, Gun], rows: dict) -> dict:
             definition['operations'] = [*family['operations'], 'bolt']
         if 'zoom' in g:
             entry['ads'] = {'zoom': g['zoom']}
+        if gun.optic:
+            key, s = f'{gun_id[4:]}_scope', gun.optic
+            lo, hi = gun.optic_bounds * metres * 1000
+            mount = [round((lo[0] + hi[0]) / 2, 2), round(lo[1], 2), round((lo[2] + hi[2]) / 2, 2)]
+            frames['mount_socket:sight'] = mount
+            definition['slots'] = {'sight': {'accepts': [f'{NS}:{key}'], 'default': f'{NS}:{key}'}}
+            sight = {'zoom': [s['zoom']], 'pip': True, 'reticle': f'mineassault:textures/reticle/{s["reticle"]}.png',
+                     'reticleSize': RETICLE_MOA, 'channels': [{'id': 'main', 'zoom': [s['zoom']]}],
+                     **{k: s[k] for k in ('sensors', 'rangefinder') if k in s}}
+            optics[key] = {'source': f'prepared_ntm/{gun_id}', 'part': 'optic', 'kind': 'sight', 'slot': 'sight',
+                           'name': f'{gun.name} scope', 'scale': metres, 'lens': {'disc': True},
+                           'eyeMm': s.get('eyeMm', round(mm(pt['grip_right'], metres)[2] + PISTOL_ADS_GRIP_MM
+                                                         - hi[2], 1) if gun.family in STOCKLESS else EYE_RELIEF_MM),
+                           'frames': {'mount': mount}, 'def': {'massKg': s.get('massKg', 0.5), 'sight': sight}}
         pivots = dict(g.get('pivots', {}))
         cover = next((k for k, c in gun.channels.items() if c == 'cover'), None)
         if cover and 'feed_cover' not in pivots and generic(gun):  # feed_cover is a frame: part re-parented under it
@@ -592,7 +683,20 @@ def spec(ma: Path, guns: dict[str, Gun], rows: dict) -> dict:
     return {'pack': PACK, 'tab': '[MA] NTM', 'namespace': NS, 'creator': 'ntm',
             'description': '[MA] NTM guns', 'requires': ['ma_synth', 'ma_recoil'], 'families': families,
             'calibres': {gun.calibre: {'round': None} for gun in guns.values() if gun.calibre}, 'magazines': mags,
-            'guns': out}
+            'guns': out}, optics
+
+
+def merge_optics(built: Path, target: Path):
+    """MA attachment build of the integrated optics -> into the gun pack (models, textures, defs, lang, credits)."""
+    for sub in ('assets', 'mineassault'):
+        shutil.copytree(built / sub, target / sub, dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns('en_us.json'))
+    lang = target / f'assets/{NS}/lang/en_us.json'
+    lang.write_text(json.dumps({**json.loads(lang.read_text()),
+                                **json.loads((built / f'assets/{NS}/lang/en_us.json').read_text())}, indent=1) + '\n')
+    credits = target / 'CREDITS.md'
+    credits.write_text(credits.read_text() + ''.join(line + '\n' for line in (built / 'CREDITS.md').read_text()
+                                                     .splitlines() if line.startswith('- ')))
 
 
 STEP = 0.01  # dump sample step, s
@@ -926,13 +1030,17 @@ def main():
     old = {json.loads(line)['model']: line for line in report.read_text().splitlines()} if report.exists() else {}
     old.update({k: json.dumps(v) for k, v in rows.items()})
     report.write_text(''.join(old[k] + '\n' for k in sorted(old)))
-    s = spec(a.ma, guns, rows)
+    s, optics = spec(a.ma, guns, rows)
     target = a.out or WFNTM / 'src/main/resources/mineassault_packs' / PACK
     with tempfile.TemporaryDirectory() as tmp:
         built = sketchfab.build(s, Path(tmp))
         if target.exists():
             shutil.rmtree(target)
         shutil.copytree(built, target)
+        if optics:
+            from malib import sketchfab_attachments
+            merge_optics(sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                                      'attachments': optics}, Path(tmp) / 'optics')[0], target)
         fix_calibres(target)
         motions(a.ma, target, guns, a.resources.parents[4], Path(tmp) / 'keyed')
     print(target)

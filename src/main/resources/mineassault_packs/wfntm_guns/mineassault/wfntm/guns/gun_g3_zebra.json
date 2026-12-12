@@ -297,5 +297,13 @@
     "wear": {
       "spread": 0.377
     }
+  },
+  "slots": {
+    "sight": {
+      "accepts": [
+        "wfntm:g3_zebra_scope"
+      ],
+      "default": "wfntm:g3_zebra_scope"
+    }
   }
 }
