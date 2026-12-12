@@ -851,7 +851,12 @@ def keys(samples: list) -> list:
     out, last = [], None
     for t, k in samples:
         if 'turn' in k:
-            turn = k['turn'] if last is None else last + (k['turn'] - last + 180) % 360 - 180
+            turn = np.asarray(k['turn'], float)
+            if last is not None:  # Rx Ry Rz twin (x+180, 180-y, z+180) = same rotation; nearest to the last key
+                twin = turn + (180.0, 0.0, 180.0)
+                twin[1] = 180.0 - turn[1]
+                turn = min((last + (c - last + 180) % 360 - 180 for c in (turn, twin)),
+                           key=lambda c: np.abs(c - last).sum())
             last = turn
             k = {'turn': [round(float(v), 4) for v in turn], 'move': [round(float(v), 6) for v in k['move']]}
         out.append([round(t, 4), k, 'linear'])
@@ -1078,8 +1083,9 @@ HAND_OFF = (0.08, -0.03, 0.0)  # m: right hand backing out of the port after the
 
 def rotvec(r: np.ndarray) -> np.ndarray:
     from malib.gltf import quaternion_from_rotation
-    x, y, z, w = quaternion_from_rotation(r)
-    w = np.clip(w, -1, 1)
+    q = np.asarray(quaternion_from_rotation(r))
+    x, y, z, w = q if q[3] >= 0 else -q  # q sign free; w < 0 => angle > 180 about the flipped axis
+    w = min(w, 1.0)
     s = np.sqrt(max(1 - w * w, 0))
     return np.zeros(3) if s < 1e-9 else np.array([x, y, z]) / s * 2 * np.arccos(w)
 
