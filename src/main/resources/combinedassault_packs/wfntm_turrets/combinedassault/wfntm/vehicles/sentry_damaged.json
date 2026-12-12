@@ -1,7 +1,7 @@
 {
     "type": "combinedassault:generic",
-    "max_health": 240,
-    "armor": {"front": 7, "side": 7, "rear": 7, "top": 7, "bottom": 7},
+    "max_health": 250,
+    "armor": {"front": 7, "side": 7, "rear": 7, "top": 7, "bottom": 7, "parts": {"sensor": {"front": 1, "side": 1, "rear": 1, "top": 1, "bottom": 1}, "magazine": {"front": 7, "side": 7, "rear": 7, "top": 7, "bottom": 7}}},
     "physics_info": {
         "mass": 2000
     },
@@ -29,8 +29,9 @@
                 "driver",
                 "gunner"
             ],
-            "max_health": 240,
+            "max_health": 250,
             "component": "turret",
+            "sub_part_unit_ids": ["sensor", "magazine"],
             "detachable": false,
             "operator_on_weapon_unit": true,
             "optical_sight_type": "crt",
@@ -56,6 +57,21 @@
             "weapons": [
                 "wfntm:sentry_damaged"
             ]
+        },
+        {
+            "id": "sensor",
+            "name": "part.wfntm.sensor",
+            "type": "combinedassault:sensor",
+            "max_health": 30
+        },
+        {
+            "id": "magazine",
+            "name": "part.wfntm.magazine",
+            "type": "combinedassault:generic",
+            "component": "ammo",
+            "is_seat": false,
+            "detachable": false,
+            "max_health": 100
         }
     ],
     "model": "wfntm:models/turret/sentry.glb",

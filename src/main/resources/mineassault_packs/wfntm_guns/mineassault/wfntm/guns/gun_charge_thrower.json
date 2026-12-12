@@ -29,7 +29,7 @@
   "recoil": {
     "mechanism": "manual",
     "device": "bare",
-    "character": "ma_recoil:launcher",
+    "character": "wfntm:ma_recoil/launcher",
     "prone": {
       "pitch": 0.5,
       "yaw": 0.5
@@ -85,7 +85,7 @@
   "animationFamily": "wfntm:charge_thrower",
   "sounds": {
     "dryFire": {
-      "event": "ma_motions_gl:dry_fire",
+      "event": "wfntm:ma_motions_gl/dry_fire",
       "range": 16
     },
     "fire": {
@@ -101,7 +101,7 @@
       "pitch": 1.0
     },
     "fireDistant": {
-      "event": "ma_motions_gl:m320/m320_shoot.gen_distant",
+      "event": "wfntm:ma_motions_gl/m320/m320_shoot.gen_distant",
       "range": 96.0
     },
     "reloadTactical.0.0": {

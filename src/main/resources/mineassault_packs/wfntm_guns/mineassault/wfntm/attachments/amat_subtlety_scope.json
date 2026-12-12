@@ -44,7 +44,8 @@
   "massKg": 0.9,
   "sight": {
     "zoom": [
-      5.0
+      4.0,
+      8.0
     ],
     "pip": true,
     "reticle": "mineassault:textures/reticle/mildot.png",
@@ -53,7 +54,8 @@
       {
         "id": "main",
         "zoom": [
-          5.0
+          4.0,
+          8.0
         ]
       }
     ],

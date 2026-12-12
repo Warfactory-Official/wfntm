@@ -6,46 +6,46 @@
       ]
     }
   },
-  "action": "closed",
+  "action": "manual",
   "fireModes": [
     "semi"
   ],
   "operations": [
-    "trigger",
-    "bolt"
+    "bolt_manipulation",
+    "trigger"
   ],
   "rpm": 48,
   "ballistics": {
     "barrelLength": 630
   },
   "spread": {
-    "stand": 5.922378,
-    "kneel": 3.454721,
+    "stand": 4.935315,
+    "kneel": 2.961189,
     "prone": 2.467658,
-    "move": 6.41591,
-    "ads": 0.0987063
+    "move": 5.428847,
+    "ads": 0.04935315
   },
   "recoil": {
     "mechanism": "manual",
     "device": "brake",
-    "character": "ma_recoil:battle",
+    "character": "wfntm:ma_recoil/amr",
     "prone": {
-      "pitch": 0.5,
-      "yaw": 0.5
+      "pitch": 0.25,
+      "yaw": 0.25
     }
   },
   "ads": {
-    "time": 0.2,
-    "zoom": 2.0
+    "time": 0.25,
+    "zoom": 1.5
   },
-  "massKg": 13.0,
+  "massKg": 12.6,
   "model": "wfntm:models/gun_amat_subtlety.glb",
   "display": {
     "thirdPerson": {
       "translate": [
-        -0.0625,
-        1.04628,
-        -0.06288
+        -0.05533,
+        1.00692,
+        -0.03898
       ],
       "rotate": [
         -90,
@@ -81,13 +81,47 @@
     }
   },
   "flash": "sniper",
-  "animationFamily": "wfntm:amat_subtlety",
+  "animationFamily": "wfntm:ma_motions_awp/awp",
   "sounds": {
+    "charge.1": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_rechamber_out",
+      "range": 16
+    },
+    "charge.2": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_rechember_ejectclick",
+      "range": 16
+    },
+    "charge.3": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_rechamber_in",
+      "range": 16
+    },
+    "charge.4": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_rechamber_end",
+      "range": 16
+    },
+    "cycle.1": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_rechamber_out",
+      "range": 16
+    },
+    "cycle.2": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_rechember_ejectclick",
+      "range": 16
+    },
+    "cycle.3": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_rechamber_in",
+      "range": 16
+    },
+    "cycle.4": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_rechamber_end",
+      "range": 16
+    },
+    "draw": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_draw",
+      "range": 16
+    },
     "dryFire": {
-      "event": "wfntm:ntm.weapon.reload.dryfireclick",
-      "range": 16,
-      "volume": 1.0,
-      "pitch": 0.75
+      "event": "wfntm:ma_motions_awp/dry_fire",
+      "range": 16
     },
     "fire": {
       "event": "wfntm:ntm.weapon.fire.amat",
@@ -102,195 +136,269 @@
       "pitch": 1.0
     },
     "fireDistant": {
-      "event": "ma_motions_bolt:kar98/kar98_shoot_3p.gen_distant",
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_shoot_3p.gen_distant",
       "range": 96.0
     },
+    "fireSuppressed": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_silence",
+      "range": 16.0
+    },
+    "fireSuppressed3p": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_silence_3p",
+      "range": 16.0
+    },
+    "inspect.0": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_raise",
+      "range": 16
+    },
+    "inspect.1": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_ejectclick",
+      "range": 16
+    },
+    "inspect.10": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_rattle",
+      "range": 16
+    },
+    "inspect.12": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_loadround",
+      "range": 16
+    },
+    "inspect.13": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_rechamber_in",
+      "range": 16
+    },
+    "inspect.14": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_fast_mvmnt",
+      "range": 16
+    },
+    "inspect.15": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_maghit",
+      "range": 16
+    },
+    "inspect.16": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_magin_02",
+      "range": 16
+    },
+    "inspect.17": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_fast_tilt",
+      "range": 16
+    },
+    "inspect.18": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_empty_magpalmhit",
+      "range": 16
+    },
+    "inspect.19": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_end",
+      "range": 16
+    },
+    "inspect.2": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_magout",
+      "range": 16
+    },
+    "inspect.3": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_rattle",
+      "range": 16
+    },
+    "inspect.4": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_raise1",
+      "range": 16
+    },
+    "inspect.5": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_rattle_catchbullet",
+      "range": 16
+    },
+    "inspect.6": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_maghit_01",
+      "range": 16
+    },
+    "inspect.7": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_rechamber_out",
+      "range": 16
+    },
+    "inspect.8": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_fast_mvmnt",
+      "range": 16
+    },
+    "inspect.9": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_mag_tilt",
+      "range": 16
+    },
+    "inspectEmpty.0": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_raise",
+      "range": 16
+    },
+    "inspectEmpty.1": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_ejectclick",
+      "range": 16
+    },
+    "inspectEmpty.10": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_maghit",
+      "range": 16
+    },
+    "inspectEmpty.11": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_magin_02",
+      "range": 16
+    },
+    "inspectEmpty.12": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_fast_tilt",
+      "range": 16
+    },
+    "inspectEmpty.13": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_empty_magpalmhit",
+      "range": 16
+    },
+    "inspectEmpty.14": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_end",
+      "range": 16
+    },
+    "inspectEmpty.2": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_magout",
+      "range": 16
+    },
+    "inspectEmpty.3": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_rattle",
+      "range": 16
+    },
+    "inspectEmpty.4": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_raise1",
+      "range": 16
+    },
+    "inspectEmpty.5": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_boltback",
+      "range": 16
+    },
+    "inspectEmpty.6": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_fast_mvmnt",
+      "range": 16
+    },
+    "inspectEmpty.7": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_rechamber_in",
+      "range": 16
+    },
+    "inspectEmpty.9": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_fast_mvmnt",
+      "range": 16
+    },
+    "loadStart.0": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_raise_first_rattle",
+      "range": 16
+    },
+    "loadStart.3": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_rattle",
+      "range": 16
+    },
+    "loadStart.4": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_fast_maghit",
+      "range": 16
+    },
+    "loadStart.5": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_magin",
+      "range": 16
+    },
+    "reloadEmpty.0": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_raise_first_rattle",
+      "range": 16
+    },
+    "reloadEmpty.1": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_magout",
+      "range": 16
+    },
+    "reloadEmpty.2": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_mag_drop",
+      "range": 16
+    },
+    "reloadEmpty.3": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_rattle",
+      "range": 16
+    },
+    "reloadEmpty.4": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_fast_maghit",
+      "range": 16
+    },
+    "reloadEmpty.5": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_magin",
+      "range": 16
+    },
+    "reloadEmpty.6": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_rechamber_out",
+      "range": 16
+    },
+    "reloadEmpty.7": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_boltclose",
+      "range": 16
+    },
+    "reloadEmpty.8": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_end",
+      "range": 16
+    },
+    "reloadTactical.0": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_raise_first_rattle",
+      "range": 16
+    },
+    "reloadTactical.1": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_magout",
+      "range": 16
+    },
+    "reloadTactical.2": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_mag_drop",
+      "range": 16
+    },
+    "reloadTactical.3": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_rattle",
+      "range": 16
+    },
+    "reloadTactical.4": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_fast_maghit",
+      "range": 16
+    },
+    "reloadTactical.5": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_magin",
+      "range": 16
+    },
+    "takedown": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_put_away",
+      "range": 16
+    },
+    "unload.0": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_raise_first_rattle",
+      "range": 16
+    },
+    "unload.1": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_magout",
+      "range": 16
+    },
+    "inspectUnloaded.0": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_raise",
+      "range": 16
+    },
+    "inspectUnloaded.1": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_end",
+      "range": 16
+    },
     "casing": {
-      "event": "ma_synth:casing",
+      "event": "wfntm:ma_synth/casing",
       "range": 8.0,
       "delay": 0.5
     },
-    "draw.0.0": {
-      "event": "wfntm:ntm.weapon.reload.revolvercock",
+    "inspect.11.0": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_load_mvmnt.a0",
       "range": 16,
-      "delay": 0.5,
-      "volume": 0.5,
-      "pitch": 1.25
+      "delay": 0.02
     },
-    "draw.0.1": {
-      "event": "wfntm:ntm.weapon.reload.revolverclose",
+    "inspect.12.0": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_load_mvmnt.a1",
       "range": 16,
-      "delay": 0.75,
-      "volume": 0.5,
-      "pitch": 1.25
+      "delay": 0.29
     },
-    "charge.0.0": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
+    "inspectEmpty.8.0": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_load_mvmnt.a0",
       "range": 16,
-      "delay": 0.35,
-      "volume": 0.5,
-      "pitch": 1.0
+      "delay": 0.02
     },
-    "charge.0.1": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
+    "inspectEmpty.9.0": {
+      "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_load_mvmnt.a1",
       "range": 16,
-      "delay": 0.8,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "inspect.0.0": {
-      "event": "wfntm:ntm.weapon.reload.revolvercock",
-      "range": 16,
-      "delay": 0.0,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "inspect.0.1": {
-      "event": "wfntm:ntm.weapon.reload.revolverclose",
-      "range": 16,
-      "delay": 2.25,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "inspectEmpty.0.0": {
-      "event": "wfntm:ntm.weapon.reload.revolvercock",
-      "range": 16,
-      "delay": 0.0,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "inspectEmpty.0.1": {
-      "event": "wfntm:ntm.weapon.reload.revolverclose",
-      "range": 16,
-      "delay": 2.25,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "unjam.0.0": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
-      "range": 16,
-      "delay": 0.25,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "unjam.0.1": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
-      "range": 16,
-      "delay": 0.6,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "unjam.0.2": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
-      "range": 16,
-      "delay": 0.8,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "unjam.0.3": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
-      "range": 16,
-      "delay": 1.15,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "reloadTactical.0.0": {
-      "event": "wfntm:ntm.weapon.reload.magremove",
-      "range": 16,
-      "delay": 0.1,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
-    "reloadTactical.0.1": {
-      "event": "wfntm:ntm.weapon.reload.maginsert",
-      "range": 16,
-      "delay": 1.0,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
-    "reloadTactical.0.2": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
-      "range": 16,
-      "delay": 1.6,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "reloadTactical.0.3": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
-      "range": 16,
-      "delay": 2.05,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "reloadEmpty.0.0": {
-      "event": "wfntm:ntm.weapon.reload.magremove",
-      "range": 16,
-      "delay": 0.1,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
-    "reloadEmpty.0.1": {
-      "event": "wfntm:ntm.weapon.reload.maginsert",
-      "range": 16,
-      "delay": 1.0,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
-    "reloadEmpty.0.2": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
-      "range": 16,
-      "delay": 1.6,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "reloadEmpty.0.3": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
-      "range": 16,
-      "delay": 2.05,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "inspectUnloaded.0.0": {
-      "event": "wfntm:ntm.weapon.reload.revolvercock",
-      "range": 16,
-      "delay": 0.0,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "inspectUnloaded.0.1": {
-      "event": "wfntm:ntm.weapon.reload.revolverclose",
-      "range": 16,
-      "delay": 2.25,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "unload.0.0": {
-      "event": "wfntm:ntm.weapon.reload.magremove",
-      "range": 16,
-      "delay": 0.1,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
-    "loadStart.0.0": {
-      "event": "wfntm:ntm.weapon.reload.maginsert",
-      "range": 16,
-      "delay": 0.5,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
-    "loadStart.0.1": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
-      "range": 16,
-      "delay": 1.1,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "loadStart.0.2": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
-      "range": 16,
-      "delay": 1.55,
-      "volume": 0.5,
-      "pitch": 1.0
+      "delay": 0.3234
     }
   },
   "barrel": {
@@ -311,6 +419,12 @@
         "wfntm:amat_subtlety_scope"
       ],
       "default": "wfntm:amat_subtlety_scope"
+    },
+    "bipod": {
+      "accepts": [
+        "wfntm:bipod_gun_amat_subtlety"
+      ],
+      "default": "wfntm:bipod_gun_amat_subtlety"
     }
   }
 }

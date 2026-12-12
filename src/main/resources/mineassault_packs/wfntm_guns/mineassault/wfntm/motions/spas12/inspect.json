@@ -1,9 +1,21 @@
 {
   "family": "wfntm:spas12",
   "action": "inspect",
-  "model": "wfntm:models/motions/spas12/inspect.glb",
+  "model": "wfntm:models/ma_motions_pump/motions/pump/inspect.glb",
   "clip": "inspect",
   "start": 0.0,
-  "end": 1.53,
-  "speed": 1.0
+  "end": 9.4667,
+  "speed": 1.0,
+  "cuts": [
+    0.0333,
+    2.6333,
+    4.2667,
+    4.9667,
+    5.2,
+    5.8667,
+    6.7334,
+    7.3667,
+    7.9333,
+    8.7333
+  ]
 }

@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:congolake",
+  "action": "loadStartEmpty",
+  "model": "wfntm:models/motions/congolake/load_start_empty.glb",
+  "clip": "loadStartEmpty",
+  "start": 0.0,
+  "end": 2.15,
+  "speed": 0.75
+}

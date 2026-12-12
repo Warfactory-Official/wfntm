@@ -5,25 +5,6 @@
   },
   "mineassault": {
     "id": "wfntm_guns",
-    "tab": "[MA] NTM",
-    "requires": [
-      "ma_synth",
-      "ma_recoil",
-      "ma_motions_ar",
-      "ma_motions_auto",
-      "ma_motions_belt",
-      "ma_motions_bolt",
-      "ma_motions_bullpup",
-      "ma_motions_carbine",
-      "ma_motions_g3",
-      "ma_motions_garand",
-      "ma_motions_gl",
-      "ma_motions_mp40",
-      "ma_motions_pistol",
-      "ma_motions_pump",
-      "ma_motions_revolver",
-      "ma_motions_rpg",
-      "ma_motions_smg"
-    ]
+    "tab": "[MA] NTM"
   }
 }

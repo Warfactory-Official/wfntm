@@ -1,7 +1,7 @@
 {
     "type": "combinedassault:generic",
-    "max_health": 660,
-    "armor": {"front": 7, "side": 7, "rear": 7, "top": 7, "bottom": 7},
+    "max_health": 600,
+    "armor": {"front": 7, "side": 7, "rear": 7, "top": 7, "bottom": 7, "parts": {"sensor": {"front": 1, "side": 1, "rear": 1, "top": 1, "bottom": 1}}},
     "physics_info": {
         "mass": 6000
     },
@@ -37,8 +37,9 @@
                 "driver",
                 "gunner"
             ],
-            "max_health": 660,
+            "max_health": 600,
             "component": "turret",
+            "sub_part_unit_ids": ["sensor"],
             "detachable": false,
             "operator_on_weapon_unit": true,
             "optical_sight_type": "crt",
@@ -64,6 +65,12 @@
             "weapons": [
                 "wfntm:richard"
             ]
+        },
+        {
+            "id": "sensor",
+            "name": "part.wfntm.sensor",
+            "type": "combinedassault:sensor",
+            "max_health": 60
         }
     ],
     "model": "wfntm:models/turret/richard.glb",

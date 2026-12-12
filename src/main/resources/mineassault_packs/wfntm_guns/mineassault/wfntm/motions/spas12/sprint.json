@@ -1,7 +1,7 @@
 {
   "family": "wfntm:spas12",
   "action": "sprint",
-  "model": "wfntm:models/motions/spas12/sprint.glb",
+  "model": "wfntm:models/ma_motions_pump/motions/pump/sprint.glb",
   "clip": "sprint",
   "start": 0.0,
   "end": 0.666667,

@@ -31,7 +31,7 @@
     "mechanism": "recoilless",
     "device": "bare",
     "brace": "shoulder",
-    "character": "ma_recoil:launcher",
+    "character": "wfntm:ma_recoil/launcher",
     "prone": {
       "pitch": 0.5,
       "yaw": 0.5
@@ -87,7 +87,7 @@
   "animationFamily": "wfntm:folly",
   "sounds": {
     "dryFire": {
-      "event": "ma_motions_rpg:dry_fire",
+      "event": "wfntm:ma_motions_rpg/dry_fire",
       "range": 16
     },
     "fire": {
@@ -103,7 +103,7 @@
       "pitch": 1.0
     },
     "fireDistant": {
-      "event": "ma_motions_rpg:rpg7/rpg7_shoot.gen_distant",
+      "event": "wfntm:ma_motions_rpg/rpg7/rpg7_shoot.gen_distant",
       "range": 96.0
     },
     "reloadTactical.0.0": {

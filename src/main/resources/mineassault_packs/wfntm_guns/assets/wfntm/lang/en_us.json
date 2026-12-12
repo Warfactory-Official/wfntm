@@ -92,5 +92,8 @@
  "item.wfntm.g3_zebra_scope": "Zebra Rifle scope",
  "item.wfntm.heavy_revolver_lilmac_scope": "Little Macintosh scope",
  "item.wfntm.lasrifle_scope": "Laser Rifle scope",
- "item.wfntm.stg77_scope": "StG 77 scope"
+ "item.wfntm.stg77_scope": "StG 77 scope",
+ "item.wfntm.bipod_gun_amat": "Anti-Materiel Rifle Bipod",
+ "item.wfntm.bipod_gun_amat_penance": "Penance Bipod",
+ "item.wfntm.bipod_gun_amat_subtlety": "Subtlety Bipod"
 }

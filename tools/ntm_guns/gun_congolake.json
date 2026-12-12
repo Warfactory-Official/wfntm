@@ -1,5 +1,154 @@
 {
- "family": "gl",
+ "family": "pump",
+ "motions": "ma",
  "lengthM": 0.95,
- "massKg": 4.5
+ "massKg": 4.5,
+ "def": {
+  "ejectDelay": 0.09,
+  "jiggle": {
+   "loop": {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "hz": 2.5,
+    "damping": 0.2,
+    "limit": 80,
+    "gravity": 1
+   }
+  }
+ },
+ "split": {
+  "Pump": {
+   "Bolt": [
+    [
+     -0.4,
+     1.5,
+     -0.1
+    ],
+    [
+     0.4,
+     2.0,
+     1.05
+    ]
+   ]
+  }
+ },
+ "names": {
+  "Pump": "pomp",
+  "Bolt": "bolt"
+ },
+ "roles": {
+  "pump": "^pomp$"
+ },
+ "pivot": {
+  "Loop": [
+   0.253,
+   1.494,
+   3.484
+  ]
+ },
+ "muzzle": [
+  0,
+  1.75,
+  4.214
+ ],
+ "breech": [
+  0,
+  1.746,
+  0.925
+ ],
+ "eject": [
+  0.3,
+  1.75,
+  1.3
+ ],
+ "grip_right": [
+  0,
+  1.2,
+  -1.65
+ ],
+ "trigger": [
+  0,
+  1.15,
+  -1.02
+ ],
+ "grip_left": [
+  0,
+  0.95,
+  2.75
+ ],
+ "butt": [
+  0,
+  1.03,
+  -4.2
+ ],
+ "soundsFrom": "ma_defaults_shotguns/spas12",
+ "sounds": {
+  "cycle.0.0": "weapon.reload.shotguncockopen",
+  "cycle.2.0": "weapon.reload.shotguncockclose",
+  "dryFire": "weapon.reload.dryfireclick"
+ },
+ "shell": {
+  "Shell": "777777",
+  "ShellFore": "777777"
+ },
+ "feed": {
+  "from": "ma_motions_pump:pump",
+  "speed": 0.75,
+  "sounds": [
+   [
+    "loadStart",
+    0.13,
+    "ma_motions_pump:spas_12/spas12_move_1"
+   ],
+   [
+    "loadStartEmpty",
+    0.0,
+    "weapon.reload.shotguncockopen"
+   ],
+   [
+    "loadStartEmpty",
+    0.3,
+    "ma_motions_pump:spas_12/spas12_move_1"
+   ],
+   [
+    "loadStartEmpty",
+    1.35,
+    "weapon.glreload"
+   ],
+   [
+    "loadStartEmpty",
+    1.76,
+    "weapon.reload.shotguncockclose"
+   ],
+   [
+    "loadLoop",
+    0.06,
+    "ma_motions_pump:spas_12/cloth_move_3"
+   ],
+   [
+    "loadLoop",
+    0.48,
+    "weapon.glreload"
+   ],
+   [
+    "loadEnd",
+    0.0,
+    "ma_motions_pump:spas_12/spas12_move_4"
+   ]
+  ],
+  "shift": [
+   0.0,
+   0.03,
+   -0.05
+  ]
+ },
+ "entry": {
+  "loadSocket": {
+   "ahead": 0.228,
+   "below": 0.061
+  }
+ }
 }

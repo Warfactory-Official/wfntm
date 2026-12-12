@@ -1,9 +1,9 @@
 {
   "family": "wfntm:congolake",
   "action": "fire",
-  "model": "wfntm:models/motions/congolake/fire.glb",
+  "model": "wfntm:models/ma_motions_pump/motions/pump/fire.glb",
   "clip": "fire",
   "start": 0.0,
-  "end": 1.27,
+  "end": 0.2,
   "speed": 1.0
 }

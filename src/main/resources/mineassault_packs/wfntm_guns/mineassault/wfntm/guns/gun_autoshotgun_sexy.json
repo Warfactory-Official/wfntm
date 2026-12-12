@@ -28,7 +28,7 @@
   "recoil": {
     "mechanism": "long_stroke",
     "device": "bare",
-    "character": "ma_recoil:shotgun",
+    "character": "wfntm:ma_recoil/shotgun",
     "prone": {
       "pitch": 0.5,
       "yaw": 0.5
@@ -84,7 +84,7 @@
   "animationFamily": "wfntm:autoshotgun_sexy",
   "sounds": {
     "dryFire": {
-      "event": "ma_motions_auto:dry_fire",
+      "event": "wfntm:ma_motions_auto/dry_fire",
       "range": 16
     },
     "fire": {
@@ -100,23 +100,23 @@
       "pitch": 1.0
     },
     "fireDistant": {
-      "event": "ma_motions_auto:aa12/aa12_shoot_3p.gen_distant",
+      "event": "wfntm:ma_motions_auto/aa12/aa12_shoot_3p.gen_distant",
       "range": 96.0
     },
     "fireSuppressed": {
-      "event": "ma_motions_auto:aa12/aa12_silence",
+      "event": "wfntm:ma_motions_auto/aa12/aa12_silence",
       "range": 16.0
     },
     "fireSuppressed3p": {
-      "event": "ma_motions_auto:aa12/aa12_silence_3p",
+      "event": "wfntm:ma_motions_auto/aa12/aa12_silence_3p",
       "range": 16.0
     },
     "modeSwitch": {
-      "event": "ma_motions_auto:fire_select",
+      "event": "wfntm:ma_motions_auto/fire_select",
       "range": 16
     },
     "casing": {
-      "event": "ma_synth:casing_shotgun",
+      "event": "wfntm:ma_synth/casing_shotgun",
       "range": 8.0,
       "delay": 0.5
     }

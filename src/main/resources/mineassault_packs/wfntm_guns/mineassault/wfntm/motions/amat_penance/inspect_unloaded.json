@@ -1,9 +1,0 @@
-{
-  "family": "wfntm:amat_penance",
-  "action": "inspectUnloaded",
-  "model": "wfntm:models/motions/amat_penance/inspect_unloaded.glb",
-  "clip": "inspectUnloaded",
-  "start": 0.0,
-  "end": 2.25,
-  "speed": 1.0
-}

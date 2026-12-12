@@ -1,0 +1,13 @@
+{
+  "family": "wfntm:ma_motions_awp/awp",
+  "action": "unload",
+  "model": "wfntm:models/ma_motions_awp/motions/awp/unload.glb",
+  "clip": "unload",
+  "start": 0.0,
+  "end": 1.6,
+  "speed": 1.0,
+  "cuts": [
+    0.5833,
+    1.4
+  ]
+}

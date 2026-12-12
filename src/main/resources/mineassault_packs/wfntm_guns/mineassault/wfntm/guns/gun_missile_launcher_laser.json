@@ -28,7 +28,7 @@
     "mechanism": "recoilless",
     "device": "bare",
     "brace": "shoulder",
-    "character": "ma_recoil:launcher",
+    "character": "wfntm:ma_recoil/launcher",
     "prone": {
       "pitch": 0.5,
       "yaw": 0.5
@@ -84,7 +84,7 @@
   "animationFamily": "wfntm:missile_launcher_laser",
   "sounds": {
     "dryFire": {
-      "event": "ma_motions_rpg:dry_fire",
+      "event": "wfntm:ma_motions_rpg/dry_fire",
       "range": 16
     },
     "fire": {
@@ -100,7 +100,7 @@
       "pitch": 2.0
     },
     "fireDistant": {
-      "event": "ma_motions_rpg:rpg7/rpg7_shoot.gen_distant",
+      "event": "wfntm:ma_motions_rpg/rpg7/rpg7_shoot.gen_distant",
       "range": 96.0
     },
     "inspect.0.0": {

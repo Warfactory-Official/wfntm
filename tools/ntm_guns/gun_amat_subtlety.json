@@ -1,5 +1,5 @@
 {
- "family": "sniper",
+ "family": "awp",
  "lengthM": 1.4,
  "massKg": 13.0,
  "grip_right": [
@@ -18,12 +18,33 @@
   -2.0
  ],
  "scope": {
-  "zoom": 5.0,
+  "zoom": [
+   4.0,
+   8.0
+  ],
   "reticle": "mildot",
   "massKg": 0.9,
   "rangefinder": {
    "mode": "active",
    "maxRange": 1500
   }
+ },
+ "motions": "ma",
+ "recoil": {
+  "mechanism": "manual",
+  "device": "brake",
+  "character": "ma_recoil:amr"
+ },
+ "entry": {
+  "boltGroup": "^bolt$"
+ },
+ "bipod": {
+  "legs": "^bipod",
+  "hinge": [
+   0,
+   -0.6,
+   -1.0
+  ],
+  "fold": "forward"
  }
 }

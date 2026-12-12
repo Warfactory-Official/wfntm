@@ -1,9 +1,0 @@
-{
-  "family": "wfntm:amat_subtlety",
-  "action": "loadStart",
-  "model": "wfntm:models/motions/amat_subtlety/load_start.glb",
-  "clip": "loadStart",
-  "start": 0.0,
-  "end": 2.05,
-  "speed": 1.0
-}

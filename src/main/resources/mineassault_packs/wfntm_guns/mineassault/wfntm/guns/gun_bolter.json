@@ -27,7 +27,7 @@
   "recoil": {
     "mechanism": "direct_gas",
     "device": "flash_hider",
-    "character": "ma_recoil:ar",
+    "character": "wfntm:ma_recoil/ar",
     "prone": {
       "pitch": 0.5,
       "yaw": 0.5
@@ -83,7 +83,7 @@
   "animationFamily": "wfntm:bolter",
   "sounds": {
     "dryFire": {
-      "event": "ma_motions_ar:dry_fire",
+      "event": "wfntm:ma_motions_ar/dry_fire",
       "range": 16
     },
     "fire": {
@@ -99,23 +99,23 @@
       "pitch": 1.0
     },
     "fireDistant": {
-      "event": "ma_motions_ar:m4a1/m4a1_shoot_3p.gen_distant",
+      "event": "wfntm:ma_motions_ar/m4a1/m4a1_shoot_3p.gen_distant",
       "range": 96.0
     },
     "fireSuppressed": {
-      "event": "ma_motions_ar:m4a1/m4a1_silence",
+      "event": "wfntm:ma_motions_ar/m4a1/m4a1_silence",
       "range": 16.0
     },
     "fireSuppressed3p": {
-      "event": "ma_motions_ar:m4a1/m4a1_silence_3p",
+      "event": "wfntm:ma_motions_ar/m4a1/m4a1_silence_3p",
       "range": 16.0
     },
     "modeSwitch": {
-      "event": "ma_motions_ar:fire_select",
+      "event": "wfntm:ma_motions_ar/fire_select",
       "range": 16
     },
     "casing": {
-      "event": "ma_synth:casing",
+      "event": "wfntm:ma_synth/casing",
       "range": 8.0,
       "delay": 0.5
     },

@@ -33,7 +33,7 @@
   "recoil": {
     "mechanism": "manual",
     "device": "bare",
-    "character": "ma_recoil:shotgun",
+    "character": "wfntm:ma_recoil/shotgun",
     "prone": {
       "pitch": 0.5,
       "yaw": 0.5
@@ -89,7 +89,7 @@
   "animationFamily": "wfntm:double_barrel",
   "sounds": {
     "dryFire": {
-      "event": "ma_motions_pump:dry_fire",
+      "event": "wfntm:ma_motions_pump/dry_fire",
       "range": 16
     },
     "fire": {
@@ -105,19 +105,19 @@
       "pitch": 0.9
     },
     "fireDistant": {
-      "event": "ma_motions_pump:m870/m870_shoot_3p.gen_distant",
+      "event": "wfntm:ma_motions_pump/m870/m870_shoot_3p.gen_distant",
       "range": 96.0
     },
     "fireSuppressed": {
-      "event": "ma_motions_pump:spas_12/spas12_silence",
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_silence",
       "range": 16.0
     },
     "fireSuppressed3p": {
-      "event": "ma_motions_pump:spas_12/spas12_silence_3p",
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_silence_3p",
       "range": 16.0
     },
     "casing": {
-      "event": "ma_synth:casing_shotgun",
+      "event": "wfntm:ma_synth/casing_shotgun",
       "range": 8.0,
       "delay": 0.5
     },

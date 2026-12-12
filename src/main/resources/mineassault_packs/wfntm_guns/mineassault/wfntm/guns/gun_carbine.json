@@ -28,7 +28,7 @@
   "recoil": {
     "mechanism": "short_stroke",
     "device": "bare",
-    "character": "ma_recoil:battle",
+    "character": "wfntm:ma_recoil/battle",
     "prone": {
       "pitch": 0.5,
       "yaw": 0.5
@@ -90,11 +90,11 @@
       "pitch": 1.0
     },
     "fireDistant": {
-      "event": "ma_motions_garand:m1/m1_shoot.gen_distant",
+      "event": "wfntm:ma_motions_garand/m1/m1_shoot.gen_distant",
       "range": 24.0
     },
     "casing": {
-      "event": "ma_synth:casing",
+      "event": "wfntm:ma_synth/casing",
       "range": 8.0,
       "delay": 0.5
     },

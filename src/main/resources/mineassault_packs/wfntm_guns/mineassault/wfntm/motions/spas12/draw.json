@@ -1,9 +1,9 @@
 {
   "family": "wfntm:spas12",
   "action": "draw",
-  "model": "wfntm:models/motions/spas12/draw.glb",
+  "model": "wfntm:models/ma_motions_pump/motions/pump/draw.glb",
   "clip": "draw",
   "start": 0.0,
-  "end": 0.5,
+  "end": 0.25,
   "speed": 1.0
 }

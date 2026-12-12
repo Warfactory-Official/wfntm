@@ -27,7 +27,7 @@
   "recoil": {
     "mechanism": "manual",
     "device": "bare",
-    "character": "ma_recoil:pistol",
+    "character": "wfntm:ma_recoil/pistol",
     "prone": {
       "pitch": 0.75,
       "yaw": 0.75
@@ -83,7 +83,7 @@
   "animationFamily": "wfntm:n_i_4_n_i",
   "sounds": {
     "dryFire": {
-      "event": "ma_motions_revolver:dry_fire",
+      "event": "wfntm:ma_motions_revolver/dry_fire",
       "range": 16
     },
     "fire": {

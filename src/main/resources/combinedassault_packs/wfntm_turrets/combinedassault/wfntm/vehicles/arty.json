@@ -1,6 +1,6 @@
 {
     "type": "combinedassault:generic",
-    "max_health": 1320,
+    "max_health": 1350,
     "armor": {"front": 7, "side": 7, "rear": 7, "top": 7, "bottom": 7, "ce": {"front": 170, "side": 170, "rear": 170, "top": 170, "bottom": 170}},
     "physics_info": {
         "mass": 40000
@@ -37,7 +37,7 @@
                 "driver",
                 "gunner"
             ],
-            "max_health": 1320,
+            "max_health": 1350,
             "component": "turret",
             "detachable": false,
             "operator_on_weapon_unit": true,

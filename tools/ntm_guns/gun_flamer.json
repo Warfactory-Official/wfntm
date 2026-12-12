@@ -12,6 +12,24 @@
    "radius": 1,
    "dps": 4,
    "ignite": "normal"
+  },
+  "pose": {
+   "hold": "hip"
   }
- }
+ },
+ "grip_right": [
+  0,
+  1.95,
+  -6.4
+ ],
+ "trigger": [
+  0,
+  1.65,
+  -5.95
+ ],
+ "grip_left": [
+  2.3,
+  0,
+  -0.35
+ ]
 }

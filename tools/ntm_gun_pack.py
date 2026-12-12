@@ -13,6 +13,11 @@ report.jsonl).
 build: MA `malib.sketchfab.build` (library call: no MA tree writes) -> pack (or --out); scoped guns' optics via
 `malib.sketchfab_attachments.build` into the same pack, fixed default of the gun's `sight` slot.
 motions: NTM cues -> MA keyed family `wfntm:<gun>` (malib.keyed); gun defs -> it + NTM fire / orchestra sounds.
+  Entry `"motions": "ma"`: MA family motions kept (NTM fire sound only).
+spin: entry `spin` {node, barrels} -> gun-model clips spin_up / spin / spin_down (rotation about the bore = model Z
+  through the origin) + `trigger_held` layer: enter = windup spinUp, loop = one turn at rpm, exit = spinDown.
+bipod: entry `bipod` {legs regex, hinge (OBJ units), fold} -> MA `malib.bipods.static_convert` -> fixed bipod attachment.
+vendor: every MA content-pack ref (sounds, motions, recoils, assets) copied into `wfntm`: slim MA jars ship no packs.
 --probe: per gun resolved data (kind, calibre, parts, moving channels, auto points) as JSON, no build.
 """
 import argparse
@@ -37,11 +42,12 @@ FAMILIES = {
     'g3': ('marksman', 'g3', False), 'carbine': ('ww2', 'carbine', False),
     'garand': ('ww2', 'garand', False),  # carbine handling foley owner
     'rifle': ('assault', 'ar', True), 'subgun': ('smgs', 'smg', True), 'pistol': ('pistols', 'pistol', True), 'revolver': ('revolvers', 'python', True),
-    'shotgun': ('shotguns', 'pump', True), 'autoshotgun': ('shotguns', 'auto', True),
-    'sniper': ('boltaction', 'bolt', True), 'mg': ('lmgs', 'belt', True), 'lmg': ('lmgs', 'lmg', True),
+    'shotgun': ('shotguns', 'pump', True), 'pump': ('shotguns', 'pump', False), 'autoshotgun': ('shotguns', 'auto', True),
+    'sniper': ('boltaction', 'bolt', True), 'awp': ('snipers', 'awp', False), 'mg': ('lmgs', 'belt', True), 'lmg': ('lmgs', 'lmg', True),
     'launcher': ('launchers', 'rpg_noiron', True), 'gl': ('launchers', 'break', True),
 }
 FOLEY_FAMILIES = {'garand'}
+FAMILY_STRIP = ('slots', 'railSlots', 'optic_hides')  # MA attachment lists: other packs' optics
 GENERIC_STRIP = ('parts', 'grips', 'chamber', 'cylinder', 'hammer', 'round', 'loadSocket', 'rocket', 'handguard', 'leaf',
                  'rail', 'optic_hides', 'boltGroup', 'gripAt', 'slots', 'railSlots', 'feed', 'irons')
 OPEN_ACTION = {'launcher', 'gl'}
@@ -69,6 +75,7 @@ DEFAULT_RECOIL = {
     'pistol': {'mechanism': 'short_recoil', 'device': 'bare', 'character': 'ma_recoil:pistol'},
     'revolver': {'mechanism': 'manual', 'device': 'bare', 'character': 'ma_recoil:pistol'},
     'shotgun': {'mechanism': 'manual', 'device': 'bare', 'character': 'ma_recoil:shotgun'},
+    'pump': {'mechanism': 'manual', 'device': 'bare', 'character': 'ma_recoil:shotgun'},
     'autoshotgun': {'mechanism': 'long_stroke', 'device': 'bare', 'character': 'ma_recoil:shotgun'},
     'sniper': {'mechanism': 'manual', 'device': 'brake', 'character': 'ma_recoil:battle'},
     'mg': {'mechanism': 'short_recoil', 'device': 'flash_hider', 'character': 'ma_recoil:battle'},
@@ -156,6 +163,18 @@ class Glb:
         return len(self.doc['accessors']) - 1
 
     def mesh(self, name: str, p: np.ndarray, uv: np.ndarray, n: np.ndarray | None, material: int = 0) -> int:
+        self.doc['meshes'].append({'name': name, 'primitives': [self.primitive(p, uv, n, material)]})
+        self.doc['nodes'].append({'name': name, 'mesh': len(self.doc['meshes']) - 1})
+        return len(self.doc['nodes']) - 1
+
+    def tinted(self, texture: int, rgb: int) -> int:
+        """Material: texture x `rgb` (NTM render tint)."""
+        m = json.loads(json.dumps(self.doc['materials'][texture]))
+        m['pbrMetallicRoughness']['baseColorFactor'] = [(rgb >> s & 255) / 255 for s in (16, 8, 0)] + [1.0]
+        self.doc['materials'].append(m)
+        return len(self.doc['materials']) - 1
+
+    def primitive(self, p: np.ndarray, uv: np.ndarray, n: np.ndarray | None, material: int) -> dict:
         if n is None:
             t = p.reshape(-1, 3, 3)
             f = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
@@ -166,9 +185,7 @@ class Glb:
                                'NORMAL': self.accessor(n.astype('<f4'), 'VEC3'),
                                'TEXCOORD_0': self.accessor(uv.astype('<f4'), 'VEC2')},
                 'indices': self.accessor(np.arange(len(p), dtype=np.uint32), 'SCALAR', 34963), 'material': material}
-        self.doc['meshes'].append({'name': name, 'primitives': [prim]})
-        self.doc['nodes'].append({'name': name, 'mesh': len(self.doc['meshes']) - 1})
-        return len(self.doc['nodes']) - 1
+        return prim
 
     def node(self, **n) -> int:
         self.doc['nodes'].append(n)
@@ -234,6 +251,7 @@ class Gun:
         self.modes = g.get('fireModes', modes)
         self.capacity = g.get('capacity', self.cfg['mag']['capacity'])
         self.optic = self.auto_optic()
+        self.round_box = None  # prepare: entry `shell` bounds, canonical
 
     def auto_optic(self) -> dict | None:
         """NTM scope overlay -> PiP optic: entry `scope` (zoom = NTM renderer FOV ratio) + optic geometry: group
@@ -429,12 +447,29 @@ def prepare(out: Path, gun: Gun) -> dict:
             drop |= facing & np.all((c >= lo) & (c <= hi), axis=1)
         keep = np.repeat(~drop, 3)
         groups[name] = (p[keep], uv[keep], None if n is None else n[keep], tex)
+    for src, boxes in g.get('split', {}).items():  # islands wholly inside a box -> own group
+        p, uv, n, tex = groups[src]
+        for name, box in boxes.items():
+            take = np.repeat(island_mask(p, box), 3)
+            groups[name] = (p[take], uv[take], None if n is None else n[take], tex)
+            p, uv, n = p[~take], uv[~take], None if n is None else n[~take]
+        groups[src] = (p, uv, n, tex)
     textures = list(dict.fromkeys(q[3] for q in groups.values()))
     images = [(gun.resources / 'assets' / t.split(':')[0] / t.split(':', 1)[1]).read_bytes() for t in textures]
+    if 'shell' in g:  # family `round` part round_1: one mesh (loader centres on primitive 0), NTM casing tints
+        part = Glb(images)
+        prims = [part.primitive(canon(groups[k][0]), groups[k][1], None if groups[k][2] is None else canon(groups[k][2]),
+                                part.tinted(textures.index(groups[k][3]), int(rgb, 16)))
+                 for k, rgb in g['shell'].items()]
+        part.doc['meshes'].append({'name': 'round_1', 'primitives': prims})
+        part.doc['scenes'][0]['nodes'] = [part.node(name='round_1', mesh=0)]
+        (d / 'parts' / 'round_1.glb').write_bytes(part.encode())
+        shell = canon(np.concatenate([groups.pop(k)[0] for k in g['shell']]))
+        gun.round_box = np.array([shell.min(0), shell.max(0)])
     if gun.optic:
         name = gun.optic['group']
         p, uv, n, tex = groups[name]
-        inside = optic_mask(p, gun.optic['box']) if 'box' in gun.optic else np.ones(len(p) // 3, bool)
+        inside = island_mask(p, gun.optic['box']) if 'box' in gun.optic else np.ones(len(p) // 3, bool)
         keep, take = np.repeat(~inside, 3), np.repeat(inside, 3)
         if keep.any():
             groups[name] = (p[keep], uv[keep], None if n is None else n[keep], tex)
@@ -473,7 +508,7 @@ def prepare(out: Path, gun: Gun) -> dict:
                   'bounds': [lo.round(5).tolist(), hi.round(5).tolist()], 'top': top.round(5).tolist(),
                   'file': 'parts/magazine_1.glb'}]
         files.append('parts/magazine_1.glb')
-    if gun.per_round:
+    if gun.per_round and generic(gun):  # else family loadSocket
         roles['load_socket'] = pt['load']
     if gun.kind == 'belt':
         roles['belt_feed'] = roles['belt_box_socket'] = pt['beltFeed']
@@ -483,8 +518,17 @@ def prepare(out: Path, gun: Gun) -> dict:
 
     body = Glb(images)
     names = node_names(gun)
-    kids = [body.mesh(names.get(k, k.lower()), canon(p), uv, None if n is None else canon(n), textures.index(tex))
-            for k, (p, uv, n, tex) in groups.items() if k not in gun.magazine]
+    kids = []
+    for k, (p, uv, n, tex) in groups.items():
+        if k in gun.magazine:
+            continue
+        name = names.get(k, k.lower())
+        if k in g.get('pivot', {}):  # node origin at the pivot (OBJ units), mesh under it: def `jiggle` swings it
+            at = canon(g['pivot'][k])
+            mesh = body.mesh(f'{name} mesh', canon(p) - at, uv, None if n is None else canon(n), textures.index(tex))
+            kids.append(body.node(name=name, translation=at.tolist(), children=[mesh]))
+        else:
+            kids.append(body.mesh(name, canon(p), uv, None if n is None else canon(n), textures.index(tex)))
     for role, at in roles.items():
         frame = {'name': f'ma_{role}', 'translation': canon(at).tolist(), 'extras': {'mineassaultRole': role}}
         if role == 'eject' and at[0] > 0:  # port on the gun's left: case exits canonical -X
@@ -501,7 +545,7 @@ def prepare(out: Path, gun: Gun) -> dict:
             'parts': parts, 'frames': {f'ma_{r}': 'ntm_gun_pack' for r in roles}, 'notes': []}
 
 
-def optic_mask(p: np.ndarray, box) -> np.ndarray:
+def island_mask(p: np.ndarray, box) -> np.ndarray:
     """Triangle soup -> per-triangle mask: welded island (shared positions) wholly inside `box`."""
     from malib.sketchfab_attachments import components
     u, inv = np.unique(np.round(p, 4), axis=0, return_inverse=True)
@@ -568,6 +612,7 @@ def cal_rl(cal: str) -> str:
 def family_of(ma: Path, key: str) -> dict:
     src, fam, is_generic = FAMILIES[key]
     f = json.loads((ma / 'tools/malib/specs' / f'{src}.json').read_text())['families'][fam]
+    f = {k: v for k, v in f.items() if k not in FAMILY_STRIP}
     if not is_generic:
         return f
     f = {k: v for k, v in f.items() if k not in GENERIC_STRIP}
@@ -587,6 +632,7 @@ def spec(ma: Path, guns: dict[str, Gun], rows: dict) -> dict:
         g, pt = gun.g, gun.points
         length = gun.length = g.get('lengthM', round(rows[gun_id]['length'] * UNIT_M, 3))
         metres = length / rows[gun_id]['length']
+        gun.metres = metres
         family = families[gun.family]
         frames = {}
         if 'sight' in g:  # hand-set iron line (y, rear z, front z)
@@ -663,8 +709,9 @@ def spec(ma: Path, guns: dict[str, Gun], rows: dict) -> dict:
             mount = [round((lo[0] + hi[0]) / 2, 2), round(lo[1], 2), round((lo[2] + hi[2]) / 2, 2)]
             frames['mount_socket:sight'] = mount
             definition['slots'] = {'sight': {'accepts': [f'{NS}:{key}'], 'default': f'{NS}:{key}'}}
-            sight = {'zoom': [s['zoom']], 'pip': True, 'reticle': f'mineassault:textures/reticle/{s["reticle"]}.png',
-                     'reticleSize': RETICLE_MOA, 'channels': [{'id': 'main', 'zoom': [s['zoom']]}],
+            zoom = s['zoom'] if isinstance(s['zoom'], list) else [s['zoom']]
+            sight = {'zoom': zoom, 'pip': True, 'reticle': f'mineassault:textures/reticle/{s["reticle"]}.png',
+                     'reticleSize': RETICLE_MOA, 'channels': [{'id': 'main', 'zoom': zoom}],
                      **{k: s[k] for k in ('sensors', 'rangefinder') if k in s}}
             optics[key] = {'source': f'prepared_ntm/{gun_id}', 'part': 'optic', 'kind': 'sight', 'slot': 'sight',
                            'name': f'{gun.name} scope', 'scale': metres, 'lens': {'disc': True},
@@ -679,11 +726,31 @@ def spec(ma: Path, guns: dict[str, Gun], rows: dict) -> dict:
             entry['partPivots'] = {role: mm(at, metres) for role, at in pivots.items()}
         if definition:
             entry['def'] = definition
+        entry.update(g.get('entry', {}))
         out[gun_id] = entry
     return {'pack': PACK, 'tab': '[MA] NTM', 'namespace': NS, 'creator': 'ntm',
             'description': '[MA] NTM guns', 'requires': ['ma_synth', 'ma_recoil'], 'families': families,
             'calibres': {gun.calibre: {'round': None} for gun in guns.values() if gun.calibre}, 'magazines': mags,
             'guns': out}, optics
+
+
+def held_rounds(target: Path, guns: dict[str, Gun]):
+    """Entry `shell`: held_round rim / nose (held round centred on it) + chamber rim = NTM shell's rear centre at rest."""
+    from glb_format import chunks, encode
+    for gun_id, gun in guns.items():
+        if gun.round_box is None:
+            continue
+        path = target / f'assets/{NS}/models/{gun_id}.glb'
+        (_, head), (_, binary) = chunks(path)
+        doc = json.loads(head)
+        held = next(n for n in doc['nodes'] if (n.get('extras') or {}).get('mineassaultRole') == 'held_round')
+        lo, hi = gun.round_box
+        half = (hi[2] - lo[2]) / 2
+        rim = np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, hi[2]]) - held['translation']
+        held['extras'].update(mineassaultRoundBase=[0.0, 0.0, round(half, 5)],
+                              mineassaultRoundNose=[0.0, 0.0, round(-half, 5)],
+                              mineassaultChamberRim=[round(float(v), 5) for v in rim])
+        path.write_bytes(encode(doc, binary))
 
 
 def merge_optics(built: Path, target: Path):
@@ -874,6 +941,22 @@ def motions(ma: Path, target: Path, guns: dict[str, Gun], continuum: Path, build
     from malib import keyed, motion
     from malib.gltf import Gltf
     for gun_id, gun in guns.items():
+        if gun.g.get('motions') == 'ma':
+            definition = target / f'mineassault/{NS}/guns/{gun_id}.json'
+            old = json.loads(definition.read_text())
+            if 'soundsFrom' in gun.g:  # shipped MA gun: keys match the shipped clips (spec keys predate gun-edit)
+                pack, name = gun.g['soundsFrom'].split('/')
+                shipped = json.loads(next((ma / 'content/packs' / pack).glob(f'mineassault/*/guns/{name}.json'))
+                                     .read_text())['sounds']
+                old['sounds'] = {**{k: v for k, v in old['sounds'].items() if k.startswith('fire') or k == 'casing'},
+                                 **{k: v for k, v in shipped.items() if not k.startswith('fire') and k != 'casing'}}
+            for key, hbm in gun.g.get('sounds', {}).items():
+                old['sounds'][key] = {**old['sounds'][key], 'event': event(hbm)}
+            ntm_fire(old['sounds'], gun.d['fire'])
+            if 'feed' in gun.g:
+                feed_loads(ma, target, gun, old, build, keyed, motion)
+            definition.write_text(json.dumps(old, indent=2) + '\n')
+            continue
         try:
             gun_motions(ma, target, gun, continuum, build, keyed, motion, Gltf)
         except Exception as e:
@@ -968,16 +1051,252 @@ def gun_motions(ma: Path, target: Path, gun: Gun, continuum: Path, build: Path, 
         shutil.copy(ma / f'content/packs/{src_ns}/assets/{src_ns}/{src_rel}', target / f'assets/{NS}/{own}')
         sprint_def['model'] = f'{NS}:{own}'
         sprint.write_text(json.dumps(sprint_def, indent=2) + '\n')
-    fire = d['fire']
     new = {k2: v for k2, v in old['sounds'].items() if k2.startswith('fire') or k2 in DONOR_SOUNDS}
     new.update(sounds)
-    if 'event' in fire:
-        for key in ('fire', 'fire3p'):
-            new[key] = {'event': event(fire['event'].split(':')[1]), 'range': 64.0,
-                        'volume': min(fire['volume'], 1.0), 'pitch': fire['pitch']}
+    ntm_fire(new, d['fire'])
     old['sounds'] = new
     old['animationFamily'] = spec_['motion']['family']
     definition.write_text(json.dumps(old, indent=2) + '\n')
+
+
+M4 = np.diag([-1.0, 1.0, 1.0, 1.0])  # gun-frame X mirror
+FEED_REUSE = ('draw', 'fire', 'cycle', 'inspect', 'inspectEmpty', 'sprint', 'takedown')
+FEED_RATE = 60  # MA clip samples / s
+AT_GRIP = 0.01  # m: MA right hand this near its grip => our grip_right
+SPLICE_SPEED = 4.0  # m/s between frames: MA clip splice (pouch -> port), eased instead
+SPLICE_MIN_S, SPLICE_EASE, SPLICE_MAX_S = 0.1, 0.6, 0.2  # s, m/s, s: splice crossfade (MA hold ease; cap keeps reach)
+GRIP_BLEND = 0.12  # m from MA's grip: right hand blends unmirrored-about-our-grip -> mirrored-about-socket
+# s: shell grabbed (MA loadStartEmpty) / at the port / in the chamber / hand off
+CHAMBER_T = {'grab': 0.952, 'port': 1.2, 'in': 1.35, 'off': 1.46}
+# loadStartEmpty retimed after the grab (MA s -> ours): pouch -> port 0.25 s; right hand back on the grip before the pump
+# goes forward
+EMPTY_MAP = ((0.0, 0.0), (0.952, 0.952), (1.36, 1.46), (1.40, 1.76), (1.50, 1.86), (1.667, 2.15))
+GRIP_BACK = (1.68, 1.94)  # s: right hand on the grip (pump forward 1.76 -> 1.86 inside)
+PORT_OUT = (0.07, 0.012, 0.0)  # m: shell off the chamber toward the ejection port (x sign = port side)
+HAND_OFF = (0.08, -0.03, 0.0)  # m: right hand backing out of the port after the push (x sign = port side)
+
+
+def rotvec(r: np.ndarray) -> np.ndarray:
+    from malib.gltf import quaternion_from_rotation
+    x, y, z, w = quaternion_from_rotation(r)
+    w = np.clip(w, -1, 1)
+    s = np.sqrt(max(1 - w * w, 0))
+    return np.zeros(3) if s < 1e-9 else np.array([x, y, z]) / s * 2 * np.arccos(w)
+
+
+def expmap(v: np.ndarray) -> np.ndarray:
+    from malib.keyed import axis_turn
+    a = np.linalg.norm(v)
+    return np.eye(3) if a < 1e-9 else axis_turn(v / a, np.degrees(a))
+
+
+def feed_loads(ma: Path, target: Path, gun: Gun, old: dict, build: Path, keyed, motion):
+    """Entry `feed` {from: MA pump family, speed, shift}: family wfntm:<gun> = `from` clips (FEED_REUSE) + keyed tube
+    loads. Right hand + shell = `from` load clips sampled in the gun frame, X-mirrored about the load socket (fetch on
+    the gun's right; tube fed from below). Gun body = NTM held reload roll about `grip_left` (+ `shift` m), driven by
+    the `from` clip's roll progress (anticipation, overshoot) + its residual sway / push reactions. loadStartEmpty:
+    right hand on the grip while the pump goes back, shell through the port into the chamber, right hand back on the
+    grip, pump forward, loop pose."""
+    from malib.gltf import Gltf
+    from_ns, from_family = gun.g['feed']['from'].split(':')
+    speed = gun.g['feed']['speed']
+    shift = np.asarray(gun.g['feed']['shift'], float)
+    gun_id = gun.id
+    model = target / f'assets/{NS}/models/{gun_id}.glb'
+    definition = target / f'mineassault/{NS}/guns/{gun_id}.json'
+    k = keyed.Keyed({'keyed': {'gun': {'model': str(model), 'def': str(definition)}}})
+    socket = k.roles['load_socket'][:3, 3]
+    grip_l, grip_r = k.roles['grip_left'][:3, 3], k.roles['grip_right'][:3, 3]
+    side = np.sign(k.roles['eject'][:3, 0][0])  # case exit direction x = port side
+    port_out, hand_off = np.multiply(PORT_OUT, (side, 1, 1)), np.multiply(HAND_OFF, (side, 1, 1))
+    points, orients = {}, {}
+
+    def ma_clip(action):
+        g = Gltf(ma / f'content/packs/{from_ns}/assets/{from_ns}/models/motions/{from_family}/{motion.stem(action)}.glb')
+        end = float(g.key_times(action, 0, 99)[-1])
+        s_ma = np.asarray(g.nodes[g.slot('contact_load_socket')]['translation'])
+        gl_ma = np.asarray(g.nodes[g.slot('contact_grip_left')]['translation'])
+        origin = np.asarray(g.extras(g.slot('motion_round'))['mineassaultMotionOrigin']) if 'motion_round' in g.by_name \
+            else None
+        out = []
+        for t in np.unique(np.r_[np.arange(0, end, 1 / FEED_RATE), end]):
+            w = g.world(action, float(t))
+            weapon = w[g.slot('motion_weapon')]
+            wi = np.linalg.inv(weapon)
+            hand = wi @ w[g.slot('motion_hand_right')]
+            hand[:3, :3] /= np.linalg.norm(hand[:3, :3], axis=0)
+            pump = (wi @ w[g.slot('motion_pump')])[2, 3]
+            left = M4[:3, :3] @ ((wi @ w[g.slot('motion_hand_left')])[:3, 3] - gl_ma - (0, 0, pump))
+            rnd, shown = None, False
+            if origin is not None:
+                local = wi @ w[g.slot('motion_round')]
+                shown = np.linalg.norm(local[:3, 0]) > 0.5
+                local[:3, :3] /= max(np.linalg.norm(local[:3, 0]), 1e-9)
+                rnd = np.eye(4)
+                rnd[:3, 3] = origin
+                rnd = rnd @ local
+            body = M4 @ weapon @ M4
+            body[:3, :3] /= np.linalg.norm(body[:3, :3], axis=0)
+            out.append((float(t), hand, rnd, shown, body, pump, left))
+        return end, s_ma, out
+
+    def ours(m, s_ma):
+        """MA gun-frame matrix -> ours: X-mirrored about the load socket."""
+        r = M4 @ m @ M4
+        r[:3, 3] = socket + (M4[:3, :3] @ (m[:3, 3] - s_ma))
+        return r
+
+    def hand_key(m, linear=True):
+        name = f'f{len(points)}'
+        points[name] = {'role': 'load_socket', 'offset': (m[:3, 3] - socket).round(6).tolist()}
+        orients[name] = {'forearm': m[:3, 1].round(6).tolist(), 'palm': m[:3, 0].round(6).tolist()}
+        return [{'at': name, 'orient': name}] + (['linear'] if linear else [])
+
+    def round_key(p, hidden=False):
+        key = rigid(p @ np.linalg.inv(translate(socket)), socket)
+        return {'turn': key['turn'].round(4).tolist(), 'move': key['move'].round(6).tolist(),
+                **({'hidden': True} if hidden else {})}
+
+    clip_n, _ = clip_runs(gun, [('RELOAD', 'full')], k.metres, k.roles, {})
+    rv_n = rotvec(keyed.rotation(clip_n['weapon'][-1][1]['turn']))  # NTM held reload roll
+    sources = {a: ma_clip(a) for a in ('loadStart', 'loadStartEmpty', 'loadLoop', 'loadEnd')}
+    held_ma = sources['loadLoop'][2][0][4]  # MA held load pose
+    rv_m, p_m = rotvec(held_ma[:3, :3]), held_ma[:3, 3]
+
+    def body(samples, when=lambda t: t):
+        """MA weapon = roll progress u (projection on its held roll) x residual; ours = NTM roll x u about grip_left
+        + shift x u + MA residual (rotation local, translation)."""
+        out = []
+        for t, *_, w, _, _ in samples:
+            u = rotvec(w[:3, :3]) @ rv_m / (rv_m @ rv_m)
+            r = expmap(u * rv_n) @ expmap(u * rv_m).T @ w[:3, :3]
+            m = np.eye(4)
+            m[:3, :3] = r
+            m[:3, 3] = grip_l - r @ grip_l + u * shift + (w[:3, 3] - u * p_m)
+            out.append((when(t), rigid(m, grip_r)))
+        return keys(out)
+
+    def mapped(h, s_ma):
+        """MA right hand (gun frame) -> ours: X-mirrored about the load socket; within GRIP_BLEND of MA's grip blended
+        to unmirrored about our grip => no seam leaving / reaching the grip."""
+        at_grip = h.copy()
+        at_grip[:3, 3] += grip_r
+        u = min(np.linalg.norm(h[:3, 3]) / GRIP_BLEND, 1.0)
+        return keyed.blend(at_grip, ours(h, s_ma), u * u * (3 - 2 * u))
+
+    def dense(samples, s_ma, until=None, carry=True):
+        """MA frames -> right hand + round keys; MA splices (hand teleports between frames) crossfaded from the frames
+        before into the post-splice pose (MA MotionBinding hold ease)."""
+        frames = [x for x in samples if until is None or x[0] <= until + 1e-6]
+        ms = [mapped(h, s_ma) for _, h, *_ in frames]
+        rs = [ours(p, s_ma) if p is not None else translate(socket) for _, _, p, *_ in frames]
+        i = len(ms) - 1
+        while i > 0:
+            gap = np.linalg.norm(ms[i][:3, 3] - ms[i - 1][:3, 3])
+            if gap * FEED_RATE <= SPLICE_SPEED:
+                i -= 1
+                continue
+            i0 = i  # run of fast frames = one splice
+            while i0 > 1 and np.linalg.norm(ms[i0 - 1][:3, 3] - ms[i0 - 2][:3, 3]) * FEED_RATE > SPLICE_SPEED:
+                i0 -= 1
+            gap = np.linalg.norm(ms[i][:3, 3] - ms[i0 - 1][:3, 3])
+            t1 = frames[i][0]
+            dur = max(min(max(SPLICE_MIN_S, gap / SPLICE_EASE), SPLICE_MAX_S), t1 - frames[i0 - 1][0])
+            j = next(n for n in range(i) if frames[n][0] >= t1 - dur - 1e-6)
+            for n in range(j, i):
+                f = (frames[n][0] - frames[j][0]) / (t1 - frames[j][0])
+                f = f * f * (3 - 2 * f)
+                ms[n] = keyed.blend(ms[n], ms[i], f)
+                rs[n] = keyed.blend(rs[n], rs[i], f)
+            i = j
+        hand, rnd = [], []
+        for (t, h, p, shown, *_), m, r in zip(frames, ms, rs):
+            grip = np.linalg.norm(h[:3, 3]) < AT_GRIP  # MA grip contact = gun-frame origin
+            hand.append([t, {'at': 'grip_right'}, 'linear'] if grip else [t, *hand_key(m)])
+            if carry:
+                rnd.append([t, round_key(r, p is None or not shown), 'linear'])
+        return hand, rnd
+
+    clips, actions = {'idle': {'end': 0.1}}, {}
+    left = [[0.0, {'at': 'grip_left', 'on': 'pump'}]]
+    for action in ('loadStart', 'loadLoop', 'loadEnd'):
+        end, s_ma, samples = sources[action]
+        hand, rnd = dense(samples, s_ma)
+        clips[action] = {'end': end, 'weapon': body(samples), 'hand_right': hand, 'hand_left': left, 'round': rnd}
+    _, s_ma, samples = sources['loadStartEmpty']
+    when = lambda t: float(np.interp(t, *zip(*EMPTY_MAP)))
+    end = EMPTY_MAP[-1][1]
+    T = CHAMBER_T
+    hand, _ = dense(samples, s_ma, T['grab'], carry=False)
+    hand[-1] = hand[-1][:2]  # eased into the port approach
+    grab = next(x for x in samples if x[0] >= T['grab'])
+    held = next(x for x in samples if x[3])  # first frame the MA shell shows: its seat in the hand
+    rel = M4 @ np.linalg.inv(held[1]) @ held[2] @ M4
+    extras = next(n for n in json.loads(chunks_json(model))['nodes']
+                  if (n.get('extras') or {}).get('mineassaultRole') == 'held_round')['extras']
+    half = extras['mineassaultRoundBase'][2] * k.metres
+    chamber = translate(socket + np.asarray(extras['mineassaultChamberRim']) * k.metres - (0, 0, half))
+    port = translate(port_out) @ chamber
+    in_hand = ours(grab[1], s_ma) @ rel
+    shut = when(1.50)
+    hand += [[T['port'], *hand_key(port @ np.linalg.inv(rel), False)],
+             [T['in'], *hand_key(chamber @ np.linalg.inv(rel), False)],
+             [T['off'], *hand_key(translate(hand_off) @ chamber @ np.linalg.inv(rel), False)],
+             [GRIP_BACK[0], {'at': 'grip_right'}], [GRIP_BACK[1], {'at': 'grip_right'}],
+             [end, *hand_key(ours(sources['loadLoop'][2][0][1], sources['loadLoop'][1]), False)]]  # loop's first pose
+    rest = round_key(translate(socket), True)
+    rnd = [[0.0, rest, 'linear'], [T['grab'] - 1 / FEED_RATE, rest, 'linear'], [T['grab'], round_key(in_hand)],
+           [T['port'], round_key(port)], [T['in'], round_key(chamber)], [shut, round_key(chamber)],
+           [shut + 1 / FEED_RATE, round_key(chamber, True)]]
+    stroke = [[when(t), {'move': [0.0, 0.0, round(pump, 6)]}, 'linear'] for t, *_, pump, _ in samples]
+    for i, (t, *_, lh) in enumerate(samples):  # left hand slides on the forend (MA inertia)
+        points[f'l{i}'] = {'role': 'grip_left', 'offset': lh.round(6).tolist()}
+    left_empty = [[when(t), {'at': f'l{i}', 'on': 'pump'}, 'linear'] for i, (t, *_) in enumerate(samples)]
+    clips['loadStartEmpty'] = {'end': end, 'weapon': body(samples, when), 'hand_right': hand, 'hand_left': left_empty,
+                               'round': rnd, 'pump': stroke, 'bolt': stroke}
+    for action, clip in clips.items():
+        if action != 'idle':
+            actions[action] = [{'clip': action, 'start': 0.0, 'end': clip['end'], 'speed': speed}]
+    family = f'{NS}:{gun_id[4:]}'
+    contacts_spec = {'grip_right': {'hand': 'hand_right'}, 'grip_left': {'hand': 'hand_left'},
+                     **{r: {'node': r} for r in ('pump_grab', 'load_socket')}}
+    contacts = Gltf(ma / f'content/packs/{from_ns}/assets/{from_ns}/models/motions/{from_family}/inspect.glb')
+    hold = {side_: contacts.nodes[contacts.slot(f'contact_grip_{side_}')]['rotation'] for side_ in ('right', 'left')}
+    keyed.build({
+        'motion': {'pack': str(target), 'family': family}, 'realLengthM': gun.length,
+        'source': {'model': str(build / f'{gun_id}.glb'), 'def': str(build / f'{gun_id}.json'), 'forward': '-Z',
+                   'up': '+Y', 'weapon': 'weapon', 'reference': {'clip': 'idle', 'time': 0.0},
+                   'hands': {'hand_right': 'arm_right', 'hand_left': 'arm_left'}, 'contacts': contacts_spec,
+                   'parts': {c: c for c in ('pump', 'bolt', 'round')}},
+        'actions': actions, 'reuse': {a: gun.g['feed']['from'] for a in FEED_REUSE},
+        'keyed': {'gun': {'model': str(model), 'def': str(definition)}, 'hold': hold, 'points': points,
+                  'orient': orients, 'parts': {'pump': {'role': 'pump'}, 'bolt': {'role': 'bolt'},
+                                               'round': {'role': 'held_round'}}, 'clips': clips}})
+    old['animationFamily'] = family
+    old['sounds'] = {key: v for key, v in old['sounds'].items() if not key.startswith('load')}
+    counts = {}
+    for action, at, ev in gun.g['feed']['sounds']:  # [action, s into the clip, hbm event | MA event RL]
+        i = counts[action] = counts.get(action, -1) + 1
+        old['sounds'][f'{action}.0.{i}'] = {'event': ev if ':' in ev else event(ev), 'range': 16,
+                                           'delay': round(at / speed, 4)}
+
+
+def translate(v) -> np.ndarray:
+    m = np.eye(4)
+    m[:3, 3] = v
+    return m
+
+
+def chunks_json(path: Path) -> bytes:
+    from glb_format import chunks
+    return chunks(path)[0][1]
+
+
+def ntm_fire(sounds: dict, fire: dict):
+    if 'event' in fire:
+        for key in ('fire', 'fire3p'):
+            sounds[key] = {'event': event(fire['event'].split(':')[1]), 'range': 64.0,
+                           'volume': min(fire['volume'], 1.0), 'pitch': fire['pitch']}
 
 
 def sprint_fits(ma: Path, family: str, roles, Gltf) -> bool:
@@ -988,6 +1307,202 @@ def sprint_fits(ma: Path, family: str, roles, Gltf) -> bool:
     clip = Gltf(ma / f'content/packs/{ns}/assets/{ns}/models/motions/{name}/sprint.glb')
     needed = {n['name'][len('contact_'):] for n in clip.nodes if n.get('name', '').startswith('contact_')}
     return all(r in roles for r in needed - {'grip_right', 'grip_left'})
+
+
+SPIN_STEP_DEG = 30.0  # key spacing: slerp takes the short arc
+
+
+def spin(target: Path, guns: dict[str, Gun]):
+    """Entry `spin` -> gun-model clips + layer `spin` (windup: accelerate / constant / decelerate)."""
+    from glb_format import chunks, encode
+    for gun_id, gun in guns.items():
+        if 'spin' not in gun.g:
+            continue
+        model = target / f'assets/{NS}/models/{gun_id}.glb'
+        definition = target / f'mineassault/{NS}/guns/{gun_id}.json'
+        gd = json.loads(definition.read_text())
+        windup = gd['trigger']
+        up, down = windup['spinUp'], windup['spinDown']
+        omega = gd['rpm'] * 6.0 / gun.g['spin']['barrels']  # deg/s: one barrel per round
+        turn = 360.0 / omega
+        dt = SPIN_STEP_DEG / omega
+        theta_up = omega * up / 2
+
+        def span(t0, length, angle):
+            ts = np.linspace(0, length, max(2, int(np.ceil(length / dt)) + 1))
+            return [(t0 + t, angle(t)) for t in ts]
+        clips = {'spin_up': span(0, up, lambda t: omega * t * t / (2 * up)),
+                 'spin': span(0, turn, lambda t: theta_up + omega * t),
+                 'spin_down': span(0, down, lambda t: theta_up + omega * (t - t * t / (2 * down)))}
+        (_, doc_bytes), (_, binary) = chunks(model)
+        doc, binary = json.loads(doc_bytes), bytearray(binary)
+        node = next(i for i, n in enumerate(doc['nodes']) if n.get('name') == gun.g['spin']['node'])
+
+        def accessor(a, kind):
+            binary.extend(b'\0' * (-len(binary) % 4))
+            doc['bufferViews'].append({'buffer': 0, 'byteOffset': len(binary), 'byteLength': a.nbytes})
+            binary.extend(a.tobytes())
+            acc = {'bufferView': len(doc['bufferViews']) - 1, 'componentType': 5126, 'count': len(a), 'type': kind}
+            if kind == 'SCALAR':
+                acc.update(min=[float(a.min())], max=[float(a.max())])
+            doc['accessors'].append(acc)
+            return len(doc['accessors']) - 1
+        layer = {}
+        for name, keys in clips.items():
+            times = np.array([t for t, _ in keys], '<f4')
+            half = np.radians([a for _, a in keys]) / 2
+            quats = np.stack([0 * half, 0 * half, np.sin(half), np.cos(half)], 1).astype('<f4')
+            doc.setdefault('animations', []).append({'name': name, 'samplers': [
+                {'input': accessor(times, 'SCALAR'), 'output': accessor(quats, 'VEC4'), 'interpolation': 'LINEAR'}],
+                'channels': [{'sampler': 0, 'target': {'node': node, 'path': 'rotation'}}]})
+            layer[name] = {'clip': name, 'start': 0.0, 'end': round(float(times[-1]), 4)}
+        doc['buffers'][0]['byteLength'] = len(binary)
+        model.write_bytes(encode(doc, binary))
+        gd['layers'] = {'spin': {'activation': 'trigger_held', 'blend': 'override', 'enter': layer['spin_up'],
+                                 'loop': layer['spin'], 'exit': layer['spin_down']}}
+        definition.write_text(json.dumps(gd, indent=2) + '\n')
+
+
+def bipods(target: Path, guns: dict[str, Gun]):
+    """Entry `bipod` {legs (node regex), hinge (OBJ units), fold?} -> MA static bipod attachment `wfntm:bipod_<gun>`."""
+    from malib import bipods as mb
+    todo = {k: gun for k, gun in guns.items() if 'bipod' in gun.g}
+    if not todo:
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / NS).symlink_to(target)
+        # TODO: malib.bipods writes only into MA's own attachment pack (module CONTENT / ATTACHMENTS); repointed here
+        mb.CONTENT, mb.ATTACHMENTS = Path(tmp), NS
+        for gun_id, gun in todo.items():
+            b = gun.g['bipod']
+            entry = {'legs': b['legs'], 'hinge': mm(b['hinge'], gun.metres), **({'fold': b['fold']} if 'fold' in b else {})}
+            print(mb.static_convert(target / f'assets/{NS}/models/{gun_id}.glb',
+                                    target / f'mineassault/{NS}/guns/{gun_id}.json', entry, True))
+
+
+def atomize(ma: Path, target: Path):
+    """Whole-action MA foley keys (`sketchfab.build` output) -> atom keys / events (MA `sound_atoms.rewrite_gun`, pack
+    `atoms.json` spans): monolith events are gone from the motion packs."""
+    from malib import sound_atoms as sa
+    spans = {}
+    for f in sorted((ma / 'content/packs').glob('*/atoms.json')):
+        spans.update(json.loads(f.read_text()))
+    anchored = {next((ma / 'content/packs' / p / 'assets').iterdir()).name for p in sa.NOISE}
+    motions = sa.motion_defs()
+    for path in sorted((target / f'mineassault/{NS}/guns').glob('*.json')):
+        d = json.loads(path.read_text())
+        if sa.rewrite_gun(d, spans, motions, anchored):
+            path.write_text(json.dumps(d, indent=2) + '\n')
+
+
+def vendor(ma: Path, target: Path):
+    """MA content-pack refs in the pack's JSON -> copies under `wfntm` (slim MA jars: no content packs).
+    Copies keyed by source ns (own keyed families / models share their paths): event -> `wfntm:<ns>/<path>` (+ oggs),
+    `animationFamily` / motion `family` -> `wfntm:<ns>/<path>` motion defs, `character` -> recoil `wfntm:<ns>/<path>`,
+    other -> asset `wfntm:<dir>/<ns>/<rest>`."""
+    packs = {}
+    for pack in sorted((ma / 'content/packs').iterdir()):
+        for sub in ('assets', 'mineassault'):
+            for ns in (pack / sub).glob('*') if (pack / sub).is_dir() else ():
+                packs.setdefault(ns.name, pack)
+    packs.pop(NS, None)
+    sounds_json = target / f'assets/{NS}/sounds.json'
+    sounds = json.loads(sounds_json.read_text()) if sounds_json.exists() else {}
+    credited = set()
+
+    def put(src: Path, dst: Path):
+        if dst.exists() and dst.read_bytes() != src.read_bytes():
+            raise SystemExit(f'vendor: {dst} differs from {src}')
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dst)
+        credited.add(packs_of[src])
+
+    packs_of = {}
+
+    def source(ns: str, rel: str) -> Path:
+        f = packs[ns] / rel
+        if not f.is_file():
+            raise SystemExit(f'vendor: {ns} ref {rel} not in {packs[ns].name}')
+        packs_of[f] = packs[ns]
+        return f
+
+    def sound_event(ns: str, path: str) -> str:
+        key = f'{ns}/{path}'
+        if key not in sounds:
+            entry = json.loads(source(ns, f'assets/{ns}/sounds.json').read_text()).get(path)
+            if entry is None:
+                raise SystemExit(f'vendor: sound event {ns}:{path} undefined')
+            entry = json.loads(json.dumps(entry))
+            for snd in entry['sounds']:
+                one = snd if isinstance(snd, dict) else {'name': snd}
+                sns, spath = one['name'].split(':', 1) if ':' in one['name'] else ('minecraft', one['name'])
+                if sns in packs and one.get('type') == 'event':
+                    one['name'] = f'{NS}:{sound_event(sns, spath)}'
+                elif sns in packs:
+                    put(source(sns, f'assets/{sns}/sounds/{spath}.ogg'), target / f'assets/{NS}/sounds/{sns}/{spath}.ogg')
+                    one['name'] = f'{NS}:{sns}/{spath}'
+                if isinstance(snd, str):
+                    entry['sounds'][entry['sounds'].index(snd)] = one['name']
+                else:
+                    snd.update(one)
+            sounds[key] = entry
+        return key
+
+    families = {}
+
+    def family(ns: str, path: str) -> str:
+        if (ns, path) not in families:
+            families[ns, path] = f'{NS}:{ns}/{path}'
+            src = packs[ns] / f'mineassault/{ns}/motions'
+            found = [f for f in src.rglob('*.json') if json.loads(f.read_text()).get('family') == f'{ns}:{path}']
+            if not found:
+                raise SystemExit(f'vendor: motion family {ns}:{path} has no motions')
+            for f in found:
+                packs_of[f] = packs[ns]
+                dst = target / f'mineassault/{NS}/motions/{ns}' / f.relative_to(src)
+                put(f, dst)
+                dst.write_text(json.dumps(walk(json.loads(dst.read_text())), indent=2) + '\n')
+        return families[ns, path]
+
+    def ref(key: str | None, v: str) -> str:
+        ns, path = v.split(':', 1)
+        if key == 'event':
+            return f'{NS}:{sound_event(ns, path)}'
+        if key in ('animationFamily', 'family'):
+            return family(ns, path)
+        if key == 'character':
+            put(source(ns, f'mineassault/{ns}/recoils/{path}.json'), target / f'mineassault/{NS}/recoils/{ns}/{path}.json')
+            return f'{NS}:{ns}/{path}'
+        head, rest = path.split('/', 1)
+        put(source(ns, f'assets/{ns}/{path}'), target / f'assets/{NS}/{head}/{ns}/{rest}')
+        return f'{NS}:{head}/{ns}/{rest}'
+
+    def walk(o, key=None):
+        if isinstance(o, dict):
+            return {k: walk(v, k) for k, v in o.items()}
+        if isinstance(o, list):
+            return [walk(v, key) for v in o]
+        if isinstance(o, str) and re.fullmatch(r'[a-z0-9_.-]+:[a-z0-9_./-]+', o) and o.split(':')[0] in packs:
+            return ref(key, o)
+        return o
+
+    for f in sorted((target / f'mineassault/{NS}').rglob('*.json')):
+        d = json.loads(f.read_text())
+        out = walk(d)
+        if out != d:
+            f.write_text(json.dumps(out, indent=2) + '\n')
+    sounds_json.write_text(json.dumps(sounds, indent=2) + '\n')
+    meta = target / 'pack.mcmeta'
+    m = json.loads(meta.read_text())
+    m['mineassault'].pop('requires', None)
+    meta.write_text(json.dumps(m, indent=2) + '\n')
+    credits = target / 'CREDITS.md'
+    text = credits.read_text()
+    for pack in sorted(credited, key=lambda q: q.name):
+        lines = [line for line in (pack / 'CREDITS.md').read_text().splitlines() if line.startswith('- ')] \
+            if (pack / 'CREDITS.md').exists() else []
+        text += ''.join(f'{line} (vendored from MA `{pack.name}`)\n' for line in lines if line not in text)
+    credits.write_text(text)
 
 
 def fix_calibres(target: Path):
@@ -1042,7 +1557,12 @@ def main():
             merge_optics(sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
                                                       'attachments': optics}, Path(tmp) / 'optics')[0], target)
         fix_calibres(target)
+        bipods(target, guns)
+        held_rounds(target, guns)
         motions(a.ma, target, guns, a.resources.parents[4], Path(tmp) / 'keyed')
+        spin(target, guns)
+        atomize(a.ma, target)
+        vendor(a.ma, target)
     print(target)
 
 

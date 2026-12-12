@@ -76,6 +76,47 @@ public final class ToughnessProbeGameTests {
                 0.85 * hp.hull / mh, 0.85 * hp.part / mp, verdicts, odd);
     }
 
+    /** Parallel-ray grid through the hull aim, 36 aspects: mean part damage per hit on each struck part. */
+    private static String weak(ServerLevel level, BaseVehicleData data, AbstractVehicle v, String round) {
+        KineticPreset preset = KineticPresets.get(ResourceLocation.parse(round));
+        Map<String, double[]> parts = new TreeMap<>();
+        for (int az = 0; az < 360; az += 30) {
+            for (int el = 0; el <= 40; el += 20) {
+                VehicleLab.Shot shot = VehicleLab.aim(level, data.getVehicleId(), v, round, az, el, 25);
+                Vec3 dir = shot.dir().normalize();
+                Vec3 u = Math.abs(dir.y) > 0.9 ? new Vec3(1, 0, 0) : dir.cross(new Vec3(0, 1, 0)).normalize();
+                Vec3 w = dir.cross(u).normalize();
+                Vec3 centre = shot.ray().start().add(dir.scale(shot.ray().end().subtract(shot.ray().start()).length() / 2));
+                Vec3 vel = dir.scale(shot.speed());
+                for (double a = -2.5; a <= 2.5; a += 0.12) {
+                    for (double b = -1.5; b <= 3.5; b += 0.12) {
+                        Vec3 aim = centre.add(u.scale(a)).add(w.scale(b));
+                        VehicleShots.Ray ray = VehicleShots.ray(shot.rig(), aim, az, el);
+                        if (ray.hit() == null) {
+                            continue;
+                        }
+                        VehicleShots.Result s = VehicleShots.shoot(level, shot.rig(), ray, vel, Rounds.threat(preset, vel),
+                                Rounds.impactDamage(preset, vel));
+                        double[] t = parts.computeIfAbsent(s.struckPart().isEmpty() ? "-" : s.struckPart(), k -> new double[3]);
+                        t[0]++;
+                        t[1] += s.partDamage();
+                        t[2] += s.hullDamage();
+                    }
+                }
+            }
+        }
+        StringBuilder out = new StringBuilder(round);
+        parts.forEach((part, t) -> {
+            var unit = v.getPartUnit(part);
+            double mean = t[1] / t[0];
+            out.append(String.format(" | %s n=%.0f part/hit=%.2f hull/hit=%.2f", part, t[0], mean, t[2] / t[0]));
+            if (unit.isPresent() && mean > 0) {
+                out.append(String.format(" break=%.1f", 0.85 * unit.get().getMaxHealth() / mean));
+            }
+        });
+        return out.toString();
+    }
+
     private static void probe(GameTestHelper helper, String id) {
         ServerLevel level = helper.getLevel();
         BaseVehicleData data = CommonAssetsManager.vehicleDataManager()
@@ -140,6 +181,9 @@ public final class ToughnessProbeGameTests {
                     for (String round : LAB) {
                         out.add(lab(level, data, v[0], round));
                     }
+                    for (String round : new String[]{"wflib:5.56x45/ap", "wflib:12.7x99/ap"}) {
+                        out.add(weak(level, data, v[0], round));
+                    }
                 }
                 shoot[0].run();
             });
@@ -179,6 +223,7 @@ public final class ToughnessProbeGameTests {
 
     @GameTest(template = "empty_80", timeoutTicks = 4000, batch = "tough_a")
     public static void toughHimars(GameTestHelper h) { probe(h, "himars"); }
+
     @GameTest(template = "empty_80", timeoutTicks = 4000, batch = "tough_a")
     public static void toughSentryDamaged(GameTestHelper h) { probe(h, "sentry_damaged"); }
 

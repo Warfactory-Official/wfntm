@@ -1,12 +1,52 @@
 {
- "family": "shotgun",
+ "family": "pump",
+ "motions": "ma",
  "lengthM": 1.04,
  "massKg": 4.4,
  "def": {
   "altFire": {
    "volley": 2
+  },
+  "ejectDelay": 0.09
+ },
+ "split": {
+  "PumpGrip": {
+   "Bolt": [
+    [
+     -1.0,
+     1.5,
+     0.9
+    ],
+    [
+     0.0,
+     1.9,
+     2.6
+    ]
+   ]
   }
  },
+ "names": {
+  "PumpGrip": "pomp",
+  "Bolt": "bolt"
+ },
+ "roles": {
+  "pump": "^pomp$"
+ },
+ "muzzle": [
+  0,
+  1.6,
+  10.23
+ ],
+ "breech": [
+  0,
+  1.6,
+  2.6
+ ],
+ "eject": [
+  -0.35,
+  1.6,
+  2.9
+ ],
  "grip_right": [
   0,
   0.2,
@@ -26,5 +66,66 @@
   0,
   1.5,
   -0.6
- ]
+ ],
+ "soundsFrom": "ma_defaults_shotguns/spas12",
+ "sounds": {
+  "cycle.0.0": "weapon.reload.shotguncockopen",
+  "cycle.2.0": "weapon.reload.shotguncockclose",
+  "dryFire": "weapon.reload.dryfireclick"
+ },
+ "shell": {
+  "Shell": "EBC35E",
+  "ShellFore": "757575"
+ },
+ "feed": {
+  "from": "ma_motions_pump:pump",
+  "speed": 0.75,
+  "sounds": [
+   [
+    "loadStart",
+    0.13,
+    "ma_motions_pump:spas_12/spas12_move_1"
+   ],
+   [
+    "loadStartEmpty",
+    0.0,
+    "weapon.reload.shotguncockopen"
+   ],
+   [
+    "loadStartEmpty",
+    0.3,
+    "ma_motions_pump:spas_12/spas12_move_1"
+   ],
+   [
+    "loadStartEmpty",
+    1.35,
+    "weapon.reload.shotgunreload"
+   ],
+   [
+    "loadStartEmpty",
+    1.76,
+    "weapon.reload.shotguncockclose"
+   ],
+   [
+    "loadLoop",
+    0.06,
+    "ma_motions_pump:spas_12/cloth_move_3"
+   ],
+   [
+    "loadLoop",
+    0.48,
+    "weapon.reload.shotgunreload"
+   ],
+   [
+    "loadEnd",
+    0.0,
+    "ma_motions_pump:spas_12/spas12_move_4"
+   ]
+  ],
+  "shift": [
+   0.0,
+   0.03,
+   -0.05
+  ]
+ }
 }

@@ -1,7 +1,7 @@
 {
     "type": "combinedassault:generic",
-    "max_health": 1320,
-    "armor": {"front": 7, "side": 7, "rear": 7, "top": 7, "bottom": 7, "ce": {"front": 170, "side": 170, "rear": 170, "top": 170, "bottom": 170}},
+    "max_health": 1350,
+    "armor": {"front": 7, "side": 7, "rear": 7, "top": 7, "bottom": 7, "parts": {"magazine": {"front": 7, "side": 7, "rear": 7, "top": 7, "bottom": 7}}, "ce": {"front": 170, "side": 170, "rear": 170, "top": 170, "bottom": 170}},
     "physics_info": {
         "mass": 16000
     },
@@ -37,8 +37,9 @@
                 "driver",
                 "gunner"
             ],
-            "max_health": 1320,
+            "max_health": 1350,
             "component": "turret",
+            "sub_part_unit_ids": ["magazine"],
             "detachable": false,
             "operator_on_weapon_unit": true,
             "optical_sight_type": "crt",
@@ -70,6 +71,15 @@
             "indirect_fire": {
                 "map": true
             }
+        },
+        {
+            "id": "magazine",
+            "name": "part.wfntm.rocket_pod",
+            "type": "combinedassault:generic",
+            "component": "ammo",
+            "is_seat": false,
+            "detachable": false,
+            "max_health": 400
         }
     ],
     "model": "wfntm:models/turret/himars.glb",

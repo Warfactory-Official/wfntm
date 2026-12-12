@@ -1,0 +1,13 @@
+{
+  "family": "wfntm:spas12",
+  "action": "cycle",
+  "model": "wfntm:models/ma_motions_pump/motions/pump/cycle.glb",
+  "clip": "cycle",
+  "start": 0.0,
+  "end": 0.5,
+  "speed": 0.85,
+  "cuts": [
+    0.0667,
+    0.3
+  ]
+}

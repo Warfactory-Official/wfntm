@@ -8,14 +8,15 @@
       "perRound": true
     }
   },
-  "action": "closed",
+  "action": "manual",
   "fireModes": [
     "semi"
   ],
   "operations": [
-    "trigger",
     "pump",
-    "single_round_load"
+    "bolt",
+    "single_round_load",
+    "trigger"
   ],
   "rpm": 60,
   "ballistics": {
@@ -31,7 +32,7 @@
   "recoil": {
     "mechanism": "manual",
     "device": "bare",
-    "character": "ma_recoil:shotgun",
+    "character": "wfntm:ma_recoil/shotgun",
     "prone": {
       "pitch": 0.5,
       "yaw": 0.5
@@ -46,9 +47,9 @@
   "display": {
     "thirdPerson": {
       "translate": [
-        -0.0625,
-        0.59475,
-        0.02017
+        -0.05149,
+        0.49294,
+        0.0653
       ],
       "rotate": [
         -90,
@@ -86,10 +87,6 @@
   "flash": "shotgun",
   "animationFamily": "wfntm:spas12",
   "sounds": {
-    "dryFire": {
-      "event": "ma_motions_pump:dry_fire",
-      "range": 16
-    },
     "fire": {
       "event": "wfntm:ntm.weapon.shotgunshoot",
       "range": 64.0,
@@ -103,24 +100,164 @@
       "pitch": 1.0
     },
     "fireDistant": {
-      "event": "ma_motions_pump:m870/m870_shoot_3p.gen_distant",
+      "event": "wfntm:ma_motions_pump/m870/m870_shoot_3p.gen_distant",
       "range": 96.0
     },
     "fireSuppressed": {
-      "event": "ma_motions_pump:spas_12/spas12_silence",
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_silence",
       "range": 16.0
     },
     "fireSuppressed3p": {
-      "event": "ma_motions_pump:spas_12/spas12_silence_3p",
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_silence_3p",
       "range": 16.0
     },
     "casing": {
-      "event": "ma_synth:casing_shotgun",
+      "event": "wfntm:ma_synth/casing_shotgun",
       "range": 8.0,
       "delay": 0.5
+    },
+    "dryFire": {
+      "event": "wfntm:ntm.weapon.reload.dryfireclick",
+      "range": 16
+    },
+    "takedown": {
+      "event": "wfntm:ma_motions_pump/m870/m870_put_away",
+      "range": 16
+    },
+    "holster": {
+      "event": "wfntm:ma_stalker/h/spas12/holster",
+      "range": 16
+    },
+    "inspect.1": {
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_move_1",
+      "range": 16
+    },
+    "inspect.10": {
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_move_2",
+      "range": 16
+    },
+    "inspect.2": {
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_move_3",
+      "range": 16
+    },
+    "inspect.3": {
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_move_1",
+      "range": 16
+    },
+    "inspect.4": {
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_pumpoff",
+      "range": 16
+    },
+    "inspect.5": {
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_bulletgrab",
+      "range": 16
+    },
+    "inspect.6": {
+      "event": "wfntm:ma_motions_pump/spas_12/cloth_move_4",
+      "range": 16
+    },
+    "inspect.7": {
+      "event": "wfntm:ma_motions_pump/spas_12/cloth_move_3",
+      "range": 16
+    },
+    "inspect.8": {
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_bolthandleon",
+      "range": 16
+    },
+    "inspect.9": {
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_bulletin",
+      "range": 16
+    },
+    "inspectEmpty.1": {
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_move_1",
+      "range": 16
+    },
+    "inspectEmpty.2": {
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_move_3",
+      "range": 16
+    },
+    "inspectEmpty.3": {
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_move_1",
+      "range": 16
+    },
+    "inspectEmpty.4": {
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_pumpoff",
+      "range": 16
+    },
+    "inspectEmpty.5": {
+      "event": "wfntm:ma_motions_pump/spas_12/cloth_move_4",
+      "range": 16
+    },
+    "inspectEmpty.6": {
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_bolthandleon",
+      "range": 16
+    },
+    "inspectEmpty.7": {
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_move_2",
+      "range": 16
+    },
+    "drawEmpty": {
+      "event": "wfntm:ma_stalker/h/spas12/draw",
+      "range": 16
+    },
+    "cycle.0.0": {
+      "event": "wfntm:ntm.weapon.reload.shotguncockopen",
+      "range": 16,
+      "delay": 0.0
+    },
+    "cycle.2.0": {
+      "event": "wfntm:ntm.weapon.reload.shotguncockclose",
+      "range": 16,
+      "delay": 0.0
+    },
+    "draw.0.0": {
+      "event": "wfntm:ma_stalker/h/spas12/draw.a0",
+      "range": 16,
+      "delay": 0.0
+    },
+    "loadStart.0.0": {
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_move_1",
+      "range": 16,
+      "delay": 0.1733
+    },
+    "loadStartEmpty.0.0": {
+      "event": "wfntm:ntm.weapon.reload.shotguncockopen",
+      "range": 16,
+      "delay": 0.0
+    },
+    "loadStartEmpty.0.1": {
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_move_1",
+      "range": 16,
+      "delay": 0.4
+    },
+    "loadStartEmpty.0.2": {
+      "event": "wfntm:ntm.weapon.reload.shotgunreload",
+      "range": 16,
+      "delay": 1.8
+    },
+    "loadStartEmpty.0.3": {
+      "event": "wfntm:ntm.weapon.reload.shotguncockclose",
+      "range": 16,
+      "delay": 2.3467
+    },
+    "loadLoop.0.0": {
+      "event": "wfntm:ma_motions_pump/spas_12/cloth_move_3",
+      "range": 16,
+      "delay": 0.08
+    },
+    "loadLoop.0.1": {
+      "event": "wfntm:ntm.weapon.reload.shotgunreload",
+      "range": 16,
+      "delay": 0.64
+    },
+    "loadEnd.0.0": {
+      "event": "wfntm:ma_motions_pump/spas_12/spas12_move_4",
+      "range": 16,
+      "delay": 0.0
     }
   },
   "altFire": {
     "volley": 2
-  }
+  },
+  "ejectDelay": 0.09
 }

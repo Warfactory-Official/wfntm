@@ -119,7 +119,23 @@ BOLTS = {
     'sentry': [(0.125, 0.25, 1.25), (-0.125, 0.25, 1.25)],
     'arty': [(0, 0, -9.0)], 'himars': [(0, 0.75, -2.5)],
 }
-# sight: operator / remote camera, relative to the pivot, same frame as BOLTS
+# weak-point parts carried by the gun (CA part frames under `head`, pitch with it): part id -> {OBJ group: components}
+# components = Obj.components order; None = whole group. Sight sits on the sensor's front face.
+CHEKHOV_WEAK = {'sensor': {'Body': [10, 11, 12, 13, 22]}, 'magazine': {'Body': [1, 2, 8, 9] + list(range(14, 22))}}
+HOWARD_WEAK = {'sensor': {'Body': [7, 8, 9, 10, 11, 12]}, 'magazine': {'Body': [4, 13]}}
+WEAK = {
+    'chekhov': CHEKHOV_WEAK,
+    'jeremy': {'sensor': {'Gun': [5]}, 'magazine': {'Gun': [1, 7]}},
+    'tauon': {'sensor': {'Cannon': [9]}, 'electrical': {'Cannon': [5, 6, 23, 24]}},
+    'richard': {'sensor': {'Launcher': [0]}},
+    'howard': HOWARD_WEAK, 'howard_damaged': HOWARD_WEAK,
+    'maxwell': {'sensor': {'Microwave': [19, 20]}, 'electrical': {'Microwave': [9, 15, 18, 22]}},
+    'fritz': {'sensor': {'Gun': [19, 20]}, 'magazine': {'Gun': [2, 5, 6, 8, 14, 34, 35, 36, 37, 38]}},
+    'sentry': {'sensor': {'Body': [4, 5]}, 'magazine': {'Drum': None}},
+}
+# HIMARS: pods ride a `magazine` frame under the crane
+
+# sight: operator / remote camera, relative to the pivot, same frame as BOLTS; WEAK sensor wins
 SIGHTS = {'sentry': (0, 0.5, 0.5), 'arty': (0, 1.2, -1.0), 'himars': (0, 2.0, 1.0)}
 DEFAULT_SIGHT = (0.4, 0.9, 0)
 
@@ -148,9 +164,30 @@ class Obj:
                 for k in range(1, len(corners) - 1):
                     self.groups[cur].append((corners[0], corners[k], corners[k + 1]))
 
-    def mesh(self, group, rot, offset):
-        """(positions, normals, uvs) flat arrays: turned by rot, moved by -offset (turned)."""
+    def components(self, group):
+        """Vertex-position-connected triangle index lists, in order of each set's first triangle."""
         tris = self.groups[group]
+        parent = {}
+
+        def find(a):
+            while parent.setdefault(a, a) != a:
+                parent[a] = parent[parent[a]]
+                a = parent[a]
+            return a
+
+        key = lambda i: tuple(np.round(self.v[i], 4))
+        for t in tris:
+            ks = [key(c[0]) for c in t]
+            for k in ks[1:]:
+                parent[find(k)] = find(ks[0])
+        out = {}
+        for i, t in enumerate(tris):
+            out.setdefault(find(key(t[0][0])), []).append(i)
+        return list(out.values())
+
+    def mesh(self, group, rot, offset, tris=None):
+        """(positions, normals, uvs) flat arrays: turned by rot, moved by -offset (turned); tris = index subset."""
+        tris = self.groups[group] if tris is None else [self.groups[group][i] for i in tris]
         pos, nor, uv = [], [], []
         off = rot @ np.array(offset)
         for tri in tris:
@@ -214,8 +251,8 @@ class Gltf:
             self.doc['nodes'][parent].setdefault('children', []).append(i)
         return i
 
-    def mesh_node(self, name, parent, obj, group, texture, rot, offset, translation=None, extras=None):
-        pos, nor, uv = obj.mesh(group, rot, offset)
+    def mesh_node(self, name, parent, obj, group, texture, rot, offset, translation=None, extras=None, tris=None):
+        pos, nor, uv = obj.mesh(group, rot, offset, tris)
         prim = {'attributes': {'POSITION': self.accessor(pos, 'VEC3', True), 'NORMAL': self.accessor(nor, 'VEC3'),
                                'TEXCOORD_0': self.accessor(uv, 'VEC2')}, 'material': self.material(texture)}
         self.doc['meshes'].append({'name': name, 'primitives': [prim]})
@@ -278,8 +315,31 @@ def build(tid, spec, objs, limits):
     pivot = np.array(spec['pivot'])
     head = g.node('head', mount, rot @ pivot, {'combinedassaultRole': 'pitch', 'combinedassaultInterface': PART,
                                                'combinedassault': {'x_rot_min': -limits[0], 'x_rot_max': limits[1]}})
+    weak = {}
+    for pid, groups in WEAK.get(tid, {}).items():
+        weak[pid] = {}
+        for grp, sel in groups.items():
+            o = objs[next(x[1] for x in spec['gun'] if x[2] == grp)]
+            weak[pid][grp] = list(range(len(o.groups[grp]))) if sel is None \
+                else sorted(i for k in sel for i in o.components(grp)[k])
+    taken = {}
+    for groups in weak.values():
+        for grp, tris in groups.items():
+            taken.setdefault(grp, set()).update(tris)
     for name, obj, group, tex in spec['gun']:
-        g.mesh_node(name.lower(), head, objs[obj], group, tex, rot, pivot)
+        rest = [i for i in range(len(objs[obj].groups[group])) if i not in taken.get(group, ())]
+        if rest:
+            g.mesh_node(name.lower(), head, objs[obj], group, tex, rot, pivot, tris=rest)
+    sight = rot @ np.array(SIGHTS.get(tid, DEFAULT_SIGHT))
+    for pid, groups in weak.items():
+        frame = g.node(pid, head, extras={'combinedassaultRole': 'part', 'combinedassaultInterface': pid})
+        for k, (grp, tris) in enumerate(groups.items()):
+            _, obj, _, tex = next(x for x in spec['gun'] if x[2] == grp)
+            g.mesh_node(f'{pid}_mesh{k}', frame, objs[obj], grp, tex, rot, pivot, tris=tris)
+            if pid == 'sensor':
+                pos = objs[obj].mesh(grp, rot, pivot, tris)[0]
+                lo, hi = pos.min(axis=0), pos.max(axis=0)
+                sight = np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, hi[2] + 0.03])
     for name, obj, group, tex, axis, _ in spec['spins']:
         at = np.array(axis)
         s = g.node(name, head, rot @ (at - pivot))
@@ -288,8 +348,9 @@ def build(tid, spec, objs, limits):
         s = g.node(name, head)
         g.mesh_node(name + '_mesh', s, objs[obj], group, tex, rot, pivot)
         if name == 'crane':
+            rack = g.node('magazine', s, extras={'combinedassaultRole': 'part', 'combinedassaultInterface': 'magazine'})
             for rtype, (rtex, model) in HIMARS_TYPES.items():
-                pod = g.node('pod_' + rtype, s)
+                pod = g.node('pod_' + rtype, rack)
                 tex = '../projectiles/' + rtex
                 g.mesh_node('tube_' + rtype, pod, objs[obj], 'TubeSingle' if model else 'TubeStandard', tex, rot, pivot)
                 caps = ['CapSingle'] if model else ['CapStandard%d' % (i + 1) for i in range(6)]
@@ -300,7 +361,6 @@ def build(tid, spec, objs, limits):
         g.mesh_node(name, head, objs[obj], group, tex, rot, pivot - np.array(offset))
     for i, b in enumerate(BOLTS[tid]):
         socket(g, f'socket_bolt_{PART}_{i}', head, rot @ np.array(b), 'bolt', {'combinedassault': {'index': i}})
-    sight = rot @ np.array(SIGHTS.get(tid, DEFAULT_SIGHT))
     socket(g, f'socket_sight_{PART}', head, sight, 'sight')
     socket(g, f'socket_view_{PART}', head, sight, 'view')
     top = max(np.max(np.abs(objs[spec['base'][1]].v), axis=0)[1], pivot[1] + 1)

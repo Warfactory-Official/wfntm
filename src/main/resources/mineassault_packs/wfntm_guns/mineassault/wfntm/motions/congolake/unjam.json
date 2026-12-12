@@ -1,9 +1,0 @@
-{
-  "family": "wfntm:congolake",
-  "action": "unjam",
-  "model": "wfntm:models/motions/congolake/unjam.glb",
-  "clip": "unjam",
-  "start": 0.0,
-  "end": 1.28,
-  "speed": 1.0
-}
