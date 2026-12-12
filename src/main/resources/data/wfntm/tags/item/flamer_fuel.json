@@ -1,5 +1,8 @@
 {
   "values": [
-    "minecraft:lava_bucket"
+    "hbm:ammo_standard_flame_diesel",
+    "hbm:ammo_standard_flame_gas",
+    "hbm:ammo_standard_flame_napalm",
+    "hbm:ammo_standard_flame_balefire"
   ]
 }

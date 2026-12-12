@@ -121,9 +121,7 @@
   },
   "delivery": {
     "type": "spray",
-    "range": 8,
     "cone": 10,
-    "radius": 2,
     "dps": 0
   }
 }

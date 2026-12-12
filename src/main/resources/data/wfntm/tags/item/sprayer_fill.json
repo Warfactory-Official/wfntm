@@ -1,6 +1,8 @@
 {
   "values": [
-    "minecraft:water_bucket",
-    "minecraft:lava_bucket"
+    "hbm:fluid_tank",
+    "hbm:fluid_barrel",
+    "hbm:canister_full",
+    "hbm:gas_full"
   ]
 }

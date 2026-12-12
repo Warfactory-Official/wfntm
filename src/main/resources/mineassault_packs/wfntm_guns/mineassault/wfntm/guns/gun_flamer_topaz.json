@@ -2,7 +2,7 @@
   "feed": {
     "fluid": {
       "accepts": "#wfntm:flamer_fuel",
-      "perSecond": 150
+      "perSecond": 20
     }
   },
   "action": "open",
@@ -186,14 +186,14 @@
     }
   },
   "delivery": {
-    "type": "spray",
-    "range": 16,
-    "cone": 5,
-    "radius": 1,
-    "dps": 6,
-    "ignite": "normal"
+    "type": "spray"
   },
   "pose": {
     "hold": "hip"
+  },
+  "features": {
+    "wfntm:flamer": {
+      "variant": "topaz"
+    }
   }
 }

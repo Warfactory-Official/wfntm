@@ -2,7 +2,7 @@
   "feed": {
     "fluid": {
       "accepts": "#wfntm:flamer_fuel",
-      "perSecond": 300
+      "perSecond": 20
     }
   },
   "action": "open",
@@ -120,14 +120,14 @@
     }
   },
   "delivery": {
-    "type": "spray",
-    "range": 20,
-    "cone": 4,
-    "radius": 2,
-    "dps": 10,
-    "ignite": "phosphorus"
+    "type": "spray"
   },
   "pose": {
     "hold": "hip"
+  },
+  "features": {
+    "wfntm:flamer": {
+      "variant": "daybreaker"
+    }
   }
 }

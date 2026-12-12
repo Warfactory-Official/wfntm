@@ -3,18 +3,18 @@
  "lengthM": 1.1,
  "massKg": 12.0,
  "kind": "fluid",
- "perSecond": 300,
+ "perSecond": 20,
  "def": {
   "delivery": {
-   "type": "spray",
-   "range": 20,
-   "cone": 4,
-   "radius": 2,
-   "dps": 10,
-   "ignite": "phosphorus"
+   "type": "spray"
   },
   "pose": {
    "hold": "hip"
+  },
+  "features": {
+   "wfntm:flamer": {
+    "variant": "daybreaker"
+   }
   }
  },
  "grip_right": [

@@ -8,9 +8,7 @@
  "def": {
   "delivery": {
    "type": "spray",
-   "range": 10,
    "cone": 6,
-   "radius": 1,
    "dps": 0
   }
  }
