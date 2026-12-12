@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:mk108",
+  "action": "unjam",
+  "model": "wfntm:models/motions/mk108/unjam.glb",
+  "clip": "unjam",
+  "start": 0.0,
+  "end": 1.25,
+  "speed": 1.0
+}

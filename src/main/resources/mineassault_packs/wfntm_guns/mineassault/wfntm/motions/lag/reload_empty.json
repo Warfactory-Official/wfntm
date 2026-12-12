@@ -1,0 +1,10 @@
+{
+  "family": "wfntm:lag",
+  "action": "reloadEmpty",
+  "model": "wfntm:models/motions/lag/reload_empty.glb",
+  "clip": "reloadEmpty",
+  "start": 0.0,
+  "end": 2.66,
+  "speed": 1.0,
+  "commit": 1.55
+}

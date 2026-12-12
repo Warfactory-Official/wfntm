@@ -1,0 +1,10 @@
+{
+ "family": "shotgun",
+ "lengthM": 1.04,
+ "massKg": 4.4,
+ "def": {
+  "altFire": {
+   "volley": 2
+  }
+ }
+}

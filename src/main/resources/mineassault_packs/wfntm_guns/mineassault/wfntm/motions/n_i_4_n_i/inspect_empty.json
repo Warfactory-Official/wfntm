@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:n_i_4_n_i",
+  "action": "inspectEmpty",
+  "model": "wfntm:models/motions/n_i_4_n_i/inspect_empty.glb",
+  "clip": "inspectEmpty",
+  "start": 0.0,
+  "end": 1.6,
+  "speed": 1.0
+}

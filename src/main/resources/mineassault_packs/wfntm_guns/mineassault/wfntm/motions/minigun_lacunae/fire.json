@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:minigun_lacunae",
+  "action": "fire",
+  "model": "wfntm:models/motions/minigun_lacunae/fire.glb",
+  "clip": "fire",
+  "start": 0.0,
+  "end": 1.05,
+  "speed": 1.0
+}

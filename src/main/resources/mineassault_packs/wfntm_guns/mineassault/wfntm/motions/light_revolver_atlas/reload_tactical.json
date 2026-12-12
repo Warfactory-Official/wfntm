@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:light_revolver_atlas",
+  "action": "reloadTactical",
+  "model": "wfntm:models/motions/light_revolver_atlas/reload_tactical.glb",
+  "clip": "reloadTactical",
+  "start": 0.0,
+  "end": 2.75,
+  "speed": 1.0
+}

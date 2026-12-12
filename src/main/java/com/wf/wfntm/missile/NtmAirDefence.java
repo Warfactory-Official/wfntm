@@ -42,6 +42,13 @@ public final class NtmAirDefence {
         // WFLib missiles: isPickable only as duds
         ProjectileHits.SHOOTABLE.register(e -> e instanceof MissileEntity);
         TileEntityTurretBaseNT.FIRED.register((turret, projectile) -> projectile.addTag(TURRET_ROUND));
+        // hit-scan turrets (Howard, Methusalem, Tauon, Maxwell): no direct entity => AIR_DEFENCE never matches
+        TileEntityTurretBaseNT.STRUCK.register((turret, target, amount) -> {
+            InterceptTarget t = InterceptTargets.of(target);
+            if (t == null || t.interceptClass() != ContactClass.MISSILE || !t.interceptEngageable()) return false;
+            t.interceptDamage(amount);
+            return true;
+        });
         MissileDamage.AIR_DEFENCE.register(ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "ntm_turret"), 0,
                 source -> source.getDirectEntity() != null && source.getDirectEntity().getTags().contains(TURRET_ROUND));
     }

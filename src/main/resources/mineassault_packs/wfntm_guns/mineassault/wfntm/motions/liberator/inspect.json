@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:liberator",
+  "action": "inspect",
+  "model": "wfntm:models/motions/liberator/inspect.glb",
+  "clip": "inspect",
+  "start": 0.0,
+  "end": 1.25,
+  "speed": 1.0
+}

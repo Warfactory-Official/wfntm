@@ -1,0 +1,80 @@
+{
+    "type": "combinedassault:generic",
+    "max_health": 1320,
+    "armor": {"front": 7, "side": 7, "rear": 7, "top": 7, "bottom": 7, "ce": {"front": 170, "side": 170, "rear": 170, "top": 170, "bottom": 170}},
+    "physics_info": {
+        "mass": 16000
+    },
+    "view_info": {
+        "third_person_distance": 10,
+        "third_person_distance_zoomed": 0
+    },
+    "energy_info": {
+        "energy_type": "electric",
+        "energy_capacity": 1000000,
+        "energy_consumption_per_tick": 0,
+        "fe_per_unit": 1,
+        "charge_rate": 10000,
+        "battery_slot": true
+    },
+    "remote": {},
+    "pickup": true,
+    "storage": {
+        "slots": 9
+    },
+    "mountable": {
+        "enabled": true,
+        "tags": [
+            "emplacement"
+        ]
+    },
+    "parts": [
+        {
+            "id": "turret",
+            "name": "part.wfntm.turret",
+            "type": "combinedassault:weapon",
+            "crew_roles": [
+                "driver",
+                "gunner"
+            ],
+            "max_health": 1320,
+            "component": "turret",
+            "detachable": false,
+            "operator_on_weapon_unit": true,
+            "optical_sight_type": "crt",
+            "crosshair_style": "square",
+            "with_thermal_imager": true,
+            "zoom_max": 8,
+            "rot_info": {
+                "x_rot_speed": 0.5,
+                "y_rot_speed": 1,
+                "need_power": false
+            },
+            "fire_control": {
+                "indirect": true,
+                "arc": "low",
+                "range": 5000,
+                "min_range": 250,
+                "scan_interval": 200,
+                "aim_tolerance": 1,
+                "energy_per_tick": 100,
+                "classes": [
+                    "combinedassault:hostile",
+                    "combinedassault:air",
+                    "wfntm:machines"
+                ]
+            },
+            "weapons": [
+                "wfntm:himars"
+            ],
+            "indirect_fire": {
+                "map": true
+            }
+        }
+    ],
+    "model": "wfntm:models/turret/himars.glb",
+    "display": {
+        "controller": "wfntm:himars_controller",
+        "tab_index": 923
+    }
+}

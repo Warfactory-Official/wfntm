@@ -59,7 +59,7 @@ repositories {
         url = 'https://cursemaven.com'
         content { includeGroup 'curse.maven' }
     }
-    mavenLocal { content { includeGroup 'com.wf.wflib'; includeGroup 'com.wf.gemrender'; includeGroup 'com.wf.wfweight'; includeGroup 'com.wf.mineassault'; includeGroup 'dev.golem'; includeGroup 'com.hbm' } }
+    mavenLocal { content { includeGroup 'com.wf.wflib'; includeGroup 'com.wf.gemrender'; includeGroup 'com.wf.wfweight'; includeGroup 'com.wf.mineassault'; includeGroup 'com.wf.combinedassault'; includeGroup 'dev.golem'; includeGroup 'com.hbm' } }
     maven {
         name = 'Warfactory Snapshots'
         url = 'https://repo.warfactory.co/snapshots'

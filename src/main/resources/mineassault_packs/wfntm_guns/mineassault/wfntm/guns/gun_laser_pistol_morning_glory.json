@@ -1,0 +1,201 @@
+{
+  "feed": {
+    "energy": {
+      "accepts": "#wfntm:ntm_batteries",
+      "perShot": 500,
+      "round": "wfntm:ntm_energy/laser"
+    }
+  },
+  "action": "open",
+  "fireModes": [
+    "semi"
+  ],
+  "operations": [
+    "trigger",
+    "charging_handle"
+  ],
+  "rpm": 171,
+  "ballistics": {
+    "barrelLength": 135
+  },
+  "spread": {
+    "stand": 1.974126,
+    "kneel": 1.480595,
+    "prone": 0.7402973,
+    "move": 2.467658,
+    "ads": 0.1974126
+  },
+  "recoil": {
+    "mechanism": "short_recoil",
+    "device": "bare",
+    "character": "ma_recoil:pistol",
+    "prone": {
+      "pitch": 0.75,
+      "yaw": 0.75
+    }
+  },
+  "ads": {
+    "time": 0.13,
+    "zoom": 1.2
+  },
+  "massKg": 1.2,
+  "model": "wfntm:models/gun_laser_pistol_morning_glory.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.60594,
+        -0.03094
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        0.3764705882352941,
+        0.3764705882352941,
+        0.3764705882352941
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.3529411764705882,
+        0.3529411764705882,
+        0.3529411764705882
+      ]
+    },
+    "frame": {
+      "scale": [
+        0.7058823529411764,
+        0.7058823529411764,
+        0.7058823529411764
+      ]
+    }
+  },
+  "flash": "pistol",
+  "animationFamily": "wfntm:laser_pistol_morning_glory",
+  "sounds": {
+    "dryFire": {
+      "event": "ma_motions_pistol:dry_fire",
+      "range": 16
+    },
+    "fire": {
+      "event": "wfntm:ntm.weapon.fire.laserpistol",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.1
+    },
+    "fire3p": {
+      "event": "wfntm:ntm.weapon.fire.laserpistol",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.1
+    },
+    "fireDistant": {
+      "event": "ma_motions_pistol:glock_17/glock17_shoot_3p.gen_distant",
+      "range": 96.0
+    },
+    "fireSuppressed": {
+      "event": "ma_motions_pistol:glock_17/glock17_silence",
+      "range": 16.0
+    },
+    "fireSuppressed3p": {
+      "event": "ma_motions_pistol:glock_17/glock17_silence_3p",
+      "range": 16.0
+    },
+    "modeSwitch": {
+      "event": "ma_motions_pistol:fire_select",
+      "range": 16
+    },
+    "casing": {
+      "event": "ma_synth:casing",
+      "range": 8.0,
+      "delay": 0.5
+    },
+    "unjam.0.0": {
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "range": 16,
+      "delay": 0.5,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "unjam.0.1": {
+      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "range": 16,
+      "delay": 0.75,
+      "volume": 1.0,
+      "pitch": 1.25
+    },
+    "unjam.0.2": {
+      "event": "wfntm:ntm.weapon.reload.impact",
+      "range": 16,
+      "delay": 1.5,
+      "volume": 0.25,
+      "pitch": 1.5
+    },
+    "reloadTactical.0.0": {
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "range": 16,
+      "delay": 0.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "reloadTactical.0.1": {
+      "event": "wfntm:ntm.weapon.reload.magsmallremove",
+      "range": 16,
+      "delay": 0.5,
+      "volume": 1.0,
+      "pitch": 1.25
+    },
+    "reloadTactical.0.2": {
+      "event": "wfntm:ntm.weapon.reload.magsmallinsert",
+      "range": 16,
+      "delay": 1.7,
+      "volume": 1.0,
+      "pitch": 1.25
+    },
+    "reloadTactical.0.3": {
+      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "range": 16,
+      "delay": 2.0,
+      "volume": 1.0,
+      "pitch": 1.25
+    },
+    "reloadEmpty.0.0": {
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "range": 16,
+      "delay": 0.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "reloadEmpty.0.1": {
+      "event": "wfntm:ntm.weapon.reload.magsmallremove",
+      "range": 16,
+      "delay": 0.5,
+      "volume": 1.0,
+      "pitch": 1.25
+    },
+    "reloadEmpty.0.2": {
+      "event": "wfntm:ntm.weapon.reload.magsmallinsert",
+      "range": 16,
+      "delay": 1.7,
+      "volume": 1.0,
+      "pitch": 1.25
+    },
+    "reloadEmpty.0.3": {
+      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "range": 16,
+      "delay": 2.0,
+      "volume": 1.0,
+      "pitch": 1.25
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:heavy_revolver_lilmac",
+  "action": "reloadTactical",
+  "model": "wfntm:models/motions/heavy_revolver_lilmac/reload_tactical.glb",
+  "clip": "reloadTactical",
+  "start": 0.0,
+  "end": 2.3,
+  "speed": 1.0
+}

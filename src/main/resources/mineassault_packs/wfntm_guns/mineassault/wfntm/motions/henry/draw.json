@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:henry",
+  "action": "draw",
+  "model": "wfntm:models/motions/henry/draw.glb",
+  "clip": "draw",
+  "start": 0.0,
+  "end": 0.75,
+  "speed": 1.0
+}

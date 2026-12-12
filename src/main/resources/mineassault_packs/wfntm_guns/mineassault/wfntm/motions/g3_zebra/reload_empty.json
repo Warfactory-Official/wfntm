@@ -1,0 +1,10 @@
+{
+  "family": "wfntm:g3_zebra",
+  "action": "reloadEmpty",
+  "model": "wfntm:models/motions/g3_zebra/reload_empty.glb",
+  "clip": "reloadEmpty",
+  "start": 0.0,
+  "end": 2.5,
+  "speed": 1.0,
+  "commit": 1.54
+}

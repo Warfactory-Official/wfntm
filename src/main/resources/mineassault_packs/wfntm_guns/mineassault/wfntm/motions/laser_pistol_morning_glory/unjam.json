@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:laser_pistol_morning_glory",
+  "action": "unjam",
+  "model": "wfntm:models/motions/laser_pistol_morning_glory/unjam.glb",
+  "clip": "unjam",
+  "start": 0.0,
+  "end": 1.85,
+  "speed": 1.0
+}

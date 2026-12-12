@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:amat_subtlety",
+  "action": "unload",
+  "model": "wfntm:models/motions/amat_subtlety/unload.glb",
+  "clip": "unload",
+  "start": 0.0,
+  "end": 0.5,
+  "speed": 1.0
+}

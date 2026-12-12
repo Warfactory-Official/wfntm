@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:autoshotgun_sexy",
+  "action": "draw",
+  "model": "wfntm:models/motions/autoshotgun_sexy/draw.glb",
+  "clip": "draw",
+  "start": 0.0,
+  "end": 1.0,
+  "speed": 1.0
+}

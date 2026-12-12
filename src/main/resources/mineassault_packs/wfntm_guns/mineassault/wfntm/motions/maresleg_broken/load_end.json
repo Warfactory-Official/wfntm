@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:maresleg_broken",
+  "action": "loadEnd",
+  "model": "wfntm:models/motions/maresleg_broken/load_end.glb",
+  "clip": "loadEnd",
+  "start": 0.0,
+  "end": 0.65,
+  "speed": 1.0
+}

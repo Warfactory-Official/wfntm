@@ -1,0 +1,18 @@
+{
+    "type": "combinedassault:cannon",
+    "name": "weapon.wfntm.richard",
+    "inaccuracy": 0.5,
+    "shoot_interval": 500,
+    "max_capacity": 17,
+    "reload": {
+        "time": 100,
+        "ammo": "wfntm:cartridge_ntm_rocket",
+        "loose": true
+    },
+    "sounds": {
+        "fire": {
+            "event": "hbm:turret.richard_fire",
+            "range": 96
+        }
+    }
+}

@@ -1,0 +1,10 @@
+{
+  "family": "wfntm:autoshotgun_sexy",
+  "action": "reloadEmpty",
+  "model": "wfntm:models/motions/autoshotgun_sexy/reload_empty.glb",
+  "clip": "reloadEmpty",
+  "start": 0.0,
+  "end": 5.5,
+  "speed": 1.0,
+  "commit": 3.24
+}

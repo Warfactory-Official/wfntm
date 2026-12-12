@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:minigun",
+  "action": "fire",
+  "model": "wfntm:models/motions/minigun/fire.glb",
+  "clip": "fire",
+  "start": 0.0,
+  "end": 1.05,
+  "speed": 1.0
+}

@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:pepperbox",
+  "action": "fire",
+  "model": "wfntm:models/motions/pepperbox/fire.glb",
+  "clip": "fire",
+  "start": 0.0,
+  "end": 1.27,
+  "speed": 1.0
+}

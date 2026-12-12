@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:lag",
+  "action": "inspectEmpty",
+  "model": "wfntm:models/motions/lag/inspect_empty.glb",
+  "clip": "inspectEmpty",
+  "start": 0.0,
+  "end": 3.0,
+  "speed": 1.0
+}

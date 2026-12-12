@@ -1,0 +1,112 @@
+{
+  "feed": {
+    "internal": {
+      "capacity": 1,
+      "calibres": [
+        "wfntm:ntm_rocket"
+      ],
+      "perRound": false
+    }
+  },
+  "action": "open",
+  "fireModes": [
+    "semi"
+  ],
+  "operations": [
+    "trigger"
+  ],
+  "rpm": 240,
+  "ballistics": {
+    "barrelLength": 738
+  },
+  "spread": {
+    "stand": 2.961189,
+    "kneel": 1.974126,
+    "prone": 1.480595,
+    "move": 3.948252,
+    "ads": 0.2467658
+  },
+  "recoil": {
+    "mechanism": "recoilless",
+    "device": "bare",
+    "brace": "shoulder",
+    "character": "ma_recoil:launcher",
+    "prone": {
+      "pitch": 0.5,
+      "yaw": 0.5
+    }
+  },
+  "ads": {
+    "time": 0.2,
+    "zoom": 1.2
+  },
+  "massKg": 11.0,
+  "model": "wfntm:models/gun_panzerschreck.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.37336,
+        -0.12243
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        1.3079127725856698,
+        1.3079127725856698,
+        1.3079127725856698
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        1.2261682242990655,
+        1.2261682242990655,
+        1.2261682242990655
+      ]
+    },
+    "frame": {
+      "scale": [
+        2.452336448598131,
+        2.452336448598131,
+        2.452336448598131
+      ]
+    }
+  },
+  "flash": "launcher",
+  "animationFamily": "wfntm:panzerschreck",
+  "sounds": {
+    "dryFire": {
+      "event": "ma_motions_rpg:dry_fire",
+      "range": 16
+    },
+    "fire": {
+      "event": "wfntm:ntm.weapon.rpgshoot",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fire3p": {
+      "event": "wfntm:ntm.weapon.rpgshoot",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fireDistant": {
+      "event": "ma_motions_rpg:rpg7/rpg7_shoot.gen_distant",
+      "range": 96.0
+    }
+  },
+  "thirdPerson": {
+    "animation": "rpg"
+  }
+}

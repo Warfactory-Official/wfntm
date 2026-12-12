@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:star_f",
+  "action": "unjam",
+  "model": "wfntm:models/motions/star_f/unjam.glb",
+  "clip": "unjam",
+  "start": 0.0,
+  "end": 1.6,
+  "speed": 1.0
+}

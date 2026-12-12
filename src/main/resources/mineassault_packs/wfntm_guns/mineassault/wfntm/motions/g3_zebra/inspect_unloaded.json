@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:g3_zebra",
+  "action": "inspectUnloaded",
+  "model": "wfntm:models/motions/g3_zebra/inspect_unloaded.glb",
+  "clip": "inspectUnloaded",
+  "start": 0.0,
+  "end": 1.65,
+  "speed": 1.0
+}

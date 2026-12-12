@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:double_barrel",
+  "action": "reloadEmpty",
+  "model": "wfntm:models/motions/double_barrel/reload_empty.glb",
+  "clip": "reloadEmpty",
+  "start": 0.0,
+  "end": 2.05,
+  "speed": 1.0
+}

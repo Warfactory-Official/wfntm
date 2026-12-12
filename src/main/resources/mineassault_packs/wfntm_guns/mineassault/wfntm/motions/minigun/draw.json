@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:minigun",
+  "action": "draw",
+  "model": "wfntm:models/motions/minigun/draw.glb",
+  "clip": "draw",
+  "start": 0.0,
+  "end": 1.0,
+  "speed": 1.0
+}

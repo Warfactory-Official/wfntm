@@ -47,12 +47,22 @@ public final class WfNtm {
         NtmAmmo.init(modBus);
         NtmSuitFeatures.init();
         NtmModules.init();
+        com.wf.wfntm.spray.NtmSprays.init();
+        com.wf.wfntm.turret.NtmTurrets.init(modBus);
+        com.wf.wfntm.turret.NtmTurretConversion.init();
         if (FMLEnvironment.dist == Dist.CLIENT) {
             CustomMissileLook.init();
             com.wf.wfntm.ammo.client.NtmAmmoClient.init();
             com.wf.wfntm.gun.client.NtmGunDump.init();
             NtmPlayerClientHooks.init();
             com.wf.wfntm.armor.client.NtmSuitHud.init(modBus);
+            com.wf.wfntm.spray.client.NtmSprayLooks.init(modBus);
+            com.wf.wfntm.turret.client.NtmBeams.init();
+            modBus.addListener(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent.class, event -> {
+                event.register(com.wf.wfntm.turret.NtmTurretMenu.TYPE.get(), com.wf.wfntm.turret.client.NtmTurretScreen::new);
+                event.register(com.wf.wfntm.turret.NtmTurretMenu.FILTER.get(),
+                        com.wf.wfntm.turret.client.NtmMobFilterScreen::new);
+            });
         }
     }
 }

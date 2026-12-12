@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:autoshotgun_sexy",
+  "action": "charge",
+  "model": "wfntm:models/motions/autoshotgun_sexy/charge.glb",
+  "clip": "charge",
+  "start": 0.0,
+  "end": 0.05,
+  "speed": 1.0
+}

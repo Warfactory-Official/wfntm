@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:henry_lincoln",
+  "action": "loadEnd",
+  "model": "wfntm:models/motions/henry_lincoln/load_end.glb",
+  "clip": "loadEnd",
+  "start": 0.0,
+  "end": 1.1,
+  "speed": 1.0
+}

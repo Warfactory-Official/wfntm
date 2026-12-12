@@ -1,0 +1,8 @@
+{
+ "family": "rifle",
+ "lengthM": 1.0,
+ "massKg": 5.0,
+ "kind": "energy",
+ "round": "wfntm:ntm_energy/laser",
+ "perShot": 1000
+}

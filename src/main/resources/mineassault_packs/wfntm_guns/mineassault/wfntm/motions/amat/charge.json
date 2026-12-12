@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:amat",
+  "action": "charge",
+  "model": "wfntm:models/motions/amat/charge.glb",
+  "clip": "charge",
+  "start": 0.0,
+  "end": 1.3,
+  "speed": 1.0
+}

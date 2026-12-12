@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:pepperbox",
+  "action": "charge",
+  "model": "wfntm:models/motions/pepperbox/charge.glb",
+  "clip": "charge",
+  "start": 0.0,
+  "end": 0.77,
+  "speed": 1.0
+}

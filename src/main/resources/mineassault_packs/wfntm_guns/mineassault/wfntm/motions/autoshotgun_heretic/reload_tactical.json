@@ -1,0 +1,10 @@
+{
+  "family": "wfntm:autoshotgun_heretic",
+  "action": "reloadTactical",
+  "model": "wfntm:models/motions/autoshotgun_heretic/reload_tactical.glb",
+  "clip": "reloadTactical",
+  "start": 0.0,
+  "end": 5.5,
+  "speed": 1.0,
+  "commit": 3.24
+}

@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:stinger",
+  "action": "unjam",
+  "model": "wfntm:models/motions/stinger/unjam.glb",
+  "clip": "unjam",
+  "start": 0.0,
+  "end": 2.0,
+  "speed": 1.0
+}

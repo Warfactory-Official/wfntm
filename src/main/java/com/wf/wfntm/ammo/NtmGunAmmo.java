@@ -1,0 +1,90 @@
+package com.wf.wfntm.ammo;
+
+import com.wf.wflib.ammo.AmmoCatalogue;
+import com.wf.wflib.ammo.api.Ammo;
+import com.wf.wflib.ammo.api.AmmoVariant;
+import com.wf.wflib.ammo.api.Calibre;
+import com.wf.wflib.ammo.api.CalibreKind;
+import com.wf.wflib.ammo.api.CaseMaterial;
+import com.wf.wflib.damage.api.Core;
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Pack-gun loads NTM has no cartridge bridge for ({@link NtmAmmo} covers the hbm ammo items): calibre
+ * {@code wfntm:<cal>}, variant {@code wfntm:<cal>/<role>}. dpk = NTM base damage / muzzle KE. Energy shots: weightless,
+ * no drop, flat 3000 m/s (NTM beams are instant). TODO: hbm items (capacitors, coil slugs, mini nukes, charge thrower
+ * ammo) not converted to these cartridges.
+ */
+public final class NtmGunAmmo {
+    private static final float ENERGY_SPEED = 3000f;
+    private static final float ENERGY_KG = 0.001f;
+
+    private NtmGunAmmo() {
+    }
+
+    static void register() {
+        ResourceLocation energy = calibre("ntm_energy", "Energy charge", CalibreKind.RIFLE, 6f, 0.001f, CaseMaterial.NONE);
+        energy(energy, "laser", "Laser", 25f, 0xFF3020);
+        energy(energy, "laser_overcharge", "Laser (overcharge)", 37.5f, 0xFFA020);
+        energy(energy, "laser_ir", "Laser (infrared)", 25f, 0x801010);
+        energy(energy, "lacunae", "Lacunae laser", 12f, 0xFF3060);
+        energy(energy, "tesla", "Tesla arc", 35f, 0x80C0FF);
+        energy(energy, "arc", "Arc", 35f, 0xC080FF);
+        energy(energy, "tau", "Tau", 25f, 0xFFC040);
+        energy(energy, "aberrator", "Aberration", 100f, 0x40FF80);
+
+        ResourceLocation coil = calibre("coil", "Coilgun slug", CalibreKind.RIFLE, 12f, 0.05f, CaseMaterial.NONE);
+        kinetic(coil, "tungsten", "Tungsten slug", 1500f, 0.05f, 12f, 35f, 4f, Core.TUNGSTEN, null, 0);
+        kinetic(coil, "ferrouranium", "Ferrouranium slug", 1500f, 0.05f, 12f, 45f, 4f, Core.TUNGSTEN, null, 0);
+
+        ResourceLocation nuke = calibre("ntm_nuke", "Mini nuke", CalibreKind.GRENADE, 150f, 12f, CaseMaterial.NONE);
+        kinetic(nuke, "standard", "Mini nuke", 40f, 10f, 150f, 100f, 0f, Core.SOFT, mininuke(), 4f);
+
+        ResourceLocation folly = calibre("folly", "Folly shell", CalibreKind.TANK, 200f, 40f, CaseMaterial.BRASS);
+        kinetic(folly, "sm", "Starmetal slug", 900f, 30f, 200f, 1000f, 20f, Core.TUNGSTEN, null, 0);
+        kinetic(folly, "nuke", "Nuclear shell", 900f, 30f, 200f, 1000f, 0f, Core.SOFT, mininuke(), 8f);
+
+        ResourceLocation ct = calibre("ct", "Charge thrower charge", CalibreKind.GRENADE, 60f, 2f, CaseMaterial.NONE);
+        kinetic(ct, "hook", "Grappling hook", 60f, 1f, 60f, 10f, 0f, Core.SOFT, null, 0);
+        kinetic(ct, "mortar", "Mortar charge", 60f, 1.5f, 60f, 10f, 0f, Core.SOFT, NtmAmmo.STANDARD, 2f);
+        kinetic(ct, "mortar_charge", "Heavy mortar charge", 60f, 2f, 60f, 10f, 0f, Core.SOFT, NtmAmmo.STANDARD, 4f);
+
+        ResourceLocation p35 = calibre("35_800", ".35-800", CalibreKind.RIFLE, 9f, 0.04f, CaseMaterial.BRASS);
+        kinetic(p35, "ball", ".35-800", 800f, 0.02f, 9f, 100f, 3f, Core.HARD, null, 0);
+    }
+
+    private static ResourceLocation mininuke() {
+        return ResourceLocation.fromNamespaceAndPath("wflib", "mininuke");
+    }
+
+    private static ResourceLocation calibre(String path, String name, CalibreKind kind, float bore, float kg,
+                                            CaseMaterial mat) {
+        ResourceLocation id = NtmAmmo.rl(path);
+        Ammo.register(new Calibre(id, name, kind, bore, bore * 2, bore, bore, bore, bore * 3, bore * 2, mat,
+                Calibre.defaultCasing(kind, bore, mat), kg, Calibre.defaultStack(kind)), NtmAmmo.SOURCE);
+        return id;
+    }
+
+    private static void energy(ResourceLocation cal, String role, String name, float ntmDamage, int rgb) {
+        Ammo.register(AmmoVariant.builder(NtmAmmo.rl(cal.getPath() + "/" + role), cal, name)
+                .flight(ENERGY_SPEED, ENERGY_KG, 0f).gravity(0f).damagePerKJ(ntmDamage / ke(ENERGY_SPEED, ENERGY_KG))
+                .blockPen(0).tracer(rgb).light(24).build(), NtmAmmo.SOURCE);
+    }
+
+    private static void kinetic(ResourceLocation cal, String role, String name, float speed, float kg, float bore,
+                                float ntmDamage, float blockPen, Core core, @Nullable ResourceLocation warhead,
+                                float size) {
+        AmmoVariant.Builder b = AmmoVariant.builder(NtmAmmo.rl(cal.getPath() + "/" + role), cal, name)
+                .flight(speed, kg, AmmoCatalogue.quadDrag(bore, kg * 1000, 0.3f))
+                .damagePerKJ(ntmDamage / ke(speed, kg)).blockPen(blockPen).core(core);
+        if (warhead != null) {
+            b.explosive(warhead, size);
+        }
+        Ammo.register(b.build(), NtmAmmo.SOURCE);
+    }
+
+    private static float ke(float speed, float kg) {
+        return (float) (0.5 * kg * speed * speed / 1000.0);
+    }
+}

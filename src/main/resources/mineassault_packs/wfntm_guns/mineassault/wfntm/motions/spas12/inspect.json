@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:spas12",
+  "action": "inspect",
+  "model": "wfntm:models/motions/spas12/inspect.glb",
+  "clip": "inspect",
+  "start": 0.0,
+  "end": 1.53,
+  "speed": 1.0
+}

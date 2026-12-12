@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:maresleg",
+  "action": "inspect",
+  "model": "wfntm:models/motions/maresleg/inspect.glb",
+  "clip": "inspect",
+  "start": 0.0,
+  "end": 1.95,
+  "speed": 1.0
+}

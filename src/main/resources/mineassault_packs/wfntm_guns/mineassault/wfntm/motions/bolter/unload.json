@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:bolter",
+  "action": "unload",
+  "model": "wfntm:models/motions/bolter/unload.glb",
+  "clip": "unload",
+  "start": 0.0,
+  "end": 1.0,
+  "speed": 1.0
+}

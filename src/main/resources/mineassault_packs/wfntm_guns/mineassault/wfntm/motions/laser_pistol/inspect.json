@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:laser_pistol",
+  "action": "inspect",
+  "model": "wfntm:models/motions/laser_pistol/inspect.glb",
+  "clip": "inspect",
+  "start": 0.0,
+  "end": 2.0,
+  "speed": 1.0
+}

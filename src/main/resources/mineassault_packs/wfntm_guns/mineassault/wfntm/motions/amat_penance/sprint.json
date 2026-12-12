@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:amat_penance",
+  "action": "sprint",
+  "model": "wfntm:models/motions/amat_penance/sprint.glb",
+  "clip": "sprint",
+  "start": 0.0,
+  "end": 2.666667,
+  "speed": 1.0
+}

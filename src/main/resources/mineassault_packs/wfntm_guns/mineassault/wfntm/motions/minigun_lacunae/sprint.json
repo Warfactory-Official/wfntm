@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:minigun_lacunae",
+  "action": "sprint",
+  "model": "wfntm:models/motions/minigun_lacunae/sprint.glb",
+  "clip": "sprint",
+  "start": 0.0,
+  "end": 0.8,
+  "speed": 1.1
+}

@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:congolake",
+  "action": "loadEnd",
+  "model": "wfntm:models/motions/congolake/load_end.glb",
+  "clip": "loadEnd",
+  "start": 0.0,
+  "end": 0.29,
+  "speed": 1.0
+}

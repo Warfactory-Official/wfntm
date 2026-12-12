@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:congolake",
+  "action": "draw",
+  "model": "wfntm:models/motions/congolake/draw.glb",
+  "clip": "draw",
+  "start": 0.0,
+  "end": 0.84,
+  "speed": 1.0
+}

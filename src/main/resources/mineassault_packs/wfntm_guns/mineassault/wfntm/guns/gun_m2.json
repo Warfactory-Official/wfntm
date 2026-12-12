@@ -1,0 +1,142 @@
+{
+  "feed": {
+    "belt": {
+      "accepts": [
+        "wfntm:mag/m2_box"
+      ]
+    }
+  },
+  "action": "closed",
+  "fireModes": [
+    "auto"
+  ],
+  "operations": [
+    "trigger"
+  ],
+  "rpm": 600,
+  "ballistics": {
+    "barrelLength": 742
+  },
+  "spread": {
+    "stand": 5.182081,
+    "kneel": 2.961189,
+    "prone": 1.974126,
+    "move": 5.428847,
+    "ads": 0.172736
+  },
+  "recoil": {
+    "mechanism": "short_recoil",
+    "device": "flash_hider",
+    "character": "ma_recoil:battle",
+    "prone": {
+      "pitch": 0.1,
+      "yaw": 0.1
+    }
+  },
+  "ads": {
+    "time": 0.3,
+    "zoom": 1.33
+  },
+  "massKg": 38.0,
+  "model": "wfntm:models/gun_m2.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.8329,
+        0.26192
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        2.160994057266343,
+        2.160994057266343,
+        2.160994057266343
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        2.0259319286871964,
+        2.0259319286871964,
+        2.0259319286871964
+      ]
+    },
+    "frame": {
+      "scale": [
+        4.051863857374393,
+        4.051863857374393,
+        4.051863857374393
+      ]
+    }
+  },
+  "flash": "mg",
+  "animationFamily": "wfntm:m2",
+  "sounds": {
+    "dryFire": {
+      "event": "ma_motions_belt:dry_fire",
+      "range": 16
+    },
+    "fire": {
+      "event": "wfntm:ntm.turret.chekhov_fire",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fire3p": {
+      "event": "wfntm:ntm.turret.chekhov_fire",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fireDistant": {
+      "event": "ma_motions_belt:m249/m249_shoot_3p.gen_distant",
+      "range": 96.0
+    },
+    "fireSuppressed": {
+      "event": "ma_motions_belt:m249/m249_silence",
+      "range": 16.0
+    },
+    "fireSuppressed3p": {
+      "event": "ma_motions_belt:m249/m249_silence_3p",
+      "range": 16.0
+    },
+    "modeSwitch": {
+      "event": "ma_motions_belt:fire_select",
+      "range": 16
+    },
+    "casing": {
+      "event": "ma_synth:casing",
+      "range": 8.0,
+      "delay": 0.5
+    },
+    "draw.0.0": {
+      "event": "wfntm:ntm.turret.howard_reload",
+      "range": 16,
+      "delay": 0.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    }
+  },
+  "barrel": {
+    "perShot": 2.63,
+    "tau": 215,
+    "spread": {
+      "from": 150,
+      "to": 600,
+      "value": 0.374
+    },
+    "wear": {
+      "spread": 0.321
+    }
+  }
+}

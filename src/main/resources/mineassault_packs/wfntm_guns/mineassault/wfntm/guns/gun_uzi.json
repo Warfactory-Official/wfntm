@@ -137,6 +137,20 @@
       "volume": 1.0,
       "pitch": 1.0
     },
+    "unjam.0.0": {
+      "event": "wfntm:ntm.weapon.reload.pistolcock",
+      "range": 16,
+      "delay": 0.85,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "unjam.0.1": {
+      "event": "wfntm:ntm.weapon.reload.pistolcock",
+      "range": 16,
+      "delay": 1.55,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
     "reloadTactical.0.0": {
       "event": "wfntm:ntm.weapon.reload.magremove",
       "range": 16,
@@ -176,20 +190,6 @@
       "event": "wfntm:ntm.weapon.reload.pistolcock",
       "range": 16,
       "delay": 1.8,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
-    "unjam.0.0": {
-      "event": "wfntm:ntm.weapon.reload.pistolcock",
-      "range": 16,
-      "delay": 0.85,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
-    "unjam.0.1": {
-      "event": "wfntm:ntm.weapon.reload.pistolcock",
-      "range": 16,
-      "delay": 1.55,
       "volume": 1.0,
       "pitch": 1.0
     },

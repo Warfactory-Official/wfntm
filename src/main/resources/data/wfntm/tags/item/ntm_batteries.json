@@ -1,0 +1,96 @@
+{
+  "values": [
+    {
+      "id": "hbm:battery_pack",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_creative",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_potato",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_potatos",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_redstone",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_lead",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_lithium",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_sodium",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_schrabidium",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_spark",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_trixite",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_quantum",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_sc",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_sc_empty",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_sc_gold",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_sc_lead",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_sc_plutonium",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_sc_polonium",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_sc_technetium",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_sc_uranium",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_sc_americium",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_redd_power",
+      "required": false
+    },
+    {
+      "id": "hbm:battery_charge",
+      "required": false
+    }
+  ]
+}

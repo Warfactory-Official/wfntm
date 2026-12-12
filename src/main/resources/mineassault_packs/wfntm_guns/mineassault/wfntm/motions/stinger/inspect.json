@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:stinger",
+  "action": "inspect",
+  "model": "wfntm:models/motions/stinger/inspect.glb",
+  "clip": "inspect",
+  "start": 0.0,
+  "end": 2.0,
+  "speed": 1.0
+}

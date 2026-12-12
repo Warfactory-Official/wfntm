@@ -1,0 +1,104 @@
+{
+  "feed": {
+    "internal": {
+      "capacity": 6,
+      "calibres": [
+        "wflib:10.9x33r"
+      ],
+      "perRound": false
+    }
+  },
+  "action": "closed",
+  "fireModes": [
+    "semi"
+  ],
+  "operations": [
+    "trigger"
+  ],
+  "rpm": 86,
+  "ballistics": {
+    "barrelLength": 135
+  },
+  "spread": {
+    "stand": 3.454721,
+    "kneel": 2.220892,
+    "prone": 1.480595,
+    "move": 5.428847,
+    "ads": 0.0987063
+  },
+  "recoil": {
+    "mechanism": "manual",
+    "device": "bare",
+    "character": "ma_recoil:pistol",
+    "prone": {
+      "pitch": 0.75,
+      "yaw": 0.75
+    }
+  },
+  "ads": {
+    "time": 0.15,
+    "zoom": 1.2
+  },
+  "massKg": 1.4,
+  "model": "wfntm:models/gun_heavy_revolver.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.7631,
+        -0.02238
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        0.19248120300751878,
+        0.19248120300751878,
+        0.19248120300751878
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.18045112781954886,
+        0.18045112781954886,
+        0.18045112781954886
+      ]
+    },
+    "frame": {
+      "scale": [
+        0.3609022556390977,
+        0.3609022556390977,
+        0.3609022556390977
+      ]
+    }
+  },
+  "flash": "pistol",
+  "animationFamily": "wfntm:heavy_revolver",
+  "sounds": {
+    "dryFire": {
+      "event": "ma_motions_revolver:dry_fire",
+      "range": 16
+    },
+    "fire": {
+      "event": "wfntm:ntm.weapon.44shoot",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fire3p": {
+      "event": "wfntm:ntm.weapon.44shoot",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    }
+  }
+}

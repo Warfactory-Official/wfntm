@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:lag",
+  "action": "unload",
+  "model": "wfntm:models/motions/lag/unload.glb",
+  "clip": "unload",
+  "start": 0.0,
+  "end": 0.966667,
+  "speed": 1.0
+}

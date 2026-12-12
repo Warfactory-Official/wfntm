@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:liberator",
+  "action": "inspectEmpty",
+  "model": "wfntm:models/motions/liberator/inspect_empty.glb",
+  "clip": "inspectEmpty",
+  "start": 0.0,
+  "end": 1.25,
+  "speed": 1.0
+}

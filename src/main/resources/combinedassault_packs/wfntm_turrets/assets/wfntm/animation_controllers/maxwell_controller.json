@@ -1,0 +1,9 @@
+{
+    "name": "maxwell_controller",
+    "script": "wfntm:maxwell",
+    "parameters": {},
+    "graph": {
+        "type": "script",
+        "function": "updateBones"
+    }
+}

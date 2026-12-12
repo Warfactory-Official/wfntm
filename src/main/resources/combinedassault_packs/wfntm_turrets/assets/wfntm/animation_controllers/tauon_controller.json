@@ -1,0 +1,9 @@
+{
+    "name": "tauon_controller",
+    "script": "wfntm:tauon",
+    "parameters": {},
+    "graph": {
+        "type": "script",
+        "function": "updateBones"
+    }
+}

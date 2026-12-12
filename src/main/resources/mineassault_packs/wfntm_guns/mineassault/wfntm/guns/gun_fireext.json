@@ -1,0 +1,129 @@
+{
+  "feed": {
+    "fluid": {
+      "accepts": "#wfntm:sprayer_fill",
+      "perSecond": 100
+    }
+  },
+  "action": "open",
+  "fireModes": [
+    "auto"
+  ],
+  "operations": [
+    "trigger"
+  ],
+  "rpm": 1200,
+  "ballistics": {
+    "barrelLength": 270
+  },
+  "spread": {
+    "stand": 4.935315,
+    "kneel": 2.714423,
+    "prone": 1.480595,
+    "move": 5.428847,
+    "ads": 0.0987063
+  },
+  "recoil": {
+    "mechanism": "direct_gas",
+    "device": "flash_hider",
+    "character": "ma_recoil:ar",
+    "prone": {
+      "pitch": 0.5,
+      "yaw": 0.5
+    }
+  },
+  "ads": {
+    "time": 0.16,
+    "zoom": 1.33
+  },
+  "massKg": 9.0,
+  "model": "wfntm:models/gun_fireext.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.61946,
+        0.576
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        6.3999999999999995,
+        6.3999999999999995,
+        6.3999999999999995
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        6.0,
+        6.0,
+        6.0
+      ]
+    },
+    "frame": {
+      "scale": [
+        12.0,
+        12.0,
+        12.0
+      ]
+    }
+  },
+  "flash": "rifle",
+  "animationFamily": "wfntm:fireext",
+  "sounds": {
+    "dryFire": {
+      "event": "ma_motions_ar:dry_fire",
+      "range": 16
+    },
+    "fire": {
+      "event": "wfntm:ntm.weapon.extinguisher",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fire3p": {
+      "event": "wfntm:ntm.weapon.extinguisher",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fireDistant": {
+      "event": "ma_motions_ar:m4a1/m4a1_shoot_3p.gen_distant",
+      "range": 96.0
+    },
+    "fireSuppressed": {
+      "event": "ma_motions_ar:m4a1/m4a1_silence",
+      "range": 16.0
+    },
+    "fireSuppressed3p": {
+      "event": "ma_motions_ar:m4a1/m4a1_silence_3p",
+      "range": 16.0
+    },
+    "modeSwitch": {
+      "event": "ma_motions_ar:fire_select",
+      "range": 16
+    },
+    "casing": {
+      "event": "ma_synth:casing",
+      "range": 8.0,
+      "delay": 0.5
+    }
+  },
+  "delivery": {
+    "type": "spray",
+    "range": 8,
+    "cone": 10,
+    "radius": 2,
+    "dps": 0
+  }
+}

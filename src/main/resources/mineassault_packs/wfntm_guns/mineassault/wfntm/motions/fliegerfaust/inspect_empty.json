@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:fliegerfaust",
+  "action": "inspectEmpty",
+  "model": "wfntm:models/motions/fliegerfaust/inspect_empty.glb",
+  "clip": "inspectEmpty",
+  "start": 0.0,
+  "end": 2.0,
+  "speed": 1.0
+}

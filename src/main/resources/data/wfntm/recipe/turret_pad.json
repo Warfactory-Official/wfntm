@@ -1,0 +1,3 @@
+{"type": "minecraft:crafting_shaped", "category": "redstone", "pattern": ["PPP", "CBC", "PPP"],
+ "key": {"P": {"item": "hbm:plate_steel"}, "C": {"item": "hbm:red_cable"}, "B": {"item": "hbm:block_steel"}},
+ "result": {"id": "wfntm:turret_pad", "count": 1}}

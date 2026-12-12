@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:henry_lincoln",
+  "action": "loadLoop",
+  "model": "wfntm:models/motions/henry_lincoln/load_loop.glb",
+  "clip": "loadLoop",
+  "start": 0.0,
+  "end": 0.55,
+  "speed": 1.0
+}

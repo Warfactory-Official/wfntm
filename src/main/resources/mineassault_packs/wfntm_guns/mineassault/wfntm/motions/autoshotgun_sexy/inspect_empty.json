@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:autoshotgun_sexy",
+  "action": "inspectEmpty",
+  "model": "wfntm:models/motions/autoshotgun_sexy/inspect_empty.glb",
+  "clip": "inspectEmpty",
+  "start": 0.0,
+  "end": 3.25,
+  "speed": 1.0
+}

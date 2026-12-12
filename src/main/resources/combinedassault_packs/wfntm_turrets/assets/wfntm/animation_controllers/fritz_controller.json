@@ -1,0 +1,9 @@
+{
+    "name": "fritz_controller",
+    "script": "wfntm:fritz",
+    "parameters": {},
+    "graph": {
+        "type": "script",
+        "function": "updateBones"
+    }
+}

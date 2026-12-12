@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:tau",
+  "action": "inspectEmpty",
+  "model": "wfntm:models/motions/tau/inspect_empty.glb",
+  "clip": "inspectEmpty",
+  "start": 0.0,
+  "end": 1.5,
+  "speed": 1.0
+}

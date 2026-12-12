@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:spas12",
+  "action": "unjam",
+  "model": "wfntm:models/motions/spas12/unjam.glb",
+  "clip": "unjam",
+  "start": 0.0,
+  "end": 1.96,
+  "speed": 1.0
+}

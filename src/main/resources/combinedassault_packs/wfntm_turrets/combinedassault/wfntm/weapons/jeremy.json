@@ -1,0 +1,24 @@
+{
+    "type": "combinedassault:cannon",
+    "name": "weapon.wfntm.jeremy",
+    "inaccuracy": 0.3,
+    "shoot_interval": 2000,
+    "recoil": 0.5,
+    "casing_delay": 1.1,
+    "max_capacity": 5,
+    "reload": {
+        "time": 20,
+        "ammo": "wfntm:cartridge_240mm",
+        "loose": true
+    },
+    "sounds": {
+        "fire": {
+            "event": "hbm:turret.jeremy_fire",
+            "range": 160
+        },
+        "reload": {
+            "event": "hbm:turret.jeremy_reload",
+            "range": 32
+        }
+    }
+}

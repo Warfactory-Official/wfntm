@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:heavy_revolver_lilmac",
+  "action": "inspectEmpty",
+  "model": "wfntm:models/motions/heavy_revolver_lilmac/inspect_empty.glb",
+  "clip": "inspectEmpty",
+  "start": 0.0,
+  "end": 1.05,
+  "speed": 1.0
+}

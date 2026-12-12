@@ -1,0 +1,124 @@
+{
+  "feed": {
+    "magazine": {
+      "accepts": [
+        "wfntm:mag/autoshotgun_heretic_250"
+      ]
+    }
+  },
+  "action": "closed",
+  "fireModes": [
+    "auto"
+  ],
+  "operations": [
+    "trigger",
+    "charging_handle"
+  ],
+  "rpm": 400,
+  "ballistics": {
+    "barrelLength": 495
+  },
+  "spread": {
+    "stand": 4.441784,
+    "kneel": 3.948252,
+    "prone": 3.948252,
+    "move": 4.688549,
+    "ads": 3.948252
+  },
+  "recoil": {
+    "mechanism": "long_stroke",
+    "device": "bare",
+    "character": "ma_recoil:shotgun",
+    "prone": {
+      "pitch": 0.5,
+      "yaw": 0.5
+    }
+  },
+  "ads": {
+    "time": 0.2,
+    "zoom": 1.2
+  },
+  "massKg": 8.0,
+  "model": "wfntm:models/gun_autoshotgun_heretic.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.64087,
+        -0.07603
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        0.7362091503267975,
+        0.7362091503267975,
+        0.7362091503267975
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.6901960784313727,
+        0.6901960784313727,
+        0.6901960784313727
+      ]
+    },
+    "frame": {
+      "scale": [
+        1.3803921568627453,
+        1.3803921568627453,
+        1.3803921568627453
+      ]
+    }
+  },
+  "flash": "shotgun",
+  "animationFamily": "wfntm:autoshotgun_heretic",
+  "sounds": {
+    "dryFire": {
+      "event": "ma_motions_auto:dry_fire",
+      "range": 16
+    },
+    "fire": {
+      "event": "wfntm:ntm.weapon.fire.shotgunauto",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fire3p": {
+      "event": "wfntm:ntm.weapon.fire.shotgunauto",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fireDistant": {
+      "event": "ma_motions_auto:aa12/aa12_shoot_3p.gen_distant",
+      "range": 96.0
+    },
+    "fireSuppressed": {
+      "event": "ma_motions_auto:aa12/aa12_silence",
+      "range": 16.0
+    },
+    "fireSuppressed3p": {
+      "event": "ma_motions_auto:aa12/aa12_silence_3p",
+      "range": 16.0
+    },
+    "modeSwitch": {
+      "event": "ma_motions_auto:fire_select",
+      "range": 16
+    },
+    "casing": {
+      "event": "ma_synth:casing_shotgun",
+      "range": 8.0,
+      "delay": 0.5
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:panzerschreck",
+  "action": "reloadTactical",
+  "model": "wfntm:models/motions/panzerschreck/reload_tactical.glb",
+  "clip": "reloadTactical",
+  "start": 0.0,
+  "end": 2.5,
+  "speed": 1.0
+}

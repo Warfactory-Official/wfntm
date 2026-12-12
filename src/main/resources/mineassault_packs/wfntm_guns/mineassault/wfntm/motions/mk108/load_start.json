@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:mk108",
+  "action": "loadStart",
+  "model": "wfntm:models/motions/mk108/load_start.glb",
+  "clip": "loadStart",
+  "start": 0.0,
+  "end": 3.5,
+  "speed": 1.0
+}

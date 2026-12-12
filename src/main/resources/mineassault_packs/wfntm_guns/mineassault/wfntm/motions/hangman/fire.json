@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:hangman",
+  "action": "fire",
+  "model": "wfntm:models/motions/hangman/fire.glb",
+  "clip": "fire",
+  "start": 0.0,
+  "end": 0.35,
+  "speed": 1.0
+}

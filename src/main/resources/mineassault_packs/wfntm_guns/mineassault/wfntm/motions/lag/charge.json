@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:lag",
+  "action": "charge",
+  "model": "wfntm:models/motions/lag/charge.glb",
+  "clip": "charge",
+  "start": 0.0,
+  "end": 1.03,
+  "speed": 1.0
+}

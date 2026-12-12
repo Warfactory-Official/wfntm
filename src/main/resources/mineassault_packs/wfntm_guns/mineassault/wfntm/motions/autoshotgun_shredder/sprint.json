@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:autoshotgun_shredder",
+  "action": "sprint",
+  "model": "wfntm:models/motions/autoshotgun_shredder/sprint.glb",
+  "clip": "sprint",
+  "start": 0.0,
+  "end": 0.8,
+  "speed": 1.2
+}

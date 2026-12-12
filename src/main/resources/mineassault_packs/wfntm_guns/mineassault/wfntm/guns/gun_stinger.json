@@ -1,0 +1,123 @@
+{
+  "feed": {
+    "internal": {
+      "capacity": 1,
+      "calibres": [
+        "wflib:9m32m"
+      ],
+      "perRound": false
+    }
+  },
+  "action": "open",
+  "fireModes": [
+    "semi"
+  ],
+  "operations": [
+    "trigger"
+  ],
+  "rpm": 240,
+  "ballistics": {
+    "barrelLength": 684
+  },
+  "spread": {
+    "stand": 2.961189,
+    "kneel": 1.974126,
+    "prone": 1.480595,
+    "move": 3.948252,
+    "ads": 0.2467658
+  },
+  "recoil": {
+    "mechanism": "recoilless",
+    "device": "bare",
+    "brace": "shoulder",
+    "character": "ma_recoil:launcher",
+    "prone": {
+      "pitch": 0.5,
+      "yaw": 0.5
+    }
+  },
+  "ads": {
+    "time": 0.2,
+    "zoom": 1.2
+  },
+  "massKg": 15.2,
+  "model": "wfntm:models/gun_stinger.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.54557,
+        0.18892
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        0.7995765400560887,
+        0.7995765400560887,
+        0.7995765400560887
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.7496030063025831,
+        0.7496030063025831,
+        0.7496030063025831
+      ]
+    },
+    "frame": {
+      "scale": [
+        1.4992060126051663,
+        1.4992060126051663,
+        1.4992060126051663
+      ]
+    }
+  },
+  "flash": "launcher",
+  "animationFamily": "wfntm:stinger",
+  "sounds": {
+    "dryFire": {
+      "event": "ma_motions_rpg:dry_fire",
+      "range": 16
+    },
+    "fire": {
+      "event": "wfntm:ntm.weapon.rpgshoot",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fire3p": {
+      "event": "wfntm:ntm.weapon.rpgshoot",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fireDistant": {
+      "event": "ma_motions_rpg:rpg7/rpg7_shoot.gen_distant",
+      "range": 96.0
+    }
+  },
+  "thirdPerson": {
+    "animation": "rpg"
+  },
+  "delivery": {
+    "type": "guided",
+    "seeker": "infrared",
+    "missile": "wflib:9m32m",
+    "lockTime": 2.0,
+    "lockCone": 4,
+    "lockRange": 1000,
+    "targets": "air",
+    "seekerFov": 25,
+    "launchSpeed": 28
+  }
+}

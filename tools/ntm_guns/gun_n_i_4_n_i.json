@@ -1,0 +1,8 @@
+{
+ "family": "revolver",
+ "lengthM": 0.3,
+ "massKg": 1.5,
+ "kind": "energy",
+ "round": "wfntm:ntm_energy/arc",
+ "perShot": 200
+}

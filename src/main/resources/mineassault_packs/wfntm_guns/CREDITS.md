@@ -1,12 +1,85 @@
 # Credit required
 
-- `models/gun_greasegun.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
-- `models/gun_uzi.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
-- `models/gun_stg77.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
-- `models/gun_g3.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_aberrator.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_am180.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_amat.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_amat_penance.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_amat_subtlety.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_autoshotgun.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_autoshotgun_heretic.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_autoshotgun_sexy.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_autoshotgun_shredder.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_bolter.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
 - `models/gun_carbine.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
-- `models/mag_greasegun_30.glb` (gun_greasegun magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
-- `models/mag_uzi_30.glb` (gun_uzi magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
-- `models/mag_stg77_30.glb` (gun_stg77 magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
-- `models/mag_g3_30.glb` (gun_g3 magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_charge_thrower.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_chemthrower.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_coilgun.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_congolake.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_double_barrel.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_double_barrel_sacred_dragon.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_fatman.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_fireext.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_flamer.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_flamer_daybreaker.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_flamer_topaz.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_flaregun.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_fliegerfaust.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_folly.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_g3.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_g3_zebra.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_greasegun.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_hangman.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_heavy_revolver.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_heavy_revolver_lilmac.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_heavy_revolver_protege.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_henry.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_henry_counter.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_henry_lincoln.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_lag.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_laser_pistol.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_laser_pistol_morning_glory.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_laser_pistol_pew_pew.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_lasrifle.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_liberator.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_light_revolver.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_light_revolver_atlas.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_m2.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_maresleg.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_maresleg_broken.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_mas36.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_minigun.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_minigun_hell.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_minigun_lacunae.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_missile_launcher.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_missile_launcher_laser.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_mk108.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_n_i_4_n_i.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_panzerschreck.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_pepperbox.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_quadro.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_spas12.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_star_f.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_stg77.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_stinger.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_tau.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_tesla_cannon.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/gun_uzi.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/mag_aberrator_5.glb` (gun_aberrator magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/mag_am180_177.glb` (gun_am180 magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/mag_amat_7.glb` (gun_amat magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/mag_amat_penance_7.glb` (gun_amat_penance magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/mag_amat_subtlety_7.glb` (gun_amat_subtlety magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/mag_autoshotgun_20.glb` (gun_autoshotgun magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/mag_autoshotgun_heretic_250.glb` (gun_autoshotgun_heretic magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/mag_autoshotgun_sexy_100.glb` (gun_autoshotgun_sexy magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/mag_bolter_30.glb` (gun_bolter magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
 - `models/mag_carbine_14.glb` (gun_carbine magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/mag_g3_30.glb` (gun_g3 magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/mag_g3_zebra_30.glb` (gun_g3_zebra magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/mag_greasegun_30.glb` (gun_greasegun magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/mag_hangman_8.glb` (gun_hangman magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/mag_lag_17.glb` (gun_lag magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/mag_mk108_30.glb` (gun_mk108 magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/mag_star_f_15.glb` (gun_star_f magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/mag_stg77_30.glb` (gun_stg77 magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/mag_uzi_30.glb` (gun_uzi magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model

@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:mas36",
+  "action": "fire",
+  "model": "wfntm:models/motions/mas36/fire.glb",
+  "clip": "fire",
+  "start": 0.0,
+  "end": 1.3,
+  "speed": 1.0
+}

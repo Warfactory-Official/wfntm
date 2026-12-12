@@ -1,0 +1,18 @@
+{
+    "type": "combinedassault:cannon",
+    "name": "weapon.wfntm.sentry",
+    "inaccuracy": 0.5,
+    "shoot_interval": 1000,
+    "max_capacity": 50,
+    "reload": {
+        "time": 20,
+        "ammo": "wflib:cartridge_9x19",
+        "loose": true
+    },
+    "sounds": {
+        "fire": {
+            "event": "hbm:turret.sentry_fire",
+            "range": 48
+        }
+    }
+}

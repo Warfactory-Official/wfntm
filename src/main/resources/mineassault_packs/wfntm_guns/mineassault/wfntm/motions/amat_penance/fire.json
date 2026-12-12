@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:amat_penance",
+  "action": "fire",
+  "model": "wfntm:models/motions/amat_penance/fire.glb",
+  "clip": "fire",
+  "start": 0.0,
+  "end": 1.3,
+  "speed": 1.0
+}

@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:mas36",
+  "action": "sprint",
+  "model": "wfntm:models/motions/mas36/sprint.glb",
+  "clip": "sprint",
+  "start": 0.0,
+  "end": 2.666667,
+  "speed": 1.0
+}

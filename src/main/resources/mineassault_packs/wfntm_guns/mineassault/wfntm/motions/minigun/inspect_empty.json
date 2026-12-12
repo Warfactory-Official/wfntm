@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:minigun",
+  "action": "inspectEmpty",
+  "model": "wfntm:models/motions/minigun/inspect_empty.glb",
+  "clip": "inspectEmpty",
+  "start": 0.0,
+  "end": 1.0,
+  "speed": 1.0
+}

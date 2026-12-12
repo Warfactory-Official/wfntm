@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:tau",
+  "action": "fire",
+  "model": "wfntm:models/motions/tau/fire.glb",
+  "clip": "fire",
+  "start": 0.0,
+  "end": 0.2,
+  "speed": 1.0
+}

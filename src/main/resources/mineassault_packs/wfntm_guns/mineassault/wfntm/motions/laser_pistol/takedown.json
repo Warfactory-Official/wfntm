@@ -1,0 +1,10 @@
+{
+  "family": "wfntm:laser_pistol",
+  "action": "takedown",
+  "model": "wfntm:models/motions/laser_pistol/draw.glb",
+  "clip": "draw",
+  "start": 0.0,
+  "end": 0.5,
+  "speed": 1.0,
+  "reverse": true
+}

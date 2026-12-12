@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:mk108",
+  "action": "inspectUnloaded",
+  "model": "wfntm:models/motions/mk108/inspect_unloaded.glb",
+  "clip": "inspectUnloaded",
+  "start": 0.0,
+  "end": 1.25,
+  "speed": 1.0
+}

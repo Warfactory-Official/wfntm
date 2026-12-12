@@ -1,0 +1,181 @@
+{
+  "feed": {
+    "internal": {
+      "capacity": 6,
+      "calibres": [
+        "wflib:12ga"
+      ],
+      "perRound": true
+    }
+  },
+  "action": "closed",
+  "fireModes": [
+    "semi"
+  ],
+  "operations": [
+    "trigger",
+    "charging_handle",
+    "single_round_load"
+  ],
+  "rpm": 60,
+  "ballistics": {
+    "barrelLength": 225
+  },
+  "spread": {
+    "stand": 2.81313,
+    "kneel": 2.714423,
+    "prone": 2.566364,
+    "move": 2.862483,
+    "ads": 2.566364
+  },
+  "recoil": {
+    "mechanism": "manual",
+    "device": "bare",
+    "character": "ma_recoil:shotgun",
+    "prone": {
+      "pitch": 0.5,
+      "yaw": 0.5
+    }
+  },
+  "ads": {
+    "time": 0.21,
+    "zoom": 1.5
+  },
+  "massKg": 2.5,
+  "model": "wfntm:models/gun_maresleg_broken.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.79939,
+        0.01175
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        0.5614035087719298,
+        0.5614035087719298,
+        0.5614035087719298
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.5263157894736842,
+        0.5263157894736842,
+        0.5263157894736842
+      ]
+    },
+    "frame": {
+      "scale": [
+        1.0526315789473684,
+        1.0526315789473684,
+        1.0526315789473684
+      ]
+    }
+  },
+  "flash": "shotgun",
+  "animationFamily": "wfntm:maresleg_broken",
+  "sounds": {
+    "dryFire": {
+      "event": "wfntm:ntm.weapon.reload.dryfireclick",
+      "range": 16,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fire": {
+      "event": "wfntm:ntm.weapon.fire.shotgun",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fire3p": {
+      "event": "wfntm:ntm.weapon.fire.shotgun",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fireDistant": {
+      "event": "ma_motions_pump:m870/m870_shoot_3p.gen_distant",
+      "range": 96.0
+    },
+    "fireSuppressed": {
+      "event": "ma_motions_pump:spas_12/spas12_silence",
+      "range": 16.0
+    },
+    "fireSuppressed3p": {
+      "event": "ma_motions_pump:spas_12/spas12_silence_3p",
+      "range": 16.0
+    },
+    "casing": {
+      "event": "ma_synth:casing_shotgun",
+      "range": 8.0,
+      "delay": 0.5
+    },
+    "charge.0.0": {
+      "event": "wfntm:ntm.weapon.reload.levercock",
+      "range": 16,
+      "delay": 0.4,
+      "volume": 1.0,
+      "pitch": 0.8
+    },
+    "unjam.0.0": {
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "range": 16,
+      "delay": 0.1,
+      "volume": 1.0,
+      "pitch": 0.7
+    },
+    "unjam.0.1": {
+      "event": "wfntm:ntm.weapon.reload.levercock",
+      "range": 16,
+      "delay": 0.85,
+      "volume": 1.0,
+      "pitch": 0.8
+    },
+    "unjam.0.2": {
+      "event": "wfntm:ntm.weapon.reload.levercock",
+      "range": 16,
+      "delay": 1.45,
+      "volume": 1.0,
+      "pitch": 0.8
+    },
+    "loadStart.0.0": {
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "range": 16,
+      "delay": 0.4,
+      "volume": 1.0,
+      "pitch": 0.8
+    },
+    "loadStart.0.1": {
+      "event": "wfntm:ntm.weapon.reload.shotgunreload",
+      "range": 16,
+      "delay": 0.8,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "loadLoop.0.0": {
+      "event": "wfntm:ntm.weapon.reload.shotgunreload",
+      "range": 16,
+      "delay": 0.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "loadEnd.0.0": {
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "range": 16,
+      "delay": 0.1,
+      "volume": 1.0,
+      "pitch": 0.7
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+    "pack": {
+        "pack_format": 34,
+        "description": "[CA] NTM Turrets"
+    },
+    "combinedassault": {
+        "id": "wfntm_turrets",
+        "authors": [
+            "HBM (NTM models)",
+            "Warfactory"
+        ]
+    }
+}

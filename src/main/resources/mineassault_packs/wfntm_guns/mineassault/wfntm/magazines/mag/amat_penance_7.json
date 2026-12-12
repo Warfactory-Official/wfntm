@@ -1,0 +1,37 @@
+{
+  "calibre": "wflib:12.7x99",
+  "capacity": 7,
+  "massKg": 0.3,
+  "model": "wfntm:models/mag_amat_penance_7.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.61067,
+        -0.12092
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        0.5566302993254585,
+        0.5566302993254585,
+        0.5566302993254585
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0.0,
+        90.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "feed": {
+    "energy": {
+      "accepts": "#wfntm:ntm_batteries",
+      "perShot": 250,
+      "round": "wfntm:ntm_energy/tau"
+    }
+  },
+  "action": "open",
+  "fireModes": [
+    "auto"
+  ],
+  "operations": [
+    "trigger"
+  ],
+  "rpm": 300,
+  "ballistics": {
+    "barrelLength": 450
+  },
+  "spread": {
+    "stand": 4.935315,
+    "kneel": 2.714423,
+    "prone": 1.480595,
+    "move": 5.428847,
+    "ads": 0.0987063
+  },
+  "recoil": {
+    "mechanism": "direct_gas",
+    "device": "flash_hider",
+    "character": "ma_recoil:ar",
+    "prone": {
+      "pitch": 0.5,
+      "yaw": 0.5
+    }
+  },
+  "ads": {
+    "time": 0.16,
+    "zoom": 1.33
+  },
+  "massKg": 8.0,
+  "model": "wfntm:models/gun_tau.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.83751,
+        -0.07121
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        0.9492957412219809,
+        0.9492957412219809,
+        0.9492957412219809
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.8899647573956071,
+        0.8899647573956071,
+        0.8899647573956071
+      ]
+    },
+    "frame": {
+      "scale": [
+        1.7799295147912142,
+        1.7799295147912142,
+        1.7799295147912142
+      ]
+    }
+  },
+  "flash": "rifle",
+  "animationFamily": "wfntm:tau",
+  "sounds": {
+    "dryFire": {
+      "event": "ma_motions_ar:dry_fire",
+      "range": 16
+    },
+    "fire": {
+      "event": "ma_motions_ar:m4a1/m4a1_shoot",
+      "range": 64.0
+    },
+    "fire3p": {
+      "event": "ma_motions_ar:m4a1/m4a1_shoot_3p",
+      "range": 64.0
+    },
+    "fireDistant": {
+      "event": "ma_motions_ar:m4a1/m4a1_shoot_3p.gen_distant",
+      "range": 96.0
+    },
+    "fireSuppressed": {
+      "event": "ma_motions_ar:m4a1/m4a1_silence",
+      "range": 16.0
+    },
+    "fireSuppressed3p": {
+      "event": "ma_motions_ar:m4a1/m4a1_silence_3p",
+      "range": 16.0
+    },
+    "modeSwitch": {
+      "event": "ma_motions_ar:fire_select",
+      "range": 16
+    },
+    "casing": {
+      "event": "ma_synth:casing",
+      "range": 8.0,
+      "delay": 0.5
+    }
+  },
+  "altFire": {
+    "trigger": {
+      "type": "charge",
+      "time": 2.0,
+      "min": 0.2,
+      "damageMin": 0.3
+    }
+  }
+}

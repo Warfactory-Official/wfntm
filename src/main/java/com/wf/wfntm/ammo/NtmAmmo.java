@@ -78,7 +78,12 @@ public final class NtmAmmo {
         G12("12ga", "buck"),
         G10(null, "10ga/g10"),
         G26(null, "26mm_flare/flare"),
-        G40("40x46", "he");
+        G40("40x46", "he"),
+        S240(null, "240mm/base"),
+        A406(null, "406mm/base"),
+        /** NTM sedna rocket: motor -> muzzle speed (NTM accelerates to 7 b/t), no gravity. */
+        R84(null, "ntm_rocket/base"),
+        H227(null, "227mm/base");
 
         @Nullable
         final String wflib;
@@ -196,6 +201,13 @@ public final class NtmAmmo {
         return l;
     }
 
+    /** Turret-fed: the config's own item name. */
+    private static Load turret(String config, String item, Cal cal, String role, String name) {
+        Load l = new Load(config, item, cal, role, name);
+        LOADS.add(l);
+        return l;
+    }
+
     private static void quartet(String prefix, Cal cal, float fmjDt, float apDt) {
         std(prefix + "_sp", cal, "sp", "Soft point (NTM)");
         std(prefix + "_fmj", cal, "fmj", "FMJ (NTM)").dmg(0.8f).pierce(fmjDt, 0.1f);
@@ -278,11 +290,29 @@ public final class NtmAmmo {
         std("g40_demo", Cal.G40, "demo", "Demolition (NTM)").dmg(0.75f).warhead(STANDARD, 5f).tip(TIP_EXPRESS);
         std("g40_inc", Cal.G40, "inc", "Incendiary (NTM)").dmg(0.75f).warhead(wflib("fire"), 3f).tip(TIP_INC);
         std("g40_phosphorus", Cal.G40, "phosphorus", "Phosphorus (NTM)").dmg(0.75f).warhead(wflib("fire"), 3f).tip(TIP_INC);
+
+        // Jeremy
+        turret("shell_normal", "ammo_shell", Cal.S240, "normal", "240mm HE").blast(10f).tip(TIP_HE);
+        turret("shell_explosive", "ammo_shell_explosive", Cal.S240, "explosive", "240mm HE (demolition)").dmg(1.5f)
+                .warhead(STANDARD, 10f).tip(TIP_EXPRESS);
+        turret("shell_ap", "ammo_shell_apfsds_t", Cal.S240, "ap", "240mm APFSDS-T").dmg(2f).tip(TIP_BLACK);
+        turret("shell_du", "ammo_shell_apfsds_du", Cal.S240, "du", "240mm APFSDS-DU").dmg(2.5f).tip(TIP_DU);
+        turret("shell_w9", "ammo_shell_w9", Cal.S240, "w9", "240mm W9").dmg(2.5f).warhead(wflib("mininuke"), 10f);
+
+        // Richard (and every NTM rocket launcher: shared items)
+        std("rocket_he", Cal.R84, "he", "HE rocket (NTM)").warhead(STANDARD, 5f).tip(TIP_HE);
+        std("rocket_heat", Cal.R84, "heat", "HEAT rocket (NTM)").dmg(0.5f).warhead(wflib("shaped_charge"), 3.5f)
+                .tip(TIP_BLACK);
+        std("rocket_demo", Cal.R84, "demo", "Demolition rocket (NTM)").dmg(0.75f).warhead(STANDARD, 5f).tip(TIP_EXPRESS);
+        std("rocket_inc", Cal.R84, "inc", "Incendiary rocket (NTM)").dmg(0.75f).warhead(wflib("fire"), 3f).tip(TIP_INC);
+        std("rocket_phosphorus", Cal.R84, "phosphorus", "Phosphorus rocket (NTM)").dmg(0.75f).warhead(wflib("fire"), 3f)
+                .tip(TIP_INC);
     }
 
     public static void init(IEventBus modBus) {
         NtmRoundEffects.register();
         defineOwn();
+        NtmGunAmmo.register();
         List<String> catalogue = new ArrayList<>();
         for (Cal c : Cal.values()) {
             if (c.wflib != null) {
@@ -296,6 +326,8 @@ public final class NtmAmmo {
             BY_VARIANT.put(v.id(), l);
         }
         NtmConversions.register(NtmAmmo::convert);
+        NtmShells.init();
+        NtmRockets.init();
         modBus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(NtmAmmo::acceptCartridges));
         modBus.addListener(NtmAmmo::onTabs);
     }
@@ -331,7 +363,38 @@ public final class NtmAmmo {
     }
 
     /** .22 LR: CCI Mini-Mag 40 gr at 1235 fps. 10 ga: 00 buck pellet / 1.75 oz slug. Fictional: NTM flight. */
+    /** Shell: no block pen (NTM shells burst on contact); dpk = NTM base damage / muzzle KE. */
+    private static void shell(Cal cal, String name, float bore, float speed, float kg, float ntmDamage) {
+        ResourceLocation id = cal.id();
+        Ammo.register(new Calibre(id, name, CalibreKind.TANK, bore, bore * 4, bore * 1.05f, bore * 1.05f, bore * 1.1f,
+                bore * 8, bore * 4, CaseMaterial.BRASS, Calibre.defaultCasing(CalibreKind.TANK, bore, CaseMaterial.BRASS),
+                kg * 1.3f, Calibre.defaultStack(CalibreKind.TANK)), SOURCE);
+        double kj = 0.5 * kg * speed * speed / 1000.0;
+        OWN_BASE.put(cal, AmmoVariant.builder(rl(cal.baseRole), id, "base").flight(speed, kg,
+                AmmoCatalogue.quadDrag(bore, kg * 1000, 0.3f)).damagePerKJ((float) (ntmDamage / kj)).blockPen(0).build());
+    }
+
+
+    /** NTM rocket body: no block pen (warhead does the work). */
+    private static void rocket(Cal cal, String name, float bore, float speed, float kg, float gravity, float ntmDamage) {
+        ResourceLocation id = cal.id();
+        Ammo.register(new Calibre(id, name, CalibreKind.ROCKET, bore, bore * 10, bore, bore, bore, bore * 12, bore * 10,
+                CaseMaterial.ALUMINIUM, Calibre.defaultCasing(CalibreKind.ROCKET, bore, CaseMaterial.ALUMINIUM), kg,
+                Calibre.defaultStack(CalibreKind.ROCKET)), SOURCE);
+        double kj = 0.5 * kg * speed * speed / 1000.0;
+        OWN_BASE.put(cal, AmmoVariant.builder(rl(cal.baseRole), id, "base").flight(speed, kg,
+                        AmmoCatalogue.quadDrag(bore, kg * 1000, 0.3f)).gravity(gravity)
+                .damagePerKJ((float) (ntmDamage / kj)).blockPen(0).build());
+    }
+
     private static void defineOwn() {
+        rocket(Cal.R84, "NTM rocket", 84f, 140f, 3.5f, 0f, 30f);
+        // NTM HIMARS rocket 25 b/t; GMLRS 227 mm, 300 kg
+        rocket(Cal.H227, "227mm rocket", 227f, 500f, 300f,
+                Ammo.catalogueVariant(wflib("12.7x99/ball")).gravity(), 50f);
+        // M1 240 mm howitzer 160 kg at 701 m/s; Mk 8 16" HC 862 kg at 762 m/s
+        shell(Cal.S240, "240mm shell", 240f, 701f, 160f, 50f);
+        shell(Cal.A406, "16 inch shell", 406f, 762f, 862f, 50f);
         float pistolDpk = Ammo.catalogueVariant(ResourceLocation.fromNamespaceAndPath("wflib", "5.6x27r/ball"))
                 .damagePerKJ();
         own(Cal.STONE, "Pepperbox ball", CalibreKind.PISTOL, 11f, 1f, 11f, 11f, 11f, 11f, CaseMaterial.NONE, 6f, 200f,
@@ -436,10 +499,12 @@ public final class NtmAmmo {
         }
     }
 
+    /** hbm ammo -> its cartridge in the same tab slot (WFLib tab lists {@code wflib:} variants only). */
     private static void onTabs(BuildCreativeModeTabContentsEvent e) {
-        for (Item hbm : itemVariants().keySet()) {
-            ItemStack stack = new ItemStack(hbm);
+        for (Map.Entry<Item, ResourceLocation> entry : itemVariants().entrySet()) {
+            ItemStack stack = new ItemStack(entry.getKey());
             if (e.getParentEntries().contains(stack) || e.getSearchEntries().contains(stack)) {
+                e.insertAfter(stack, AmmoItems.stack(entry.getValue(), 1), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
                 e.remove(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             }
         }

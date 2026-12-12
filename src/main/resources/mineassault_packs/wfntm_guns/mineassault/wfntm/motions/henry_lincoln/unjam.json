@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:henry_lincoln",
+  "action": "unjam",
+  "model": "wfntm:models/motions/henry_lincoln/unjam.glb",
+  "clip": "unjam",
+  "start": 0.0,
+  "end": 2.6,
+  "speed": 1.0
+}

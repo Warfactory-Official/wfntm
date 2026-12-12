@@ -1,0 +1,108 @@
+{
+ "name": "StG 77",
+ "family": "bullpup",
+ "lengthM": 0.79,
+ "barrelMm": 508,
+ "massKg": 3.6,
+ "magKg": 0.13,
+ "zoom": 1.5,
+ "recoil": {
+  "mechanism": "short_stroke",
+  "device": "flash_hider",
+  "character": "ma_recoil:ar"
+ },
+ "magazine": [
+  "Magazine",
+  "Bullets"
+ ],
+ "names": {
+  "Handle": "charging handle",
+  "Breech": "bolt"
+ },
+ "channels": {
+  "Magazine": "magazine",
+  "Breech": "bolt",
+  "Handle": "charging_handle"
+ },
+ "cut": {
+  "Gun": [
+   [
+    [
+     -0.3,
+     1.1,
+     -2.76
+    ],
+    [
+     0.3,
+     1.75,
+     -2.745
+    ]
+   ],
+   [
+    [
+     -0.2,
+     1.2,
+     -2.26
+    ],
+    [
+     0.2,
+     1.7,
+     -2.24
+    ]
+   ],
+   [
+    [
+     -0.25,
+     1.2,
+     1.495
+    ],
+    [
+     0.25,
+     1.7,
+     1.505
+    ]
+   ]
+  ]
+ },
+ "muzzle": [
+  0,
+  0,
+  8
+ ],
+ "breech": [
+  0,
+  0,
+  -3.0
+ ],
+ "eject": [
+  -0.35,
+  0.15,
+  -4.0
+ ],
+ "trigger": [
+  0,
+  -0.9,
+  -0.3
+ ],
+ "grip_right": [
+  0,
+  -1.6,
+  -0.9
+ ],
+ "grip_left": [
+  0,
+  -1.6,
+  3.0
+ ],
+ "butt": [
+  0,
+  -1.5,
+  -8.0
+ ],
+ "sight": [
+  1.4375,
+  1.2,
+  1.5
+ ],
+ "eyeBehind": 0.0
+}

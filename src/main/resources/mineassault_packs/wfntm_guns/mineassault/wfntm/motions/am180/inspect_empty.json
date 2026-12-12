@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:am180",
+  "action": "inspectEmpty",
+  "model": "wfntm:models/motions/am180/inspect_empty.glb",
+  "clip": "inspectEmpty",
+  "start": 0.0,
+  "end": 3.36,
+  "speed": 1.0
+}

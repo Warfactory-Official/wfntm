@@ -1,0 +1,136 @@
+{
+  "feed": {
+    "internal": {
+      "capacity": 1,
+      "calibres": [
+        "wfntm:ct"
+      ],
+      "perRound": false
+    }
+  },
+  "action": "open",
+  "fireModes": [
+    "auto"
+  ],
+  "operations": [
+    "trigger"
+  ],
+  "rpm": 300,
+  "ballistics": {
+    "barrelLength": 360
+  },
+  "spread": {
+    "stand": 1.480595,
+    "kneel": 0.987063,
+    "prone": 0.4935315,
+    "move": 2.467658,
+    "ads": 0.1974126
+  },
+  "recoil": {
+    "mechanism": "manual",
+    "device": "bare",
+    "character": "ma_recoil:launcher",
+    "prone": {
+      "pitch": 0.5,
+      "yaw": 0.5
+    }
+  },
+  "ads": {
+    "time": 0.1,
+    "zoom": 1.2
+  },
+  "massKg": 6.0,
+  "model": "wfntm:models/gun_charge_thrower.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.69166,
+        -0.07253
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        0.6206060606060606,
+        0.6206060606060606,
+        0.6206060606060606
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.5818181818181818,
+        0.5818181818181818,
+        0.5818181818181818
+      ]
+    },
+    "frame": {
+      "scale": [
+        1.1636363636363636,
+        1.1636363636363636,
+        1.1636363636363636
+      ]
+    }
+  },
+  "flash": "launcher",
+  "animationFamily": "wfntm:charge_thrower",
+  "sounds": {
+    "dryFire": {
+      "event": "ma_motions_gl:dry_fire",
+      "range": 16
+    },
+    "fire": {
+      "event": "wfntm:ntm.weapon.fire.grenade",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fire3p": {
+      "event": "wfntm:ntm.weapon.fire.grenade",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fireDistant": {
+      "event": "ma_motions_gl:m320/m320_shoot.gen_distant",
+      "range": 96.0
+    },
+    "reloadTactical.0.0": {
+      "event": "wfntm:ntm.weapon.reload.insertrocket",
+      "range": 16,
+      "delay": 1.5,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "reloadTactical.0.1": {
+      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "range": 16,
+      "delay": 2.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "reloadEmpty.0.0": {
+      "event": "wfntm:ntm.weapon.reload.insertrocket",
+      "range": 16,
+      "delay": 1.5,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "reloadEmpty.0.1": {
+      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "range": 16,
+      "delay": 2.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    }
+  }
+}

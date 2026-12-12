@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:autoshotgun_shredder",
+  "action": "inspect",
+  "model": "wfntm:models/motions/autoshotgun_shredder/inspect.glb",
+  "clip": "inspect",
+  "start": 0.0,
+  "end": 1.65,
+  "speed": 1.0
+}

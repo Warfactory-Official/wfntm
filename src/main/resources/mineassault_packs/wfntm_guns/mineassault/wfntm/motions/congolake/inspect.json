@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:congolake",
+  "action": "inspect",
+  "model": "wfntm:models/motions/congolake/inspect.glb",
+  "clip": "inspect",
+  "start": 0.0,
+  "end": 1.84,
+  "speed": 1.0
+}

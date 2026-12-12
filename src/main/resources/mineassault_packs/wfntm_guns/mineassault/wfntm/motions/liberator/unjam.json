@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:liberator",
+  "action": "unjam",
+  "model": "wfntm:models/motions/liberator/unjam.glb",
+  "clip": "unjam",
+  "start": 0.0,
+  "end": 1.6,
+  "speed": 1.0
+}

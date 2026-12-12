@@ -1,0 +1,196 @@
+{
+  "feed": {
+    "internal": {
+      "capacity": 1,
+      "calibres": [
+        "wfntm:ntm_rocket"
+      ],
+      "perRound": false
+    }
+  },
+  "action": "open",
+  "fireModes": [
+    "semi"
+  ],
+  "operations": [
+    "trigger"
+  ],
+  "rpm": 240,
+  "ballistics": {
+    "barrelLength": 585
+  },
+  "spread": {
+    "stand": 2.961189,
+    "kneel": 1.974126,
+    "prone": 1.480595,
+    "move": 3.948252,
+    "ads": 0.2467658
+  },
+  "recoil": {
+    "mechanism": "recoilless",
+    "device": "bare",
+    "brace": "shoulder",
+    "character": "ma_recoil:launcher",
+    "prone": {
+      "pitch": 0.5,
+      "yaw": 0.5
+    }
+  },
+  "ads": {
+    "time": 0.2,
+    "zoom": 1.2
+  },
+  "massKg": 14.0,
+  "model": "wfntm:models/gun_missile_launcher.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.44835,
+        0.02019
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        0.9646376811594203,
+        0.9646376811594203,
+        0.9646376811594203
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.9043478260869565,
+        0.9043478260869565,
+        0.9043478260869565
+      ]
+    },
+    "frame": {
+      "scale": [
+        1.808695652173913,
+        1.808695652173913,
+        1.808695652173913
+      ]
+    }
+  },
+  "flash": "launcher",
+  "animationFamily": "wfntm:missile_launcher",
+  "sounds": {
+    "dryFire": {
+      "event": "ma_motions_rpg:dry_fire",
+      "range": 16
+    },
+    "fire": {
+      "event": "wfntm:ntm.weapon.rpgshoot",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fire3p": {
+      "event": "wfntm:ntm.weapon.rpgshoot",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fireDistant": {
+      "event": "ma_motions_rpg:rpg7/rpg7_shoot.gen_distant",
+      "range": 96.0
+    },
+    "inspect.0.0": {
+      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "range": 16,
+      "delay": 0.0,
+      "volume": 1.0,
+      "pitch": 0.9
+    },
+    "inspect.0.1": {
+      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "range": 16,
+      "delay": 1.35,
+      "volume": 1.0,
+      "pitch": 0.9
+    },
+    "inspectEmpty.0.0": {
+      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "range": 16,
+      "delay": 0.0,
+      "volume": 1.0,
+      "pitch": 0.9
+    },
+    "inspectEmpty.0.1": {
+      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "range": 16,
+      "delay": 1.35,
+      "volume": 1.0,
+      "pitch": 0.9
+    },
+    "unjam.0.0": {
+      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "range": 16,
+      "delay": 0.0,
+      "volume": 1.0,
+      "pitch": 0.9
+    },
+    "unjam.0.1": {
+      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "range": 16,
+      "delay": 1.35,
+      "volume": 1.0,
+      "pitch": 0.9
+    },
+    "reloadTactical.0.0": {
+      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "range": 16,
+      "delay": 0.0,
+      "volume": 1.0,
+      "pitch": 0.9
+    },
+    "reloadTactical.0.1": {
+      "event": "wfntm:ntm.weapon.reload.insertcanister",
+      "range": 16,
+      "delay": 1.5,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "reloadTactical.0.2": {
+      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "range": 16,
+      "delay": 2.1,
+      "volume": 1.0,
+      "pitch": 0.9
+    },
+    "reloadEmpty.0.0": {
+      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "range": 16,
+      "delay": 0.0,
+      "volume": 1.0,
+      "pitch": 0.9
+    },
+    "reloadEmpty.0.1": {
+      "event": "wfntm:ntm.weapon.reload.insertcanister",
+      "range": 16,
+      "delay": 1.5,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "reloadEmpty.0.2": {
+      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "range": 16,
+      "delay": 2.1,
+      "volume": 1.0,
+      "pitch": 0.9
+    }
+  },
+  "thirdPerson": {
+    "animation": "rpg"
+  }
+}

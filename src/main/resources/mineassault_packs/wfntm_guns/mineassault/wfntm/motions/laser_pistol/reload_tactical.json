@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:laser_pistol",
+  "action": "reloadTactical",
+  "model": "wfntm:models/motions/laser_pistol/reload_tactical.glb",
+  "clip": "reloadTactical",
+  "start": 0.0,
+  "end": 2.25,
+  "speed": 1.0
+}

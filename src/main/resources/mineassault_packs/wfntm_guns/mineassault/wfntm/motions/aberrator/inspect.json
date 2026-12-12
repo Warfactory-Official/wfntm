@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:aberrator",
+  "action": "inspect",
+  "model": "wfntm:models/motions/aberrator/inspect.glb",
+  "clip": "inspect",
+  "start": 0.0,
+  "end": 2.25,
+  "speed": 1.0
+}

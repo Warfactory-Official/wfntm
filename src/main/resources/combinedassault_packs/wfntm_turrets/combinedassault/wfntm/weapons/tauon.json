@@ -1,0 +1,15 @@
+{
+    "type": "combinedassault:laser",
+    "name": "weapon.wfntm.tauon",
+    "shoot_interval": 250,
+    "range": 128,
+    "energy_per_tick": 0,
+    "ammo": "hbm:ammo_standard_tau_uranium",
+    "hit": "wfntm:tauon",
+    "sounds": {
+        "fire": {
+            "event": "hbm:weapon.tau_shoot",
+            "range": 64
+        }
+    }
+}

@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:flamer",
+  "action": "fire",
+  "model": "wfntm:models/motions/flamer/fire.glb",
+  "clip": "fire",
+  "start": 0.0,
+  "end": 0.05,
+  "speed": 1.0
+}

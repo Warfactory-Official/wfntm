@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:folly",
+  "action": "reloadTactical",
+  "model": "wfntm:models/motions/folly/reload_tactical.glb",
+  "clip": "reloadTactical",
+  "start": 0.0,
+  "end": 8.0,
+  "speed": 1.0
+}

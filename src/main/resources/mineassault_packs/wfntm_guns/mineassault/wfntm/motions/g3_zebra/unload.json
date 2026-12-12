@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:g3_zebra",
+  "action": "unload",
+  "model": "wfntm:models/motions/g3_zebra/unload.glb",
+  "clip": "unload",
+  "start": 0.0,
+  "end": 0.783333,
+  "speed": 1.0
+}

@@ -1,0 +1,127 @@
+{
+  "feed": {
+    "internal": {
+      "capacity": 1,
+      "calibres": [
+        "wfntm:ntm_nuke"
+      ],
+      "perRound": false
+    }
+  },
+  "action": "open",
+  "fireModes": [
+    "semi"
+  ],
+  "operations": [
+    "trigger",
+    "charging_handle"
+  ],
+  "rpm": 120,
+  "ballistics": {
+    "barrelLength": 540
+  },
+  "spread": {
+    "stand": 2.961189,
+    "kneel": 1.974126,
+    "prone": 1.480595,
+    "move": 3.948252,
+    "ads": 0.2467658
+  },
+  "recoil": {
+    "mechanism": "recoilless",
+    "device": "bare",
+    "brace": "shoulder",
+    "character": "ma_recoil:launcher",
+    "prone": {
+      "pitch": 0.5,
+      "yaw": 0.5
+    }
+  },
+  "ads": {
+    "time": 0.2,
+    "zoom": 1.2
+  },
+  "massKg": 20.0,
+  "model": "wfntm:models/gun_fatman.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.77474,
+        -0.11104
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        0.8126984126984126,
+        0.8126984126984126,
+        0.8126984126984126
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.7619047619047619,
+        0.7619047619047619,
+        0.7619047619047619
+      ]
+    },
+    "frame": {
+      "scale": [
+        1.5238095238095237,
+        1.5238095238095237,
+        1.5238095238095237
+      ]
+    }
+  },
+  "flash": "launcher",
+  "animationFamily": "wfntm:fatman",
+  "sounds": {
+    "dryFire": {
+      "event": "ma_motions_rpg:dry_fire",
+      "range": 16
+    },
+    "fire": {
+      "event": "wfntm:ntm.weapon.fire.fatman",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fire3p": {
+      "event": "wfntm:ntm.weapon.fire.fatman",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fireDistant": {
+      "event": "ma_motions_rpg:rpg7/rpg7_shoot.gen_distant",
+      "range": 96.0
+    },
+    "reloadTactical.0.0": {
+      "event": "wfntm:ntm.weapon.reload.fatmanfull",
+      "range": 16,
+      "delay": 0.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "reloadEmpty.0.0": {
+      "event": "wfntm:ntm.weapon.reload.fatmanfull",
+      "range": 16,
+      "delay": 0.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    }
+  },
+  "thirdPerson": {
+    "animation": "rpg"
+  }
+}

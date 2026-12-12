@@ -1,0 +1,18 @@
+{
+    "type": "combinedassault:cannon",
+    "name": "weapon.wfntm.himars",
+    "inaccuracy": 0.2,
+    "shoot_interval": 2000,
+    "max_capacity": 6,
+    "reload": {
+        "time": 160,
+        "ammo": "wfntm:cartridge_227mm",
+        "loose": true
+    },
+    "sounds": {
+        "fire": {
+            "event": "hbm:weapon.rocket_flame",
+            "range": 400
+        }
+    }
+}

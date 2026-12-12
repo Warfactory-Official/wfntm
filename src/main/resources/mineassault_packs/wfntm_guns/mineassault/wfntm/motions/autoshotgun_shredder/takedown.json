@@ -1,0 +1,10 @@
+{
+  "family": "wfntm:autoshotgun_shredder",
+  "action": "takedown",
+  "model": "wfntm:models/motions/autoshotgun_shredder/draw.glb",
+  "clip": "draw",
+  "start": 0.0,
+  "end": 0.5,
+  "speed": 1.0,
+  "reverse": true
+}

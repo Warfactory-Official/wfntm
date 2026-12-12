@@ -1,0 +1,160 @@
+{
+  "feed": {
+    "energy": {
+      "accepts": "#wfntm:ntm_batteries",
+      "perShot": 2500,
+      "round": "wfntm:ntm_energy/tesla"
+    }
+  },
+  "action": "open",
+  "fireModes": [
+    "semi"
+  ],
+  "operations": [
+    "trigger"
+  ],
+  "rpm": 60,
+  "ballistics": {
+    "barrelLength": 540
+  },
+  "spread": {
+    "stand": 5.182081,
+    "kneel": 2.961189,
+    "prone": 1.974126,
+    "move": 5.428847,
+    "ads": 0.172736
+  },
+  "recoil": {
+    "mechanism": "short_recoil",
+    "device": "flash_hider",
+    "character": "ma_recoil:battle",
+    "prone": {
+      "pitch": 0.1,
+      "yaw": 0.1
+    }
+  },
+  "ads": {
+    "time": 0.3,
+    "zoom": 1.33
+  },
+  "massKg": 20.0,
+  "model": "wfntm:models/gun_tesla_cannon.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.75899,
+        -0.143
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        0.7999999999999999,
+        0.7999999999999999,
+        0.7999999999999999
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "frame": {
+      "scale": [
+        1.5,
+        1.5,
+        1.5
+      ]
+    }
+  },
+  "flash": "mg",
+  "animationFamily": "wfntm:tesla_cannon",
+  "sounds": {
+    "dryFire": {
+      "event": "wfntm:ntm.weapon.reload.dryfireclick",
+      "range": 16,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fire": {
+      "event": "wfntm:ntm.weapon.fire.tesla",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fire3p": {
+      "event": "wfntm:ntm.weapon.fire.tesla",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fireDistant": {
+      "event": "ma_motions_belt:m249/m249_shoot_3p.gen_distant",
+      "range": 96.0
+    },
+    "fireSuppressed": {
+      "event": "ma_motions_belt:m249/m249_silence",
+      "range": 16.0
+    },
+    "fireSuppressed3p": {
+      "event": "ma_motions_belt:m249/m249_silence_3p",
+      "range": 16.0
+    },
+    "modeSwitch": {
+      "event": "ma_motions_belt:fire_select",
+      "range": 16
+    },
+    "casing": {
+      "event": "ma_synth:casing",
+      "range": 8.0,
+      "delay": 0.5
+    },
+    "charge.0.0": {
+      "event": "wfntm:ntm.weapon.fire.shreddercycle",
+      "range": 16,
+      "delay": 0.1,
+      "volume": 0.25,
+      "pitch": 1.25
+    },
+    "inspect.0.0": {
+      "event": "wfntm:ntm.block.squeakytoy",
+      "range": 16,
+      "delay": 0.6,
+      "volume": 0.25,
+      "pitch": 1.0
+    },
+    "inspectEmpty.0.0": {
+      "event": "wfntm:ntm.block.squeakytoy",
+      "range": 16,
+      "delay": 0.6,
+      "volume": 0.25,
+      "pitch": 1.0
+    },
+    "unjam.0.0": {
+      "event": "wfntm:ntm.weapon.reload.dryfireclick",
+      "range": 16,
+      "delay": 0.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "unjam.0.1": {
+      "event": "wfntm:ntm.weapon.fire.shreddercycle",
+      "range": 16,
+      "delay": 0.1,
+      "volume": 0.25,
+      "pitch": 1.25
+    }
+  }
+}

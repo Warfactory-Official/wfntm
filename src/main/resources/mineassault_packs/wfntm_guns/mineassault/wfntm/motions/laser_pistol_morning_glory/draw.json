@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:laser_pistol_morning_glory",
+  "action": "draw",
+  "model": "wfntm:models/motions/laser_pistol_morning_glory/draw.glb",
+  "clip": "draw",
+  "start": 0.0,
+  "end": 0.5,
+  "speed": 1.0
+}

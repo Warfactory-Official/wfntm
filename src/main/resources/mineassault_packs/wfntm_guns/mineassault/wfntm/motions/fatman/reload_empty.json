@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:fatman",
+  "action": "reloadEmpty",
+  "model": "wfntm:models/motions/fatman/reload_empty.glb",
+  "clip": "reloadEmpty",
+  "start": 0.0,
+  "end": 2.95,
+  "speed": 1.0
+}

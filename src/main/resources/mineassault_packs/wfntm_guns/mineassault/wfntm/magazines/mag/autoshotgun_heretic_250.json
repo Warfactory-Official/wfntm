@@ -1,0 +1,25 @@
+{
+  "calibre": "wfntm:10ga",
+  "capacity": 250,
+  "massKg": 0.3,
+  "model": "wfntm:models/mag_autoshotgun_heretic_250.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.64087,
+        -0.07603
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        0.7362091503267975,
+        0.7362091503267975,
+        0.7362091503267975
+      ]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+    "name": "howard_damaged_controller",
+    "script": "wfntm:howard_damaged",
+    "parameters": {},
+    "graph": {
+        "type": "script",
+        "function": "updateBones"
+    }
+}

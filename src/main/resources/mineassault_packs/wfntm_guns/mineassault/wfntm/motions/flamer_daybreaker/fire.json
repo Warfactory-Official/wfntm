@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:flamer_daybreaker",
+  "action": "fire",
+  "model": "wfntm:models/motions/flamer_daybreaker/fire.glb",
+  "clip": "fire",
+  "start": 0.0,
+  "end": 0.05,
+  "speed": 1.0
+}

@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:spas12",
+  "action": "charge",
+  "model": "wfntm:models/motions/spas12/charge.glb",
+  "clip": "charge",
+  "start": 0.0,
+  "end": 1.29,
+  "speed": 1.0
+}

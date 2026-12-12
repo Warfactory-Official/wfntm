@@ -1,0 +1,17 @@
+{
+ "family": "rifle",
+ "lengthM": 1.1,
+ "massKg": 12.0,
+ "kind": "fluid",
+ "perSecond": 100,
+ "def": {
+  "delivery": {
+   "type": "spray",
+   "range": 12,
+   "cone": 6,
+   "radius": 1,
+   "dps": 4,
+   "ignite": "normal"
+  }
+ }
+}

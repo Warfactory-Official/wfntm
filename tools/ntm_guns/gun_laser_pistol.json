@@ -1,0 +1,7 @@
+{
+ "family": "pistol",
+ "lengthM": 0.3,
+ "massKg": 1.2,
+ "kind": "energy",
+ "round": "wfntm:ntm_energy/laser"
+}

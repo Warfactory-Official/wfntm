@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:coilgun",
+  "action": "fire",
+  "model": "wfntm:models/motions/coilgun/fire.glb",
+  "clip": "fire",
+  "start": 0.0,
+  "end": 0.3,
+  "speed": 1.0
+}

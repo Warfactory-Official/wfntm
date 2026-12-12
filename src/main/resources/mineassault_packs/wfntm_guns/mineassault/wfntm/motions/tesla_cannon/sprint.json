@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:tesla_cannon",
+  "action": "sprint",
+  "model": "wfntm:models/motions/tesla_cannon/sprint.glb",
+  "clip": "sprint",
+  "start": 0.0,
+  "end": 0.8,
+  "speed": 1.1
+}

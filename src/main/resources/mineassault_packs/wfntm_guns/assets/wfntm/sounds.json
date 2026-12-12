@@ -1,4 +1,84 @@
 {
+  "ntm.block.squeakytoy": {
+    "sounds": [
+      {
+        "name": "hbm:block.squeakytoy",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.turret.chekhov_fire": {
+    "sounds": [
+      {
+        "name": "hbm:turret.chekhov_fire",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.turret.howard_reload": {
+    "sounds": [
+      {
+        "name": "hbm:turret.howard_reload",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.44shoot": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.44shoot",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.calshoot": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.calshoot",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.coilgunreload": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.coilgunreload",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.coilgunshoot": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.coilgunshoot",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.extinguisher": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.extinguisher",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.aberrator": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.aberrator",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.amat": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.amat",
+        "type": "event"
+      }
+    ]
+  },
   "ntm.weapon.fire.assault": {
     "sounds": [
       {
@@ -15,10 +95,146 @@
       }
     ]
   },
+  "ntm.weapon.fire.fatman": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.fatman",
+        "type": "event"
+      }
+    ]
+  },
   "ntm.weapon.fire.greasegun": {
     "sounds": [
       {
         "name": "hbm:weapon.fire.greasegun",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.grenade": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.grenade",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.laser": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.laser",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.lasergatling": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.lasergatling",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.laserpistol": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.laserpistol",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.loudestnoiseonearth": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.loudestnoiseonearth",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.mk108": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.mk108",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.pistol": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.pistol",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.pistollight": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.pistollight",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.rifle": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.rifle",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.rifleheavy": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.rifleheavy",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.shotgun": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.shotgun",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.shotgunalt": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.shotgunalt",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.shotgunauto": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.shotgunauto",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.shreddercycle": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.shreddercycle",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.silenced": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.silenced",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.fire.tesla": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.tesla",
         "type": "event"
       }
     ]
@@ -31,6 +247,62 @@
       }
     ]
   },
+  "ntm.weapon.glclose": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.glclose",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.glopen": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.glopen",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.glreload": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.glreload",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.glshoot": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.glshoot",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.hkshoot": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.hkshoot",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.reload.boltclose": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.boltclose",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.reload.boltopen": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.boltopen",
+        "type": "event"
+      }
+    ]
+  },
   "ntm.weapon.reload.dryfireclick": {
     "sounds": [
       {
@@ -39,10 +311,42 @@
       }
     ]
   },
+  "ntm.weapon.reload.fatmanfull": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.fatmanfull",
+        "type": "event"
+      }
+    ]
+  },
   "ntm.weapon.reload.impact": {
     "sounds": [
       {
         "name": "hbm:weapon.reload.impact",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.reload.insertcanister": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.insertcanister",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.reload.insertrocket": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.insertrocket",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.reload.levercock": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.levercock",
         "type": "event"
       }
     ]
@@ -95,6 +399,14 @@
       }
     ]
   },
+  "ntm.weapon.reload.pressurevalve": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.pressurevalve",
+        "type": "event"
+      }
+    ]
+  },
   "ntm.weapon.reload.revolverclose": {
     "sounds": [
       {
@@ -107,6 +419,70 @@
     "sounds": [
       {
         "name": "hbm:weapon.reload.revolvercock",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.reload.revolverspin": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.revolverspin",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.reload.riflecock": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.riflecock",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.reload.screw": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.screw",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.reload.shotgunreload": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.reload.shotgunreload",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.rocketflame": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.rocketflame",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.rpgshoot": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.rpgshoot",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.shotgunshoot": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.shotgunshoot",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.silencershoot": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.silencershoot",
         "type": "event"
       }
     ]

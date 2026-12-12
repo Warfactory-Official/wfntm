@@ -1,0 +1,8 @@
+{
+    "type": "combinedassault:laser",
+    "name": "weapon.wfntm.maxwell",
+    "shoot_interval": 50,
+    "range": 64,
+    "energy_per_tick": 100000,
+    "hit": "wfntm:maxwell"
+}

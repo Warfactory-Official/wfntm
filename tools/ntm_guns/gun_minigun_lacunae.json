@@ -1,0 +1,15 @@
+{
+ "family": "mg",
+ "lengthM": 0.8,
+ "massKg": 18.0,
+ "kind": "energy",
+ "round": "wfntm:ntm_energy/lacunae",
+ "perShot": 100,
+ "def": {
+  "trigger": {
+   "type": "windup",
+   "spinUp": 0.5,
+   "spinDown": 1.0
+  }
+ }
+}

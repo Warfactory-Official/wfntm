@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:charge_thrower",
+  "action": "reloadTactical",
+  "model": "wfntm:models/motions/charge_thrower/reload_tactical.glb",
+  "clip": "reloadTactical",
+  "start": 0.0,
+  "end": 5.75,
+  "speed": 1.0
+}

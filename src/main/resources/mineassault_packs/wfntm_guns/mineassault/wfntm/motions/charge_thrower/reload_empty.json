@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:charge_thrower",
+  "action": "reloadEmpty",
+  "model": "wfntm:models/motions/charge_thrower/reload_empty.glb",
+  "clip": "reloadEmpty",
+  "start": 0.0,
+  "end": 5.75,
+  "speed": 1.0
+}

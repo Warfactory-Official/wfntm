@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:pepperbox",
+  "action": "reloadTactical",
+  "model": "wfntm:models/motions/pepperbox/reload_tactical.glb",
+  "clip": "reloadTactical",
+  "start": 0.0,
+  "end": 3.35,
+  "speed": 1.0
+}

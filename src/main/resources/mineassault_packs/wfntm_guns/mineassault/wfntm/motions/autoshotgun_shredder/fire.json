@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:autoshotgun_shredder",
+  "action": "fire",
+  "model": "wfntm:models/motions/autoshotgun_shredder/fire.glb",
+  "clip": "fire",
+  "start": 0.0,
+  "end": 0.25,
+  "speed": 1.0
+}

@@ -1,0 +1,18 @@
+{
+    "type": "combinedassault:cannon",
+    "name": "weapon.wfntm.howard",
+    "inaccuracy": 1.0,
+    "shoot_interval": 200,
+    "max_capacity": 200,
+    "reload": {
+        "time": 40,
+        "ammo": "wflib:cartridge_30x173",
+        "loose": true
+    },
+    "sounds": {
+        "fire": {
+            "event": "hbm:turret.howard_fire",
+            "range": 128
+        }
+    }
+}

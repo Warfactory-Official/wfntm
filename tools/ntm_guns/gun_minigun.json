@@ -1,0 +1,13 @@
+{
+ "family": "mg",
+ "lengthM": 0.8,
+ "massKg": 18.0,
+ "beltCapacity": 500,
+ "def": {
+  "trigger": {
+   "type": "windup",
+   "spinUp": 0.5,
+   "spinDown": 1.0
+  }
+ }
+}

@@ -1,0 +1,126 @@
+{
+  "feed": {
+    "internal": {
+      "capacity": 8,
+      "calibres": [
+        "wflib:12ga"
+      ],
+      "perRound": true
+    }
+  },
+  "action": "closed",
+  "fireModes": [
+    "semi"
+  ],
+  "operations": [
+    "trigger",
+    "pump",
+    "single_round_load"
+  ],
+  "rpm": 60,
+  "ballistics": {
+    "barrelLength": 468
+  },
+  "spread": {
+    "stand": 2.81313,
+    "kneel": 2.714423,
+    "prone": 2.566364,
+    "move": 2.862483,
+    "ads": 2.566364
+  },
+  "recoil": {
+    "mechanism": "manual",
+    "device": "bare",
+    "character": "ma_recoil:shotgun",
+    "prone": {
+      "pitch": 0.5,
+      "yaw": 0.5
+    }
+  },
+  "ads": {
+    "time": 0.21,
+    "zoom": 1.5
+  },
+  "massKg": 4.4,
+  "model": "wfntm:models/gun_spas12.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.13361,
+        0.07362
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        1.008274027551815,
+        1.008274027551815,
+        1.008274027551815
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.9452569008298266,
+        0.9452569008298266,
+        0.9452569008298266
+      ]
+    },
+    "frame": {
+      "scale": [
+        1.8905138016596532,
+        1.8905138016596532,
+        1.8905138016596532
+      ]
+    }
+  },
+  "flash": "shotgun",
+  "animationFamily": "wfntm:spas12",
+  "sounds": {
+    "dryFire": {
+      "event": "ma_motions_pump:dry_fire",
+      "range": 16
+    },
+    "fire": {
+      "event": "wfntm:ntm.weapon.shotgunshoot",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fire3p": {
+      "event": "wfntm:ntm.weapon.shotgunshoot",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fireDistant": {
+      "event": "ma_motions_pump:m870/m870_shoot_3p.gen_distant",
+      "range": 96.0
+    },
+    "fireSuppressed": {
+      "event": "ma_motions_pump:spas_12/spas12_silence",
+      "range": 16.0
+    },
+    "fireSuppressed3p": {
+      "event": "ma_motions_pump:spas_12/spas12_silence_3p",
+      "range": 16.0
+    },
+    "casing": {
+      "event": "ma_synth:casing_shotgun",
+      "range": 8.0,
+      "delay": 0.5
+    }
+  },
+  "altFire": {
+    "volley": 2
+  }
+}

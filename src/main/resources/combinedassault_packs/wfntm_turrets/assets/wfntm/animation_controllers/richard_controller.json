@@ -1,0 +1,9 @@
+{
+    "name": "richard_controller",
+    "script": "wfntm:richard",
+    "parameters": {},
+    "graph": {
+        "type": "script",
+        "function": "updateBones"
+    }
+}

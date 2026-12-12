@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:spas12",
+  "action": "fire",
+  "model": "wfntm:models/motions/spas12/fire.glb",
+  "clip": "fire",
+  "start": 0.0,
+  "end": 1.08,
+  "speed": 1.0
+}

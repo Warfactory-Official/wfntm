@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:light_revolver",
+  "action": "inspect",
+  "model": "wfntm:models/motions/light_revolver/inspect.glb",
+  "clip": "inspect",
+  "start": 0.0,
+  "end": 1.75,
+  "speed": 1.0
+}

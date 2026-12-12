@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:tau",
+  "action": "sprint",
+  "model": "wfntm:models/motions/tau/sprint.glb",
+  "clip": "sprint",
+  "start": 0.0,
+  "end": 0.694444,
+  "speed": 1.0
+}

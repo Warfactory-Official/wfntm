@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:henry",
+  "action": "loadLoop",
+  "model": "wfntm:models/motions/henry/load_loop.glb",
+  "clip": "loadLoop",
+  "start": 0.0,
+  "end": 0.55,
+  "speed": 1.0
+}

@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:maresleg_broken",
+  "action": "fire",
+  "model": "wfntm:models/motions/maresleg_broken/fire.glb",
+  "clip": "fire",
+  "start": 0.0,
+  "end": 1.0,
+  "speed": 1.0
+}

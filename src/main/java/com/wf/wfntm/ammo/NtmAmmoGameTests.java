@@ -52,7 +52,8 @@ public final class NtmAmmoGameTests {
             check(bad, l, "spread", l.pellets == 1 || c.spread == l.spread);
             check(bad, l, "impact", (c.onImpact != null) == (l.warhead != null
                     || l.effects.stream().anyMatch(e -> e.on() != ImpactTrigger.FLIGHT)));
-            check(bad, l, "update", (c.onUpdate != null)
+            // rocket motor (NTM onUpdate accelerate) = WFLib muzzle speed, no flight effect
+            check(bad, l, "update", l.cal == NtmAmmo.Cal.R84 || (c.onUpdate != null)
                     == l.effects.stream().anyMatch(e -> e.on() == ImpactTrigger.FLIGHT));
         }
         for (BulletConfig c : BulletConfigs.all()) {
@@ -70,6 +71,21 @@ public final class NtmAmmoGameTests {
         if (!ok) {
             bad.add(l.config + ": " + what);
         }
+    }
+
+    /** Every {@code wfntm:cartridge_*} ships an item model (missing => magenta icon). */
+    @GameTest(template = "empty_80", batch = "ammo_models")
+    public static void everyCartridgeHasAModel(GameTestHelper helper) {
+        List<String> missing = new ArrayList<>();
+        for (ResourceLocation id : BuiltInRegistries.ITEM.keySet()) {
+            String model = "/assets/" + id.getNamespace() + "/models/item/" + id.getPath() + ".json";
+            if (id.getNamespace().equals(WfNtm.MOD_ID) && id.getPath().startsWith("cartridge_")
+                    && NtmAmmoGameTests.class.getResource(model) == null) {
+                missing.add(id.toString());
+            }
+        }
+        helper.assertTrue(missing.isEmpty(), "no item model: " + missing);
+        helper.succeed();
     }
 
     @GameTest(template = "empty_80", batch = "ammo_convert")

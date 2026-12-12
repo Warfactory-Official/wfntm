@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:missile_launcher",
+  "action": "unjam",
+  "model": "wfntm:models/motions/missile_launcher/unjam.glb",
+  "clip": "unjam",
+  "start": 0.0,
+  "end": 1.8,
+  "speed": 1.0
+}

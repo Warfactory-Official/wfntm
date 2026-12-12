@@ -1,0 +1,8 @@
+{
+ "family": "launcher",
+ "lengthM": 1.3,
+ "massKg": 14.0,
+ "kind": "energy",
+ "round": "wfntm:ntm_rocket/he",
+ "perShot": 5000
+}

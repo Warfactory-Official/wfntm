@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:maresleg_broken",
+  "action": "unjam",
+  "model": "wfntm:models/motions/maresleg_broken/unjam.glb",
+  "clip": "unjam",
+  "start": 0.0,
+  "end": 2.05,
+  "speed": 1.0
+}

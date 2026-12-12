@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:mas36",
+  "action": "charge",
+  "model": "wfntm:models/motions/mas36/charge.glb",
+  "clip": "charge",
+  "start": 0.0,
+  "end": 1.3,
+  "speed": 1.0
+}

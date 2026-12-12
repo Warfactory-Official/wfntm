@@ -1,0 +1,10 @@
+{
+  "family": "wfntm:henry",
+  "action": "takedown",
+  "model": "wfntm:models/motions/henry/draw.glb",
+  "clip": "draw",
+  "start": 0.0,
+  "end": 0.75,
+  "speed": 1.0,
+  "reverse": true
+}

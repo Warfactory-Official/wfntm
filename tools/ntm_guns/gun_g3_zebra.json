@@ -1,0 +1,10 @@
+{
+ "family": "rifle",
+ "lengthM": 1.026,
+ "massKg": 4.4,
+ "calibre": "5.56x45",
+ "fireModes": [
+  "auto",
+  "semi"
+ ]
+}

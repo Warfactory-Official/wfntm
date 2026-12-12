@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:bolter",
+  "action": "loadStart",
+  "model": "wfntm:models/motions/bolter/load_start.glb",
+  "clip": "loadStart",
+  "start": 0.0,
+  "end": 1.0,
+  "speed": 1.0
+}

@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:henry_counter",
+  "action": "loadStart",
+  "model": "wfntm:models/motions/henry_counter/load_start.glb",
+  "clip": "loadStart",
+  "start": 0.0,
+  "end": 1.25,
+  "speed": 1.0
+}

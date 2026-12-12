@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:hangman",
+  "action": "unjam",
+  "model": "wfntm:models/motions/hangman/unjam.glb",
+  "clip": "unjam",
+  "start": 0.0,
+  "end": 1.45,
+  "speed": 1.0
+}

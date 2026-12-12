@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:aberrator",
+  "action": "charge",
+  "model": "wfntm:models/motions/aberrator/charge.glb",
+  "clip": "charge",
+  "start": 0.0,
+  "end": 1.05,
+  "speed": 1.0
+}

@@ -1,0 +1,13 @@
+{
+    "type": "combinedassault:spray_jet",
+    "name": "weapon.wfntm.fritz",
+    "shoot_interval": 50,
+    "max_capacity": 16000,
+    "mb_per_shot": 2,
+    "sounds": {
+        "fire": {
+            "event": "hbm:weapon.flamethrower_shoot",
+            "range": 32
+        }
+    }
+}

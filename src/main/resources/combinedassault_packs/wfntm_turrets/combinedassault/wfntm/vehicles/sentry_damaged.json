@@ -1,0 +1,69 @@
+{
+    "type": "combinedassault:generic",
+    "max_health": 240,
+    "armor": {"front": 7, "side": 7, "rear": 7, "top": 7, "bottom": 7},
+    "physics_info": {
+        "mass": 2000
+    },
+    "view_info": {
+        "third_person_distance": 6,
+        "third_person_distance_zoomed": 0
+    },
+    "remote": {},
+    "pickup": true,
+    "storage": {
+        "slots": 9
+    },
+    "mountable": {
+        "enabled": true,
+        "tags": [
+            "emplacement"
+        ]
+    },
+    "parts": [
+        {
+            "id": "turret",
+            "name": "part.wfntm.turret",
+            "type": "combinedassault:weapon",
+            "crew_roles": [
+                "driver",
+                "gunner"
+            ],
+            "max_health": 240,
+            "component": "turret",
+            "detachable": false,
+            "operator_on_weapon_unit": true,
+            "optical_sight_type": "crt",
+            "crosshair_style": "square",
+            "with_thermal_imager": true,
+            "zoom_max": 4,
+            "rot_info": {
+                "x_rot_speed": 2,
+                "y_rot_speed": 3,
+                "need_power": false
+            },
+            "fire_control": {
+                "range": 24,
+                "min_range": 2,
+                "aim_tolerance": 15,
+                "thermal": false,
+                "classes": [
+                    "combinedassault:hostile",
+                    "combinedassault:air",
+                    "wfntm:machines"
+                ]
+            },
+            "weapons": [
+                "wfntm:sentry_damaged"
+            ]
+        }
+    ],
+    "model": "wfntm:models/turret/sentry.glb",
+    "display": {
+        "controller": "wfntm:sentry_controller",
+        "tab_index": 903,
+        "reskin": {
+            "wfntm:textures/models/turrets/sentry.png": "wfntm:textures/models/turrets/sentry_damaged.png"
+        }
+    }
+}

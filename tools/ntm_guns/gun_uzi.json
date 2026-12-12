@@ -1,0 +1,77 @@
+{
+ "name": "Uzi",
+ "family": "smg",
+ "lengthM": 0.65,
+ "barrelMm": 260,
+ "massKg": 3.5,
+ "magKg": 0.25,
+ "recoil": {
+  "mechanism": "blowback",
+  "device": "bare",
+  "character": "ma_recoil:smg"
+ },
+ "magazine": [
+  "Magazine",
+  "Bullet"
+ ],
+ "drop": [
+  "GunMirror",
+  "Silencer"
+ ],
+ "names": {
+  "Slide": "charging handle"
+ },
+ "bolt": [
+  0,
+  1.0,
+  0.5
+ ],
+ "roles": {
+  "stock": "^stock(front|back)$"
+ },
+ "channels": {
+  "StockFront": "stock",
+  "Magazine": "magazine",
+  "Slide": "charging_handle"
+ },
+ "muzzle": [
+  0,
+  0.75,
+  8.375
+ ],
+ "breech": [
+  0,
+  0.75,
+  0.0
+ ],
+ "eject": [
+  -0.9,
+  1.0,
+  1.5
+ ],
+ "trigger": [
+  0,
+  -0.6,
+  0.45
+ ],
+ "grip_right": [
+  0,
+  -1.6,
+  -1.0
+ ],
+ "grip_left": [
+  0,
+  -0.3,
+  3.0
+ ],
+ "butt": [
+  0,
+  -2.55,
+  -11.28
+ ],
+ "sight": [
+  2.1875,
+  -4.8,
+  5.0
+ ]
+}

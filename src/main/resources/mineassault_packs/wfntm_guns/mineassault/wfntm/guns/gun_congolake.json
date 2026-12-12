@@ -1,0 +1,152 @@
+{
+  "feed": {
+    "internal": {
+      "capacity": 4,
+      "calibres": [
+        "wflib:40x46"
+      ],
+      "perRound": true
+    }
+  },
+  "action": "open",
+  "fireModes": [
+    "semi"
+  ],
+  "operations": [
+    "trigger",
+    "pump",
+    "single_round_load"
+  ],
+  "rpm": 50,
+  "ballistics": {
+    "barrelLength": 428
+  },
+  "spread": {
+    "stand": 1.480595,
+    "kneel": 0.987063,
+    "prone": 0.4935315,
+    "move": 2.467658,
+    "ads": 0.1974126
+  },
+  "recoil": {
+    "mechanism": "manual",
+    "device": "bare",
+    "character": "ma_recoil:launcher",
+    "prone": {
+      "pitch": 0.5,
+      "yaw": 0.5
+    }
+  },
+  "ads": {
+    "time": 0.1,
+    "zoom": 1.2
+  },
+  "massKg": 4.5,
+  "model": "wfntm:models/gun_congolake.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.84983,
+        0.15168
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        1.2049004569902062,
+        1.2049004569902062,
+        1.2049004569902062
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        1.1295941784283183,
+        1.1295941784283183,
+        1.1295941784283183
+      ]
+    },
+    "frame": {
+      "scale": [
+        2.2591883568566367,
+        2.2591883568566367,
+        2.2591883568566367
+      ]
+    }
+  },
+  "flash": "launcher",
+  "animationFamily": "wfntm:congolake",
+  "sounds": {
+    "dryFire": {
+      "event": "ma_motions_gl:dry_fire",
+      "range": 16
+    },
+    "fire": {
+      "event": "wfntm:ntm.weapon.glshoot",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fire3p": {
+      "event": "wfntm:ntm.weapon.glshoot",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fireDistant": {
+      "event": "ma_motions_gl:m320/m320_shoot.gen_distant",
+      "range": 96.0
+    },
+    "inspect.0.0": {
+      "event": "wfntm:ntm.weapon.glopen",
+      "range": 16,
+      "delay": 0.45,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "inspect.0.1": {
+      "event": "wfntm:ntm.weapon.glclose",
+      "range": 16,
+      "delay": 1.35,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "inspectEmpty.0.0": {
+      "event": "wfntm:ntm.weapon.glopen",
+      "range": 16,
+      "delay": 0.45,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "inspectEmpty.0.1": {
+      "event": "wfntm:ntm.weapon.glclose",
+      "range": 16,
+      "delay": 1.35,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "loadStart.0.0": {
+      "event": "wfntm:ntm.weapon.glreload",
+      "range": 16,
+      "delay": 0.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "loadLoop.0.0": {
+      "event": "wfntm:ntm.weapon.glreload",
+      "range": 16,
+      "delay": 0.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    }
+  }
+}

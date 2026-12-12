@@ -1,0 +1,8 @@
+{
+ "family": "mg",
+ "lengthM": 1.2,
+ "massKg": 20.0,
+ "kind": "energy",
+ "round": "wfntm:ntm_energy/tesla",
+ "perShot": 2500
+}

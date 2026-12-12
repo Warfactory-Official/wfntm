@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:autoshotgun_heretic",
+  "action": "inspect",
+  "model": "wfntm:models/motions/autoshotgun_heretic/inspect.glb",
+  "clip": "inspect",
+  "start": 0.0,
+  "end": 3.25,
+  "speed": 1.0
+}

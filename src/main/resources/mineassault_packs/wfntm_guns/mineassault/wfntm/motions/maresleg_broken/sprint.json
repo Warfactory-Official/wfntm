@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:maresleg_broken",
+  "action": "sprint",
+  "model": "wfntm:models/motions/maresleg_broken/sprint.glb",
+  "clip": "sprint",
+  "start": 0.0,
+  "end": 0.666667,
+  "speed": 1.0
+}

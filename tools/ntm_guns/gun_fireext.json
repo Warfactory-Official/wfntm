@@ -1,0 +1,17 @@
+{
+ "family": "rifle",
+ "lengthM": 0.6,
+ "massKg": 9.0,
+ "kind": "fluid",
+ "perSecond": 100,
+ "accepts": "#wfntm:sprayer_fill",
+ "def": {
+  "delivery": {
+   "type": "spray",
+   "range": 8,
+   "cone": 10,
+   "radius": 2,
+   "dps": 0
+  }
+ }
+}

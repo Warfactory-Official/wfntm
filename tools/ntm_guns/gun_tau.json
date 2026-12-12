@@ -1,0 +1,18 @@
+{
+ "family": "rifle",
+ "lengthM": 1.0,
+ "massKg": 8.0,
+ "kind": "energy",
+ "round": "wfntm:ntm_energy/tau",
+ "perShot": 250,
+ "def": {
+  "altFire": {
+   "trigger": {
+    "type": "charge",
+    "time": 2.0,
+    "min": 0.2,
+    "damageMin": 0.3
+   }
+  }
+ }
+}

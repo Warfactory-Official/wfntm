@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:fatman",
+  "action": "reloadTactical",
+  "model": "wfntm:models/motions/fatman/reload_tactical.glb",
+  "clip": "reloadTactical",
+  "start": 0.0,
+  "end": 2.95,
+  "speed": 1.0
+}

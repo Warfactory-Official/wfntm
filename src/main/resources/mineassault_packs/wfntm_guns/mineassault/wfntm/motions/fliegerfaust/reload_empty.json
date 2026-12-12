@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:fliegerfaust",
+  "action": "reloadEmpty",
+  "model": "wfntm:models/motions/fliegerfaust/reload_empty.glb",
+  "clip": "reloadEmpty",
+  "start": 0.0,
+  "end": 4.25,
+  "speed": 1.0
+}

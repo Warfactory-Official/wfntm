@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:autoshotgun_sexy",
+  "action": "fire",
+  "model": "wfntm:models/motions/autoshotgun_sexy/fire.glb",
+  "clip": "fire",
+  "start": 0.0,
+  "end": 0.2,
+  "speed": 1.0
+}

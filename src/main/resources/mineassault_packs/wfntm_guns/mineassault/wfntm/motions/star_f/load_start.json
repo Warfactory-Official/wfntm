@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:star_f",
+  "action": "loadStart",
+  "model": "wfntm:models/motions/star_f/load_start.glb",
+  "clip": "loadStart",
+  "start": 0.0,
+  "end": 1.233333,
+  "speed": 1.0
+}

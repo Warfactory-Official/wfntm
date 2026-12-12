@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:missile_launcher_laser",
+  "action": "reloadEmpty",
+  "model": "wfntm:models/motions/missile_launcher_laser/reload_empty.glb",
+  "clip": "reloadEmpty",
+  "start": 0.0,
+  "end": 2.55,
+  "speed": 1.0
+}

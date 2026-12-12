@@ -1,0 +1,10 @@
+{
+  "family": "wfntm:folly",
+  "action": "takedown",
+  "model": "wfntm:models/motions/folly/draw.glb",
+  "clip": "draw",
+  "start": 0.0,
+  "end": 2.0,
+  "speed": 1.0,
+  "reverse": true
+}

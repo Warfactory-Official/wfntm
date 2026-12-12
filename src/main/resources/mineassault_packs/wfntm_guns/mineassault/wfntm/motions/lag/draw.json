@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:lag",
+  "action": "draw",
+  "model": "wfntm:models/motions/lag/draw.glb",
+  "clip": "draw",
+  "start": 0.0,
+  "end": 0.35,
+  "speed": 1.0
+}

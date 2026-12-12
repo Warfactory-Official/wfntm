@@ -1,0 +1,25 @@
+{
+  "calibre": "wflib:40x46",
+  "capacity": 30,
+  "massKg": 0.3,
+  "model": "wfntm:models/mag_mk108_30.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.42129,
+        -0.15869
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        1.3989071038251366,
+        1.3989071038251366,
+        1.3989071038251366
+      ]
+    }
+  }
+}

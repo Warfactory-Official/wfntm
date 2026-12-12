@@ -1,0 +1,9 @@
+{
+    "name": "himars_controller",
+    "script": "wfntm:himars",
+    "parameters": {},
+    "graph": {
+        "type": "script",
+        "function": "updateBones"
+    }
+}

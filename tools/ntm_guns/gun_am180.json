@@ -1,0 +1,9 @@
+{
+ "family": "subgun",
+ "lengthM": 0.9,
+ "massKg": 5.7,
+ "magazine": [
+  "Mag",
+  "MagPlate"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:coilgun",
+  "action": "inspect",
+  "model": "wfntm:models/motions/coilgun/inspect.glb",
+  "clip": "inspect",
+  "start": 0.0,
+  "end": 0.5,
+  "speed": 1.0
+}

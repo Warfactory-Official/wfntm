@@ -1,0 +1,9 @@
+{
+    "name": "arty_controller",
+    "script": "wfntm:arty",
+    "parameters": {},
+    "graph": {
+        "type": "script",
+        "function": "updateBones"
+    }
+}

@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:lag",
+  "action": "loadStart",
+  "model": "wfntm:models/motions/lag/load_start.glb",
+  "clip": "loadStart",
+  "start": 0.0,
+  "end": 1.693333,
+  "speed": 1.0
+}

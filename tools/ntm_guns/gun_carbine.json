@@ -1,0 +1,69 @@
+{
+ "texture": "huntsman",
+ "name": "Carbine",
+ "family": "carbine",
+ "lengthM": 0.904,
+ "barrelMm": 458,
+ "massKg": 2.36,
+ "magKg": 0.1,
+ "recoil": {
+  "mechanism": "short_stroke",
+  "device": "bare",
+  "character": "ma_recoil:battle"
+ },
+ "magazine": [
+  "Magazine",
+  "Bullet"
+ ],
+ "drop": [
+  "Scope",
+  "Bayonet"
+ ],
+ "names": {
+  "Slide": "charging handle"
+ },
+ "channels": {
+  "Magazine": "magazine",
+  "Slide": "charging_handle"
+ },
+ "muzzle": [
+  0,
+  0.95,
+  8.0
+ ],
+ "breech": [
+  0,
+  0.95,
+  1.2
+ ],
+ "eject": [
+  -0.5,
+  1.2,
+  0.6
+ ],
+ "trigger": [
+  0,
+  0.25,
+  -1.0
+ ],
+ "grip_right": [
+  0,
+  -0.3,
+  -1.45
+ ],
+ "grip_left": [
+  0,
+  0.5,
+  3.5
+ ],
+ "butt": [
+  0,
+  -0.4,
+  -8.1
+ ],
+ "sight": [
+  1.5625,
+  -0.45,
+  7.75
+ ]
+}

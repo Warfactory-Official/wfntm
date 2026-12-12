@@ -1,0 +1,19 @@
+{
+ "family": "launcher",
+ "lengthM": 1.52,
+ "massKg": 15.2,
+ "calibre": "9m32m",
+ "def": {
+  "delivery": {
+   "type": "guided",
+   "seeker": "infrared",
+   "missile": "wflib:9m32m",
+   "lockTime": 2.0,
+   "lockCone": 4,
+   "lockRange": 1000,
+   "targets": "air",
+   "seekerFov": 25,
+   "launchSpeed": 28
+  }
+ }
+}

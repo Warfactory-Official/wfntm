@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:flaregun",
+  "action": "charge",
+  "model": "wfntm:models/motions/flaregun/charge.glb",
+  "clip": "charge",
+  "start": 0.0,
+  "end": 0.7,
+  "speed": 1.0
+}

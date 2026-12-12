@@ -1,0 +1,198 @@
+{
+  "feed": {
+    "internal": {
+      "capacity": 2,
+      "calibres": [
+        "wfntm:10ga"
+      ],
+      "perRound": false
+    }
+  },
+  "action": "closed",
+  "fireModes": [
+    {
+      "mode": "semi",
+      "volley": 2
+    }
+  ],
+  "operations": [
+    "trigger",
+    "charging_handle"
+  ],
+  "rpm": 120,
+  "ballistics": {
+    "barrelLength": 495
+  },
+  "spread": {
+    "stand": 2.81313,
+    "kneel": 2.714423,
+    "prone": 2.566364,
+    "move": 2.862483,
+    "ads": 2.566364
+  },
+  "recoil": {
+    "mechanism": "manual",
+    "device": "bare",
+    "character": "ma_recoil:shotgun",
+    "prone": {
+      "pitch": 0.5,
+      "yaw": 0.5
+    }
+  },
+  "ads": {
+    "time": 0.21,
+    "zoom": 1.5
+  },
+  "massKg": 3.4,
+  "model": "wfntm:models/gun_double_barrel_sacred_dragon.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        1.04523,
+        -0.07365
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        1.0202898550724637,
+        1.0202898550724637,
+        1.0202898550724637
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.9565217391304348,
+        0.9565217391304348,
+        0.9565217391304348
+      ]
+    },
+    "frame": {
+      "scale": [
+        1.9130434782608696,
+        1.9130434782608696,
+        1.9130434782608696
+      ]
+    }
+  },
+  "flash": "shotgun",
+  "animationFamily": "wfntm:double_barrel_sacred_dragon",
+  "sounds": {
+    "dryFire": {
+      "event": "ma_motions_pump:dry_fire",
+      "range": 16
+    },
+    "fire": {
+      "event": "wfntm:ntm.weapon.fire.shotgun",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 0.9
+    },
+    "fire3p": {
+      "event": "wfntm:ntm.weapon.fire.shotgun",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 0.9
+    },
+    "fireDistant": {
+      "event": "ma_motions_pump:m870/m870_shoot_3p.gen_distant",
+      "range": 96.0
+    },
+    "fireSuppressed": {
+      "event": "ma_motions_pump:spas_12/spas12_silence",
+      "range": 16.0
+    },
+    "fireSuppressed3p": {
+      "event": "ma_motions_pump:spas_12/spas12_silence_3p",
+      "range": 16.0
+    },
+    "casing": {
+      "event": "ma_synth:casing_shotgun",
+      "range": 8.0,
+      "delay": 0.5
+    },
+    "inspect.0.0": {
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "range": 16,
+      "delay": 0.25,
+      "volume": 1.0,
+      "pitch": 0.75
+    },
+    "inspect.0.1": {
+      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "range": 16,
+      "delay": 0.95,
+      "volume": 1.0,
+      "pitch": 0.8
+    },
+    "inspectEmpty.0.0": {
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "range": 16,
+      "delay": 0.25,
+      "volume": 1.0,
+      "pitch": 0.75
+    },
+    "inspectEmpty.0.1": {
+      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "range": 16,
+      "delay": 0.95,
+      "volume": 1.0,
+      "pitch": 0.8
+    },
+    "reloadTactical.0.0": {
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "range": 16,
+      "delay": 0.25,
+      "volume": 1.0,
+      "pitch": 0.75
+    },
+    "reloadTactical.0.1": {
+      "event": "wfntm:ntm.weapon.reload.magsmallinsert",
+      "range": 16,
+      "delay": 0.95,
+      "volume": 1.0,
+      "pitch": 0.9
+    },
+    "reloadTactical.0.2": {
+      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "range": 16,
+      "delay": 1.45,
+      "volume": 1.0,
+      "pitch": 0.8
+    },
+    "reloadEmpty.0.0": {
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "range": 16,
+      "delay": 0.25,
+      "volume": 1.0,
+      "pitch": 0.75
+    },
+    "reloadEmpty.0.1": {
+      "event": "wfntm:ntm.weapon.reload.magsmallinsert",
+      "range": 16,
+      "delay": 0.95,
+      "volume": 1.0,
+      "pitch": 0.9
+    },
+    "reloadEmpty.0.2": {
+      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "range": 16,
+      "delay": 1.45,
+      "volume": 1.0,
+      "pitch": 0.8
+    }
+  },
+  "altFire": {
+    "volley": 1
+  }
+}

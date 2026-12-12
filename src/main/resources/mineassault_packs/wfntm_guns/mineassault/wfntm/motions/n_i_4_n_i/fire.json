@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:n_i_4_n_i",
+  "action": "fire",
+  "model": "wfntm:models/motions/n_i_4_n_i/fire.glb",
+  "clip": "fire",
+  "start": 0.0,
+  "end": 0.35,
+  "speed": 1.0
+}

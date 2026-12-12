@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:star_f",
+  "action": "inspectUnloaded",
+  "model": "wfntm:models/motions/star_f/inspect_unloaded.glb",
+  "clip": "inspectUnloaded",
+  "start": 0.0,
+  "end": 2.0,
+  "speed": 1.0
+}

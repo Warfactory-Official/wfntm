@@ -1,0 +1,102 @@
+{
+  "feed": {
+    "energy": {
+      "accepts": "#wfntm:ntm_batteries",
+      "perShot": 200,
+      "round": "wfntm:ntm_energy/arc"
+    }
+  },
+  "action": "open",
+  "fireModes": [
+    "semi"
+  ],
+  "operations": [
+    "trigger"
+  ],
+  "rpm": 120,
+  "ballistics": {
+    "barrelLength": 135
+  },
+  "spread": {
+    "stand": 3.454721,
+    "kneel": 2.220892,
+    "prone": 1.480595,
+    "move": 5.428847,
+    "ads": 0.0987063
+  },
+  "recoil": {
+    "mechanism": "manual",
+    "device": "bare",
+    "character": "ma_recoil:pistol",
+    "prone": {
+      "pitch": 0.75,
+      "yaw": 0.75
+    }
+  },
+  "ads": {
+    "time": 0.15,
+    "zoom": 1.2
+  },
+  "massKg": 1.5,
+  "model": "wfntm:models/gun_n_i_4_n_i.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.71054,
+        -0.01779
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        0.39689922480620154,
+        0.39689922480620154,
+        0.39689922480620154
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.37209302325581395,
+        0.37209302325581395,
+        0.37209302325581395
+      ]
+    },
+    "frame": {
+      "scale": [
+        0.7441860465116279,
+        0.7441860465116279,
+        0.7441860465116279
+      ]
+    }
+  },
+  "flash": "pistol",
+  "animationFamily": "wfntm:n_i_4_n_i",
+  "sounds": {
+    "dryFire": {
+      "event": "ma_motions_revolver:dry_fire",
+      "range": 16
+    },
+    "fire": {
+      "event": "wfntm:ntm.weapon.coilgunshoot",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "fire3p": {
+      "event": "wfntm:ntm.weapon.coilgunshoot",
+      "range": 64.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    }
+  }
+}

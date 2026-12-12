@@ -1,0 +1,81 @@
+{
+    "type": "combinedassault:generic",
+    "max_health": 660,
+    "armor": {"front": 7, "side": 7, "rear": 7, "top": 7, "bottom": 7},
+    "physics_info": {
+        "mass": 6000
+    },
+    "view_info": {
+        "third_person_distance": 10,
+        "third_person_distance_zoomed": 0
+    },
+    "energy_info": {
+        "energy_type": "electric",
+        "energy_capacity": 10000,
+        "energy_consumption_per_tick": 0,
+        "fe_per_unit": 1,
+        "charge_rate": 1000,
+        "battery_slot": true
+    },
+    "remote": {},
+    "pickup": true,
+    "storage": {
+        "slots": 9
+    },
+    "mountable": {
+        "enabled": true,
+        "tags": [
+            "emplacement"
+        ]
+    },
+    "parts": [
+        {
+            "id": "turret",
+            "name": "part.wfntm.turret",
+            "type": "combinedassault:weapon",
+            "crew_roles": [
+                "driver",
+                "gunner"
+            ],
+            "max_health": 660,
+            "component": "turret",
+            "detachable": false,
+            "operator_on_weapon_unit": true,
+            "optical_sight_type": "crt",
+            "crosshair_style": "square",
+            "with_thermal_imager": true,
+            "zoom_max": 8,
+            "rot_info": {
+                "x_rot_speed": 3,
+                "y_rot_speed": 4.5,
+                "need_power": false
+            },
+            "fire_control": {
+                "range": 80,
+                "min_range": 16,
+                "aim_tolerance": 5,
+                "energy_per_tick": 100,
+                "classes": [
+                    "combinedassault:hostile",
+                    "combinedassault:air",
+                    "wfntm:machines"
+                ]
+            },
+            "ejects": [
+                {
+                    "offset": [0, 0, -2],
+                    "direction": [0, -0.7071, -0.7071],
+                    "speed": 5.66
+                }
+            ],
+            "weapons": [
+                "wfntm:jeremy"
+            ]
+        }
+    ],
+    "model": "wfntm:models/turret/jeremy.glb",
+    "display": {
+        "controller": "wfntm:jeremy_controller",
+        "tab_index": 920
+    }
+}

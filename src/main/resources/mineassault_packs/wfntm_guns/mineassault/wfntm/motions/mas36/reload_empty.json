@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:mas36",
+  "action": "reloadEmpty",
+  "model": "wfntm:models/motions/mas36/reload_empty.glb",
+  "clip": "reloadEmpty",
+  "start": 0.0,
+  "end": 2.15,
+  "speed": 1.0
+}

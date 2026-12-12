@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:aberrator",
+  "action": "loadStart",
+  "model": "wfntm:models/motions/aberrator/load_start.glb",
+  "clip": "loadStart",
+  "start": 0.0,
+  "end": 1.616667,
+  "speed": 1.0
+}

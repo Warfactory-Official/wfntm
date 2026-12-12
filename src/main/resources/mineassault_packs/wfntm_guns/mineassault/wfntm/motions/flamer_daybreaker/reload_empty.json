@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:flamer_daybreaker",
+  "action": "reloadEmpty",
+  "model": "wfntm:models/motions/flamer_daybreaker/reload_empty.glb",
+  "clip": "reloadEmpty",
+  "start": 0.0,
+  "end": 4.5,
+  "speed": 1.0
+}

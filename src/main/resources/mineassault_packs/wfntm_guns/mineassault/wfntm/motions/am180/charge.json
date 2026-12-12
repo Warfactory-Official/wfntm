@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:am180",
+  "action": "charge",
+  "model": "wfntm:models/motions/am180/charge.glb",
+  "clip": "charge",
+  "start": 0.0,
+  "end": 0.91,
+  "speed": 1.0
+}

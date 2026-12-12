@@ -1,4 +1,5 @@
 {
- "key.categories.wfntm": "NTM Compatibility",
- "key.wfntm.suit_hud": "Toggle suit HUD"
+  "key.categories.wfntm": "NTM Compatibility",
+  "key.wfntm.suit_hud": "Toggle suit HUD",
+  "block.wfntm.turret_pad": "Turret Power Pad"
 }

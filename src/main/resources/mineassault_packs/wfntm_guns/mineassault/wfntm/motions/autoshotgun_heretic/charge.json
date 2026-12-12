@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:autoshotgun_heretic",
+  "action": "charge",
+  "model": "wfntm:models/motions/autoshotgun_heretic/charge.glb",
+  "clip": "charge",
+  "start": 0.0,
+  "end": 0.05,
+  "speed": 1.0
+}

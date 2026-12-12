@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:fliegerfaust",
+  "action": "unjam",
+  "model": "wfntm:models/motions/fliegerfaust/unjam.glb",
+  "clip": "unjam",
+  "start": 0.0,
+  "end": 3.0,
+  "speed": 1.0
+}

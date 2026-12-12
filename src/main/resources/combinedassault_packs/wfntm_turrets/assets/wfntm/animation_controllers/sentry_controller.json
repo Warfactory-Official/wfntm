@@ -1,0 +1,9 @@
+{
+    "name": "sentry_controller",
+    "script": "wfntm:sentry",
+    "parameters": {},
+    "graph": {
+        "type": "script",
+        "function": "updateBones"
+    }
+}

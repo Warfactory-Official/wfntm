@@ -1,0 +1,12 @@
+{
+ "family": "launcher",
+ "lengthM": 1.5,
+ "massKg": 9.0,
+ "calibre": "wfntm:ntm_rocket",
+ "kind": "internal",
+ "def": {
+  "altFire": {
+   "volley": 9
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:maresleg_broken",
+  "action": "inspectEmpty",
+  "model": "wfntm:models/motions/maresleg_broken/inspect_empty.glb",
+  "clip": "inspectEmpty",
+  "start": 0.0,
+  "end": 1.95,
+  "speed": 1.0
+}

@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:quadro",
+  "action": "unjam",
+  "model": "wfntm:models/motions/quadro/unjam.glb",
+  "clip": "unjam",
+  "start": 0.0,
+  "end": 2.0,
+  "speed": 1.0
+}

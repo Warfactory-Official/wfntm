@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:maresleg_broken",
+  "action": "charge",
+  "model": "wfntm:models/motions/maresleg_broken/charge.glb",
+  "clip": "charge",
+  "start": 0.0,
+  "end": 1.0,
+  "speed": 1.0
+}

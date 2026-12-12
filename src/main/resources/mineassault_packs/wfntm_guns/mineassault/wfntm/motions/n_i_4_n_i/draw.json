@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:n_i_4_n_i",
+  "action": "draw",
+  "model": "wfntm:models/motions/n_i_4_n_i/draw.glb",
+  "clip": "draw",
+  "start": 0.0,
+  "end": 0.5,
+  "speed": 1.0
+}

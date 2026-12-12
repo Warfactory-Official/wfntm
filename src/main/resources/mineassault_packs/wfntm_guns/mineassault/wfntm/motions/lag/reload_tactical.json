@@ -1,0 +1,10 @@
+{
+  "family": "wfntm:lag",
+  "action": "reloadTactical",
+  "model": "wfntm:models/motions/lag/reload_tactical.glb",
+  "clip": "reloadTactical",
+  "start": 0.0,
+  "end": 2.66,
+  "speed": 1.0,
+  "commit": 1.55
+}

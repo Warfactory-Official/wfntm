@@ -1,0 +1,19 @@
+{
+    "type": "combinedassault:cannon",
+    "name": "weapon.wfntm.chekhov",
+    "inaccuracy": 0.5,
+    "shoot_interval": 100,
+    "spin_up": 1000,
+    "max_capacity": 100,
+    "reload": {
+        "time": 20,
+        "ammo": "wflib:cartridge_12_7x99",
+        "loose": true
+    },
+    "sounds": {
+        "fire": {
+            "event": "hbm:turret.chekhov_fire",
+            "range": 64
+        }
+    }
+}

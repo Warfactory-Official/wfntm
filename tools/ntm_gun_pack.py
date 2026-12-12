@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""NTM sedna guns -> MineAssault pack `wfntm_guns` on MA motion families.
+"""NTM sedna guns -> MineAssault pack `wfntm_guns`.
 
   ntm_gun_pack.py <Continuum>/versions/1.21.1-neoforge/build/resources/main <MineAssault> <dump.json>
+                  [--only gun_a,gun_b] [--out DIR] [--probe]
 
-dump: client `-Dwfntm.gunAnimDump=<file>` (gun.client.NtmGunDump): NTM held-tree part matrices per cue x fill.
-prepare: OBJ at the held rest pose (dump `rest`) -> ../skech-models/prepared_ntm/<gun>/ (body glb,
-parts/magazine_1.glb, report.jsonl): MA builder input.
-build: MA `malib.sketchfab.build` (library call: no MA tree writes) -> src/main/resources/mineassault_packs/wfntm_guns.
-motions: NTM cues -> MA keyed family `wfntm:<gun>` (malib.keyed, same pack); gun defs -> it + NTM fire / orchestra
-sounds. Left hand: on the part a cue moves (magazine; charging handle / bolt), REACH s before / after.
-GUNS coordinates: NTM model units, OBJ frame (+X gun left, +Z muzzle). Canonical = 180 deg about Y.
-Sight line height = renderer aimed Y / model scale (e.g. greasegun 2.625/8 / 0.375).
+dump: client `WFNTM_GUN_ANIM_DUMP=<file>` (gun.client.NtmGunDump). Per gun from it: drawn parts (OBJ + group) and
+their textures, held rest pose, aimed eye (= ADS cheek, sight line), NTM cues, magazine class / capacity / ammo,
+fire delay, auto. `ntm_guns/<gun>.json`: family + physical stats + overrides; geometry points (OBJ units, OBJ frame:
++X gun left, +Z muzzle, rest pose) default to `auto_points`.
+prepare: groups at rest -> ../skech-models/prepared_ntm/<gun>/ (body glb, parts/magazine_1.glb, report.jsonl).
+build: MA `malib.sketchfab.build` (library call: no MA tree writes) -> pack (or --out).
+motions: NTM cues -> MA keyed family `wfntm:<gun>` (malib.keyed); gun defs -> it + NTM fire / orchestra sounds.
+--probe: per gun resolved data (kind, calibre, parts, moving channels, auto points) as JSON, no build.
 """
+import argparse
 import json
 import re
 import shutil
@@ -22,82 +24,57 @@ from pathlib import Path
 import numpy as np
 
 WFNTM = Path(__file__).resolve().parents[1]
+GUNS_DIR = WFNTM / 'tools/ntm_guns'
 PACK = 'wfntm_guns'
 NS = 'wfntm'
 FLIP = np.diag([-1.0, 1.0, -1.0])
 CREDIT = "HBM's Nuclear Tech Mod (NTM Continuum port), weapon model"
-# MA spec file per family key
-FAMILY_SOURCES = {'m3': 'ww2', 'smg': 'smgs', 'bullpup': 'bullpups', 'g3': 'marksman', 'carbine': 'ww2',
-                   'garand': 'ww2'}  # garand: carbine handling foley owner
-# family key -> operation part -> node name in the prepared body
-PART_NAMES = {'charging_handle': 'charging handle', 'bolt': 'bolt', 'trigger': 'trigger'}
-
-GUNS = {
-    'gun_greasegun': {
-        'obj': 'greasegun', 'texture': 'greasegun', 'name': 'M3 Grease Gun',
-        'family': 'm3', 'calibre': '9x19', 'capacity': 30, 'rpm': 300, 'fireModes': ['auto'],
-        'lengthM': 0.757, 'barrelMm': 203, 'massKg': 3.7, 'magKg': 0.3,
-        'recoil': {'mechanism': 'blowback', 'device': 'bare', 'character': 'ma_recoil:smg'},
-        'magazine': ['Magazine', 'Bullet'],
-        'names': {'Handle': 'charging handle'}, 'roles': {'stock': '^stock$', 'feed_cover': '^flap$'},
-        'pivots': {'feed_cover': (0, 0.53125, 0)},  # renderer Flap hinge
-        'channels': {'Stock': 'stock', 'Magazine': 'magazine', 'Handle': 'charging_handle', 'Flap': 'cover'},
-        'muzzle': (0, 0, 8), 'breech': (0, 0, 2.5), 'eject': (0.7, 0.6, 1.3),
-        'trigger': (0, -1.4, -2.4), 'grip_right': (0, -2.15, -3.0), 'grip_left': (0, -1.6, 1.9),
-        'butt': (0, -1.9, -11.0), 'sight': (0.875, -4.68, 2.5)},
-    'gun_uzi': {
-        'obj': 'uzi', 'texture': 'uzi', 'name': 'Uzi',
-        'family': 'smg', 'calibre': '9x19', 'capacity': 30, 'rpm': 600, 'fireModes': ['auto'],
-        'lengthM': 0.65, 'barrelMm': 260, 'massKg': 3.5, 'magKg': 0.25,
-        'recoil': {'mechanism': 'blowback', 'device': 'bare', 'character': 'ma_recoil:smg'},
-        'magazine': ['Magazine', 'Bullet'], 'drop': ['GunMirror', 'Silencer'],
-        'names': {'Slide': 'charging handle'}, 'bolt': (0, 1.0, 0.5), 'roles': {'stock': '^stock(front|back)$'},
-        # TODO: StockBack folds on its own hinge in NTM's draw; rides StockFront here (one stock channel)
-        'channels': {'StockFront': 'stock', 'Magazine': 'magazine', 'Slide': 'charging_handle'},
-        'muzzle': (0, 0.75, 8.375), 'breech': (0, 0.75, 0.0), 'eject': (-0.9, 1.0, 1.5),
-        'trigger': (0, -0.6, 0.45), 'grip_right': (0, -1.6, -1.0), 'grip_left': (0, -0.3, 3.0),
-        'butt': (0, -2.55, -11.28), 'sight': (2.1875, -4.8, 5.0)},
-    'gun_stg77': {
-        'obj': 'stg77', 'texture': 'stg77', 'name': 'StG 77',
-        'family': 'bullpup', 'calibre': '5.56x45', 'capacity': 30, 'rpm': 600, 'fireModes': ['auto'],
-        'lengthM': 0.79, 'barrelMm': 508, 'massKg': 3.6, 'magKg': 0.13, 'zoom': 1.5,
-        'recoil': {'mechanism': 'short_stroke', 'device': 'flash_hider', 'character': 'ma_recoil:ar'},
-        'magazine': ['Magazine', 'Bullets'],
-        'names': {'Handle': 'charging handle', 'Breech': 'bolt'},
-        'channels': {'Magazine': 'magazine', 'Breech': 'bolt', 'Handle': 'charging_handle'},
-        # scope rear cap, reticle disc, front cap: opaque (NTM drew a 2D scope overlay) => hollow tube
-        'cut': {'Gun': [((-0.3, 1.1, -2.76), (0.3, 1.75, -2.745)), ((-0.2, 1.2, -2.26), (0.2, 1.7, -2.24)),
-                        ((-0.25, 1.2, 1.495), (0.25, 1.7, 1.505))]},
-        'muzzle': (0, 0, 8), 'breech': (0, 0, -3.0), 'eject': (-0.35, 0.15, -4.0),
-        'trigger': (0, -0.9, -0.3), 'grip_right': (0, -1.6, -0.9), 'grip_left': (0, -1.6, 3.0),
-        # TODO: scope = built-in optic (PiP 1.5x, NTM reticle); eye at the objective end => ring sight meanwhile
-        'butt': (0, -1.5, -8.0), 'sight': (1.4375, 1.2, 1.5), 'eyeBehind': 0.0},
-    'gun_g3': {
-        'obj': 'g3', 'texture': 'g3', 'name': 'G3',
-        'family': 'g3', 'calibre': '5.56x45', 'capacity': 30, 'rpm': 600, 'fireModes': ['auto'],
-        'lengthM': 1.026, 'barrelMm': 450, 'massKg': 4.4, 'magKg': 0.2,
-        'recoil': {'mechanism': 'delayed', 'device': 'flash_hider', 'character': 'ma_recoil:battle'},
-        'magazine': ['Magazine', 'Bullet'], 'drop': ['Scope', 'Silencer'],
-        'names': {'Handle': 'charging handle', 'Guide_And_Bolt': 'bolt', 'Trigger': 'trigger'}, 'body': 'Rifle',
-        'channels': {'Magazine': 'magazine', 'Guide_And_Bolt': 'bolt', 'Handle': 'charging_handle'},
-        'muzzle': (0, 0, 12.5), 'breech': (0, 0, 0.5), 'eject': (-0.47, 0.3, -0.5),
-        'trigger': (0, -1.65, -3.2), 'grip_right': (0, -2.4, -4.2), 'grip_left': (0, -0.5, 5.0),
-        'butt': (0, -0.8, -12.4), 'sight': (1.1875, -5.3, 9.0), 'charging_grab': (0.45, 0.73, 5.6)},
-    'gun_carbine': {
-        'obj': 'carbine', 'texture': 'huntsman', 'name': 'Carbine',
-        'family': 'carbine', 'calibre': '7.62x51', 'capacity': 14, 'rpm': 240, 'fireModes': ['semi'],
-        'lengthM': 0.904, 'barrelMm': 458, 'massKg': 2.36, 'magKg': 0.1,
-        'recoil': {'mechanism': 'short_stroke', 'device': 'bare', 'character': 'ma_recoil:battle'},
-        'magazine': ['Magazine', 'Bullet'], 'drop': ['Scope', 'Bayonet'],
-        'names': {'Slide': 'charging handle'},
-        'channels': {'Magazine': 'magazine', 'Slide': 'charging_handle'},
-        'muzzle': (0, 0.95, 8.0), 'breech': (0, 0.95, 1.2), 'eject': (-0.5, 1.2, 0.6),
-        'trigger': (0, 0.25, -1.0), 'grip_right': (0, -0.3, -1.45), 'grip_left': (0, 0.5, 3.5),
-        'butt': (0, -0.4, -8.1), 'sight': (1.5625, -0.45, 7.75)},
+# family key -> (MA spec file, MA family, generic). generic: model-specific keys stripped, operations from channels.
+FAMILIES = {
+    'm3': ('ww2', 'm3', False), 'smg': ('smgs', 'smg', False), 'bullpup': ('bullpups', 'bullpup', False),
+    'g3': ('marksman', 'g3', False), 'carbine': ('ww2', 'carbine', False),
+    'garand': ('ww2', 'garand', False),  # carbine handling foley owner
+    'rifle': ('assault', 'ar', True), 'subgun': ('smgs', 'smg', True), 'pistol': ('pistols', 'pistol', True), 'revolver': ('revolvers', 'python', True),
+    'shotgun': ('shotguns', 'pump', True), 'autoshotgun': ('shotguns', 'auto', True),
+    'sniper': ('boltaction', 'bolt', True), 'mg': ('lmgs', 'belt', True), 'lmg': ('lmgs', 'lmg', True),
+    'launcher': ('launchers', 'rpg_noiron', True), 'gl': ('launchers', 'break', True),
 }
+FOLEY_FAMILIES = {'garand'}
+GENERIC_STRIP = ('parts', 'grips', 'chamber', 'cylinder', 'hammer', 'round', 'loadSocket', 'rocket', 'handguard', 'leaf',
+                 'rail', 'optic_hides', 'boltGroup', 'gripAt', 'slots', 'railSlots', 'feed', 'irons')
+OPEN_ACTION = {'launcher', 'gl'}
+# family key -> operation part -> node name in the prepared body (non-generic families)
+PART_NAMES = {'charging_handle': 'charging handle', 'bolt': 'bolt', 'trigger': 'trigger'}
+# motion channel -> rig role; generic part channels name their node `<channel>`
+CHANNEL_ROLE = {'magazine': 'mag_socket', 'charging_handle': 'charging_handle', 'bolt': 'bolt', 'stock': 'stock',
+                'cover': 'feed_cover', 'slide': 'slide', 'pump': 'pump', 'cylinder': 'cylinder', 'hammer': 'hammer',
+                'chamber': 'chamber', 'selector': 'selector'}
+CHANNEL_OPERATION = {'charging_handle': 'charging_handle', 'bolt': 'bolt', 'slide': 'slide', 'pump': 'pump'}
+KINDS = {'MagazineFullReload': 'mag', 'MagazineSingleReload': 'internal', 'MagazineBelt': 'belt',
+         'MagazineFluid': 'fluid', 'MagazineInfinite': 'energy', 'MagazineEnergy': 'energy'}
+CELL_TAGS = {'energy': '#wfntm:ntm_batteries', 'fluid': '#wfntm:flamer_fuel'}
 # bullpup: eye this far (m) behind the rear sight; stocked: cheek this far (m) ahead of the butt (MA CHEEK_FROM_BUTT)
 EYE_BEHIND = 0.07
 CHEEK_FROM_BUTT = 0.16
+# m per OBJ unit when an entry gives no lengthM (median of hand-set guns)
+UNIT_M = 0.0425
+DEFAULT_RECOIL = {
+    'pistol': {'mechanism': 'short_recoil', 'device': 'bare', 'character': 'ma_recoil:pistol'},
+    'revolver': {'mechanism': 'manual', 'device': 'bare', 'character': 'ma_recoil:pistol'},
+    'shotgun': {'mechanism': 'manual', 'device': 'bare', 'character': 'ma_recoil:shotgun'},
+    'autoshotgun': {'mechanism': 'long_stroke', 'device': 'bare', 'character': 'ma_recoil:shotgun'},
+    'sniper': {'mechanism': 'manual', 'device': 'brake', 'character': 'ma_recoil:battle'},
+    'mg': {'mechanism': 'short_recoil', 'device': 'flash_hider', 'character': 'ma_recoil:battle'},
+    'lmg': {'mechanism': 'direct_gas', 'device': 'flash_hider', 'character': 'ma_recoil:battle'},
+    'launcher': {'mechanism': 'recoilless', 'device': 'bare', 'brace': 'shoulder', 'character': 'ma_recoil:launcher'},
+    'gl': {'mechanism': 'manual', 'device': 'bare', 'character': 'ma_recoil:launcher'},
+    'rifle': {'mechanism': 'direct_gas', 'device': 'flash_hider', 'character': 'ma_recoil:ar'},
+    'subgun': {'mechanism': 'blowback', 'device': 'bare', 'character': 'ma_recoil:smg'},
+}
+
+
+def load_guns(only) -> dict:
+    return {p.stem: json.loads(p.read_text()) for p in sorted(GUNS_DIR.glob('*.json')) if not only or p.stem in only}
 
 
 def obj_groups(path: Path):
@@ -123,6 +100,8 @@ def obj_groups(path: Path):
     v, vt, vn = np.array(v), np.array(vt or [[0, 0]]), np.array(vn or [[0, 1, 0]])
     out = {}
     for name, tris in groups.items():
+        if not tris:
+            continue
         c = np.array(tris).reshape(-1, 3)
         p = v[c[:, 0]]
         uv = vt[c[:, 1]] if c[0, 1] is not None else np.zeros((len(p), 2))
@@ -131,19 +110,28 @@ def obj_groups(path: Path):
     return out
 
 
-class Glb:
-    """Minimal glTF writer: one buffer, one textured material."""
+def merged(parts: list):
+    p = np.concatenate([q[0] for q in parts])
+    uv = np.concatenate([q[1] for q in parts])
+    n = None if any(q[2] is None for q in parts) else np.concatenate([q[2] for q in parts])
+    return p, uv, n
 
-    def __init__(self, texture: bytes):
+
+class Glb:
+    """Minimal glTF writer: one buffer, one material per texture."""
+
+    def __init__(self, textures: list[bytes]):
         self.bin = bytearray()
         self.doc = {'asset': {'version': '2.0', 'generator': 'wfntm ntm_gun_pack', 'copyright': CREDIT},
                     'scene': 0, 'scenes': [{'nodes': []}], 'nodes': [], 'meshes': [], 'accessors': [],
                     'bufferViews': [], 'buffers': [{'byteLength': 0}]}
-        self.doc.update({'images': [{'bufferView': self.view(texture), 'mimeType': 'image/png'}],
-                    'samplers': [{'magFilter': 9728, 'minFilter': 9728}], 'textures': [{'source': 0, 'sampler': 0}],
-                    'materials': [{'name': 'ntm', 'alphaMode': 'MASK', 'doubleSided': True,
-                                   'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0.0,
-                                                            'roughnessFactor': 1.0}}]})
+        self.doc.update({'images': [{'bufferView': self.view(t), 'mimeType': 'image/png'} for t in textures],
+                         'samplers': [{'magFilter': 9728, 'minFilter': 9728}],
+                         'textures': [{'source': i, 'sampler': 0} for i in range(len(textures))],
+                         'materials': [{'name': f'ntm{i}', 'alphaMode': 'MASK', 'doubleSided': True,
+                                        'pbrMetallicRoughness': {'baseColorTexture': {'index': i}, 'metallicFactor': 0.0,
+                                                                 'roughnessFactor': 1.0}}
+                                       for i in range(len(textures))]})
 
     def view(self, data: bytes, target=None) -> int:
         self.bin.extend(b'\0' * (-len(self.bin) % 4))
@@ -160,7 +148,7 @@ class Glb:
         self.doc['accessors'].append(acc)
         return len(self.doc['accessors']) - 1
 
-    def mesh(self, name: str, p: np.ndarray, uv: np.ndarray, n: np.ndarray | None) -> int:
+    def mesh(self, name: str, p: np.ndarray, uv: np.ndarray, n: np.ndarray | None, material: int = 0) -> int:
         if n is None:
             t = p.reshape(-1, 3, 3)
             f = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
@@ -170,7 +158,7 @@ class Glb:
         prim = {'attributes': {'POSITION': self.accessor(p.astype('<f4'), 'VEC3'),
                                'NORMAL': self.accessor(n.astype('<f4'), 'VEC3'),
                                'TEXCOORD_0': self.accessor(uv.astype('<f4'), 'VEC2')},
-                'indices': self.accessor(np.arange(len(p), dtype=np.uint32), 'SCALAR', 34963), 'material': 0}
+                'indices': self.accessor(np.arange(len(p), dtype=np.uint32), 'SCALAR', 34963), 'material': material}
         self.doc['meshes'].append({'name': name, 'primitives': [prim]})
         self.doc['nodes'].append({'name': name, 'mesh': len(self.doc['meshes']) - 1})
         return len(self.doc['nodes']) - 1
@@ -189,13 +177,229 @@ def canon(v) -> np.ndarray:
     return np.asarray(v, float) @ FLIP.T
 
 
-def prepare(resources: Path, out: Path, gun_id: str, g: dict, rest: dict) -> dict:
-    """Body + magazine part, groups at their held rest placement ({@link #placements}); role frames muzzle / breech /
-    eject / mag_socket / butt. -> report row."""
-    groups = obj_groups(resources / 'assets/hbm/models/weapons' / f'{g["obj"]}.obj')
-    texture = (resources / 'assets/hbm/textures/models/weapons' / f'{g["texture"]}.png').read_bytes()
+def label(key: str) -> str:
+    """Dump part key `hbm:models/weapons/<obj>.obj#+<A,B>` / `#*` -> group label (`A,B` / obj stem)."""
+    path, sel = key.split('#', 1)
+    return sel[1:] if sel.startswith('+') else Path(path).stem
+
+
+def matrices(frame: dict) -> dict:
+    return {label(k): np.array(v).reshape(4, 4).T for k, v in frame.items()}
+
+
+class Gun:
+    """Entry + dump, resolved."""
+
+    def __init__(self, gun_id: str, g: dict, d: dict, resources: Path, lang: dict):
+        self.id, self.g, self.d = gun_id, g, d
+        if 'rest' not in d:
+            raise SystemExit(f'{gun_id}: dump has no held tree ({d.get("error")})')
+        self.keys = {label(k): k for k in d['rest']}
+        self.rest = matrices(d['rest'])
+        drop = set(g.get('drop', ()))
+        self.labels = [k for k in self.keys if k not in drop]
+        self.cfg = d['configs'][0]
+        self.resources = resources
+        self.geometry = {k: self.mesh_of(k) for k in self.labels}
+        self.body = g.get('body') or self.auto_body()
+        inv = np.linalg.inv(self.rest[self.body])
+        self.orient = self.auto_orient()
+        self.place = {k: self.orient @ inv @ self.rest[k] for k in self.labels}
+        self.placed = {k: self.moved(k, self.place[k]) for k in self.labels}
+        cls = self.cfg['mag']['class']
+        self.magazine = [k for k in g['magazine'] if k in self.labels] if 'magazine' in g \
+            else self.auto_magazine() if cls == 'MagazineFullReload' and 'kind' not in g and g['family'] != 'revolver' \
+            else []
+        self.kind = g.get('kind') or ('mag' if self.magazine else 'internal' if cls == 'MagazineFullReload'
+                                      else KINDS[cls])
+        self.per_round = self.kind == 'internal' and g.get('perRound', 'RELOAD_CYCLE' in d['cues'])
+        self.name = g.get('name') or lang.get(f'item.hbm.{gun_id}', gun_id)
+        self.family = g['family']
+        self.channels = g['channels'] if 'channels' in g else self.auto_channels()
+        self.auto = self.auto_points()
+        self.points = {**self.auto, **{k: g[k] for k in POINTS if k in g}}
+        self.calibre = g.get('calibre') or self.auto_calibre()
+        delay = max(self.cfg['delay'], 1)
+        self.rpm = g.get('rpm', round(1200 / delay))
+        modes = ['auto'] if self.cfg['auto'] else ['semi']
+        if self.cfg['roundsPerCycle'] > 1:
+            modes = [{'mode': modes[0], 'volley': self.cfg['roundsPerCycle']}]
+        self.modes = g.get('fireModes', modes)
+        self.capacity = g.get('capacity', self.cfg['mag']['capacity'])
+
+    def auto_orient(self) -> np.ndarray:
+        """Body OBJ frame -> gun frame (+Z muzzle, +Y up, +X gun left): aimed view rotation snapped to the nearest
+        signed axis permutation (models drawn turned, e.g. along X); identity without an aimed view."""
+        aim = matrices(self.d.get('aim', {}))
+        out = np.eye(4)
+        if self.body not in aim:
+            return out
+        r = aim[self.body][:3, :3] / np.linalg.norm(aim[self.body][:3, :3], axis=0)
+        m = np.diag([-1.0, 1.0, -1.0]) @ r
+        p = np.zeros((3, 3))
+        for row in np.argsort(-np.abs(m).max(1)):
+            col = max((c for c in range(3) if not p[:, c].any()), key=lambda c: abs(m[row, c]))
+            p[row, col] = np.sign(m[row, col])
+        out[:3, :3] = p
+        return out
+
+    def auto_body(self) -> str:
+        """Receiver: first BODY_NAMES label, else a whole-OBJ label, else the largest group."""
+        for name in BODY_NAMES:
+            if name in self.labels:
+                return name
+        stems = [k for k in self.labels if self.keys[k].endswith('#*')]
+        return stems[0] if stems else max(self.labels, key=lambda k: len(self.geometry[k][0]))
+
+    def auto_magazine(self) -> list:
+        mags = [k for k in self.labels if re.fullmatch(r'(mag|magazine|drum)', k.lower())]
+        return mags + [k for k in self.labels if re.fullmatch(r'(bullets?|belt)', k.lower())] if mags else []
+
+    def mesh_of(self, lab: str):
+        path, sel = self.keys[lab].split('#', 1)
+        groups = obj_groups(self.resources / 'assets/hbm' / path.split(':', 1)[1])
+        names = list(groups) if sel == '*' else sel[1:].split(',')
+        texture = self.d.get('textures', {}).get(self.keys[lab]) or f'hbm:textures/models/weapons/{self.g["texture"]}.png'
+        return (*merged([groups[n] for n in names]), texture)
+
+    def moved(self, lab: str, m: np.ndarray):
+        p, uv, n, tex = self.geometry[lab]
+        return p @ m[:3, :3].T + m[:3, 3], uv, None if n is None else n @ m[:3, :3].T, tex
+
+    def auto_calibre(self) -> str | None:
+        if self.kind in ('energy', 'fluid'):
+            return self.g['round'].rsplit('/', 1)[0] if 'round' in self.g else None
+        cals = [a['calibre'] for a in self.cfg['mag']['accepts'] if 'calibre' in a]
+        if not cals:
+            raise SystemExit(f'{self.id}: no calibre (dump accepts {self.cfg["mag"]["accepts"][:3]}); set "calibre"')
+        c = cals[0]
+        return c.split(':', 1)[1] if c.startswith('wflib:') else c
+
+    def auto_channels(self) -> dict:
+        """Moving parts (off rest > 0.02 units / 2 deg in any cue) -> channel by name; unknown names ride the body."""
+        moving = set()
+        g0 = self.rest[self.body]
+        for states in self.d['cues'].values():
+            for s in states.values():
+                for f in s['frames'][::5]:
+                    m = matrices(f)
+                    if self.body not in m:
+                        continue
+                    for k in self.labels:
+                        if k == self.body or k not in m:
+                            continue
+                        local = np.linalg.inv(m[self.body]) @ m[k] @ np.linalg.inv(self.rest[k]) @ g0
+                        if np.abs(local[:3, 3]).max() > 0.02 or np.abs(local[:3, :3] - np.eye(3)).max() > 0.035:
+                            moving.add(k)
+        out = {}
+        for k in sorted(moving):
+            channel = channel_of(k)
+            if channel == 'magazine' and self.kind != 'mag' or channel is None:
+                continue
+            if channel not in out.values():
+                out[k] = channel
+        return out
+
+    def auto_points(self) -> dict:
+        """Geometry priors from the rest pose (OBJ frame): bore = muzzle-end centre, grip = lowest column of the
+        receiver band, eye / sight line = the aimed view."""
+        pts = np.concatenate([self.placed[k][0] for k in self.labels if k not in self.magazine])
+        z0, z1 = pts[:, 2].min(), pts[:, 2].max()
+        length = z1 - z0
+        front = pts[pts[:, 2] > z1 - 0.03 * length]
+        rear = pts[pts[:, 2] < z0 + 0.03 * length]
+        bore = float(np.median(front[:, 1]))
+        muzzle = [float(np.median(front[:, 0])), bore, float(z1 + 1e-3 * length)]  # ahead of the face vertices
+        stockless = self.family in ('pistol', 'revolver')
+        lo, hi = (z0, z0 + 0.6 * length) if stockless else (z0 + 0.25 * length, z0 + 0.7 * length)
+        band = pts[(pts[:, 2] >= lo) & (pts[:, 2] <= hi)]
+        low = band[np.argmin(band[:, 1])]
+        drop = max(bore - low[1], 0.1 * length)
+        grip = [0.0, bore - 0.55 * drop, float(low[2] + 0.1 * drop)]
+        trigger = [0.0, bore - 0.3 * drop, float(low[2] + 0.45 * drop)]
+        zl = trigger[2] + 0.4 * (z1 - trigger[2])
+        under = pts[np.abs(pts[:, 2] - zl) < 0.03 * length]
+        grip_left = [0.0, float(under[:, 1].min()) if len(under) else bore - 0.1 * length, float(zl)]
+        if stockless:
+            grip_left = [grip[0], grip[1] - 0.15 * drop, grip[2] + 0.05 * drop]
+        breech_z = float(trigger[2] + 0.15 * length) if not stockless else float(trigger[2] + 0.05 * length)
+        out = {'muzzle': muzzle, 'breech': [muzzle[0], bore, min(breech_z, z1 - 0.1 * length)],
+               'eject': [-0.3 * drop, bore + 0.15 * drop, breech_z], 'trigger': trigger, 'grip_right': grip,
+               'grip_left': grip_left, 'butt': [0.0, float(np.median(rear[:, 1])), float(z0)],
+               'load': [0.0, bore - 0.4 * drop, breech_z], 'beltFeed': [0.25 * drop, bore, breech_z]}
+        eye, ahead = self.eye()
+        edges = np.linspace(z0 + 0.3 * length, z1 - 0.1 * length, 13)
+        profile = [pts[(pts[:, 2] >= a) & (pts[:, 2] < b)][:, 1].max() for a, b in zip(edges, edges[1:])
+                   if ((pts[:, 2] >= a) & (pts[:, 2] < b)).any()]  # top surface per slice
+        top = float(np.percentile(profile, 90))
+        if eye is None:  # no aimed view: level line over the receiver top, eye behind the rear end
+            eye = np.array([0.0, top + 0.05 * length, z0 - (0.6 if stockless else 0.05) * length])
+            ahead = np.array([0, 0, 1.0])
+        elif eye[1] < np.median(profile) and not any('scope' in k.lower() for k in self.labels):
+            # NTM aims through the receiver (no sights): line just over its top
+            eye = np.array([eye[0], top + 0.02 * length, eye[2]])
+            ahead = np.array([0, 0, 1.0])
+        out['eye'] = eye.tolist()
+        front_z = z1 - 0.05 * length
+        rear_z = min(max(eye[2] + 0.05 * length, z0 + 0.3 * length), front_z - 0.2 * length)
+        out['sightRear'] = (eye + ahead * (rear_z - eye[2]) / ahead[2]).tolist()
+        out['sightFront'] = (eye + ahead * (front_z - eye[2]) / ahead[2]).tolist()
+        for name, channel in (('charging_grab', 'charging_handle'), ('pump_grab', 'pump')):
+            part = next((k for k, c in self.channels.items() if c == channel), None)
+            if part is not None:
+                out[name] = self.placed[part][0].mean(0).tolist()
+        return out
+
+    def eye(self):
+        """Aimed camera in the body frame (OBJ units) + unit forward; None when the gun draws no aimed body."""
+        aim = matrices(self.d.get('aim', {}))
+        if self.body not in aim:
+            return None, None
+        inv = self.orient @ np.linalg.inv(aim[self.body])
+        eye = inv @ np.array([0, 0, 0, 1.0])
+        ahead = inv[:3, :3] @ np.array([0, 0, -1.0])
+        ahead /= np.linalg.norm(ahead)
+        if ahead[2] < 0.5:  # not looking down the gun (pose without sights)
+            return None, None
+        return eye[:3], ahead
+
+    def probe(self) -> dict:
+        return {'kind': self.kind, 'perRound': self.per_round, 'calibre': self.calibre, 'capacity': self.capacity,
+                'rpm': self.rpm, 'fireModes': self.modes, 'name': self.name, 'body': self.body, 'labels': self.labels,
+                'channels': self.channels, 'cues': sorted(self.d['cues']), 'config': {
+                    k: self.cfg[k] for k in ('delay', 'auto', 'roundsPerCycle', 'damage', 'reload', 'reloadCycle',
+                                             'reloadEnd', 'scope') if k in self.cfg},
+                'bounds': {k: [self.placed[k][0].min(0).round(3).tolist(), self.placed[k][0].max(0).round(3).tolist()]
+                           for k in self.labels},
+                'points': {k: np.round(v, 3).tolist() for k, v in self.points.items()},
+                'auto': {k: np.round(v, 3).tolist() for k, v in self.auto.items()}}
+
+
+BODY_NAMES = ('Gun', 'Rifle', 'Body', 'MainBody', 'Launcher', 'Tube', 'Cannon', 'Internals,Rifle', 'FrameDark', 'Grip',
+              'Stock')
+POINTS = ('muzzle', 'breech', 'eject', 'trigger', 'grip_right', 'grip_left', 'butt', 'load', 'beltFeed',
+          'charging_grab', 'pump_grab', 'eye', 'sightRear', 'sightFront')
+CHANNEL_NAMES = [('magazine', r'^(mag(azine)?|clip|drum|battery|capacitor|belt)\d*$'),
+                 ('charging_handle', r'handle|lever|slide$|^latch$'), ('bolt', r'bolt|breech'), ('pump', r'pump'),
+                 ('cylinder', r'cylinder|drum'), ('hammer', r'hammer'), ('stock', r'stock'),
+                 ('cover', r'cover|flap|lid|hood'), ('chamber', r'barrel')]
+
+
+def channel_of(lab: str) -> str | None:
+    low = lab.lower()
+    for channel, pattern in CHANNEL_NAMES:
+        if re.search(pattern, low):
+            return channel
+    return None
+
+
+def prepare(out: Path, gun: Gun) -> dict:
+    """Body + magazine part, groups at their held rest placement; role frames. -> report row."""
+    g, d = gun.g, out / gun.id
+    (d / 'parts').mkdir(parents=True, exist_ok=True)
+    groups = dict(gun.placed)
     for name, boxes in g.get('cut', {}).items():  # Z-facing triangles with centroid in a box
-        p, uv, n = groups[name]
+        p, uv, n, tex = groups[name]
         t = p.reshape(-1, 3, 3)
         c = t.mean(1)
         f = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
@@ -204,131 +408,223 @@ def prepare(resources: Path, out: Path, gun_id: str, g: dict, rest: dict) -> dic
         for lo, hi in boxes:
             drop |= facing & np.all((c >= lo) & (c <= hi), axis=1)
         keep = np.repeat(~drop, 3)
-        groups[name] = (p[keep], uv[keep], None if n is None else n[keep])
-    for name, m in rest.items():
-        p, uv, n = groups[name]
-        groups[name] = (p @ m[:3, :3].T + m[:3, 3], uv, None if n is None else n @ m[:3, :3].T)
-    missing = {*g['magazine'], *g.get('drop', ()), *g.get('names', {}), *g.get('channels', {})} - groups.keys()
-    if missing:
-        raise SystemExit(f'{gun_id}: OBJ lacks groups {sorted(missing)}')
-    d = out / gun_id
-    (d / 'parts').mkdir(parents=True, exist_ok=True)
+        groups[name] = (p[keep], uv[keep], None if n is None else n[keep], tex)
+    textures = list(dict.fromkeys(q[3] for q in groups.values()))
+    images = [(gun.resources / 'assets' / t.split(':')[0] / t.split(':', 1)[1]).read_bytes() for t in textures]
+    pt = gun.points
+    roles = {r: pt[r] for r in ('muzzle', 'breech', 'eject', 'butt', 'grip_right', 'grip_left')}
+    parts, files = [], [f'{gun.id}.glb']
+    if gun.magazine:
+        mag = np.concatenate([groups[k][0] for k in gun.magazine]) @ FLIP.T
+        lo, hi = mag.min(0), mag.max(0)
+        top = np.array([(lo[0] + hi[0]) / 2, hi[1], (lo[2] + hi[2]) / 2])
+        part = Glb(images)
+        meshes = [part.mesh(f'mag_{k.lower()}', canon(groups[k][0]) - top, groups[k][1],
+                            None if groups[k][2] is None else canon(groups[k][2]), textures.index(groups[k][3]))
+                  for k in gun.magazine]
+        mount = part.node(name='ma_mount', translation=[0.0, 0.0, 0.0], extras={'mineassaultRole': 'mount'})
+        root = part.node(name='magazine', children=[*meshes, mount],
+                         extras={'mineassaultRole': 'root', 'credits': [{'title': 'magazine', 'credit': CREDIT}]})
+        part.doc['nodes'][meshes[0]]['extras'] = {'sketchfabPart': 'magazine', 'placement': 'attached',
+                                                 'bodyFrame': [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, *top.tolist(), 1]}
+        part.doc['scenes'][0]['nodes'] = [root]
+        (d / 'parts' / 'magazine_1.glb').write_bytes(part.encode())
+        roles['mag_socket'] = tuple(FLIP.T @ top)  # FLIP is its own inverse
+        parts = [{'category': 'magazine', 'method': 'ntm', 'name': 'magazine_1', 'placement': 'attached',
+                  'bounds': [lo.round(5).tolist(), hi.round(5).tolist()], 'top': top.round(5).tolist(),
+                  'file': 'parts/magazine_1.glb'}]
+        files.append('parts/magazine_1.glb')
+    if gun.per_round:
+        roles['load_socket'] = pt['load']
+    if gun.kind == 'belt':
+        roles['belt_feed'] = roles['belt_box_socket'] = pt['beltFeed']
+    if generic(gun):
+        if 'pump' in gun.channels.values():
+            roles['pump_grab'] = pt['pump_grab']
 
-    mag = np.concatenate([groups[k][0] for k in g['magazine']]) @ FLIP.T
-    lo, hi = mag.min(0), mag.max(0)
-    top = np.array([(lo[0] + hi[0]) / 2, hi[1], (lo[2] + hi[2]) / 2])
-    part = Glb(texture)
-    meshes = [part.mesh(f'mag_{k.lower()}', canon(groups[k][0]) - top, groups[k][1],
-                        None if groups[k][2] is None else canon(groups[k][2])) for k in g['magazine']]
-    mount = part.node(name='ma_mount', translation=[0.0, 0.0, 0.0], extras={'mineassaultRole': 'mount'})
-    root = part.node(name='magazine', children=[*meshes, mount],
-                     extras={'mineassaultRole': 'root', 'credits': [{'title': 'magazine', 'credit': CREDIT}]})
-    part.doc['nodes'][meshes[0]]['extras'] = {'sketchfabPart': 'magazine', 'placement': 'attached',
-                                             'bodyFrame': [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, *top.tolist(), 1]}
-    part.doc['scenes'][0]['nodes'] = [root]
-    (d / 'parts' / 'magazine_1.glb').write_bytes(part.encode())
-
-    body = Glb(texture)
-    names = g.get('names', {})
-    kids = [body.mesh(names.get(k, k.lower()), canon(p), uv, None if n is None else canon(n))
-            for k, (p, uv, n) in groups.items() if k not in g['magazine'] and k not in g.get('drop', ())]
-    roles = {r: g[r] for r in ('muzzle', 'breech', 'eject', 'butt', 'grip_right', 'grip_left')}
-    roles['mag_socket'] = tuple(FLIP.T @ top)  # FLIP is its own inverse
+    body = Glb(images)
+    names = node_names(gun)
+    kids = [body.mesh(names.get(k, k.lower()), canon(p), uv, None if n is None else canon(n), textures.index(tex))
+            for k, (p, uv, n, tex) in groups.items() if k not in gun.magazine]
     for role, at in roles.items():
         frame = {'name': f'ma_{role}', 'translation': canon(at).tolist(), 'extras': {'mineassaultRole': role}}
         if role == 'eject' and at[0] > 0:  # port on the gun's left: case exits canonical -X
             frame['rotation'] = [0.0, 1.0, 0.0, 0.0]
         kids.append(body.node(**frame))
-    root = body.node(name=f'ntm_{g["obj"]}', children=kids,
-                     extras={'mineassaultRole': 'root', 'credits': [{'title': g['name'], 'credit': CREDIT}]})
+    root = body.node(name=f'ntm_{gun.id}', children=kids,
+                     extras={'mineassaultRole': 'root', 'credits': [{'title': gun.name, 'credit': CREDIT}]})
     body.doc['scenes'][0]['nodes'] = [root]
-    (d / f'{gun_id}.glb').write_bytes(body.encode())
+    (d / f'{gun.id}.glb').write_bytes(body.encode())
 
-    pts = np.concatenate([canon(p) for k, (p, _, _) in groups.items()
-                          if k not in g['magazine'] and k not in g.get('drop', ())])
-    return {'model': gun_id, 'status': 'ok', 'kind': 'gun', 'files': [f'{gun_id}.glb', 'parts/magazine_1.glb'],
+    pts = np.concatenate([canon(q[0]) for k, q in groups.items() if k not in gun.magazine])
+    return {'model': gun.id, 'status': 'ok', 'kind': 'gun', 'files': files,
             'orientation': {'forward': '-Z', 'up': '+Y', 'method': 'ntm'}, 'length': round(float(np.ptp(pts[:, 2])), 4),
-            'parts': [{'category': 'magazine', 'method': 'ntm', 'name': 'magazine_1', 'placement': 'attached',
-                       'bounds': [lo.round(5).tolist(), hi.round(5).tolist()], 'top': top.round(5).tolist(),
-                       'file': 'parts/magazine_1.glb'}],
-            'frames': {f'ma_{r}': 'ntm_gun_pack' for r in roles}, 'notes': []}
+            'parts': parts, 'frames': {f'ma_{r}': 'ntm_gun_pack' for r in roles}, 'notes': []}
+
+
+def generic(gun: Gun) -> bool:
+    return FAMILIES[gun.family][2]
+
+
+def node_names(gun: Gun) -> dict:
+    """OBJ group -> prepared node name: entry `names`; generic families: channel parts `<channel>`, `trigger`."""
+    if not generic(gun):
+        return gun.g.get('names', {})
+    out = {k: node(c) for k, c in gun.channels.items() if c != 'magazine'}
+    out.update({k: 'trigger' for k in gun.labels if k.lower() == 'trigger'})
+    return {**out, **gun.g.get('names', {})}
+
+
+def node(channel: str) -> str:
+    """Generic part node name: MA matches `norm_name` (`_` -> space)."""
+    return channel.replace('_', ' ')
 
 
 def mm(at, metres: float) -> list[float]:
     return (canon(at) * metres * 1000).round(2).tolist()
 
 
-def spec(ma: Path, rows: dict) -> dict:
-    specs = ma / 'tools/malib/specs'
-    families = {k: json.loads((specs / f'{src}.json').read_text())['families'][k] for k, src in FAMILY_SOURCES.items()}
-    guns, mags = {}, {}
-    for gun_id, g in GUNS.items():
-        metres = g['lengthM'] / rows[gun_id]['length']
-        family = families[g['family']]
-        y, rear_z, front_z = g['sight']
-        rear, front = canon((0, y, rear_z)), canon((0, y, front_z))
-        line = (front - rear) / np.linalg.norm(front - rear)
-        if family.get('eyeBehind') is not None or g['family'] == 'bullpup':
-            cheek = rear - line * g.get('eyeBehind', EYE_BEHIND) / metres
+def cal_rl(cal: str) -> str:
+    return cal if ':' in cal else f'wflib:{cal}'
+
+
+def family_of(ma: Path, key: str) -> dict:
+    src, fam, is_generic = FAMILIES[key]
+    f = json.loads((ma / 'tools/malib/specs' / f'{src}.json').read_text())['families'][fam]
+    if not is_generic:
+        return f
+    f = {k: v for k, v in f.items() if k not in GENERIC_STRIP}
+    f['operations'] = ['trigger']
+    f.setdefault('grab', 'right_end')  # charging_grab feature on a charging_handle part
+    f['action'] = 'open' if key in OPEN_ACTION else 'closed'
+    if key == 'pistol':  # handgun: no butt on the shoulder
+        f['stockless'] = True
+    return f
+
+
+def spec(ma: Path, guns: dict[str, Gun], rows: dict) -> dict:
+    keys = {gun.family for gun in guns.values()} | FOLEY_FAMILIES
+    families = {k: family_of(ma, k) for k in keys}
+    out, mags = {}, {}
+    for gun_id, gun in guns.items():
+        g, pt = gun.g, gun.points
+        length = gun.length = g.get('lengthM', round(rows[gun_id]['length'] * UNIT_M, 3))
+        metres = length / rows[gun_id]['length']
+        family = families[gun.family]
+        frames = {}
+        if 'sight' in g:  # hand-set iron line (y, rear z, front z)
+            y, rear_z, front_z = g['sight']
+            rear, front = canon((0, y, rear_z)), canon((0, y, front_z))
+            line = (front - rear) / np.linalg.norm(front - rear)
+            if family.get('eyeBehind') is not None or gun.family == 'bullpup':
+                cheek = rear - line * g.get('eyeBehind', EYE_BEHIND) / metres
+            else:
+                butt = canon(pt['butt'])
+                cheek = rear + line * ((butt[2] - CHEEK_FROM_BUTT / metres) - rear[2]) / line[2]
+            frames.update(sight_rear=mm((0, y, rear_z), metres), sight_front=mm((0, y, front_z), metres),
+                          cheek=(cheek * metres * 1000).round(2).tolist())
+        elif 'eye' in pt:  # NTM aimed eye: cheek; sight line along the view
+            frames.update(sight_rear=mm(pt['sightRear'], metres), sight_front=mm(pt['sightFront'], metres),
+                          cheek=mm(pt['eye'], metres))
         else:
-            butt = canon(g['butt'])
-            cheek = rear + line * ((butt[2] - CHEEK_FROM_BUTT / metres) - rear[2]) / line[2]
-        frames = {'sight_rear': mm((0, y, rear_z), metres), 'sight_front': mm((0, y, front_z), metres),
-                  'cheek': (cheek * metres * 1000).round(2).tolist()}
+            raise SystemExit(f'{gun_id}: no aimed view in the dump; set "sight"')
         if 'grips' not in family:  # else stock_grips: motion source hands moved onto the trigger + stock section
-            frames.update(grip_right=mm(g['grip_right'], metres), grip_left=mm(g['grip_left'], metres))
-        if 'charging_grab' in g:
+            frames.update(grip_right=mm(pt['grip_right'], metres), grip_left=mm(pt['grip_left'], metres))
+        if 'charging_grab' in g and not generic(gun):
             frames['charging_grab'] = mm(g['charging_grab'], metres)
-        mag_key = f'{gun_id[4:]}_{g["capacity"]}'
-        mags[mag_key] = {'model': gun_id, 'capacity': g['capacity'], 'massKg': g['magKg'],
-                         'name': f'{g["name"]} magazine ({g["capacity"]})'}
         entry = {
-            'recoil': g['recoil'], 'family': g['family'], 'model': gun_id, 'name': g['name'],
-            'lengthM': g['lengthM'], 'barrelMm': g['barrelMm'], 'massKg': g['massKg'], 'calibre': g['calibre'],
-            'rpm': g['rpm'], 'fireModes': g['fireModes'],
-            'feed': {'magazine': {'accepts': [f'{NS}:mag/{mag_key}']}},
-            'parts': {**{op: f'^{PART_NAMES[op]}$' for op in family['operations'] if op in PART_NAMES},
-                      **g.get('roles', {})},
-            'irons': {'window': [0.6, 0.9], 'align': False}, 'handguard': None, 'frames': frames}
-        if 'Trigger' not in g.get('names', {}):
-            entry['triggerAt'] = mm(g['trigger'], metres)
+            'recoil': g.get('recoil', DEFAULT_RECOIL.get(gun.family, DEFAULT_RECOIL['rifle'])), 'family': gun.family,
+            'model': gun_id, 'name': gun.name, 'lengthM': length, 'barrelMm': g.get('barrelMm', round(length * 450)),
+            'massKg': g.get('massKg', 4.0), 'calibre': gun.calibre, 'rpm': gun.rpm, 'fireModes': gun.modes,
+            'irons': {'window': [0.6, 0.9] if 'sight' in g else [0.02, 0.98], 'align': False}, 'handguard': None,
+            'frames': frames}
+        definition = dict(g.get('def', {}))
+        if gun.kind == 'mag':
+            mag_key = f'{gun_id[4:]}_{gun.capacity}'
+            mags[mag_key] = {'model': gun_id, 'capacity': gun.capacity, 'massKg': g.get('magKg', 0.3),
+                             'name': f'{gun.name} magazine ({gun.capacity})'}
+            entry['feed'] = {'magazine': {'accepts': [f'{NS}:mag/{mag_key}']}}
+        elif gun.kind == 'internal':
+            entry['feed'] = {'internal': {'capacity': gun.capacity, 'calibres': [cal_rl(gun.calibre)],
+                                          'perRound': bool(gun.per_round)}}
+        elif gun.kind == 'belt':
+            mag_key = f'{gun_id[4:]}_box'
+            mags[mag_key] = {'gun': gun_id, 'feed': 'belt', 'capacity': g.get('beltCapacity', 100),
+                             'massKg': g.get('magKg', 3.0), 'name': f'{gun.name} belt'}
+            entry['feed'] = {'belt': {'accepts': [f'{NS}:mag/{mag_key}']}}
+        else:
+            cell = {'accepts': g.get('accepts', CELL_TAGS[gun.kind])}
+            delivery = definition.get('delivery', {}).get('type', 'round')
+            if delivery in ('beam', 'spray'):
+                cell['perSecond'] = g.get('perSecond', 2000 if gun.kind == 'energy' else 100)
+            else:
+                cell.update(perShot=g.get('perShot', 500 if gun.kind == 'energy' else 10), round=g['round'])
+            entry['feed'] = {gun.kind: cell}
+            definition.setdefault('action', 'open')  # MA: cell feed => open
+        if generic(gun):
+            ops = ['trigger', *(CHANNEL_OPERATION[c] for c in dict.fromkeys(gun.channels.values())
+                                if c in CHANNEL_OPERATION)]
+            if gun.per_round:
+                ops.append('single_round_load')
+            definition['operations'] = ops
+            entry['parts'] = {CHANNEL_ROLE[c]: f'^{node(c)}$' for c in gun.channels.values() if c != 'magazine'}
+            entry['parts']['trigger'] = '^trigger$'
+        else:
+            entry['parts'] = {**{op: f'^{PART_NAMES[op]}$' for op in family['operations'] if op in PART_NAMES},
+                              **g.get('roles', {})}
+        if 'trigger' not in node_names(gun).values():
+            entry['triggerAt'] = mm(pt['trigger'], metres)
         if 'bolt' in g:  # family motion drives a bolt channel; model has no bolt mesh
             entry['parts']['bolt'] = '^bolt$'
             entry['nodes'] = {'bolt': mm(g['bolt'], metres)}
-            entry['def'] = {'operations': [*family['operations'], 'bolt']}
+            definition['operations'] = [*family['operations'], 'bolt']
         if 'zoom' in g:
             entry['ads'] = {'zoom': g['zoom']}
-        if 'pivots' in g:
-            entry['partPivots'] = {role: mm(at, metres) for role, at in g['pivots'].items()}
-        guns[gun_id] = entry
+        pivots = dict(g.get('pivots', {}))
+        cover = next((k for k, c in gun.channels.items() if c == 'cover'), None)
+        if cover and 'feed_cover' not in pivots and generic(gun):  # feed_cover is a frame: part re-parented under it
+            pivots['feed_cover'] = gun.placed[cover][0].mean(0).tolist()
+        if pivots:
+            entry['partPivots'] = {role: mm(at, metres) for role, at in pivots.items()}
+        if definition:
+            entry['def'] = definition
+        out[gun_id] = entry
     return {'pack': PACK, 'tab': '[MA] NTM', 'namespace': NS, 'creator': 'ntm',
             'description': '[MA] NTM guns', 'requires': ['ma_synth', 'ma_recoil'], 'families': families,
-            'calibres': {g['calibre']: {'round': None} for g in GUNS.values()}, 'magazines': mags, 'guns': guns}
+            'calibres': {gun.calibre: {'round': None} for gun in guns.values() if gun.calibre}, 'magazines': mags,
+            'guns': out}
+
 
 STEP = 0.01  # dump sample step, s
 REACH = 0.2
 F4 = np.diag([-1.0, 1.0, -1.0, 1.0])
 ORIENT = {'mag': {'forearm': [0.25, 0.55, -0.8], 'palm': [1, 0, 0]},
           'handle': {'forearm': [0.3, 0.3, -1], 'palm': [0, -1, 0]}}
-# MA action -> NTM cue runs (cue, fill: 'empty' | 'full'); one segment each
-ACTIONS = {'draw': [('EQUIP', 'full')], 'fire': [('CYCLE', 'full')], 'charge': [('CYCLE_DRY', 'empty')],
-           'reloadTactical': [('RELOAD', 'full'), ('RELOAD_END', 'full')],
-           'reloadEmpty': [('RELOAD', 'empty'), ('RELOAD_END', 'empty')],
-           'inspect': [('INSPECT', 'full')], 'inspectEmpty': [('INSPECT', 'empty')],
-           'inspectUnloaded': [('INSPECT', 'empty')], 'unjam': [('JAMMED', 'full')]}
+COMMON = {'draw': [('EQUIP', 'full')], 'fire': [('CYCLE', 'full')], 'charge': [('CYCLE_DRY', 'empty')],
+          'inspect': [('INSPECT', 'full')], 'inspectEmpty': [('INSPECT', 'empty')], 'unjam': [('JAMMED', 'full')]}
+RELOADS = {'reloadTactical': [('RELOAD', 'full'), ('RELOAD_END', 'full')],
+           'reloadEmpty': [('RELOAD', 'empty'), ('RELOAD_END', 'empty')]}
+LOADS = {'loadStart': [('RELOAD', 'empty')], 'loadLoop': [('RELOAD_CYCLE', 'empty')],
+         'loadEnd': [('RELOAD_END', 'empty')]}
 DRY_CLICK = 'weapon.reload.dryfireclick'
 FALLBACK = {'unjam': [('CYCLE_DRY', 'full')]}  # no JAMMED cue
+STATIC = {'draw': 0.25, 'fire': 0.05, 'inspect': 0.5}  # s
+DONOR_SOUNDS = ('modeSwitch', 'casing', 'dryFire')  # donor family sounds kept; handling foley = NTM orchestra
 
 
-def matrices(frame: dict) -> dict:
-    return {k.split('#+', 1)[1]: np.array(v).reshape(4, 4).T for k, v in frame.items()}
+def actions_of(gun: Gun) -> dict:
+    if gun.per_round:
+        return {**COMMON, **LOADS}
+    if gun.kind == 'mag':
+        return {**COMMON, **RELOADS, 'inspectUnloaded': [('INSPECT', 'empty')]}
+    return {**COMMON, **RELOADS}
 
 
-def placements(dump: dict, g: dict) -> dict:
+def placements(dump: dict, body: str) -> dict:
     """OBJ group -> held rest placement vs the body (OBJ units)."""
     rest = matrices(dump['rest'])
-    body = np.linalg.inv(rest[g.get('body', 'Gun')])
-    return {k: body @ m for k, m in rest.items()}
+    inv = np.linalg.inv(rest[body])
+    return {k: inv @ m for k, m in rest.items()}
 
 
 def euler(r: np.ndarray) -> np.ndarray:
@@ -342,31 +638,33 @@ def rigid(m: np.ndarray, pivot: np.ndarray) -> dict:
     return {'turn': euler(m[:3, :3]), 'move': m[:3, 3] - pivot + m[:3, :3] @ pivot}
 
 
-def clip_runs(dump: dict, g: dict, runs, metres: float, roles: dict, channels: dict) -> tuple[dict, list]:
+def clip_runs(gun: Gun, runs, metres: float, roles: dict, channels: dict) -> tuple[dict, list]:
     """Cue runs -> keyed clip (weapon + part keys, linear, every STEP) + (run start s, cue, fill) list."""
-    body = g.get('body', 'Gun')
-    rest = matrices(dump['rest'])
+    dump, body = gun.d, gun.body
+    rest = gun.rest
     g0 = rest[body]
-    fills = sorted(int(f) for f in next(iter(dump['cues'].values())))
+    o, oi = gun.orient, np.linalg.inv(gun.orient)
+    fills = sorted(int(f) for f in next(iter(dump['cues'].values()), {'0': None}))
     pick = {'empty': str(fills[0]), 'full': str(fills[-1])}
     weapon, parts, starts, t0 = [], {c: [] for c in channels.values()}, [], 0.0
     pivot = roles['grip_right'][:3, 3]
     for cue, fill in runs:
         if cue not in dump['cues']:
             continue
+        states = dump['cues'][cue]
         starts.append((t0, cue, fill))
-        frames = dump['cues'][cue][pick[fill]]['frames']
+        frames = states.get(pick[fill], next(iter(states.values())))['frames']
         for i, f in enumerate(frames):
             m, t = matrices(f), t0 + i * STEP
-            gt = m[body]
-            w = F4 @ np.linalg.inv(g0) @ gt @ F4
+            gt = m.get(body, g0)
+            w = F4 @ o @ np.linalg.inv(g0) @ gt @ oi @ F4
             w[:3, 3] *= metres
             weapon.append((t, rigid(w, pivot)))
             for part, channel in channels.items():
                 if part not in m:
                     parts[channel].append((t, {'hidden': True}))
                     continue
-                local = F4 @ np.linalg.inv(gt) @ m[part] @ np.linalg.inv(rest[part]) @ g0 @ F4
+                local = F4 @ o @ np.linalg.inv(gt) @ m[part] @ np.linalg.inv(rest[part]) @ g0 @ oi @ F4
                 local[:3, 3] *= metres
                 key = rigid(local, roles[CHANNEL_ROLE[channel]][:3, 3])
                 parts[channel].append((t, key))
@@ -375,10 +673,6 @@ def clip_runs(dump: dict, g: dict, runs, metres: float, roles: dict, channels: d
     for channel, ks in parts.items():
         clip[channel] = keys(ks)
     return clip, starts
-
-
-CHANNEL_ROLE = {'magazine': 'mag_socket', 'charging_handle': 'charging_handle', 'bolt': 'bolt', 'stock': 'stock',
-                'cover': 'feed_cover'}
 
 
 def keys(samples: list) -> list:
@@ -405,12 +699,20 @@ def moving(clip: dict, channel: str) -> list:
     return spans
 
 
-def left_hand(clip: dict, channels: set) -> list:
-    """grip_left; mag spans: on the magazine; charging handle / bolt spans: on charging_grab riding it."""
-    grab = 'charging_handle' if 'charging_handle' in channels else 'bolt' if 'bolt' in channels else None
+def left_hand(clip: dict, channels: set, action: str, roles) -> list:
+    """grip_left; mag spans: on the magazine; charging handle / bolt / pump spans: on the grab riding it; per-round
+    loads: at the load socket."""
+    if action == 'loadLoop':
+        return [[0.0, {'at': 'load_socket', 'orient': 'mag'}]]
+    if action == 'loadStart':
+        return [[0.0, {'at': 'grip_left'}], [round(min(REACH, clip['end']), 4), {'at': 'load_socket', 'orient': 'mag'}]]
+    if action == 'loadEnd':
+        return [[0.0, {'at': 'load_socket', 'orient': 'mag'}], [round(min(REACH, clip['end']), 4), {'at': 'grip_left'}]]
+    grabs = {'charging_handle': 'charging_grab', 'bolt': 'charging_grab', 'pump': 'pump_grab'}
+    grab = next((c for c in grabs if c in channels and grabs[c] in roles), None)
     spans = [(a, b, {'at': 'mag_hand', 'on': 'magazine', 'orient': 'mag'}) for a, b in moving(clip, 'magazine')]
     if grab:
-        spans += [(a, b, {'at': 'charging_grab', 'on': grab, 'orient': 'handle'}) for a, b in moving(clip, grab)]
+        spans += [(a, b, {'at': grabs[grab], 'on': grab, 'orient': 'handle'}) for a, b in moving(clip, grab)]
     out = [[0.0, {'at': 'grip_left'}]]
     for a, b, target in sorted(spans, key=lambda s: s[0]):
         a0, b1 = max(a - REACH, out[-1][0] + 0.01), min(b + REACH, clip['end'])
@@ -424,15 +726,21 @@ ORCHESTRA = re.compile(r'cue\((?:GunAnimation\.(\w+),\s*(\d+),\s*(\w+)\.(\w+),\s
                        r'|(\d+),\s*(\w+)\.(\w+),\s*([\d.]+)F,\s*([\d.]+)F,\s*([\w., ]+))\)')
 
 
-def orchestra(continuum: Path, gun_id: str) -> list:
-    """NTM Orchestras cues of the gun -> (cue, s, event, volume, pitch)."""
+def orchestra(continuum: Path, gun_id: str, name: str | None) -> list:
+    """NTM Orchestras cues of the gun (ORCHESTRA_<name>, default the id, shortened from the right) ->
+    (cue, s, event, volume, pitch)."""
     src = continuum / 'src/main/java/com/hbm'
     text = (src / 'items/weapon/sedna/factory/Orchestras.java').read_text()
-    block = text[text.index(f'ORCHESTRA_{gun_id[4:].upper()} = '):]
+    words = (name or gun_id[4:]).upper().split('_')
+    start = next((text.index(f'ORCHESTRA_{"_".join(words[:n])} = ') for n in range(len(words), 0, -1)
+                  if f'ORCHESTRA_{"_".join(words[:n])} = ' in text), None)
+    if start is None:
+        return []
+    block = text[start:]
     block = block[:block.index(');\n')]
     sounds = {}
     for cls in ('sound/ModGunSounds.java', 'sound/ModSounds.java'):
-        for f in (src).rglob(Path(cls).name):
+        for f in src.rglob(Path(cls).name):
             sounds.update({(f.stem, a): b for a, b in re.findall(r'(\w+) = register\("([\w.]+)"\)', f.read_text())})
     out = []
     for m in ORCHESTRA.finditer(block):
@@ -441,6 +749,8 @@ def orchestra(continuum: Path, gun_id: str) -> list:
         else:
             tick, cls, field, vol, pitch = m.group(7), m.group(8), m.group(9), m.group(10), m.group(11)
             cues = [c.strip().split('.')[-1] for c in m.group(12).split(',')]
+        if (cls, field) not in sounds:
+            continue
         for cue in cues:
             out.append((cue, int(tick) * 0.05, sounds[(cls, field)], float(vol), float(pitch)))
     return out
@@ -455,81 +765,98 @@ def event(hbm: str) -> str:
     return f'{NS}:ntm.{hbm}'
 
 
-def motions(ma: Path, target: Path, dump: dict, continuum: Path, build: Path):
+def motions(ma: Path, target: Path, guns: dict[str, Gun], continuum: Path, build: Path):
     """Per gun: keyed family wfntm:<gun> from the dump; gun def -> it, NTM sounds."""
     from malib import keyed, motion
     from malib.gltf import Gltf
-    for gun_id, g in GUNS.items():
-        d = dump[gun_id]
-        model = target / f'assets/{NS}/models/{gun_id}.glb'
-        definition = target / f'mineassault/{NS}/guns/{gun_id}.json'
-        k = keyed.Keyed({'keyed': {'gun': {'model': str(model), 'def': str(definition)}}})
-        old = json.loads(definition.read_text())
-        donor = old['animationFamily']
-        hold = {}
-        donor_ns, donor_family = donor.split(':')
-        contacts = Gltf(ma / f'content/packs/{donor_ns}/assets/{donor_ns}/models/motions/{donor_family}/inspect.glb')
-        for side in ('right', 'left'):
-            node = contacts.nodes[contacts.slot(f'contact_grip_{side}')]
-            hold[side] = node.get('rotation', [0.0, 0.0, 0.0, 1.0])
-        bound = {part: c for part, c in g['channels'].items() if CHANNEL_ROLE[c] in k.roles}
-        channels = set(bound.values())
-        clips, actions, commits, sounds, atoms_of = {'idle': {'end': 0.1}}, {}, {}, {}, {}
-        cues = orchestra(continuum, gun_id)
-        for action, runs in ACTIONS.items():
-            clip, starts = clip_runs(d, g, runs, k.metres, k.roles, bound)
-            if not starts and action in FALLBACK:
-                clip, starts = clip_runs(d, g, FALLBACK[action], k.metres, k.roles, bound)
-            if not starts:
-                continue
-            name = motion.stem(action)
-            if action != 'fire':
-                clip['hand_left'] = left_hand(clip, channels)
-            clips[name] = clip
-            actions[action] = [{'clip': name, 'start': 0.0, 'end': clip['end']}]
-            mag = moving(clip, 'magazine')
-            if action.startswith('reload') and mag:
-                commits[action] = round(mag[-1][1], 4)
-            atoms = sorted((t0 + at, ev, vol, pitch) for t0, cue, _ in starts
-                           for c, at, ev, vol, pitch in cues if c == cue)
-            dry = [x for x in atoms if x[1] == DRY_CLICK]
-            if action == 'charge' and dry:  # NTM dry fire = click + charge: click is MA dryFire
-                sounds['dryFire'] = {'event': event(DRY_CLICK), 'range': 16, 'volume': dry[0][2], 'pitch': dry[0][3]}
-                atoms = [x for x in atoms if x[1] != DRY_CLICK]
-            if action != 'fire':  # per-shot cues: MA fire sounds
-                atoms_of[action] = atoms
-        mag = moving(clips['reload_tactical'], 'magazine') if 'reload_tactical' in clips else []
-        if mag:  # mag out of the tactical reload: unload to its low point, loadStart from there
-            out = round((mag[0][0] + mag[0][1]) / 2 * keyed.RATE) / keyed.RATE  # keyed source key times
-            for action, a, b in (('unload', 0.0, out), ('loadStart', out, clips['reload_tactical']['end'])):
-                actions[action] = [{'clip': 'reload_tactical', 'start': round(a, 4), 'end': round(b, 4)}]
-                atoms_of[action] = [(t - a, *rest) for t, *rest in atoms_of.get('reloadTactical', ()) if a <= t < b]
-        for action, atoms in atoms_of.items():
-            for i, (at, ev, vol, pitch) in enumerate(atoms):
-                sounds[f'{action}.0.{i}'] = {'event': event(ev), 'range': 16, 'delay': round(at, 3), 'volume': vol,
-                                             'pitch': pitch}
-        parts = {c: {'role': CHANNEL_ROLE[c]} for c in channels}
-        spec = {
-            'motion': {'pack': str(target), 'family': f'{NS}:{gun_id[4:]}'},
-            'realLengthM': g['lengthM'],
-            'source': {'model': str(build / f'{gun_id}.glb'), 'def': str(build / f'{gun_id}.json'), 'forward': '-Z',
-                       'up': '+Y', 'weapon': 'weapon', 'reference': {'clip': 'idle', 'time': 0.0},
-                       'hands': {'hand_right': 'arm_right', 'hand_left': 'arm_left'},
-                       'contacts': {'grip_right': {'hand': 'hand_right'}, 'grip_left': {'hand': 'hand_left'},
-                                    'mag_socket': {'node': 'mag_socket'},
-                                    **({'charging_grab': {'node': 'charging_grab'}} if 'charging_grab' in k.roles
-                                       else {})},
-                       'parts': {**{c: c for c in channels if c != 'magazine'},
-                                 'magazine': {'node': 'magazine', 'origin': 'mag_socket'},
-                                 'trigger': {'pull': [0.0, 0.0, 0.004], 'keys': [[0.0, 1.0], [0.04, 1.0], [0.08, 0.0]],
-                                             'actions': ['fire']}}},
-            'actions': actions, 'commits': commits,
-            'partsOnly': {'fire': [c for c in channels if c != 'magazine'] + ['trigger']},
-            'reuse': {'sprint': donor}, 'reversed': {'takedown': 'draw'},
-            'keyed': {'gun': {'model': str(model), 'def': str(definition)}, 'hold': hold,
-                      'points': {'mag_hand': {'role': 'mag_socket', 'offset': [-0.03, -0.07, 0.0]}},
-                      'orient': ORIENT, 'parts': parts, 'clips': clips}}
-        keyed.build(spec)
+    for gun_id, gun in guns.items():
+        try:
+            gun_motions(ma, target, gun, continuum, build, keyed, motion, Gltf)
+        except Exception as e:
+            e.add_note(f'gun {gun_id} motions')
+            raise
+    (target / f'assets/{NS}/sounds.json').write_text(json.dumps(
+        {f'ntm.{e}': {'sounds': [{'name': f'hbm:{e}', 'type': 'event'}]} for e in sorted(EVENTS)}, indent=2) + '\n')
+
+
+def gun_motions(ma: Path, target: Path, gun: Gun, continuum: Path, build: Path, keyed, motion, Gltf):
+    gun_id, g, d = gun.id, gun.g, gun.d
+    model = target / f'assets/{NS}/models/{gun_id}.glb'
+    definition = target / f'mineassault/{NS}/guns/{gun_id}.json'
+    k = keyed.Keyed({'keyed': {'gun': {'model': str(model), 'def': str(definition)}}})
+    old = json.loads(definition.read_text())
+    donor = old['animationFamily']
+    hold = {}
+    donor_ns, donor_family = donor.split(':')
+    contacts = Gltf(ma / f'content/packs/{donor_ns}/assets/{donor_ns}/models/motions/{donor_family}/inspect.glb')
+    for side in ('right', 'left'):
+        node = contacts.nodes[contacts.slot(f'contact_grip_{side}')]
+        hold[side] = node.get('rotation', [0.0, 0.0, 0.0, 1.0])
+    bound = {part: c for part, c in gun.channels.items() if CHANNEL_ROLE[c] in k.roles}
+    channels = set(bound.values())
+    clips, actions, commits, sounds, atoms_of = {'idle': {'end': 0.1}}, {}, {}, {}, {}
+    cues = orchestra(continuum, gun_id, g.get('orchestra'))
+    for action, runs in actions_of(gun).items():
+        clip, starts = clip_runs(gun, runs, k.metres, k.roles, bound)
+        if not starts and action in FALLBACK:
+            clip, starts = clip_runs(gun, FALLBACK[action], k.metres, k.roles, bound)
+        if not starts and action in STATIC:  # no NTM cue: held still
+            rest = {'turn': [0.0, 0.0, 0.0], 'move': [0.0, 0.0, 0.0]}
+            clip = {'end': STATIC[action], 'weapon': [[0.0, rest, 'linear'], [STATIC[action], rest, 'linear']]}
+        elif not starts:
+            continue
+        name = motion.stem(action)
+        if action != 'fire':
+            clip['hand_left'] = left_hand(clip, channels, action, k.roles)
+        clips[name] = clip
+        actions[action] = [{'clip': name, 'start': 0.0, 'end': clip['end']}]
+        mag = moving(clip, 'magazine')
+        if action.startswith('reload') and mag:
+            commits[action] = round(mag[-1][1], 4)
+        atoms = sorted((t0 + at, ev, vol, pitch) for t0, cue, _ in starts
+                       for c, at, ev, vol, pitch in cues if c == cue)
+        dry = [x for x in atoms if x[1] == DRY_CLICK]
+        if action == 'charge' and dry:  # NTM dry fire = click + charge: click is MA dryFire
+            sounds['dryFire'] = {'event': event(DRY_CLICK), 'range': 16, 'volume': dry[0][2], 'pitch': dry[0][3]}
+            atoms = [x for x in atoms if x[1] != DRY_CLICK]
+        if action != 'fire':  # per-shot cues: MA fire sounds
+            atoms_of[action] = atoms
+    mag = moving(clips['reload_tactical'], 'magazine') if gun.kind == 'mag' and 'reload_tactical' in clips else []
+    if mag:  # mag out of the tactical reload: unload to its low point, loadStart from there
+        out = round((mag[0][0] + mag[0][1]) / 2 * keyed.RATE) / keyed.RATE  # keyed source key times
+        for action, a, b in (('unload', 0.0, out), ('loadStart', out, clips['reload_tactical']['end'])):
+            actions[action] = [{'clip': 'reload_tactical', 'start': round(a, 4), 'end': round(b, 4)}]
+            atoms_of[action] = [(t - a, *rest) for t, *rest in atoms_of.get('reloadTactical', ()) if a <= t < b]
+    for action, atoms in atoms_of.items():
+        for i, (at, ev, vol, pitch) in enumerate(atoms):
+            sounds[f'{action}.0.{i}'] = {'event': event(ev), 'range': 16, 'delay': round(at, 3), 'volume': vol,
+                                         'pitch': pitch}
+    parts = {c: {'role': CHANNEL_ROLE[c]} for c in channels}
+    contacts_spec = {'grip_right': {'hand': 'hand_right'}, 'grip_left': {'hand': 'hand_left'}}
+    for role in ('mag_socket', 'charging_grab', 'pump_grab', 'load_socket'):
+        if role in k.roles:
+            contacts_spec[role] = {'node': role}
+    source_parts = {c: c for c in channels if c != 'magazine'}
+    if 'magazine' in channels:
+        source_parts['magazine'] = {'node': 'magazine', 'origin': 'mag_socket'}
+    if 'trigger' in k.roles:
+        source_parts['trigger'] = {'pull': [0.0, 0.0, 0.004], 'keys': [[0.0, 1.0], [0.04, 1.0], [0.08, 0.0]],
+                                   'actions': ['fire']}
+    points = {'mag_hand': {'role': 'mag_socket', 'offset': [-0.03, -0.07, 0.0]}} if 'mag_socket' in k.roles else {}
+    spec_ = {
+        'motion': {'pack': str(target), 'family': f'{NS}:{gun_id[4:]}'},
+        'realLengthM': gun.length,
+        'source': {'model': str(build / f'{gun_id}.glb'), 'def': str(build / f'{gun_id}.json'), 'forward': '-Z',
+                   'up': '+Y', 'weapon': 'weapon', 'reference': {'clip': 'idle', 'time': 0.0},
+                   'hands': {'hand_right': 'arm_right', 'hand_left': 'arm_left'},
+                   'contacts': contacts_spec, 'parts': source_parts},
+        'actions': actions, 'commits': commits,
+        'partsOnly': {'fire': [c for c in channels if c != 'magazine'] + (['trigger'] if 'trigger' in k.roles else [])},
+        'reuse': {'sprint': donor} if sprint_fits(ma, donor, k.roles, Gltf) else {}, 'reversed': {'takedown': 'draw'},
+        'keyed': {'gun': {'model': str(model), 'def': str(definition)}, 'hold': hold, 'points': points,
+                  'orient': ORIENT, 'parts': parts, 'clips': clips}}
+    keyed.build(spec_)
+    if spec_['reuse']:  # motion assets must live in the defining pack
         sprint = target / f'mineassault/{NS}/motions/{gun_id[4:]}/sprint.json'
         sprint_def = json.loads(sprint.read_text())
         src_ns, src_rel = sprint_def['model'].split(':')
@@ -537,37 +864,79 @@ def motions(ma: Path, target: Path, dump: dict, continuum: Path, build: Path):
         shutil.copy(ma / f'content/packs/{src_ns}/assets/{src_ns}/{src_rel}', target / f'assets/{NS}/{own}')
         sprint_def['model'] = f'{NS}:{own}'
         sprint.write_text(json.dumps(sprint_def, indent=2) + '\n')
-        fire = d['fire']
-        new = {k2: v for k2, v in old['sounds'].items() if '.' not in k2 and k2 not in ('draw', 'takedown')}
-        new.update(sounds)
+    fire = d['fire']
+    new = {k2: v for k2, v in old['sounds'].items() if k2.startswith('fire') or k2 in DONOR_SOUNDS}
+    new.update(sounds)
+    if 'event' in fire:
         for key in ('fire', 'fire3p'):
             new[key] = {'event': event(fire['event'].split(':')[1]), 'range': 64.0,
                         'volume': min(fire['volume'], 1.0), 'pitch': fire['pitch']}
-        old['sounds'] = new
-        old['animationFamily'] = spec['motion']['family']
-        definition.write_text(json.dumps(old, indent=2) + '\n')
-    (target / f'assets/{NS}/sounds.json').write_text(json.dumps(
-        {f'ntm.{e}': {'sounds': [{'name': f'hbm:{e}', 'type': 'event'}]} for e in sorted(EVENTS)}, indent=2) + '\n')
+    old['sounds'] = new
+    old['animationFamily'] = spec_['motion']['family']
+    definition.write_text(json.dumps(old, indent=2) + '\n')
 
 
-def main(resources: Path, ma: Path, dump_path: Path):
-    sys.path.insert(0, str(ma / 'tools'))
+def sprint_fits(ma: Path, family: str, roles, Gltf) -> bool:
+    """Donor family has a sprint whose motion contacts (`contact_<role>` nodes) all exist on the gun."""
+    ns, name = family.split(':')
+    if not (ma / f'content/packs/{ns}/mineassault/{ns}/motions/{name}/sprint.json').exists():
+        return False
+    clip = Gltf(ma / f'content/packs/{ns}/assets/{ns}/models/motions/{name}/sprint.glb')
+    needed = {n['name'][len('contact_'):] for n in clip.nodes if n.get('name', '').startswith('contact_')}
+    return all(r in roles for r in needed - {'grip_right', 'grip_left'})
+
+
+def fix_calibres(target: Path):
+    """MA build writes magazine calibres as wflib:<key>; wfntm calibre keys carry their namespace."""
+    for f in (target / f'mineassault/{NS}/magazines').rglob('*.json'):
+        d = json.loads(f.read_text())
+        if d['calibre'].startswith('wflib:') and d['calibre'].count(':') == 2:
+            d['calibre'] = d['calibre'][len('wflib:'):]
+            f.write_text(json.dumps(d, indent=2) + '\n')
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('resources', type=Path)
+    ap.add_argument('ma', type=Path)
+    ap.add_argument('dump', type=Path)
+    ap.add_argument('--only', default='')
+    ap.add_argument('--out', type=Path)
+    ap.add_argument('--probe', action='store_true')
+    a = ap.parse_args()
+    only = {s for s in a.only.split(',') if s}
+    sys.path.insert(0, str(a.ma / 'tools'))
+    dump = json.loads(a.dump.read_text())
+    lang = json.loads((a.resources / 'assets/hbm/lang/en_us.json').read_text())
+    guns = {}
+    for gun_id, g in load_guns(only).items():
+        try:
+            guns[gun_id] = Gun(gun_id, g, dump[gun_id], a.resources, lang)
+        except Exception as e:
+            e.add_note(f'gun {gun_id}')
+            raise
+    if a.probe:
+        print(json.dumps({k: gun.probe() for k, gun in guns.items()}, indent=1))
+        return
     from malib import sketchfab
     prepared = sketchfab.SKETCH / 'prepared_ntm'
     prepared.mkdir(parents=True, exist_ok=True)
-    dump = json.loads(dump_path.read_text())
-    rows = {gun_id: prepare(resources, prepared, gun_id, g, placements(dump[gun_id], g)) for gun_id, g in GUNS.items()}
-    (prepared / 'report.jsonl').write_text(''.join(json.dumps(rows[k]) + '\n' for k in sorted(rows)))
-    s = spec(ma, rows)
+    rows = {gun_id: prepare(prepared, gun) for gun_id, gun in guns.items()}
+    report = prepared / 'report.jsonl'
+    old = {json.loads(line)['model']: line for line in report.read_text().splitlines()} if report.exists() else {}
+    old.update({k: json.dumps(v) for k, v in rows.items()})
+    report.write_text(''.join(old[k] + '\n' for k in sorted(old)))
+    s = spec(a.ma, guns, rows)
+    target = a.out or WFNTM / 'src/main/resources/mineassault_packs' / PACK
     with tempfile.TemporaryDirectory() as tmp:
         built = sketchfab.build(s, Path(tmp))
-        target = WFNTM / 'src/main/resources/mineassault_packs' / PACK
         if target.exists():
             shutil.rmtree(target)
         shutil.copytree(built, target)
-        motions(ma, target, dump, resources.parents[4], Path(tmp) / 'keyed')
+        fix_calibres(target)
+        motions(a.ma, target, guns, a.resources.parents[4], Path(tmp) / 'keyed')
     print(target)
 
 
 if __name__ == '__main__':
-    main(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]))
+    main()

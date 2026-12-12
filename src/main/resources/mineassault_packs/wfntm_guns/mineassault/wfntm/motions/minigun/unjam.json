@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:minigun",
+  "action": "unjam",
+  "model": "wfntm:models/motions/minigun/unjam.glb",
+  "clip": "unjam",
+  "start": 0.0,
+  "end": 1.05,
+  "speed": 1.0
+}

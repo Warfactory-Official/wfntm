@@ -1,0 +1,9 @@
+{
+    "name": "chekhov_controller",
+    "script": "wfntm:chekhov",
+    "parameters": {},
+    "graph": {
+        "type": "script",
+        "function": "updateBones"
+    }
+}

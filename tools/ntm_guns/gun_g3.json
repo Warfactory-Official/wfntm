@@ -1,0 +1,77 @@
+{
+ "name": "G3",
+ "family": "g3",
+ "lengthM": 1.026,
+ "barrelMm": 450,
+ "massKg": 4.4,
+ "magKg": 0.2,
+ "recoil": {
+  "mechanism": "delayed",
+  "device": "flash_hider",
+  "character": "ma_recoil:battle"
+ },
+ "magazine": [
+  "Magazine",
+  "Bullet"
+ ],
+ "drop": [
+  "Scope",
+  "Silencer"
+ ],
+ "names": {
+  "Handle": "charging handle",
+  "Guide_And_Bolt": "bolt",
+  "Trigger": "trigger"
+ },
+ "body": "Rifle",
+ "channels": {
+  "Magazine": "magazine",
+  "Guide_And_Bolt": "bolt",
+  "Handle": "charging_handle"
+ },
+ "muzzle": [
+  0,
+  0,
+  12.5
+ ],
+ "breech": [
+  0,
+  0,
+  0.5
+ ],
+ "eject": [
+  -0.47,
+  0.3,
+  -0.5
+ ],
+ "trigger": [
+  0,
+  -1.65,
+  -3.2
+ ],
+ "grip_right": [
+  0,
+  -2.4,
+  -4.2
+ ],
+ "grip_left": [
+  0,
+  -0.5,
+  5.0
+ ],
+ "butt": [
+  0,
+  -0.8,
+  -12.4
+ ],
+ "sight": [
+  1.1875,
+  -5.3,
+  9.0
+ ],
+ "charging_grab": [
+  0.45,
+  0.73,
+  5.6
+ ]
+}

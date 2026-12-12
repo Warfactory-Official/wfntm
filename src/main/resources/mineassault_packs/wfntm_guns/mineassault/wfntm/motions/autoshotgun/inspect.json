@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:autoshotgun",
+  "action": "inspect",
+  "model": "wfntm:models/motions/autoshotgun/inspect.glb",
+  "clip": "inspect",
+  "start": 0.0,
+  "end": 1.65,
+  "speed": 1.0
+}

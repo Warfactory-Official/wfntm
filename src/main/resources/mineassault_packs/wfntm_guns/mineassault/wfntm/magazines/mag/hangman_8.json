@@ -1,0 +1,25 @@
+{
+  "calibre": "wflib:10.9x33r",
+  "capacity": 8,
+  "massKg": 0.3,
+  "model": "wfntm:models/mag_hangman_8.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.71854,
+        -0.06453
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        0.20604532294677594,
+        0.20604532294677594,
+        0.20604532294677594
+      ]
+    }
+  }
+}

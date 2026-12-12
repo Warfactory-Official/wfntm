@@ -1,0 +1,19 @@
+{
+    "type": "combinedassault:cannon",
+    "name": "weapon.wfntm.arty",
+    "inaccuracy": 0.1,
+    "shoot_interval": 2000,
+    "recoil": 1.0,
+    "max_capacity": 1,
+    "reload": {
+        "time": 40,
+        "ammo": "wfntm:cartridge_406mm",
+        "loose": true
+    },
+    "sounds": {
+        "fire": {
+            "event": "hbm:turret.jeremy_fire",
+            "range": 600
+        }
+    }
+}

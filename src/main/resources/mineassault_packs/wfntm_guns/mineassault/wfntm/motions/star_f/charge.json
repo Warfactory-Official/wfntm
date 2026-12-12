@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:star_f",
+  "action": "charge",
+  "model": "wfntm:models/motions/star_f/charge.glb",
+  "clip": "charge",
+  "start": 0.0,
+  "end": 0.87,
+  "speed": 1.0
+}

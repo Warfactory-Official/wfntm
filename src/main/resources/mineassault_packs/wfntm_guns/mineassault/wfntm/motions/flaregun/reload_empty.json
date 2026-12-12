@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:flaregun",
+  "action": "reloadEmpty",
+  "model": "wfntm:models/motions/flaregun/reload_empty.glb",
+  "clip": "reloadEmpty",
+  "start": 0.0,
+  "end": 1.4,
+  "speed": 1.0
+}

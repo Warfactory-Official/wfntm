@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:henry",
+  "action": "inspectEmpty",
+  "model": "wfntm:models/motions/henry/inspect_empty.glb",
+  "clip": "inspectEmpty",
+  "start": 0.0,
+  "end": 0.4,
+  "speed": 1.0
+}

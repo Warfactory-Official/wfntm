@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:autoshotgun_heretic",
+  "action": "inspectUnloaded",
+  "model": "wfntm:models/motions/autoshotgun_heretic/inspect_unloaded.glb",
+  "clip": "inspectUnloaded",
+  "start": 0.0,
+  "end": 3.25,
+  "speed": 1.0
+}
