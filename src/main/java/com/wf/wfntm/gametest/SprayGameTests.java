@@ -1,6 +1,6 @@
 package com.wf.wfntm.gametest;
 
-import com.hbm.entity.effect.EntityFireLingering;
+import com.wf.wflib.fire.api.FireLingeringEntity;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.items.ModAmmoItems;
 import com.hbm.items.ModFluidItems;
@@ -93,7 +93,7 @@ public final class SprayGameTests {
                 Fluids.DIESEL.getFluid(), from, new Vec3(0, -1, 0), 0F, 1);
         helper.succeedWhen(() -> {
             AABB around = new AABB(helper.absolutePos(AT)).inflate(4);
-            helper.assertFalse(level.getEntitiesOfClass(EntityFireLingering.class, around).isEmpty(),
+            helper.assertFalse(level.getEntitiesOfClass(FireLingeringEntity.class, around).isEmpty(),
                     "no lingering fire under the canister");
             owner.discard();
         });

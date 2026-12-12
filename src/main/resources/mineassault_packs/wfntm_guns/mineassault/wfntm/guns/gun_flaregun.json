@@ -37,7 +37,10 @@
   },
   "ads": {
     "time": 0.13,
-    "zoom": 1.2
+    "zoom": 1.2,
+    "zeros": [
+      0
+    ]
   },
   "massKg": 0.6,
   "model": "wfntm:models/gun_flaregun.glb",

@@ -1,7 +1,5 @@
 package com.wf.wfntm.gun;
 
-import com.hbm.capability.HbmLivingProps;
-import com.hbm.entity.effect.EntityFireLingering;
 import com.hbm.explosion.vanillant.ExplosionVNT;
 import com.hbm.explosion.vanillant.standard.EntityProcessorCrossSmooth;
 import com.hbm.explosion.vanillant.standard.ExplosionEffectWeapon;
@@ -12,7 +10,6 @@ import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.factory.XFactoryFlamer;
 import com.hbm.lib.ModDamageSources;
 import com.hbm.util.EntityDamageUtil;
-import com.hbm.util.Owners;
 import com.mojang.serialization.Codec;
 import com.wf.mineassault.gun.CellRef;
 import com.wf.mineassault.gun.Cells;
@@ -23,7 +20,11 @@ import com.wf.mineassault.pack.api.feature.PackFeature;
 import com.wf.mineassault.pack.def.GunDef;
 import com.wf.wfntm.WfNtm;
 import com.wf.wflib.mist.api.WFFluids;
+import com.wf.wflib.fire.api.FireLingeringEntity;
+import com.wf.wflib.fire.api.FireType;
+import com.wf.wflib.fire.api.WFFire;
 import com.wf.wflib.mist.api.spray.SprayContact;
+import com.wf.wfntm.fire.NtmFire;
 import com.wf.wflib.mist.api.spray.SprayJet;
 import com.wf.wflib.mist.api.spray.SprayJets;
 import com.wf.wflib.mist.api.spray.SprayStream;
@@ -250,9 +251,9 @@ public final class NtmFlamers {
                     ModDamageSources.bullet(level, config.dmgClass.type(), at.owner(), at.owner()),
                     variant.damage() * config.damageMult * config.projectilesMax);
             if (fuel == Fuel.BALEFIRE) {
-                HbmLivingProps.setBalefireAtLeast(living, 200);
+                WFFire.ignite(living, NtmFire.BALEFIRE, 200);
             } else {
-                HbmLivingProps.setFireAtLeast(living, 100);
+                WFFire.ignite(living, FireType.NORMAL, 100);
             }
         }
 
@@ -265,16 +266,16 @@ public final class NtmFlamers {
             switch (fuel) {
                 case DIESEL -> {
                     if (!ignite(level, at, hit)) {
-                        linger(level, at, hit.getLocation(), 2F, 1F, 100, EntityFireLingering.TYPE_DIESEL);
+                        linger(level, hit.getLocation(), 2F, 1F, 100, FireType.NORMAL);
                     }
                 }
                 case GAS -> ignite(level, at, hit);
                 case NAPALM -> {
                     if (!ignite(level, at, hit)) {
-                        linger(level, at, hit.getLocation(), 2.5F, 1F, 200, EntityFireLingering.TYPE_DIESEL);
+                        linger(level, hit.getLocation(), 2.5F, 1F, 200, FireType.NORMAL);
                     }
                 }
-                case BALEFIRE -> linger(level, at, hit.getLocation(), 3F, 1F, 300, EntityFireLingering.TYPE_BALEFIRE);
+                case BALEFIRE -> linger(level, hit.getLocation(), 3F, 1F, 300, NtmFire.BALEFIRE);
             }
         }
 
@@ -288,9 +289,9 @@ public final class NtmFlamers {
             vnt.setSFX(new ExplosionEffectWeapon(10, 2.5F, 1F));
             vnt.explode();
             switch (fuel) {
-                case DIESEL -> linger(level, at, c, 6F, 2F, 200, EntityFireLingering.TYPE_DIESEL);
-                case NAPALM -> linger(level, at, c, 6F, 2F, 300, EntityFireLingering.TYPE_DIESEL);
-                case BALEFIRE -> linger(level, at, c, 7.5F, 2.5F, 400, EntityFireLingering.TYPE_BALEFIRE);
+                case DIESEL -> linger(level, c, 6F, 2F, 200, FireType.NORMAL);
+                case NAPALM -> linger(level, c, 6F, 2F, 300, FireType.NORMAL);
+                case BALEFIRE -> linger(level, c, 7.5F, 2.5F, 400, NtmFire.BALEFIRE);
                 case GAS -> {
                 }
             }
@@ -311,17 +312,14 @@ public final class NtmFlamers {
             return false;
         }
 
-        /** NTM {@code spawnFire}: one patch per spot. */
-        private static void linger(ServerLevel level, SprayContact at, Vec3 c, float width, float height, int ticks,
-                                   int type) {
-            if (!level.getEntitiesOfClass(EntityFireLingering.class, new AABB(c, c).inflate(width / 2 + 0.5,
+        /** NTM {@code spawnFire}: one patch per spot; ignites as NTM's diesel / balefire patch. */
+        private static void linger(ServerLevel level, Vec3 c, float width, float height, int ticks, FireType type) {
+            if (!level.getEntitiesOfClass(FireLingeringEntity.class, new AABB(c, c).inflate(width / 2 + 0.5,
                     height / 2 + 0.5, width / 2 + 0.5)).isEmpty()) {
                 return;
             }
-            EntityFireLingering fire = new EntityFireLingering(level).setArea(width, height).setDuration(ticks)
-                    .setFireType(type);
-            fire.setPos(c);
-            level.addFreshEntity(Owners.give(fire, at.owner().getUUID()));
+            FireLingeringEntity.spawn(level, c.x, c.y, c.z, width, height, ticks, type)
+                    .setIgniteTicks(type == NtmFire.BALEFIRE ? 100 : 60);
         }
     }
 }

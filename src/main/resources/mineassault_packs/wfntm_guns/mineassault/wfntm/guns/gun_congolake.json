@@ -40,7 +40,18 @@
   },
   "ads": {
     "time": 0.21,
-    "zoom": 1.5
+    "zoom": 1.5,
+    "zeros": [
+      50,
+      100,
+      150,
+      200,
+      250,
+      300,
+      350,
+      400
+    ],
+    "ladder": "wflib:40x46/he"
   },
   "massKg": 4.5,
   "model": "wfntm:models/gun_congolake.glb",

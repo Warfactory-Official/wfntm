@@ -42,6 +42,7 @@ public final class WfNtm {
         NtmDetonators.init();
         NtmPlayerHooks.init();
         NtmCells.init();
+        com.wf.wfntm.fire.NtmFire.init();
         com.wf.wfntm.gun.NtmFlamers.init(modBus);
         NtmConversions.init();
         NtmArmour.init(modBus);
