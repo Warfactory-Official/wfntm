@@ -3,18 +3,16 @@
  "lengthM": 1.1,
  "massKg": 12.0,
  "kind": "fluid",
- "perSecond": 20,
+ "perSecond": 150,
  "def": {
   "delivery": {
-   "type": "spray"
+   "type": "spray",
+   "cone": 5,
+   "dps": 6,
+   "ignite": "normal"
   },
   "pose": {
    "hold": "hip"
-  },
-  "features": {
-   "wfntm:flamer": {
-    "variant": "topaz"
-   }
   }
  },
  "grip_right": [
