@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import glb_pivot
+import rig_check
 
 WFNTM = Path(__file__).resolve().parents[1]
 MODELS = WFNTM / 'src/main/resources/mineassault_packs/wfntm_guns/assets/wfntm/models'
@@ -73,8 +74,40 @@ def bake(gun, nodes, check):
             s = n.get('scale', [1, 1, 1])
             n['scale'] = [round(v * e['scale'], 6) for v in s]
         print(f'  {gun}: {name} {e}')
+    if any(k in nodes for k in ('ma_muzzle', 'ma_breech')):
+        aim_bore(doc, gun)
     if not check:
         write(model, magic, ver, jtype, doc, rest)
+        bad = rig_check.problems(model)
+        if bad:
+            raise SystemExit(f'{gun}: the baked model would not load in MineAssault: {bad}')
+
+
+def aim_bore(doc, gun):
+    """MineAssault wants the breech frame's -Z along breech -> muzzle (pack check: 'does not point along the bore'). After an edit
+    that moves either, turn both frames (they share the bore) by the shortest rotation taking -Z onto the new direction."""
+    by_name = {n.get('name'): n for n in doc['nodes']}
+    mz, br = by_name.get('ma_muzzle'), by_name.get('ma_breech')
+    if not mz or not br or 'translation' not in mz or 'translation' not in br:
+        return
+    d = [a - b for a, b in zip(mz['translation'], br['translation'])]
+    n = math.sqrt(sum(v * v for v in d))
+    if n < 1e-6:
+        return
+    d = [v / n for v in d]
+    # shortest arc from (0, 0, -1) to d: q = (axis * sin(t/2), cos(t/2)), axis = from x d
+    dot = -d[2]
+    if dot > 0.999999:
+        return
+    ax = (d[1], -d[0], 0.0)  # (0,0,-1) x d
+    if dot < -0.999999:
+        q = [0.0, 1.0, 0.0, 0.0]
+    else:
+        q = [ax[0], ax[1], ax[2], 1 + dot]
+        m = math.sqrt(sum(v * v for v in q)); q = [v / m for v in q]
+    for node in (mz, br):
+        node['rotation'] = [round(v, 6) for v in q]
+    print(f'  {gun}: bore frames turned to {[round(v, 3) for v in d]}')
 
 
 def bake_pose(path):
