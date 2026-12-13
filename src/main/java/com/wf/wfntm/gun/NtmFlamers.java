@@ -154,6 +154,11 @@ public final class NtmFlamers {
                 fire(p, gun, config.variant(), origin, dir);
                 return true;
             }
+
+            @Override
+            public boolean igniting() {
+                return true;
+            }
         });
         Cells.FLUID.register(id("flame_canister"), new Cells.FluidSource() {
             @Nullable
