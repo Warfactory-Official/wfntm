@@ -259,5 +259,12 @@
   "altFire": {
     "volley": 2
   },
-  "ejectDelay": 0.09
+  "ejectDelay": 0.09,
+  "slots": {
+    "barrel": {
+      "accepts": [
+        "wfntm:spas_choke"
+      ]
+    }
+  }
 }

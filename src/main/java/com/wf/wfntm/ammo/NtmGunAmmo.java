@@ -6,6 +6,7 @@ import com.wf.wflib.ammo.api.AmmoVariant;
 import com.wf.wflib.ammo.api.Calibre;
 import com.wf.wflib.ammo.api.CalibreKind;
 import com.wf.wflib.ammo.api.CaseMaterial;
+import com.wf.wflib.ammo.api.Casing;
 import com.wf.wflib.damage.api.Core;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
@@ -62,8 +63,13 @@ public final class NtmGunAmmo {
                                             CaseMaterial mat) {
         ResourceLocation id = NtmAmmo.rl(path);
         Ammo.register(new Calibre(id, name, kind, bore, bore * 2, bore, bore, bore, bore * 3, bore * 2, mat,
-                Calibre.defaultCasing(kind, bore, mat), kg, Calibre.defaultStack(kind)), NtmAmmo.SOURCE);
+                casing(kind, bore, mat), kg, Calibre.defaultStack(kind)), NtmAmmo.SOURCE);
         return id;
+    }
+
+    /** WFLib's default, but no case at all for caseless loads (WFLib gives every pistol / rifle one). */
+    static Casing casing(CalibreKind kind, float bore, CaseMaterial mat) {
+        return mat == CaseMaterial.NONE ? Casing.NONE : Calibre.defaultCasing(kind, bore, mat);
     }
 
     private static void energy(ResourceLocation cal, String role, String name, float ntmDamage, int rgb) {

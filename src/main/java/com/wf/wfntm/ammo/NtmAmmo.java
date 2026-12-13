@@ -12,6 +12,7 @@ import com.wf.wflib.ammo.api.AmmoVariant;
 import com.wf.wflib.ammo.api.Calibre;
 import com.wf.wflib.ammo.api.CalibreKind;
 import com.wf.wflib.ammo.api.CaseMaterial;
+import com.wf.wflib.ammo.api.Casing;
 import com.wf.wflib.core.api.WFLibContent;
 import com.wf.wflib.damage.api.Core;
 import com.wf.wflib.round.api.ImpactEffects;
@@ -55,6 +56,7 @@ public final class NtmAmmo {
     /** WFLib 40x46 HE size 2 = NTM 40 mm HE range 5. */
     static final float BLAST_PER_RANGE = 0.4f;
     static final ResourceLocation STANDARD = wflib("standard");
+    static final ResourceLocation PHOSPHORUS_556 = rl("5.56x45/phosphorus");
     static final Set<String> PENETRATORS = Set.of("ap", "du", "sm", "black");
     static final Set<String> TUNGSTEN_ROLES = Set.of("du", "sm");
     static final int TIP_BLACK = 0x1A1A1A;
@@ -83,7 +85,9 @@ public final class NtmAmmo {
         A406(null, "406mm/base"),
         /** NTM sedna rocket: motor -> muzzle speed (NTM accelerates to 7 b/t), no gravity. */
         R84(null, "ntm_rocket/base"),
-        H227(null, "227mm/base");
+        H227(null, "227mm/base"),
+        /** NTM capacitor: one per laser / tesla / lacunae shot, weightless beam. */
+        CAP(null, "capacitor/base");
 
         @Nullable
         final String wflib;
@@ -126,6 +130,8 @@ public final class NtmAmmo {
         @Nullable
         ResourceLocation warhead;
         float warheadSize;
+        /** Beam colour, -1 = a ballistic round. */
+        int beam = -1;
 
         Load(String config, String item, Cal cal, String role, String name) {
             this.config = config;
@@ -170,6 +176,7 @@ public final class NtmAmmo {
                     .fx(NtmRoundEffects.DROP_FROM_SKY, ImpactTrigger.BLOCK, p);
         }
         Load base(String wflibRole) { base = wflibRole; return this; }
+        Load beam(int rgb) { beam = rgb; return this; }
     }
 
     static final List<Load> LOADS = new ArrayList<>();
@@ -181,7 +188,7 @@ public final class NtmAmmo {
     private NtmAmmo() {
     }
 
-    static ResourceLocation rl(String path) {
+    public static ResourceLocation rl(String path) {
         return ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, path);
     }
 
@@ -307,6 +314,13 @@ public final class NtmAmmo {
         std("rocket_inc", Cal.R84, "inc", "Incendiary rocket (NTM)").dmg(0.75f).warhead(wflib("fire"), 3f).tip(TIP_INC);
         std("rocket_phosphorus", Cal.R84, "phosphorus", "Phosphorus rocket (NTM)").dmg(0.75f).warhead(wflib("fire"), 3f)
                 .tip(TIP_INC);
+
+        // capacitors: every laser, the tesla cannon and the lacunae (NTM shares the items; configs: the laser's)
+        turret("energy_las", "ammo_standard_capacitor", Cal.CAP, "standard", "Capacitor").beam(0xFF3020);
+        turret("energy_las_overcharge", "ammo_standard_capacitor_overcharge", Cal.CAP, "overcharge",
+                "Capacitor (overcharge)").beam(0xFFA020);
+        turret("energy_las_ir", "ammo_standard_capacitor_ir", Cal.CAP, "ir", "Capacitor (low wavelength)")
+                .beam(0x801010);
     }
 
     public static void init(IEventBus modBus) {
@@ -325,6 +339,9 @@ public final class NtmAmmo {
             Ammo.register(v, SOURCE);
             BY_VARIANT.put(v.id(), l);
         }
+        Load phosphorus = new Load("r556_sp", "ammo_standard_r556_sp", Cal.R556, "phosphorus", "Phosphorus")
+                .tip(TIP_INC).fx(NtmRoundEffects.PHOSPHORUS, ImpactTrigger.HIT, "{}");
+        Ammo.register(variant(phosphorus), SOURCE);
         NtmConversions.register(NtmAmmo::convert);
         NtmShells.init();
         NtmRockets.init();
@@ -405,6 +422,12 @@ public final class NtmAmmo {
                 50f, 0.3f, 7f);
         own(Cal.G10, "10 gauge", CalibreKind.SHOTSHELL, 19.7f, 89f, 21.2f, 23.6f, 89f, 20f, CaseMaterial.POLYMER,
                 60f, 370f, 3.5f, 0.47f, 27.75f);
+        // NTM beam: instant (flat 3000 m/s, weightless), base laser damage 25
+        Ammo.register(new Calibre(Cal.CAP.id(), "Capacitor", CalibreKind.RIFLE, 6f, 12f, 6f, 6f, 6f, 18f, 12f,
+                CaseMaterial.NONE, Casing.NONE, 0.05f,
+                Calibre.defaultStack(CalibreKind.RIFLE)), SOURCE);
+        OWN_BASE.put(Cal.CAP, AmmoVariant.builder(rl(Cal.CAP.baseRole), Cal.CAP.id(), "base").flight(3000f, 0.001f, 0f)
+                .gravity(0f).damagePerKJ((float) (25 / (0.5 * 0.001 * 3000 * 3000 / 1000.0))).blockPen(0).build());
         own(Cal.G26, "26.5mm flare", CalibreKind.GRENADE, 26.5f, 60f, 27f, 29f, 110f, 50f, CaseMaterial.ALUMINIUM,
                 120f, 40f, 50f, 0.8f, 5f);
     }
@@ -436,6 +459,9 @@ public final class NtmAmmo {
         }
         if (l.cal == Cal.G26) {
             b.light(32);
+        }
+        if (l.beam >= 0) {
+            b.tracer(l.beam).light(24);
         }
         l.effects.forEach(b::effect);
         return b.build();
@@ -505,6 +531,9 @@ public final class NtmAmmo {
             ItemStack stack = new ItemStack(entry.getKey());
             if (e.getParentEntries().contains(stack) || e.getSearchEntries().contains(stack)) {
                 e.insertAfter(stack, AmmoItems.stack(entry.getValue(), 1), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+                if (entry.getValue().equals(rl("5.56x45/sp"))) {
+                    e.insertAfter(stack, AmmoItems.stack(PHOSPHORUS_556, 1), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+                }
                 e.remove(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             }
         }

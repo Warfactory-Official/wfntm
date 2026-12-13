@@ -1,4 +1,5 @@
 {
+  "ntm.weapon.fire.tau": {"sounds": [{"name": "hbm:weapon.fire.tau", "type": "event"}]},
   "ntm.block.squeakytoy": {
     "sounds": [
       {
@@ -1201,6 +1202,22 @@
     "sounds": [
       {
         "name": "wfntm:ma_motions_bullpup/aug/aug_silence_3p"
+      }
+    ]
+  },
+  "ntm.weapon.flamethrower_shoot": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.flamethrower_shoot",
+        "type": "event"
+      }
+    ]
+  },
+  "ntm.weapon.silencer_shoot": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.silencer_shoot",
+        "type": "event"
       }
     ]
   }

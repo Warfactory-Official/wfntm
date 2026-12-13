@@ -2,11 +2,16 @@ package com.wf.wfntm.ammo;
 
 import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.BulletConfigs;
+import com.hbm.capability.HbmLivingProps;
+import com.hbm.inventory.recipes.AmmoPressRecipes;
 import com.wf.wflib.ammo.api.Ammo;
 import com.wf.wflib.ammo.api.AmmoItems;
 import com.wf.wflib.ammo.api.AmmoVariant;
 import com.wf.wflib.damage.api.Core;
 import com.wf.wflib.round.api.ImpactTrigger;
+import com.wf.wflib.round.api.ImpactContext;
+import com.wf.wflib.round.api.ImpactEffects;
+import com.google.gson.JsonObject;
 import com.wf.wfntm.WfNtm;
 import com.wf.wfntm.convert.NtmConversions;
 import java.util.ArrayList;
@@ -18,6 +23,9 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -30,6 +38,37 @@ public final class NtmAmmoGameTests {
     private static final float EPS = 1e-4f;
 
     private NtmAmmoGameTests() {
+    }
+
+    @GameTest(template = "empty_80", batch = "ammo_phosphorus")
+    public static void phosphorusCartridge(GameTestHelper helper) {
+        AmmoVariant round = Ammo.variant(NtmAmmo.PHOSPHORUS_556);
+        helper.assertTrue(round.calibre().equals(ResourceLocation.parse("wflib:5.56x45")), "wrong caliber");
+        helper.assertTrue(round.effects().stream().anyMatch(e -> e.id().equals(NtmRoundEffects.PHOSPHORUS)
+                && e.on() == ImpactTrigger.HIT), "missing phosphorus hit effect");
+        LivingEntity target = helper.spawn(EntityType.ZOMBIE, 2, 2, 2);
+        var effect = ImpactEffects.bind(NtmRoundEffects.PHOSPHORUS, ImpactTrigger.HIT, 1, new JsonObject());
+        var ctx = new ImpactContext(helper.getLevel(), ImpactTrigger.HIT, null, 0L, null, null, null,
+                target.position(), Vec3.ZERO, null, target, null, null, null);
+        effect.effect().apply(ctx);
+        helper.assertTrue(HbmLivingProps.getPhosphorus(target) == 300, "phosphorus duration");
+        HbmLivingProps.setPhosphorusAtLeast(target, 400);
+        effect.effect().apply(ctx);
+        helper.assertTrue(HbmLivingProps.getPhosphorus(target) == 400, "shortened existing phosphorus");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_80", batch = "ammo_phosphorus")
+    public static void phosphorusRecipe(GameTestHelper helper) {
+        var recipe = AmmoPressRecipes.byId("wfntm:ammo_press/r556_phosphorus");
+        helper.assertTrue(recipe != null, "phosphorus ammo press recipe missing");
+        helper.assertTrue(recipe.output.getCount() == 16, "wrong cartridge count");
+        helper.assertTrue(AmmoItems.variantOf(recipe.output).id().equals(NtmAmmo.PHOSPHORUS_556),
+                "recipe returned the wrong cartridge variant");
+        for (int slot : new int[] {1, 4, 7}) {
+            helper.assertTrue(recipe.input[slot] != null, "missing ingredient at slot " + slot);
+        }
+        helper.succeed();
     }
 
     @GameTest(template = "empty_80", batch = "ammo_table")

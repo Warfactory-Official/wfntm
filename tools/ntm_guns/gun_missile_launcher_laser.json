@@ -4,5 +4,9 @@
  "massKg": 14.0,
  "kind": "energy",
  "round": "wfntm:ntm_rocket/he",
- "perShot": 5000
+ "perShot": 1,
+ "accepts": [
+  "minecraft:redstone"
+ ],
+ "inventory": true
 }

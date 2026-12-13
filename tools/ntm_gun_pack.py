@@ -682,6 +682,8 @@ def spec(ma: Path, guns: dict[str, Gun], rows: dict) -> dict:
                 cell['perSecond'] = g.get('perSecond', 2000 if gun.kind == 'energy' else 100)
             else:
                 cell.update(perShot=g.get('perShot', 500 if gun.kind == 'energy' else 10), round=g['round'])
+            if g.get('inventory'):  # MA inventory cell: fires straight from carried rounds, no reload
+                cell['inventory'] = True
             entry['feed'] = {gun.kind: cell}
             definition.setdefault('action', 'open')  # MA: cell feed => open
         if generic(gun):
@@ -764,6 +766,433 @@ def merge_optics(built: Path, target: Path):
     credits = target / 'CREDITS.md'
     credits.write_text(credits.read_text() + ''.join(line + '\n' for line in (built / 'CREDITS.md').read_text()
                                                      .splitlines() if line.startswith('- ')))
+
+
+def copy_model(model: Path, directory: Path) -> Path:
+    from sketchfab_prepare import Scene
+    dest = directory / model.name
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(model, dest)
+    for image in Scene(model).doc.get('images', []):
+        if 'uri' in image:
+            texture = directory / image['uri']
+            texture.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(model.parent / image['uri'], texture)
+    return dest
+
+
+def g3_suppressor(target: Path, tmp: Path, zebra: Path | None = None):
+    """Use Zebra's NTM silencer mesh as a removable G3 barrel attachment."""
+    from malib import sketchfab_attachments
+    from malib.rig import metres_per_unit
+    from sketchfab_prepare import Scene
+
+    model = target / f'assets/{NS}/models/gun_g3.glb'
+    scene = Scene(model)
+    socket = next(i for i, node in enumerate(scene.nodes)
+                  if node.get('extras', {}).get('mineassaultRole') == 'mount_socket'
+                  and node['extras'].get('mineassaultInterface') == 'barrel')
+    path = target / f'mineassault/{NS}/guns/gun_g3.json'
+    definition = json.loads(path.read_text())
+    scale = metres_per_unit(definition)
+    mount = (scene.world[socket][:3, 3] * scale * 1000).tolist()
+    if zebra is None:
+        zebra = target / f'assets/{NS}/models/gun_g3_zebra.glb'
+        if not zebra.exists():
+            zebra = WFNTM / f'src/main/resources/mineassault_packs/{PACK}/assets/{NS}/models/gun_g3_zebra.glb'
+    source = tmp / 'gun_g3_zebra'
+    copy_model(zebra, source)
+    attachment = {'local': str(source), 'keep': r'(^| / )silencer( |$)',
+                  'kind': 'barrel', 'slot': 'barrel', 'name': 'G3 suppressor', 'scale': scale,
+                  'frames': {'mount': mount}, 'def': {'massKg': 0.3, 'suppressor': True, 'hideFlash': True}}
+    built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                            'attachments': {'g3_suppressor': attachment}}, tmp)
+    merge_optics(built, target)
+    definition.setdefault('slots', {})['barrel'] = {'accepts': [f'{NS}:g3_suppressor'],
+        'placement': {f'{NS}:g3_suppressor': {'hide': ['flash_hider']}}}
+    for key in ('fireSuppressed', 'fireSuppressed3p'):
+        definition['sounds'][key] = {'event': event('weapon.fire.silenced'), 'range': 16.0}
+    path.write_text(json.dumps(definition, indent=2) + '\n')
+
+
+def g3_scope(target: Path, zebra: Path, fallback: Path):
+    """Mount the existing Zebra scope on the same G3 receiver geometry."""
+    from malib.glbedit import Glb
+    from sketchfab_prepare import Scene
+
+    path = target / f'assets/{NS}/models/gun_g3.glb'
+    glb = Glb(path)
+    root = next(i for i, n in enumerate(glb.nodes) if n.get('extras', {}).get('mineassaultRole') == 'root')
+    source = Scene(zebra)
+    src_root = next(i for i, n in enumerate(source.nodes) if n.get('extras', {}).get('mineassaultRole') == 'root')
+    socket = next(i for i, n in enumerate(source.nodes) if n.get('extras', {}).get('mineassaultRole') == 'mount_socket'
+                  and n['extras'].get('mineassaultInterface') == 'sight')
+    at = (np.linalg.inv(source.world[src_root]) @ source.world[socket])[:3, 3].tolist()
+    if not any(n.get('extras', {}).get('mineassaultInterface') == 'sight'
+               and n.get('extras', {}).get('mineassaultRole') == 'mount_socket' for n in glb.nodes):
+        glb.nodes[root].setdefault('children', []).append(len(glb.nodes))
+        glb.nodes.append({'name': 'ma_mount_socket_sight', 'translation': at,
+                          'extras': {'mineassaultRole': 'mount_socket', 'mineassaultInterface': 'sight'}})
+        path.write_bytes(glb.encode())
+
+    scope = f'mineassault/{NS}/attachments/g3_zebra_scope.json'
+    if not (target / scope).exists():
+        (target / scope).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(fallback / scope, target / scope)
+        copy_model(fallback / f'assets/{NS}/models/g3_zebra_scope.glb', target / f'assets/{NS}/models')
+        with (target / 'CREDITS.md').open('a') as credits:
+            credits.write('- `models/g3_zebra_scope.glb`: HBM\'s Nuclear Tech Mod (NTM Continuum port), weapon model\n')
+    lang = target / f'assets/{NS}/lang/en_us.json'
+    names = json.loads(lang.read_text())
+    names['item.wfntm.g3_zebra_scope'] = 'G3 scope'
+    lang.write_text(json.dumps(names, indent=1) + '\n')
+    definition = target / f'mineassault/{NS}/guns/gun_g3.json'
+    data = json.loads(definition.read_text())
+    data.setdefault('slots', {})['sight'] = {'accepts': [f'{NS}:g3_zebra_scope']}
+    definition.write_text(json.dumps(data, indent=2) + '\n')
+
+
+def g3_stock_removal(target: Path, tmp: Path):
+    """Keep existing guns stocked; fitting the sawed-off part hides the stock."""
+    from malib import sketchfab_attachments
+    from malib.glbedit import Glb
+    from malib.rig import metres_per_unit
+
+    path = target / f'assets/{NS}/models/gun_g3.glb'
+    definition = target / f'mineassault/{NS}/guns/gun_g3.json'
+    data = json.loads(definition.read_text())
+    scale = metres_per_unit(data)
+    _, parts = sketchfab_attachments.gather(path)
+    stock = next(q for q in parts if q.path.endswith(' / stock'))
+    rear = float(sketchfab_attachments.points([stock])[:, 2].min())
+    glb = Glb(path)
+    root = next(n for n in glb.nodes if n.get('extras', {}).get('mineassaultRole') == 'root')
+    if not any(n.get('extras', {}).get('mineassaultInterface') == 'stock'
+               and n.get('extras', {}).get('mineassaultRole') == 'mount_socket' for n in glb.nodes):
+        root.setdefault('children', []).append(len(glb.nodes))
+        glb.nodes.append({'name': 'ma_mount_socket_stock', 'translation': [0, 0, rear],
+                          'extras': {'mineassaultRole': 'mount_socket', 'mineassaultInterface': 'stock'}})
+        path.write_bytes(glb.encode())
+    source = tmp / 'gun_g3'
+    copy_model(path, source)
+    mm = scale * 1000
+    attachment = {'local': str(source), 'keep': r'(^| / )rifle( |$)', 'kind': 'barrel', 'slot': 'stock',
+                  'name': 'G3 stock removal', 'scale': scale, 'frames': {'mount': [0, 0, (rear + 0.002) * mm]},
+                  'within': [[-1000, -1000, (rear - 0.02) * mm], [1000, 1000, (rear + 0.02) * mm]],
+                  'def': {'massKg': 0}}
+    built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                            'attachments': {'g3_stock_removal': attachment}}, tmp / 'built')
+    cap = built / f'assets/{NS}/models/g3_stock_removal.glb'
+    model = Glb(cap)
+    for node in model.nodes:
+        if node.get('extras', {}).get('mineassaultRole') == 'muzzle':
+            node.pop('extras')
+    cap.write_bytes(model.encode())
+    merge_optics(built, target)
+    data.setdefault('slots', {})['stock'] = {'accepts': [f'{NS}:g3_stock_removal'],
+        'placement': {f'{NS}:g3_stock_removal': {'hide': ['stock']}}}
+    definition.write_text(json.dumps(data, indent=2) + '\n')
+
+
+def g3_furniture(target: Path, resources: Path):
+    """Use NTM's polymer and Zebra furniture textures."""
+    import copy
+    from malib import sketchfab_attachments
+    from malib.glbedit import Glb
+    from malib.rig import metres_per_unit
+
+    path = target / f'assets/{NS}/models/gun_g3.glb'
+    glb = Glb(path)
+    root = next(n for n in glb.nodes if n.get('extras', {}).get('mineassaultRole') == 'root')
+    nodes = {n.get('name'): i for i, n in enumerate(glb.nodes)}
+    if 'stock_assembly' not in nodes:
+        stock = nodes['stock']
+        root['children'].remove(stock)
+        root['children'].append(len(glb.nodes))
+        glb.nodes.append({'name': 'stock_assembly', 'children': [stock]})
+    assembly = next(n for n in glb.nodes if n.get('name') == 'stock_assembly')
+    if 'ma_mount_socket_skin' not in nodes:
+        root['children'].append(len(glb.nodes))
+        glb.nodes.append({'name': 'ma_mount_socket_skin',
+                          'extras': {'mineassaultRole': 'mount_socket', 'mineassaultInterface': 'skin'}})
+
+    texture_dir = target / f'assets/{NS}/textures/sketchfab'
+    texture_dir.mkdir(parents=True, exist_ok=True)
+    for color in ('green', 'black', 'zebra'):
+        texture = 'g3_zebra.png' if color == 'zebra' else f'g3_polymer_{color}.png'
+        shutil.copy2(resources / f'assets/hbm/textures/models/weapons/{texture}', texture_dir / texture)
+        if f'stock_{color}' not in nodes:
+            image = len(glb.doc['images'])
+            glb.doc['images'].append({'uri': f'../textures/sketchfab/{texture}', 'mimeType': 'image/png',
+                                     'extras': {'resourceLocation': f'{NS}:textures/sketchfab/{texture}'}})
+            tex = copy.deepcopy(glb.doc['textures'][0])
+            tex['source'] = image
+            tex_index = len(glb.doc['textures'])
+            glb.doc['textures'].append(tex)
+            material = copy.deepcopy(glb.doc['materials'][0])
+            material['name'] = f'g3_polymer_{color}'
+            material['pbrMetallicRoughness']['baseColorTexture']['index'] = tex_index
+            mat_index = len(glb.doc['materials'])
+            glb.doc['materials'].append(material)
+        else:
+            mesh = glb.nodes[nodes[f'stock_{color}']]['mesh']
+            mat_index = glb.doc['meshes'][mesh]['primitives'][0]['material']
+        for name, parent in (('rifle', root), ('stock', assembly)):
+            if f'{name}_{color}' not in nodes:
+                node = copy.deepcopy(glb.nodes[nodes[name]])
+                node['name'] = f'{name}_{color}'
+                mesh = copy.deepcopy(glb.doc['meshes'][node['mesh']])
+                mesh['name'] = node['name']
+                for primitive in mesh['primitives']:
+                    primitive['material'] = mat_index
+                node['mesh'] = len(glb.doc['meshes'])
+                glb.doc['meshes'].append(mesh)
+                parent.setdefault('children', []).append(len(glb.nodes))
+                glb.nodes.append(node)
+    path.write_bytes(glb.encode())
+
+    definition = target / f'mineassault/{NS}/guns/gun_g3.json'
+    data = json.loads(definition.read_text())
+    hidden = data.setdefault('hide', [])
+    for color in ('green', 'black', 'zebra'):
+        for name in (f'rifle_{color}', f'stock_{color}'):
+            if name not in hidden:
+                hidden.append(name)
+    stock = data['slots']['stock']['placement'][f'{NS}:g3_stock_removal']
+    stock['hide'] = ['stock_assembly']
+    slot = {'accepts': [], 'placement': {}}
+    entries = {}
+    scale = metres_per_unit(data) * 0.05
+    with tempfile.TemporaryDirectory() as tmp:
+        local = Path(tmp) / 'gun_g3'
+        copy_model(path, local)
+        _, parts = sketchfab_attachments.gather(path)
+        for color in ('green', 'black', 'zebra'):
+            part = next(q for q in parts if q.path.endswith(f' / stock_{color}'))
+            points = sketchfab_attachments.points([part])
+            center = ((points.min(0) + points.max(0)) * 0.5 * scale * 1000).tolist()
+            modifiers = {} if color == 'zebra' else {'modifiers': {
+                'recoilPitch': {'multiplier': 0.5}, 'recoilYaw': {'multiplier': 0.5}}}
+            entries[f'g3_furniture_{color}'] = {
+                'local': str(local), 'keep': rf'(^| / )stock_{color}( |$)', 'kind': 'barrel', 'slot': 'skin',
+                'name': 'G3 Zebra furniture' if color == 'zebra' else f'G3 {color} polymer furniture',
+                'scale': scale, 'frames': {'mount': center}, 'def': modifiers}
+        built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                                'attachments': entries}, Path(tmp) / 'built')
+        for color in ('green', 'black', 'zebra'):
+            model_path = built / f'assets/{NS}/models/g3_furniture_{color}.glb'
+            model = Glb(model_path)
+            for node in model.nodes:
+                if node.get('extras', {}).get('mineassaultRole') == 'muzzle':
+                    node.pop('extras')
+            model_path.write_bytes(model.encode())
+            attachment_path = built / f'mineassault/{NS}/attachments/g3_furniture_{color}.json'
+            attachment = json.loads(attachment_path.read_text())
+            attachment['display']['gui'] = {'rotate': [0, -90, 0], 'scale': [0.75, 0.75, 0.75]}
+            attachment_path.write_text(json.dumps(attachment, indent=2) + '\n')
+        merge_optics(built, target)
+    for color in ('green', 'black'):
+        key = f'{NS}:g3_furniture_{color}'
+        slot['accepts'].append(key)
+        slot['placement'][key] = {'hide': ['rifle', 'stock'],
+                                  'show': [f'rifle_{color}', f'stock_{color}']}
+    key = f'{NS}:g3_furniture_zebra'
+    slot['accepts'].append(key)
+    slot['placement'][key] = {'hide': ['rifle', 'stock'], 'show': ['rifle_zebra', 'stock_zebra']}
+    data['slots']['skin'] = slot
+    definition.write_text(json.dumps(data, indent=2) + '\n')
+    lang = target / f'assets/{NS}/lang/en_us.json'
+    names = json.loads(lang.read_text())
+    names.update({f'item.{NS}.g3_furniture_{c}': f'G3 {c} polymer furniture' for c in ('green', 'black')})
+    names[f'item.{NS}.g3_furniture_zebra'] = 'G3 Zebra furniture'
+    lang.write_text(json.dumps(names, indent=1) + '\n')
+    credits = target / 'CREDITS.md'
+    text = credits.read_text()
+    for color in ('green', 'black'):
+        line = f"- `textures/sketchfab/g3_polymer_{color}.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture\n"
+        if line not in text:
+            text += line
+    line = "- `textures/sketchfab/g3_zebra.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture\n"
+    if line not in text:
+        text += line
+    credits.write_text(text)
+
+
+def spas_choke(target: Path, tmp: Path):
+    """Fit a visible choke to the SPAS-12's barrel socket."""
+    from io import BytesIO
+    from PIL import Image
+    from malib import sketchfab_attachments
+    from malib.rig import metres_per_unit
+    from sketchfab_prepare import Scene
+
+    path = target / f'mineassault/{NS}/guns/gun_spas12.json'
+    gun = json.loads(path.read_text())
+    scale = metres_per_unit(gun)
+    scene = Scene(target / f'assets/{NS}/models/gun_spas12.glb')
+    socket = next(i for i, n in enumerate(scene.nodes) if n.get('extras', {}).get('mineassaultRole') == 'mount_socket'
+                  and n['extras'].get('mineassaultInterface') == 'barrel')
+    mount = scene.world[socket][:3, 3]
+    # Open-ended collar, in the gun's model units.
+    triangles = []
+    for i in range(24):
+        a, b = i * 2 * np.pi / 24, (i + 1) * 2 * np.pi / 24
+        for radius, z0, z1 in ((0.022, 0.006, -0.034), (0.018, -0.034, 0.006)):
+            p = [mount + np.array([radius * np.cos(t), radius * np.sin(t), z]) / scale
+                 for t, z in ((a, z0), (b, z0), (b, z1), (a, z1))]
+            triangles.extend((p[0], p[1], p[2], p[0], p[2], p[3]))
+    png = BytesIO()
+    Image.new('RGBA', (1, 1), (55, 57, 54, 255)).save(png, format='PNG')
+    glb = Glb([png.getvalue()])
+    glb.doc['asset']['copyright'] = 'WFNTM'
+    mesh = glb.mesh('choke', np.array(triangles), np.zeros((len(triangles), 2)), None)
+    glb.doc['scenes'][0]['nodes'] = [mesh]
+    tmp.mkdir(parents=True, exist_ok=True)
+    source = tmp / 'choke'
+    source.mkdir()
+    (source / 'choke.glb').write_bytes(glb.encode())
+    at = (mount * scale * 1000).tolist()
+    entry = {'local': str(source), 'keep': 'choke', 'kind': 'barrel', 'slot': 'barrel',
+             'name': 'SPAS-12 choke', 'scale': scale, 'frames': {'mount': at},
+             'def': {'massKg': 0.08, 'modifiers': {'pattern': {'multiplier': 0.5}}}}
+    built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                            'attachments': {'spas_choke': entry}}, tmp / 'built')
+    merge_optics(built, target)
+    accepts = gun.setdefault('slots', {}).setdefault('barrel', {}).setdefault('accepts', [])
+    if f'{NS}:spas_choke' not in accepts:
+        accepts.append(f'{NS}:spas_choke')
+    path.write_text(json.dumps(gun, indent=2) + '\n')
+
+
+def amat_suppressor(target: Path, tmp: Path, penance: Path | None = None):
+    """Reuse the Penance silencer for the standard AMAT."""
+    from malib import sketchfab_attachments
+    from malib.rig import metres_per_unit
+    from sketchfab_prepare import Scene
+
+    path = target / f'mineassault/{NS}/guns/gun_amat.json'
+    gun = json.loads(path.read_text())
+    scale = metres_per_unit(gun)
+    model = Scene(target / f'assets/{NS}/models/gun_amat.glb')
+    socket = next(i for i, n in enumerate(model.nodes) if n.get('extras', {}).get('mineassaultRole') == 'mount_socket'
+                  and n['extras'].get('mineassaultInterface') == 'barrel')
+    mount = (model.world[socket][:3, 3] * scale * 1000).tolist()
+    if penance is None:
+        penance = target / f'assets/{NS}/models/gun_amat_penance.glb'
+    local = tmp / 'gun_amat_penance'
+    copy_model(penance, local)
+    attachment = {'local': str(local), 'keep': r'(^| / )silencer( |$)', 'kind': 'barrel', 'slot': 'barrel',
+                  'name': 'AMAT suppressor', 'scale': scale, 'frames': {'mount': mount},
+                  'def': {'massKg': 0.5, 'suppressor': True, 'hideFlash': True}}
+    built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                            'attachments': {'amat_suppressor': attachment}}, tmp / 'built')
+    merge_optics(built, target)
+    gun.setdefault('slots', {})['barrel'] = {'accepts': [f'{NS}:amat_suppressor'],
+        'placement': {f'{NS}:amat_suppressor': {'hide': ['muzzlebrake']}}}
+    for key in ('fireSuppressed', 'fireSuppressed3p'):
+        gun['sounds'][key] = {'event': f'{NS}:ntm.weapon.silencer_shoot', 'range': 16.0}
+    path.write_text(json.dumps(gun, indent=2) + '\n')
+    sounds_path = target / f'assets/{NS}/sounds.json'
+    sounds = json.loads(sounds_path.read_text())
+    sounds['ntm.weapon.silencer_shoot'] = {'sounds': [{'name': 'hbm:weapon.silencer_shoot', 'type': 'event'}]}
+    sounds_path.write_text(json.dumps(sounds, indent=2) + '\n')
+
+
+def amat_skins(target: Path, resources: Path, tmp: Path):
+    """Apply the shared AMAT model's alternate NTM textures to its moving parts."""
+    import copy
+    from malib import sketchfab_attachments
+    from malib.glbedit import Glb
+    from malib.rig import metres_per_unit
+
+    path = target / f'assets/{NS}/models/gun_amat.glb'
+    glb = Glb(path)
+    nodes = {n.get('name'): i for i, n in enumerate(glb.nodes)}
+    root = next(n for n in glb.nodes if n.get('extras', {}).get('mineassaultRole') == 'root')
+    bolt = next(n for n in glb.nodes if n.get('extras', {}).get('mineassaultRole') == 'bolt')
+    if 'muzzlebrake_assembly' not in nodes:
+        root['children'].remove(nodes['muzzlebrake'])
+        root['children'].append(len(glb.nodes))
+        glb.nodes.append({'name': 'muzzlebrake_assembly', 'children': [nodes['muzzlebrake']]})
+    brake = next(n for n in glb.nodes if n.get('name') == 'muzzlebrake_assembly')
+    if 'ma_mount_socket_skin' not in nodes:
+        root['children'].append(len(glb.nodes))
+        glb.nodes.append({'name': 'ma_mount_socket_skin',
+                          'extras': {'mineassaultRole': 'mount_socket', 'mineassaultInterface': 'skin'}})
+    texture_dir = target / f'assets/{NS}/textures/sketchfab'
+    texture_dir.mkdir(parents=True, exist_ok=True)
+    for variant in ('subtlety', 'penance'):
+        texture = f'amat_{variant}.png'
+        shutil.copy2(resources / f'assets/hbm/textures/models/weapons/{texture}', texture_dir / texture)
+        if f'gun_{variant}' in nodes:
+            continue
+        image = len(glb.doc['images'])
+        glb.doc['images'].append({'uri': f'../textures/sketchfab/{texture}', 'mimeType': 'image/png',
+                                  'extras': {'resourceLocation': f'{NS}:textures/sketchfab/{texture}'}})
+        tex = copy.deepcopy(glb.doc['textures'][0]); tex['source'] = image
+        index = len(glb.doc['textures']); glb.doc['textures'].append(tex)
+        material = copy.deepcopy(glb.doc['materials'][0])
+        material['pbrMetallicRoughness']['baseColorTexture']['index'] = index
+        mat = len(glb.doc['materials']); glb.doc['materials'].append(material)
+        for name, parent in (('gun', root), ('bolt', bolt), ('muzzlebrake', brake)):
+            node = copy.deepcopy(glb.nodes[nodes[name]]); node['name'] = f'{name}_{variant}'
+            mesh = copy.deepcopy(glb.doc['meshes'][node['mesh']]); mesh['name'] = node['name']
+            for primitive in mesh['primitives']:
+                primitive['material'] = mat
+            node['mesh'] = len(glb.doc['meshes']); glb.doc['meshes'].append(mesh)
+            parent.setdefault('children', []).append(len(glb.nodes)); glb.nodes.append(node)
+    for i, node in enumerate(glb.nodes):
+        if node.get('name') in ('bolt', 'bolt_subtlety', 'bolt_penance') and 'matrix' in node:
+            glb.set_local(i, np.asarray(node['matrix'], float).reshape(4, 4).T)
+    path.write_bytes(glb.encode())
+
+    definition = target / f'mineassault/{NS}/guns/gun_amat.json'
+    gun = json.loads(definition.read_text())
+    gun['slots']['barrel']['placement'][f'{NS}:amat_suppressor']['hide'] = ['muzzlebrake_assembly']
+    slot = gun['slots'].setdefault('skin', {'accepts': [], 'placement': {}})
+    entries = {}
+    scale = metres_per_unit(gun) * 0.05
+    local = tmp / 'gun_amat'
+    copy_model(path, local)
+    for variant in ('subtlety', 'penance'):
+        key = f'{NS}:amat_skin_{variant}'
+        if key not in slot['accepts']:
+            slot['accepts'].append(key)
+        slot['placement'][key] = {'hide': ['gun', 'bolt', 'muzzlebrake'],
+                                  'show': [f'gun_{variant}', f'bolt_{variant}', f'muzzlebrake_{variant}']}
+        for part in ('gun', 'bolt', 'muzzlebrake'):
+            hidden = f'{part}_{variant}'
+            if hidden not in gun.setdefault('hide', []):
+                gun['hide'].append(hidden)
+        entries[f'amat_skin_{variant}'] = {'local': str(local), 'keep': rf'(^| / )gun_{variant}( |$)',
+            'kind': 'barrel', 'slot': 'skin', 'name': f'AMAT {variant.title()} finish', 'scale': scale,
+            'frames': {'mount': [0, 0, 0]}, 'def': {}}
+    built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                            'attachments': entries}, tmp / 'built')
+    for variant in ('subtlety', 'penance'):
+        model_path = built / f'assets/{NS}/models/amat_skin_{variant}.glb'
+        model = Glb(model_path)
+        for node in model.nodes:
+            if node.get('extras', {}).get('mineassaultRole') == 'muzzle':
+                node.pop('extras')
+        model_path.write_bytes(model.encode())
+        item_path = built / f'mineassault/{NS}/attachments/amat_skin_{variant}.json'
+        item = json.loads(item_path.read_text())
+        item['display']['gui'] = {'rotate': [0, -90, 0], 'scale': [0.75, 0.75, 0.75]}
+        item_path.write_text(json.dumps(item, indent=2) + '\n')
+    merge_optics(built, target)
+    definition.write_text(json.dumps(gun, indent=2) + '\n')
+    lang = target / f'assets/{NS}/lang/en_us.json'
+    names = json.loads(lang.read_text())
+    names.update({f'item.{NS}.amat_skin_{v}': f'AMAT {v.title()} finish' for v in ('subtlety', 'penance')})
+    lang.write_text(json.dumps(names, indent=1) + '\n')
+    credits = target / 'CREDITS.md'
+    text = credits.read_text()
+    for variant in ('subtlety', 'penance'):
+        line = f"- `textures/sketchfab/amat_{variant}.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture\n"
+        if line not in text:
+            text += line
+    credits.write_text(text)
 
 
 STEP = 0.01  # dump sample step, s
@@ -958,6 +1387,7 @@ def motions(ma: Path, target: Path, guns: dict[str, Gun], continuum: Path, build
             for key, hbm in gun.g.get('sounds', {}).items():
                 old['sounds'][key] = {**old['sounds'][key], 'event': event(hbm)}
             ntm_fire(old['sounds'], gun.d['fire'])
+            held_loop(old['sounds'], gun.g)
             if 'feed' in gun.g:
                 feed_loads(ma, target, gun, old, build, keyed, motion)
             definition.write_text(json.dumps(old, indent=2) + '\n')
@@ -1059,6 +1489,7 @@ def gun_motions(ma: Path, target: Path, gun: Gun, continuum: Path, build: Path, 
     new = {k2: v for k2, v in old['sounds'].items() if k2.startswith('fire') or k2 in DONOR_SOUNDS}
     new.update(sounds)
     ntm_fire(new, d['fire'])
+    held_loop(new, g)
     old['sounds'] = new
     old['animationFamily'] = spec_['motion']['family']
     definition.write_text(json.dumps(old, indent=2) + '\n')
@@ -1296,6 +1727,12 @@ def translate(v) -> np.ndarray:
 def chunks_json(path: Path) -> bytes:
     from glb_format import chunks
     return chunks(path)[0][1]
+
+
+def held_loop(sounds: dict, g: dict):
+    """Entry `heldLoop` (hbm event): MA held delivery (spray / beam) plays only `heldLoop`, never `fire`."""
+    if 'heldLoop' in g:
+        sounds['heldLoop'] = {'event': event(g['heldLoop']), 'range': 32.0}
 
 
 def ntm_fire(sounds: dict, fire: dict):
@@ -1554,6 +1991,20 @@ def main():
     s, optics = spec(a.ma, guns, rows)
     target = a.out or WFNTM / 'src/main/resources/mineassault_packs' / PACK
     with tempfile.TemporaryDirectory() as tmp:
+        zebra = None
+        penance = None
+        if 'gun_g3' in guns and 'gun_g3_zebra' not in guns:
+            original = WFNTM / f'src/main/resources/mineassault_packs/{PACK}'
+            model = original / f'assets/{NS}/models/gun_g3_zebra.glb'
+            zebra = copy_model(model, Path(tmp) / 'zebra' / 'models')
+            fallback = Path(tmp) / 'g3_scope'
+            copy_model(original / f'assets/{NS}/models/g3_zebra_scope.glb', fallback / f'assets/{NS}/models')
+            scope = f'mineassault/{NS}/attachments/g3_zebra_scope.json'
+            (fallback / scope).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(original / scope, fallback / scope)
+        if 'gun_amat' in guns and 'gun_amat_penance' not in guns:
+            model = WFNTM / f'src/main/resources/mineassault_packs/{PACK}/assets/{NS}/models/gun_amat_penance.glb'
+            penance = copy_model(model, Path(tmp) / 'penance' / 'models')
         built = sketchfab.build(s, Path(tmp))
         if target.exists():
             shutil.rmtree(target)
@@ -1566,6 +2017,20 @@ def main():
         bipods(target, guns)
         held_rounds(target, guns)
         motions(a.ma, target, guns, a.resources.parents[4], Path(tmp) / 'keyed')
+        from smooth_ntm_motions import smooth_family
+        for gun_id in guns:
+            smooth_family(target, gun_id[4:])
+        if 'gun_g3' in guns:
+            g3_suppressor(target, Path(tmp) / 'g3_attachment', zebra)
+            g3_scope(target, zebra or target / f'assets/{NS}/models/gun_g3_zebra.glb',
+                     fallback if zebra else target)
+            g3_stock_removal(target, Path(tmp) / 'g3_stock')
+            g3_furniture(target, a.resources)
+        if 'gun_amat' in guns:
+            amat_suppressor(target, Path(tmp) / 'amat_attachment', penance)
+            amat_skins(target, a.resources, Path(tmp) / 'amat_skins')
+        if 'gun_spas12' in guns:
+            spas_choke(target, Path(tmp) / 'spas_choke')
         spin(target, guns)
         atomize(a.ma, target)
         vendor(a.ma, target)

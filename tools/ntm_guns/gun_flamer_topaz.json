@@ -31,5 +31,12 @@
   2.3,
   0,
   -0.35
- ]
+ ],
+ "heldLoop": "weapon.flamethrower_shoot",
+ "magazine": [
+  "Tank"
+ ],
+ "channels": {
+  "Tank": "magazine"
+ }
 }

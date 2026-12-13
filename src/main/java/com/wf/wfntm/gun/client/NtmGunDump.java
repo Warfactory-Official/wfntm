@@ -70,6 +70,7 @@ public final class NtmGunDump {
     }
 
     public static void init() {
+        loadDumpFile();
         String out = System.getProperty("wfntm.gunAnimDump", System.getenv("WFNTM_GUN_ANIM_DUMP"));
         if (out != null) {
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
@@ -80,6 +81,21 @@ public final class NtmGunDump {
                 }
             });
         }
+    }
+
+    /** {@code <game dir>/wfntm-gun-anim-dump.properties}: the same two properties, for a launcher whose JVM args are fixed. */
+    private static void loadDumpFile() {
+        Path file = net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().resolve("wfntm-gun-anim-dump.properties");
+        if (!java.nio.file.Files.isRegularFile(file)) {
+            return;
+        }
+        java.util.Properties props = new java.util.Properties();
+        try (var in = java.nio.file.Files.newBufferedReader(file)) {
+            props.load(in);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        props.forEach((k, v) -> System.getProperties().putIfAbsent(k, v));
     }
 
     private static List<ResourceLocation> guns() {

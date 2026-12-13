@@ -140,11 +140,11 @@
       "range": 96.0
     },
     "fireSuppressed": {
-      "event": "wfntm:ma_motions_awp/ai_awp/awp_silence",
+      "event": "wfntm:ntm.weapon.silencer_shoot",
       "range": 16.0
     },
     "fireSuppressed3p": {
-      "event": "wfntm:ma_motions_awp/ai_awp/awp_silence_3p",
+      "event": "wfntm:ntm.weapon.silencer_shoot",
       "range": 16.0
     },
     "inspect.0": {
@@ -425,6 +425,58 @@
         "wfntm:bipod_gun_amat"
       ],
       "default": "wfntm:bipod_gun_amat"
+    },
+    "barrel": {
+      "accepts": [
+        "wfntm:amat_suppressor"
+      ],
+      "placement": {
+        "wfntm:amat_suppressor": {
+          "hide": [
+            "muzzlebrake_assembly"
+          ]
+        }
+      }
+    },
+    "skin": {
+      "accepts": [
+        "wfntm:amat_skin_subtlety",
+        "wfntm:amat_skin_penance"
+      ],
+      "placement": {
+        "wfntm:amat_skin_subtlety": {
+          "hide": [
+            "gun",
+            "bolt",
+            "muzzlebrake"
+          ],
+          "show": [
+            "gun_subtlety",
+            "bolt_subtlety",
+            "muzzlebrake_subtlety"
+          ]
+        },
+        "wfntm:amat_skin_penance": {
+          "hide": [
+            "gun",
+            "bolt",
+            "muzzlebrake"
+          ],
+          "show": [
+            "gun_penance",
+            "bolt_penance",
+            "muzzlebrake_penance"
+          ]
+        }
+      }
     }
-  }
+  },
+  "hide": [
+    "gun_subtlety",
+    "bolt_subtlety",
+    "muzzlebrake_subtlety",
+    "gun_penance",
+    "bolt_penance",
+    "muzzlebrake_penance"
+  ]
 }

@@ -4,11 +4,15 @@ import com.hbm.api.energymk2.IBatteryItem;
 import com.hbm.api.fluidmk2.IFillableItem;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
+import com.hbm.items.ModAmmoItems;
 import com.hbm.items.machine.ItemFluidTank;
 import com.wf.mineassault.gun.Cells;
 import com.wf.wfntm.WfNtm;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,6 +41,33 @@ public final class NtmCells {
                     public ItemStack drained(ItemStack s, long units) {
                         ItemStack out = s.copy();
                         ((IBatteryItem) out.getItem()).dischargeBattery(out, units);
+                        return out;
+                    }
+                });
+        // NTM belt guns (gluon, tau: tau uranium; laser missile launcher: redstone): a stack of rounds is the cell,
+        // one item a unit (inventory feed: no reload).
+        Cells.ENERGY.register(ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "tau_rounds"),
+                new Cells.EnergySource() {
+                    @Override
+                    public long stored(ItemStack s) {
+                        return !s.is(ModAmmoItems.tau_uranium.get()) && !s.is(Items.REDSTONE) ? -1
+                                : spent(s) ? 0 : s.getCount();
+                    }
+
+                    @Override
+                    public long capacity(ItemStack s) {
+                        return s.getMaxStackSize();
+                    }
+
+                    // A seated cell is never empty (MA CellRef): the last round leaves a spent single.
+                    @Override
+                    public ItemStack drained(ItemStack s, long units) {
+                        long left = stored(s) - units;
+                        if (left > 0) {
+                            return s.copyWithCount((int) left);
+                        }
+                        ItemStack out = s.copyWithCount(1);
+                        CustomData.update(DataComponents.CUSTOM_DATA, out, t -> t.putBoolean(SPENT, true));
                         return out;
                     }
                 });
@@ -69,5 +100,12 @@ public final class NtmCells {
                         return out;
                     }
                 });
+    }
+
+    private static final String SPENT = "wfntm_spent";
+
+    private static boolean spent(ItemStack s) {
+        CustomData d = s.get(DataComponents.CUSTOM_DATA);
+        return d != null && d.copyTag().getBoolean(SPENT);
     }
 }

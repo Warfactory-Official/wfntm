@@ -1,0 +1,44 @@
+{
+ "family": "rifle",
+ "lengthM": 1.0,
+ "massKg": 14.0,
+ "kind": "energy",
+ "accepts": [
+  "hbm:ammo_standard_tau_uranium"
+ ],
+ "perSecond": 24,
+ "inventory": true,
+ "body": "Main",
+ "def": {
+  "fireModes": [
+   "auto"
+  ],
+  "delivery": {
+   "type": "beam",
+   "dps": 40,
+   "range": 32,
+   "color": "#60a8ff"
+  },
+  "rpm": 1200
+ },
+ "grip_right": [
+  0,
+  2.5,
+  1.0
+ ],
+ "trigger": [
+  0,
+  2.5,
+  1.0
+ ],
+ "grip_left": [
+  2.88,
+  0,
+  2.0
+ ],
+ "muzzle": [
+  0,
+  0,
+  4.25
+ ]
+}

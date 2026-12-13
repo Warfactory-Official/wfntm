@@ -183,6 +183,10 @@
       "delay": 4.25,
       "volume": 1.0,
       "pitch": 1.0
+    },
+    "heldLoop": {
+      "event": "wfntm:ntm.weapon.flamethrower_shoot",
+      "range": 32.0
     }
   },
   "delivery": {

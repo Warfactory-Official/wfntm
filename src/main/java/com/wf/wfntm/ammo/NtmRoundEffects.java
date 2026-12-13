@@ -34,6 +34,7 @@ import org.jetbrains.annotations.Nullable;
 public final class NtmRoundEffects {
     public static final ResourceLocation DROP_FROM_SKY = NtmAmmo.rl("drop_from_sky");
     public static final ResourceLocation ANTHRAX = NtmAmmo.rl("anthrax");
+    public static final ResourceLocation PHOSPHORUS = NtmAmmo.rl("phosphorus");
     static final int C130_AGE = 40;
 
     private NtmRoundEffects() {
@@ -81,6 +82,11 @@ public final class NtmRoundEffects {
             if (ctx.entity() instanceof LivingEntity living) {
                 HbmLivingProps.applyAnthrax(living);
                 Effects.add(living, MobEffects.POISON, 15 * 20, 1);
+            }
+        });
+        ImpactEffects.register(PHOSPHORUS, ctx -> {
+            if (ctx.entity() instanceof LivingEntity living) {
+                HbmLivingProps.setPhosphorusAtLeast(living, 300);
             }
         });
     }

@@ -2,9 +2,7 @@
  "family": "mg",
  "lengthM": 0.8,
  "massKg": 18.0,
- "kind": "energy",
- "round": "wfntm:ntm_energy/lacunae",
- "perShot": 100,
+ "kind": "internal",
  "def": {
   "trigger": {
    "type": "windup",
@@ -67,5 +65,8 @@
  "spin": {
   "node": "chamber",
   "barrels": 6
- }
+ },
+ "calibre": "wfntm:capacitor",
+ "capacity": 200,
+ "perRound": false
 }

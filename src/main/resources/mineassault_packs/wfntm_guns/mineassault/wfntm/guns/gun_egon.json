@@ -1,0 +1,111 @@
+{
+  "feed": {
+    "energy": {
+      "accepts": [
+        "hbm:ammo_standard_tau_uranium"
+      ],
+      "perSecond": 24,
+      "inventory": true
+    }
+  },
+  "action": "open",
+  "fireModes": [
+    "auto"
+  ],
+  "operations": [
+    "trigger"
+  ],
+  "rpm": 1200,
+  "ballistics": {
+    "barrelLength": 450
+  },
+  "spread": {
+    "stand": 4.935315,
+    "kneel": 2.714423,
+    "prone": 1.480595,
+    "move": 5.428847,
+    "ads": 0.0987063
+  },
+  "recoil": {
+    "mechanism": "direct_gas",
+    "device": "flash_hider",
+    "character": "wfntm:ma_recoil/ar",
+    "prone": {
+      "pitch": 0.5,
+      "yaw": 0.5
+    }
+  },
+  "ads": {
+    "time": 0.16,
+    "zoom": 1.33
+  },
+  "massKg": 14.0,
+  "model": "wfntm:models/gun_egon.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.505,
+        0.3
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        1.125,
+        1.125,
+        1.125
+      ]
+    },
+    "frame": {
+      "scale": [
+        2.25,
+        2.25,
+        2.25
+      ]
+    }
+  },
+  "flash": "none",
+  "animationFamily": "wfntm:tau",
+  "delivery": {
+    "type": "beam",
+    "dps": 40,
+    "range": 32,
+    "color": "#60a8ff"
+  },
+  "features": {
+    "wfntm:gluon": {}
+  },
+  "pose": {
+    "hold": "hip",
+    "hip": {
+      "offset": [
+        -0.1,
+        0.0,
+        0.05
+      ]
+    }
+  },
+  "sounds": {
+    "dryFire": {
+      "event": "wfntm:ma_motions_ar/dry_fire",
+      "range": 16
+    }
+  }
+}

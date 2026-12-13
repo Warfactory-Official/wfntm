@@ -2,6 +2,8 @@
  "family": "pistol",
  "lengthM": 0.3,
  "massKg": 1.2,
- "kind": "energy",
- "round": "wfntm:ntm_energy/laser"
+ "kind": "internal",
+ "calibre": "wfntm:capacitor",
+ "capacity": 30,
+ "perRound": false
 }

@@ -2,9 +2,7 @@
  "family": "rifle",
  "lengthM": 1.0,
  "massKg": 5.0,
- "kind": "energy",
- "round": "wfntm:ntm_energy/laser",
- "perShot": 1000,
+ "kind": "internal",
  "scope": {
   "zoom": 4.0,
   "reticle": "fine_cross",
@@ -12,5 +10,8 @@
   "sensors": [
    "thermal"
   ]
- }
+ },
+ "calibre": "wfntm:capacitor",
+ "capacity": 24,
+ "perRound": false
 }

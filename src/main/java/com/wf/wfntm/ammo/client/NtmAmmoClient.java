@@ -7,6 +7,7 @@ import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.BulletConfigs;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.wf.wflib.ammo.api.AmmoItems;
 import com.wf.wflib.ammo.api.client.MuzzleEffects;
 import com.wf.wflib.round.api.client.ClientRounds;
 import com.wf.wflib.round.api.client.RoundRenderer;
@@ -15,10 +16,13 @@ import com.wf.wfntm.ammo.NtmAmmo;
 import dev.golem.core.render.RecordingSubmitSink;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
 /** NTM tracer of each wfntm variant's config on its WFLib round; black powder muzzle discharge (1.7 Lego numbers). */
 public final class NtmAmmoClient {
@@ -27,7 +31,20 @@ public final class NtmAmmoClient {
     private NtmAmmoClient() {
     }
 
-    public static void init() {
+    /**
+     * Capacitor cartridges keep NTM's flat sprites (they have no case mesh): model {@code cartridge_capacitor} picks
+     * standard / overcharge / low wavelength by this property (0 / 0.5 / 1).
+     */
+    private static void capacitorSprites() {
+        ItemProperties.register(AmmoItems.item(NtmAmmo.rl("capacitor")), NtmAmmo.rl("capacitor"),
+                (stack, level, entity, seed) -> {
+                    String role = AmmoItems.variantOf(stack).id().getPath();
+                    return role.endsWith("/overcharge") ? 0.5F : role.endsWith("/ir") ? 1F : 0F;
+                });
+    }
+
+    public static void init(IEventBus modBus) {
+        modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(NtmAmmoClient::capacitorSprites));
         MuzzleEffects.MuzzleEffect blackPowder = (level, shooter, muzzle, dir) -> {
             CompoundTag data = new CompoundTag();
             data.putInt("cloudCount", 10);
@@ -69,8 +86,13 @@ public final class NtmAmmoClient {
                 return;
             }
             double vx = round.vx(), vy = round.vy(), vz = round.vz();
+            double dx = round.ix(partialTick) - round.ox(), dy = round.iy(partialTick) - round.oy(),
+                    dz = round.iz(partialTick) - round.oz();
+            double flown = Math.sqrt(dx * dx + dy * dy + dz * dz);
             state.config = c;
-            state.length = Math.sqrt(vx * vx + vy * vy + vz * vz) * Math.min(1F, round.age() + partialTick);
+            // The streak must not extend behind the round's spawn point on its first frame.
+            state.length = Math.min(Math.sqrt(vx * vx + vy * vy + vz * vz), flown);
+            assert state.length <= flown;
             state.yaw = (float) Math.toDegrees(Math.atan2(vx, vz));
             state.pitch = (float) Math.toDegrees(Math.atan2(vy, Math.sqrt(vx * vx + vz * vz)));
             state.age = round.age() + partialTick;

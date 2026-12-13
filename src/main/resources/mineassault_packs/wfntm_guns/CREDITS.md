@@ -112,3 +112,24 @@
 - `sounds/rpg7/*.ogg`: TACZ default gun pack `tacz_default_gun` RPG-7 (`gun/rpg7`) foley. Authors: TACZ Dev Team. License: CC BY-NC-ND 4.0. (vendored from MA `ma_motions_rpg`)
 - `models/motions/smg/*.glb`, `sounds/hk_mp5a5/*.ogg`: TACZ default gun pack `tacz_default_gun` MP5A5 (`gun/hk_mp5a5`) clips + foley, extracted by `tools/ma.py motion-extract smg_family`. Authors: TACZ Dev Team. License: CC BY-NC-ND 4.0. (vendored from MA `ma_motions_smg`)
 - Synthesized by `sound_fx.py`; no third-party audio. (vendored from MA `ma_synth`)
+- `models/g3_suppressor.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/g3_stock_removal.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `textures/sketchfab/g3_polymer_green.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture
+- `textures/sketchfab/g3_polymer_black.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture
+- `models/g3_furniture_green.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/g3_furniture_black.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/amat_suppressor.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/spas_choke.glb`: WFNTM
+- `models/g3_furniture_green.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/g3_furniture_black.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/g3_furniture_zebra.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `textures/sketchfab/g3_zebra.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture
+- `models/g3_furniture_green.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/g3_furniture_black.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/g3_furniture_zebra.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/amat_skin_subtlety.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/amat_skin_penance.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `textures/sketchfab/amat_subtlety.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture
+- `textures/sketchfab/amat_penance.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture
+- `models/amat_skin_subtlety.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/amat_skin_penance.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model

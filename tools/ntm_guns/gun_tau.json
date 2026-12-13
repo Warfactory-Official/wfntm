@@ -4,15 +4,27 @@
  "massKg": 8.0,
  "kind": "energy",
  "round": "wfntm:ntm_energy/tau",
- "perShot": 250,
+ "perShot": 1,
  "def": {
   "altFire": {
    "trigger": {
     "type": "charge",
-    "time": 2.0,
-    "min": 0.2,
-    "damageMin": 0.3
-   }
-  }
+    "time": 6.5,
+    "min": 0.08,
+    "damageMin": 1.0
+   },
+   "aim": true
+  },
+  "features": {
+   "wfntm:tau": {}
+  },
+  "flash": "none"
+ },
+ "accepts": [
+  "hbm:ammo_standard_tau_uranium"
+ ],
+ "inventory": true,
+ "sounds": {
+  "fire": "weapon.fire.tau"
  }
 }

@@ -1,0 +1,20 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "hbm:items/ammo_standard_capacitor"
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "wfntm:capacitor": 0.5
+   },
+   "model": "wfntm:item/cartridge_capacitor_overcharge"
+  },
+  {
+   "predicate": {
+    "wfntm:capacitor": 1.0
+   },
+   "model": "wfntm:item/cartridge_capacitor_ir"
+  }
+ ]
+}

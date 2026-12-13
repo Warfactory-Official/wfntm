@@ -1,9 +1,12 @@
 {
   "feed": {
     "energy": {
-      "accepts": "#wfntm:ntm_batteries",
-      "perShot": 5000,
-      "round": "wfntm:ntm_rocket/he"
+      "accepts": [
+        "minecraft:redstone"
+      ],
+      "perShot": 1,
+      "round": "wfntm:ntm_rocket/he",
+      "inventory": true
     }
   },
   "action": "open",

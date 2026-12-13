@@ -1,0 +1,15 @@
+{
+  "type": "hbm:ammo_press",
+  "output": {
+    "id": "wflib:cartridge_5_56x45",
+    "count": 16,
+    "components": {
+      "wflib:ammo_variant": "wfntm:5.56x45/phosphorus"
+    }
+  },
+  "grid": [
+    "", {"ingredient": "#c:ingots/white_phosphorus", "count": 2}, "",
+    "", {"ingredient": "#c:dusts/any_smokeless", "count": 2}, "",
+    "", {"ingredient": "hbm:casing_small", "count": 2}, ""
+  ]
+}

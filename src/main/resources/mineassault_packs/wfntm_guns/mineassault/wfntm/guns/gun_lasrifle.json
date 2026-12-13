@@ -1,9 +1,11 @@
 {
   "feed": {
-    "energy": {
-      "accepts": "#wfntm:ntm_batteries",
-      "perShot": 1000,
-      "round": "wfntm:ntm_energy/laser"
+    "internal": {
+      "capacity": 24,
+      "calibres": [
+        "wfntm:capacitor"
+      ],
+      "perRound": false
     }
   },
   "action": "open",

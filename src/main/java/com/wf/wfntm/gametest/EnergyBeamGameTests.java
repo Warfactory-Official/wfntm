@@ -1,0 +1,115 @@
+package com.wf.wfntm.gametest;
+
+import com.hbm.items.weapon.sedna.impl.ItemGunEgon;
+import com.mojang.authlib.GameProfile;
+import com.wf.wfntm.WfNtm;
+import com.wf.wfntm.gun.NtmTau;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.BiConsumer;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * Energy beams (gluon, tau) against a mob from every side: 8 yaws x 5 pitches x 4 ranges (1: muzzle inside the mob) x 5 aim points on the body
+ * (centre, head, legs, left / right edge). The shooter looks exactly at the aim point; every case must hurt the mob.
+ */
+@GameTestHolder(WfNtm.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class EnergyBeamGameTests {
+    private static final float[] YAWS = {0, 45, 90, 135, 180, 225, 270, 315};
+    private static final float[] PITCHES = {-60, -30, 0, 30, 60};
+    private static final double[] RANGES = {1, 2, 5, 12};
+    /** Aim point off the body centre: x = sideways (shooter's right), y = up, metres. */
+    private static final double[][] AIMS = {{0, 0}, {0, 0.7}, {0, -0.7}, {-0.25, 0}, {0.25, 0}};
+    /** Drawn tau muzzle in the shooter's view frame (MC: +x left, +y up, +z forward). */
+    private static final Vec3 TAU_MUZZLE = new Vec3(-0.25, -0.2, 0.6);
+
+    private EnergyBeamGameTests() {
+    }
+
+    @GameTest(template = "empty_80", timeoutTicks = 200, batch = "energy_beams")
+    public static void gluonHurtsAMobFromEveryAngle(GameTestHelper helper) {
+        sweep(helper, "gluon", (p, husk) -> ItemGunEgon.beamTick(helper.getLevel(), p));
+    }
+
+    @GameTest(template = "empty_80", timeoutTicks = 200, batch = "energy_beams")
+    public static void tauHurtsAMobFromEveryAngle(GameTestHelper helper) {
+        sweep(helper, "tau", (p, husk) -> NtmTau.fire(p, p.getEyePosition().add(view(TAU_MUZZLE, p)), p.getLookAngle(), 1, false));
+    }
+
+    @GameTest(template = "empty_80", timeoutTicks = 200, batch = "energy_beams")
+    public static void chargedTauHurtsAMobFromEveryAngle(GameTestHelper helper) {
+        sweep(helper, "charged tau", (p, husk) -> NtmTau.fire(p, p.getEyePosition().add(view(TAU_MUZZLE, p)), p.getLookAngle(), 1, true));
+    }
+
+    private static void sweep(GameTestHelper helper, String weapon, BiConsumer<ServerPlayer, Husk> fire) {
+        ServerPlayer p = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wfntm_beam"));
+        Vec3 eye = helper.absoluteVec(new Vec3(40, 16, 40));
+        List<String> missed = new ArrayList<>();
+        int cases = 0;
+        for (float yaw : YAWS) {
+            for (float pitch : PITCHES) {
+                for (double range : RANGES) {
+                    for (double[] aim : AIMS) {
+                        cases++;
+                        Vec3 centre = eye.add(Vec3.directionFromRotation(pitch, yaw).scale(range));
+                        Husk husk = target(helper, centre);
+                        // aim point on the body: sideways relative to the shooter's facing
+                        Vec3 right = Vec3.directionFromRotation(0, yaw + 90);
+                        Vec3 at = centre.add(right.scale(aim[0])).add(0, aim[1], 0);
+                        aimAt(p, eye, at);
+                        float before = husk.getHealth();
+                        fire.accept(p, husk);
+                        if (husk.getHealth() >= before) {
+                            missed.add(String.format("yaw %.0f pitch %.0f range %.0f aim %s", yaw, pitch, range,
+                                    aim[0] != 0 ? (aim[0] > 0 ? "right" : "left") : aim[1] > 0 ? "head"
+                                            : aim[1] < 0 ? "legs" : "centre"));
+                        }
+                        husk.discard();
+                    }
+                }
+            }
+        }
+        p.discard();
+        helper.assertTrue(missed.isEmpty(), weapon + " missed " + missed.size() + "/" + cases + ": "
+                + String.join("; ", missed.subList(0, Math.min(12, missed.size()))));
+        helper.succeed();
+    }
+
+    /** A still, sun-proof mob with plenty of health, its body centre at {@code centre}. */
+    private static Husk target(GameTestHelper helper, Vec3 centre) {
+        Husk husk = EntityType.HUSK.create(helper.getLevel());
+        husk.setNoAi(true);
+        husk.setNoGravity(true);
+        husk.setSilent(true);
+        husk.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+        husk.setHealth(1000);
+        husk.moveTo(centre.x, centre.y - husk.getBbHeight() / 2, centre.z, 0, 0);
+        helper.getLevel().addFreshEntity(husk);
+        return husk;
+    }
+
+    private static void aimAt(ServerPlayer p, Vec3 eye, Vec3 at) {
+        Vec3 d = at.subtract(eye);
+        float yaw = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90;
+        float pitch = (float) -(Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * Mth.RAD_TO_DEG);
+        p.moveTo(eye.x, eye.y - p.getEyeHeight(), eye.z, yaw, pitch);
+        p.setYHeadRot(yaw);
+    }
+
+    /** View-frame offset -> world offset for {@code p}'s look. */
+    private static Vec3 view(Vec3 local, ServerPlayer p) {
+        return local.xRot(-p.getXRot() * Mth.DEG_TO_RAD).yRot(-p.getYRot() * Mth.DEG_TO_RAD);
+    }
+}

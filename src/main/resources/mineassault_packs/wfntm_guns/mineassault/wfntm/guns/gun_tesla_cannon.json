@@ -1,9 +1,11 @@
 {
   "feed": {
-    "energy": {
-      "accepts": "#wfntm:ntm_batteries",
-      "perShot": 2500,
-      "round": "wfntm:ntm_energy/tesla"
+    "internal": {
+      "capacity": 15,
+      "calibres": [
+        "wfntm:capacitor"
+      ],
+      "perRound": false
     }
   },
   "action": "open",

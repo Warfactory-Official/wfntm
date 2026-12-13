@@ -1,9 +1,11 @@
 {
   "feed": {
-    "energy": {
-      "accepts": "#wfntm:ntm_batteries",
-      "perShot": 100,
-      "round": "wfntm:ntm_energy/lacunae"
+    "internal": {
+      "capacity": 200,
+      "calibres": [
+        "wfntm:capacitor"
+      ],
+      "perRound": false
     }
   },
   "action": "open",

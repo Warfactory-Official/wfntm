@@ -117,6 +117,10 @@
       "event": "wfntm:ma_synth/casing",
       "range": 8.0,
       "delay": 0.5
+    },
+    "heldLoop": {
+      "event": "wfntm:ntm.weapon.flamethrower_shoot",
+      "range": 32.0
     }
   },
   "delivery": {

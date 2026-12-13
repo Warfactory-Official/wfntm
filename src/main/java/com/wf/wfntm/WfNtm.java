@@ -44,6 +44,10 @@ public final class WfNtm {
         NtmCells.init();
         com.wf.wfntm.fire.NtmFire.init();
         com.wf.wfntm.gun.NtmFlamers.init(modBus);
+        com.wf.wfntm.player.NtmFlight.init();
+        com.wf.wfntm.gun.NtmGluon.init();
+        com.wf.wfntm.gun.NtmTau.init();
+        com.wf.wfntm.gun.NtmVehicleHits.init();
         NtmConversions.init();
         NtmArmour.init(modBus);
         NtmAmmo.init(modBus);
@@ -54,8 +58,9 @@ public final class WfNtm {
         com.wf.wfntm.turret.NtmTurretConversion.init();
         if (FMLEnvironment.dist == Dist.CLIENT) {
             CustomMissileLook.init();
-            com.wf.wfntm.ammo.client.NtmAmmoClient.init();
+            com.wf.wfntm.ammo.client.NtmAmmoClient.init(modBus);
             com.wf.wfntm.gun.client.NtmGunDump.init();
+            com.wf.wfntm.gun.client.NtmGluonClient.init();
             NtmPlayerClientHooks.init();
             com.wf.wfntm.armor.client.NtmSuitHud.init(modBus);
             com.wf.wfntm.spray.client.NtmSprayLooks.init();

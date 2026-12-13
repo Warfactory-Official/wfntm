@@ -107,11 +107,11 @@
       "range": 96.0
     },
     "fireSuppressed": {
-      "event": "wfntm:ma_motions_g3/hk_g3/hk_g3_silence",
+      "event": "wfntm:ntm.weapon.fire.silenced",
       "range": 16.0
     },
     "fireSuppressed3p": {
-      "event": "wfntm:ma_motions_g3/hk_g3/hk_g3_silence_3p",
+      "event": "wfntm:ntm.weapon.fire.silenced",
       "range": 16.0
     },
     "modeSwitch": {
@@ -296,5 +296,83 @@
     "wear": {
       "spread": 0.367
     }
-  }
+  },
+  "slots": {
+    "barrel": {
+      "accepts": [
+        "wfntm:g3_suppressor"
+      ],
+      "placement": {
+        "wfntm:g3_suppressor": {
+          "hide": [
+            "flash_hider"
+          ]
+        }
+      }
+    },
+    "sight": {
+      "accepts": [
+        "wfntm:g3_zebra_scope"
+      ]
+    },
+    "stock": {
+      "accepts": [
+        "wfntm:g3_stock_removal"
+      ],
+      "placement": {
+        "wfntm:g3_stock_removal": {
+          "hide": [
+            "stock_assembly"
+          ]
+        }
+      }
+    },
+    "skin": {
+      "accepts": [
+        "wfntm:g3_furniture_green",
+        "wfntm:g3_furniture_black",
+        "wfntm:g3_furniture_zebra"
+      ],
+      "placement": {
+        "wfntm:g3_furniture_green": {
+          "hide": [
+            "rifle",
+            "stock"
+          ],
+          "show": [
+            "rifle_green",
+            "stock_green"
+          ]
+        },
+        "wfntm:g3_furniture_black": {
+          "hide": [
+            "rifle",
+            "stock"
+          ],
+          "show": [
+            "rifle_black",
+            "stock_black"
+          ]
+        },
+        "wfntm:g3_furniture_zebra": {
+          "hide": [
+            "rifle",
+            "stock"
+          ],
+          "show": [
+            "rifle_zebra",
+            "stock_zebra"
+          ]
+        }
+      }
+    }
+  },
+  "hide": [
+    "rifle_green",
+    "stock_green",
+    "rifle_black",
+    "stock_black",
+    "stock_zebra",
+    "rifle_zebra"
+  ]
 }
