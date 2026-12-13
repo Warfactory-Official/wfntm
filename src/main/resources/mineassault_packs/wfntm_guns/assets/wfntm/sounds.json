@@ -1,5 +1,12 @@
 {
-  "ntm.weapon.fire.tau": {"sounds": [{"name": "hbm:weapon.fire.tau", "type": "event"}]},
+  "ntm.weapon.fire.tau": {
+    "sounds": [
+      {
+        "name": "hbm:weapon.fire.tau",
+        "type": "event"
+      }
+    ]
+  },
   "ntm.block.squeakytoy": {
     "sounds": [
       {
@@ -1218,6 +1225,244 @@
       {
         "name": "hbm:weapon.silencer_shoot",
         "type": "event"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_draw": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_draw"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_put_away": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_put_away"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_reload_raise_up": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_reload_raise_up"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_reload_empty_xmag_quick_mvt": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_reload_empty_xmag_quick_mvt"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_reload_smag_magout": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_reload_smag_magout"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_inspect_raise": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_raise"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_inspect_tilt": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_tilt"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_inspect_magout": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_magout"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_inspect_magwellin": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_magwellin"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_inspect_magclick": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_magclick"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_inspect_xmag_mvt2": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_xmag_mvt2"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_inspect_close": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_close"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_inspect_drum_carrierrelease": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_drum_carrierrelease"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_inspect_shoulder": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_shoulder"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_inspect_mvt": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_mvt"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_inspect_flip": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_flip"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_inspect_drum_carrierback": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_drum_carrierback"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_reload_empty_carrierback": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_reload_empty_carrierback"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_reload_empty_drum_quick_charge": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_reload_empty_drum_quick_charge"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_inspect_smag_maggrab": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_smag_maggrab"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_inspect_xmag_magrattle": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_xmag_magrattle"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_reload_empty_magdrop": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_reload_empty_magdrop"
+      }
+    ]
+  },
+  "ma_stalker/h/g3/reload/magout": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/g3/reload/magout/0"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_reload_carrierback": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_reload_carrierback"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_reload_carrierrelease": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_reload_carrierrelease"
+      }
+    ]
+  },
+  "ma_motions_g3/hk_g3/hk_g3_reload_shoulder": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_g3/hk_g3/hk_g3_reload_shoulder"
+      }
+    ]
+  },
+  "ma_stalker/h/g3/reload_empty/magout.a0": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/g3/reload_empty/magout/0.a0"
+      }
+    ]
+  },
+  "ma_stalker/h/g3/reload_empty/magout.a1": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/g3/reload_empty/magout/0.a1"
+      }
+    ]
+  },
+  "ma_stalker/h/g3/reload_empty/magin.a0": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/g3/reload_empty/magin/0.a0"
+      }
+    ]
+  },
+  "ma_stalker/h/g3/reload_empty/magin.a1": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/g3/reload_empty/magin/0.a1"
+      }
+    ]
+  },
+  "ma_stalker/h/g3/reload_empty/magin.a2": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/g3/reload_empty/magin/0.a2"
+      }
+    ]
+  },
+  "ma_stalker/h/g3/reload_empty/magin.a3": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/g3/reload_empty/magin/0.a3"
+      }
+    ]
+  },
+  "ma_stalker/h/g3/reload/magin.a0": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/g3/reload/magin/0.a0"
+      }
+    ]
+  },
+  "ma_stalker/h/g3/reload/magin.a1": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/g3/reload/magin/0.a1"
       }
     ]
   }
