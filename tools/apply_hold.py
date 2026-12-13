@@ -4,12 +4,15 @@
     apply_hold.py [hold_edits.json]      default: the instance's config/mineassault/hold_edits.json
 
 For every gun in the file, each edited node gets its delta written into the gun's GLB (translation added, rotation
-multiplied about the node's own axes in X, Y, Z order, scale multiplied) and the edit is stored under
+multiplied about the node's own axes in X, Y, Z order, scale multiplied; a pivot moves the node there, see glb_pivot.py) and the edit is stored under
 tools/ntm_guns/hold/<gun>.json (the source of truth: re-run `apply_hold.py tools/ntm_guns/hold/<gun>.json` after the pack
 is regenerated). Applying the same file twice doubles the edit: use --check to see what a file would change.
 """
 import argparse, json, math, struct, sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import glb_pivot
 
 WFNTM = Path(__file__).resolve().parents[1]
 MODELS = WFNTM / 'src/main/resources/mineassault_packs/wfntm_guns/assets/wfntm/models'
@@ -45,6 +48,12 @@ def write(path, magic, ver, jtype, doc, rest):
 
 def bake(gun, nodes, check):
     model = MODELS / f'{gun}.glb'
+    for name, e in nodes.items():  # pivots first: tools/glb_pivot.py wants a node with no rotation / scale yet
+        p = [e.get('px', 0), e.get('py', 0), e.get('pz', 0)]
+        if '@' not in name and any(p):
+            print(f'  {gun}: {name} pivot {p}')
+            if not check:
+                glb_pivot.pivot(model, name, p)
     magic, ver, jtype, doc, rest = read(model)
     by_name = {n.get('name'): n for n in doc['nodes']}
     for name, e in nodes.items():

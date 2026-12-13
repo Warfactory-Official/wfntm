@@ -103,3 +103,11 @@ In-game tool for moving / rotating / scaling any model node of the held gun live
 - `tools/apply_hold.py` bakes an edits file into the pack GLBs and keeps it in `tools/ntm_guns/hold/<gun>.json`.
 - Why `lag` ended up held too high: the model is seated so `ma_grip_right` sits in the fist. Moving that anchor LOWER on the
   model moves the gun UP in the hand (and exposes the trigger). The anchor belongs at the trigger / handle top.
+
+## Pivot and anchor checks (2026-12-13)
+- `tools/clip_pivot.py`: for guns on MineAssault donor clips, flags parts a clip turns about a point the part is not at
+  (the G3 charging handle: centre travel 8 model units). No other donor-clip gun is flagged (awp family, lag).
+- `tools/hold_anchor_check.py`: where grip_right / grip_left land in the arm frame. Right grips are within 3 cm of the
+  hand point on every gun except lag (5 cm, hand-tuned with a hip offset); no gun lacks anchors. So the floating hands and
+  missing arms in the visual review are not a right-grip placement error: the left anchor against the real handle, and the
+  arm solve, need looking at in game (hold editor, clip motion panel).
