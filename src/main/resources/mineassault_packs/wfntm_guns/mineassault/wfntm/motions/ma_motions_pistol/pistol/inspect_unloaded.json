@@ -1,0 +1,17 @@
+{
+  "family": "wfntm:ma_motions_pistol/pistol",
+  "action": "inspectUnloaded",
+  "model": "wfntm:models/ma_motions_pistol/motions/pistol/inspect_unloaded.glb",
+  "clip": "inspectUnloaded",
+  "start": 0.0,
+  "end": 8.2,
+  "speed": 1.0,
+  "cuts": [
+    2.4333,
+    4.1167,
+    5.9833,
+    6.6167,
+    7.15,
+    7.4667
+  ]
+}

@@ -1465,5 +1465,236 @@
         "name": "wfntm:ma_stalker/h/g3/reload/magin/0.a1"
       }
     ]
+  },
+  "ma_motions_pistol/glock_17/glock17_reload_empty_magout": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pistol/glock_17/glock17_reload_empty_magout"
+      }
+    ]
+  },
+  "ma_stalker/h/glock/holster": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/glock/holster/0"
+      }
+    ]
+  },
+  "ma_motions_pistol/glock_17/glock17_inspect_raise": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_raise"
+      }
+    ]
+  },
+  "ma_motions_pistol/glock_17/glock17_inspect_turn": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_turn"
+      }
+    ]
+  },
+  "ma_motions_pistol/glock_17/glock17_inspect_end": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_end"
+      }
+    ]
+  },
+  "ma_motions_pistol/glock_17/glock17_inspect_tilt": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_tilt"
+      }
+    ]
+  },
+  "ma_motions_pistol/glock_17/glock17_inspect_rattle": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_rattle"
+      }
+    ]
+  },
+  "ma_motions_pistol/glock_17/glock17_inspect_magout": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_magout"
+      }
+    ]
+  },
+  "ma_motions_pistol/glock_17/glock17_inspect_magcheck": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_magcheck"
+      }
+    ]
+  },
+  "ma_motions_pistol/glock_17/glock17_inspect_magin": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_magin"
+      }
+    ]
+  },
+  "ma_motions_pistol/glock_17/glock17_inspect_rackcheck": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_rackcheck"
+      }
+    ]
+  },
+  "ma_motions_pistol/glock_17/glock17_inspect_rackon": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_rackon"
+      }
+    ]
+  },
+  "ma_motions_pistol/glock_17/glock17_inspect_rackhit": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_rackhit"
+      }
+    ]
+  },
+  "ma_motions_pistol/glock_17/glock17_inspect_empty_start": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_empty_start"
+      }
+    ]
+  },
+  "ma_motions_pistol/glock_17/glock17_inspect_empty_turn": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_empty_turn"
+      }
+    ]
+  },
+  "ma_motions_pistol/glock_17/glock17_inspect_empty_move": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_empty_move"
+      }
+    ]
+  },
+  "ma_motions_pistol/glock_17/glock17_inspect_empty_rattle": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_empty_rattle"
+      }
+    ]
+  },
+  "ma_motions_pistol/glock_17/glock17_inspect_empty_magtoss": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_empty_magtoss"
+      }
+    ]
+  },
+  "ma_motions_pistol/glock_17/glock17_inspect_empty_rackcheck": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_empty_rackcheck"
+      }
+    ]
+  },
+  "ma_motions_pistol/glock_17/glock17_inspect_empty_magback": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_empty_magback"
+      }
+    ]
+  },
+  "ma_stalker/h/glock/reload_empty/charge": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/glock/reload_empty/charge/0"
+      }
+    ]
+  },
+  "ma_stalker/h/glock/draw": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/glock/draw/0"
+      }
+    ]
+  },
+  "ma_stalker/h/glock/reload_empty/magout.a0": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/glock/reload_empty/magout/0.a0"
+      }
+    ]
+  },
+  "ma_stalker/h/glock/reload_empty/magout.a1": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/glock/reload_empty/magout/0.a1"
+      }
+    ]
+  },
+  "ma_stalker/h/glock/reload_empty/magout.a2": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/glock/reload_empty/magout/0.a2"
+      }
+    ]
+  },
+  "ma_stalker/h/glock/reload_empty/magin.a0": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/glock/reload_empty/magin/0.a0"
+      }
+    ]
+  },
+  "ma_stalker/h/glock/reload_empty/magin.a1": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/glock/reload_empty/magin/0.a1"
+      }
+    ]
+  },
+  "ma_stalker/h/glock/reload_empty/magin.a2": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/glock/reload_empty/magin/0.a2"
+      }
+    ]
+  },
+  "ma_stalker/h/glock/reload/magout.a0": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/glock/reload/magout/0.a0"
+      }
+    ]
+  },
+  "ma_stalker/h/glock/reload/magout.a1": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/glock/reload/magout/0.a1"
+      }
+    ]
+  },
+  "ma_stalker/h/glock/reload/magin.a0": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/glock/reload/magin/0.a0"
+      }
+    ]
+  },
+  "ma_stalker/h/glock/reload/magin.a1": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/glock/reload/magin/0.a1"
+      }
+    ]
+  },
+  "ma_stalker/h/glock/reload/magin.a2": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_stalker/h/glock/reload/magin/0.a2"
+      }
+    ]
   }
 }

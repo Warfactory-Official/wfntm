@@ -1,5 +1,7 @@
 {
  "family": "pistol",
  "lengthM": 0.2,
- "massKg": 0.9
+ "massKg": 0.9,
+ "motions": "ma",
+ "soundsFrom": "ma_defaults_pistols/g17"
 }
