@@ -70,11 +70,8 @@ public final class NtmFlamers {
     /** NTM daybreaker receiver {@code delay(10)}. */
     static final int DAYBREAKER_DELAY = 10;
     private static final String LEFT = "wfntm_fuel";
-    /** Contact radius of a flame parcel and its growth per tick: NTM's 0.3 + 0.01/t made a jet a 2.6 block wide wall. */
-    private static final float FLAME_RADIUS = 0.15F;
-    private static final float FLAME_GROWTH = 0.004F;
-    /** A stream that hits a surface leaves a small patch burning on it: width, height, ticks. */
-    private static final float STICK_WIDTH = 1.1F, STICK_HEIGHT = 0.6F;
+    private static final float FLAME_RADIUS = 0.3F;
+    private static final float FLAME_GROWTH = 0.01F;
     private static final float CANISTER_RADIUS = 0.2F;
 
     public enum Variant implements StringRepresentable {
@@ -226,7 +223,7 @@ public final class NtmFlamers {
                 ResourceLocation id = id("flame_" + v.getSerializedName() + "_" + f.name().toLowerCase());
                 SprayJets.register(id, new SprayJet(c.velocity, c.gravity, 1F, 1F, c.expires,
                         canister ? CANISTER_RADIUS : FLAME_RADIUS, canister ? 0F : FLAME_GROWTH,
-                        SprayJet.Surface.STOP, canister, new Contact(v, f, c)));
+                        canister ? SprayJet.Surface.STOP : SprayJet.Surface.SLIDE, canister, new Contact(v, f, c)));
                 ids.put(f, id);
             }
             JETS.put(v, ids);
@@ -274,20 +271,16 @@ public final class NtmFlamers {
             switch (fuel) {
                 case DIESEL -> {
                     if (!ignite(level, at, hit)) {
-                        linger(level, hit, STICK_WIDTH, STICK_HEIGHT, 100, FireType.NORMAL);
+                        linger(level, hit.getLocation(), 2F, 1F, 100, FireType.NORMAL);
                     }
                 }
-                case GAS -> {
-                    if (!ignite(level, at, hit)) {
-                        linger(level, hit, STICK_WIDTH * 0.8F, STICK_HEIGHT, 40, FireType.NORMAL);
-                    }
-                }
+                case GAS -> ignite(level, at, hit);
                 case NAPALM -> {
                     if (!ignite(level, at, hit)) {
-                        linger(level, hit, STICK_WIDTH * 1.2F, STICK_HEIGHT, 200, FireType.NORMAL);
+                        linger(level, hit.getLocation(), 2.5F, 1F, 200, FireType.NORMAL);
                     }
                 }
-                case BALEFIRE -> linger(level, hit, STICK_WIDTH * 1.4F, STICK_HEIGHT, 300, NtmFire.BALEFIRE);
+                case BALEFIRE -> linger(level, hit.getLocation(), 3F, 1F, 300, NtmFire.BALEFIRE);
             }
         }
 
@@ -322,12 +315,6 @@ public final class NtmFlamers {
                 return true;
             }
             return false;
-        }
-
-        /** The patch of a stream that struck a face: sits on that face (pushed a hair out of it), not inside the block. */
-        private static void linger(ServerLevel level, BlockHitResult hit, float width, float height, int ticks, FireType type) {
-            Vec3 n = Vec3.atLowerCornerOf(hit.getDirection().getNormal());
-            linger(level, hit.getLocation().add(n.scale(0.05)), width, height, ticks, type);
         }
 
         /** NTM {@code spawnFire}: one patch per spot; ignites as NTM's diesel / balefire patch. */
