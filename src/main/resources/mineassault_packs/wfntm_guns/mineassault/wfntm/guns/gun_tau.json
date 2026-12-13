@@ -111,5 +111,22 @@
   },
   "features": {
     "wfntm:tau": {}
+  },
+  "layers": {
+    "tau_rotor": {
+      "activation": "alt_trigger_held",
+      "blend": "override",
+      "enter": {
+        "clip": "tau_spin_up",
+        "start": 0,
+        "end": 3
+      },
+      "loop": {
+        "clip": "tau_spin_loop",
+        "start": 0,
+        "end": 0.25
+      },
+      "fadeOut": 0.15
+    }
   }
 }

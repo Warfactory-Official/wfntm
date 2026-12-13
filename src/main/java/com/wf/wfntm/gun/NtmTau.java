@@ -56,7 +56,7 @@ public final class NtmTau {
     public static EntityBulletBeamBase fire(ServerPlayer p, Vec3 origin, Vec3 dir, float charge, boolean alt) {
         float damage = XFactoryAccelerator.GUN_TAU_CANNON_DAMAGE.get();
         if (alt) {
-            damage *= XFactoryAccelerator.GUN_TAU_CANNON_CHARGE_DAMAGE.get() * (1 + Math.round(12 * charge));
+            damage *= XFactoryAccelerator.GUN_TAU_CANNON_CHARGE_DAMAGE.get() * chargeUnits(charge);
         }
         EntityBulletBeamBase beam = new EntityBulletBeamBase(p,
                 alt ? XFactoryAccelerator.tau_uranium_charge : XFactoryAccelerator.tau_uranium, damage);
@@ -65,5 +65,10 @@ public final class NtmTau {
         beam.performHitscanExternal(RANGE);
         p.level().addFreshEntity(beam);
         return beam;
+    }
+
+    /** NTM adds one unit at every ten ticks, capped after twelve steps in 130 ticks. */
+    public static int chargeUnits(float charge) {
+        return 1 + Math.min(12, Math.max(0, (int) (charge * 13)));
     }
 }

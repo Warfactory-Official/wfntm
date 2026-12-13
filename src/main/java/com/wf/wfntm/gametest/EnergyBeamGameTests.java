@@ -38,6 +38,16 @@ public final class EnergyBeamGameTests {
     private EnergyBeamGameTests() {
     }
 
+    @GameTest(template = "empty_80", batch = "energy_beams")
+    public static void tauChargeSteps(GameTestHelper helper) {
+        helper.assertTrue(NtmTau.chargeUnits(0) == 1, "initial charge");
+        helper.assertTrue(NtmTau.chargeUnits(9F / 130) == 1, "premature second unit");
+        helper.assertTrue(NtmTau.chargeUnits(10F / 130) == 2, "second unit");
+        helper.assertTrue(NtmTau.chargeUnits(120F / 130) == 13, "maximum charge");
+        helper.assertTrue(NtmTau.chargeUnits(1) == 13, "charge cap");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty_80", timeoutTicks = 200, batch = "energy_beams")
     public static void gluonHurtsAMobFromEveryAngle(GameTestHelper helper) {
         sweep(helper, "gluon", (p, husk) -> ItemGunEgon.beamTick(helper.getLevel(), p));

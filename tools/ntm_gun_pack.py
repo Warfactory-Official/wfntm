@@ -1809,6 +1809,53 @@ def spin(target: Path, guns: dict[str, Gun]):
         definition.write_text(json.dumps(gd, indent=2) + '\n')
 
 
+def tau_spin(target: Path):
+    """Animate Tau's rotor about the NTM renderer's (0, -0.25, 0) pivot."""
+    from glb_format import chunks, encode
+    model = target / f'assets/{NS}/models/gun_tau.glb'
+    definition = target / f'mineassault/{NS}/guns/gun_tau.json'
+    (_, doc_bytes), (_, data) = chunks(model)
+    doc, binary = json.loads(doc_bytes), bytearray(data)
+    nodes = doc['nodes']
+    rotor = next(i for i, n in enumerate(nodes) if n.get('name') == 'rotor')
+    pivot = next((i for i, n in enumerate(nodes) if n.get('name') == 'tau_rotor_pivot'), None)
+    if pivot is None:
+        parent = next(n for n in nodes if rotor in n.get('children', []))
+        pivot = len(nodes)
+        parent['children'][parent['children'].index(rotor)] = pivot
+        nodes[rotor]['translation'] = [0, 0.25, 0]
+        nodes.append({'name': 'tau_rotor_pivot', 'translation': [0, -0.25, 0], 'children': [rotor]})
+    existing = {a['name'] for a in doc.get('animations', [])}
+
+    def accessor(array, kind):
+        binary.extend(b'\0' * (-len(binary) % 4))
+        doc['bufferViews'].append({'buffer': 0, 'byteOffset': len(binary), 'byteLength': array.nbytes})
+        binary.extend(array.tobytes())
+        acc = {'bufferView': len(doc['bufferViews']) - 1, 'componentType': 5126, 'count': len(array), 'type': kind}
+        if kind == 'SCALAR':
+            acc.update(min=[float(array.min())], max=[float(array.max())])
+        doc['accessors'].append(acc)
+        return len(doc['accessors']) - 1
+
+    for name, duration, turns, accelerate in (('tau_spin_up', 3.0, 6, True), ('tau_spin_loop', 0.25, 1, False)):
+        if name in existing:
+            continue
+        times = np.linspace(0, duration, turns * 24 + 1).astype('<f4')
+        phase = times / duration
+        angle = -2 * np.pi * turns * (phase * phase if accelerate else phase)
+        q = np.stack([angle * 0, angle * 0, np.sin(angle / 2), np.cos(angle / 2)], 1).astype('<f4')
+        doc.setdefault('animations', []).append({'name': name, 'samplers': [
+            {'input': accessor(times, 'SCALAR'), 'output': accessor(q, 'VEC4'), 'interpolation': 'LINEAR'}],
+            'channels': [{'sampler': 0, 'target': {'node': pivot, 'path': 'rotation'}}]})
+    doc['buffers'][0]['byteLength'] = len(binary)
+    model.write_bytes(encode(doc, binary))
+    gun = json.loads(definition.read_text())
+    gun.setdefault('layers', {})['tau_rotor'] = {'activation': 'alt_trigger_held', 'blend': 'override',
+        'enter': {'clip': 'tau_spin_up', 'start': 0, 'end': 3},
+        'loop': {'clip': 'tau_spin_loop', 'start': 0, 'end': 0.25}, 'fadeOut': 0.15}
+    definition.write_text(json.dumps(gun, indent=2) + '\n')
+
+
 def bipods(target: Path, guns: dict[str, Gun]):
     """Entry `bipod` {legs (node regex), hinge (OBJ units), fold?} -> MA static bipod attachment `wfntm:bipod_<gun>`."""
     from malib import bipods as mb
@@ -2038,6 +2085,8 @@ def main():
         if auto_choke:
             shotgun_choke(target, Path(tmp) / 'auto_choke', auto_choke, 'autoshotgun_choke', 'Auto shotgun choke', 0.027)
         spin(target, guns)
+        if 'gun_tau' in guns:
+            tau_spin(target)
         atomize(a.ma, target)
         vendor(a.ma, target)
     print(target)
