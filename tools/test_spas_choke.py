@@ -5,7 +5,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from ntm_gun_pack import spas_choke
+from ntm_gun_pack import shotgun_choke
 from sketchfab_prepare import Scene
 
 pack = Path(__file__).resolve().parents[1] / 'src/main/resources/mineassault_packs/wfntm_guns'
@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory() as work:
         dest = target / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(pack / name, dest)
-    spas_choke(target, Path(work) / 'build')
+    shotgun_choke(target, Path(work) / 'build', ['gun_spas12'], 'spas_choke', 'SPAS-12 choke', 0.022)
     gun = json.loads((target / 'mineassault/wfntm/guns/gun_spas12.json').read_text())
     choke = json.loads((target / 'mineassault/wfntm/attachments/spas_choke.json').read_text())
     assert 'wfntm:spas_choke' in gun['slots']['barrel']['accepts']

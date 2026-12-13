@@ -133,3 +133,4 @@
 - `textures/sketchfab/amat_penance.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture
 - `models/amat_skin_subtlety.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
 - `models/amat_skin_penance.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/autoshotgun_choke.glb`: WFNTM

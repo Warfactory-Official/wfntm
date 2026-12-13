@@ -120,5 +120,12 @@
       "range": 8.0,
       "delay": 0.5
     }
+  },
+  "slots": {
+    "barrel": {
+      "accepts": [
+        "wfntm:autoshotgun_choke"
+      ]
+    }
   }
 }

@@ -1018,18 +1018,18 @@ def g3_furniture(target: Path, resources: Path):
     credits.write_text(text)
 
 
-def spas_choke(target: Path, tmp: Path):
-    """Fit a visible choke to the SPAS-12's barrel socket."""
+def shotgun_choke(target: Path, tmp: Path, guns: list[str], key: str, name: str, radius: float):
+    """Fit a visible choke to matching shotgun barrel sockets."""
     from io import BytesIO
     from PIL import Image
     from malib import sketchfab_attachments
     from malib.rig import metres_per_unit
     from sketchfab_prepare import Scene
 
-    path = target / f'mineassault/{NS}/guns/gun_spas12.json'
+    path = target / f'mineassault/{NS}/guns/{guns[0]}.json'
     gun = json.loads(path.read_text())
     scale = metres_per_unit(gun)
-    scene = Scene(target / f'assets/{NS}/models/gun_spas12.glb')
+    scene = Scene(target / f'assets/{NS}/models/{guns[0]}.glb')
     socket = next(i for i, n in enumerate(scene.nodes) if n.get('extras', {}).get('mineassaultRole') == 'mount_socket'
                   and n['extras'].get('mineassaultInterface') == 'barrel')
     mount = scene.world[socket][:3, 3]
@@ -1037,8 +1037,8 @@ def spas_choke(target: Path, tmp: Path):
     triangles = []
     for i in range(24):
         a, b = i * 2 * np.pi / 24, (i + 1) * 2 * np.pi / 24
-        for radius, z0, z1 in ((0.022, 0.006, -0.034), (0.018, -0.034, 0.006)):
-            p = [mount + np.array([radius * np.cos(t), radius * np.sin(t), z]) / scale
+        for r, z0, z1 in ((radius, 0.006, -0.034), (radius - 0.004, -0.034, 0.006)):
+            p = [mount + np.array([r * np.cos(t), r * np.sin(t), z]) / scale
                  for t, z in ((a, z0), (b, z0), (b, z1), (a, z1))]
             triangles.extend((p[0], p[1], p[2], p[0], p[2], p[3]))
     png = BytesIO()
@@ -1053,15 +1053,18 @@ def spas_choke(target: Path, tmp: Path):
     (source / 'choke.glb').write_bytes(glb.encode())
     at = (mount * scale * 1000).tolist()
     entry = {'local': str(source), 'keep': 'choke', 'kind': 'barrel', 'slot': 'barrel',
-             'name': 'SPAS-12 choke', 'scale': scale, 'frames': {'mount': at},
+             'name': name, 'scale': scale, 'frames': {'mount': at},
              'def': {'massKg': 0.08, 'modifiers': {'pattern': {'multiplier': 0.5}}}}
     built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
-                                            'attachments': {'spas_choke': entry}}, tmp / 'built')
+                                            'attachments': {key: entry}}, tmp / 'built')
     merge_optics(built, target)
-    accepts = gun.setdefault('slots', {}).setdefault('barrel', {}).setdefault('accepts', [])
-    if f'{NS}:spas_choke' not in accepts:
-        accepts.append(f'{NS}:spas_choke')
-    path.write_text(json.dumps(gun, indent=2) + '\n')
+    for gun_id in guns:
+        path = target / f'mineassault/{NS}/guns/{gun_id}.json'
+        gun = json.loads(path.read_text())
+        accepts = gun.setdefault('slots', {}).setdefault('barrel', {}).setdefault('accepts', [])
+        if f'{NS}:{key}' not in accepts:
+            accepts.append(f'{NS}:{key}')
+        path.write_text(json.dumps(gun, indent=2) + '\n')
 
 
 def amat_suppressor(target: Path, tmp: Path, penance: Path | None = None):
@@ -2030,7 +2033,10 @@ def main():
             amat_suppressor(target, Path(tmp) / 'amat_attachment', penance)
             amat_skins(target, a.resources, Path(tmp) / 'amat_skins')
         if 'gun_spas12' in guns:
-            spas_choke(target, Path(tmp) / 'spas_choke')
+            shotgun_choke(target, Path(tmp) / 'spas_choke', ['gun_spas12'], 'spas_choke', 'SPAS-12 choke', 0.022)
+        auto_choke = [gun_id for gun_id in ('gun_autoshotgun_sexy', 'gun_autoshotgun_heretic') if gun_id in guns]
+        if auto_choke:
+            shotgun_choke(target, Path(tmp) / 'auto_choke', auto_choke, 'autoshotgun_choke', 'Auto shotgun choke', 0.027)
         spin(target, guns)
         atomize(a.ma, target)
         vendor(a.ma, target)
