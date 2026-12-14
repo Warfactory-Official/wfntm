@@ -82,7 +82,7 @@
     }
   },
   "flash": "none",
-  "animationFamily": "wfntm:tau",
+  "animationFamily": "wfntm:egon",
   "delivery": {
     "type": "beam",
     "dps": 40,

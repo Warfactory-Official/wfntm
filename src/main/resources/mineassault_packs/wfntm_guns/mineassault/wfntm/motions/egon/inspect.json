@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:egon",
+  "action": "inspect",
+  "model": "wfntm:models/motions/egon/inspect.glb",
+  "clip": "inspect",
+  "start": 0.0,
+  "end": 1.5,
+  "speed": 1.0
+}

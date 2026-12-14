@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:egon",
+  "action": "fire",
+  "model": "wfntm:models/motions/egon/fire.glb",
+  "clip": "fire",
+  "start": 0.0,
+  "end": 0.2,
+  "speed": 1.0
+}
