@@ -78,7 +78,11 @@ def ammo_options(feed):
     return kind, out
 
 
+STAND = '600 -59 -2680'   # open flat ground, far from the wall the grapple test builds; head room matters (a palm 'behind the camera' was a player stuck in a wall)
+
+
 def equip(gun, ammo):
+    command(f'tp @s {STAND} 0 0', 0.5)
     command('clear @s', 0.3)
     command(f'give @s wfntm:gun_{gun}', 0.3)
     for item, n in ammo:
@@ -179,6 +183,8 @@ def hands_test(gun, has_alt, ammo, angles, slack, shots_dir):
                 b = (base or {}).get(role)
                 box, bbox = h['ndcBox'], (b or {}).get('ndcBox')
                 if name == 'draw':  # the gun rises from below the screen: out of view at the start is the animation; the idle step after it checks it arrived
+                    continue
+                if name == 'ads' and -1 <= box[0] and box[1] <= 1 and box[3] <= 1:  # a low grip leaves the bottom edge once the gun is up at the eye: every rifle's right hand does
                     continue
                 if h['framesOutside'] and not (b and b['framesOutside']):
                     problems.append(f'{role} outside the view in {h["framesOutside"]} frames, box {box}')

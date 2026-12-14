@@ -138,5 +138,8 @@
   },
   "altFire": {
     "feature": "wfntm:grapple"
+  },
+  "pose": {
+    "hold": "hip"
   }
 }
