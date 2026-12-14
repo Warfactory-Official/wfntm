@@ -625,7 +625,9 @@ def family_of(ma: Path, key: str) -> dict:
 
 
 def spec(ma: Path, guns: dict[str, Gun], rows: dict) -> dict:
-    keys = {gun.family for gun in guns.values()} | FOLEY_FAMILIES
+    keys = {gun.family for gun in guns.values()}
+    if 'carbine' in keys:  # the garand's reference def is the carbine's handling foley; its pack (WW2 content) is not always checked out
+        keys |= FOLEY_FAMILIES
     families = {k: family_of(ma, k) for k in keys}
     out, mags, optics = {}, {}, {}
     for gun_id, gun in guns.items():

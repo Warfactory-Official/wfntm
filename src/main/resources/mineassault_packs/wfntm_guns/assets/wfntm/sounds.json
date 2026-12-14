@@ -1696,5 +1696,131 @@
         "name": "wfntm:ma_stalker/h/glock/reload/magin/0.a2"
       }
     ]
+  },
+  "ma_motions_gl/db_short/db_short_draw": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_gl/db_short/db_short_draw"
+      }
+    ]
+  },
+  "ma_motions_gl/db_short/db_short_inspect.a0": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_gl/db_short/db_short_inspect.a0"
+      }
+    ]
+  },
+  "ma_motions_gl/db_short/db_short_inspect.a1": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_gl/db_short/db_short_inspect.a1"
+      }
+    ]
+  },
+  "ma_motions_gl/db_short/db_short_inspect.a2": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_gl/db_short/db_short_inspect.a2"
+      }
+    ]
+  },
+  "ma_motions_gl/db_short/db_short_inspect.a3": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_gl/db_short/db_short_inspect.a3"
+      }
+    ]
+  },
+  "ma_motions_gl/db_short/db_short_inspect.a4": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_gl/db_short/db_short_inspect.a4"
+      }
+    ]
+  },
+  "ma_motions_gl/db_short/db_short_inspect.a5": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_gl/db_short/db_short_inspect.a5"
+      }
+    ]
+  },
+  "ma_motions_gl/db_short/db_short_inspect.a6": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_gl/db_short/db_short_inspect.a6"
+      }
+    ]
+  },
+  "ma_motions_gl/db_short/db_short_inspect_empty.a0": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a0"
+      }
+    ]
+  },
+  "ma_motions_gl/db_short/db_short_inspect_empty.a1": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a1"
+      }
+    ]
+  },
+  "ma_motions_gl/db_short/db_short_inspect_empty.a2": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a2"
+      }
+    ]
+  },
+  "ma_motions_gl/db_short/db_short_inspect_empty.a3": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a3"
+      }
+    ]
+  },
+  "ma_motions_gl/db_short/db_short_inspect_empty.a4": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a4"
+      }
+    ]
+  },
+  "ma_motions_gl/db_short/db_short_inspect_empty.a5": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a5"
+      }
+    ]
+  },
+  "ma_motions_gl/db_short/db_short_inspect_empty.a6": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a6"
+      }
+    ]
+  },
+  "ma_motions_gl/db_short/db_short_put_away": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_gl/db_short/db_short_put_away"
+      }
+    ]
+  },
+  "ma_motions_gl/db_short/db_short_reload_empty.a0": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_gl/db_short/db_short_reload_empty.a0"
+      }
+    ]
+  },
+  "ma_motions_gl/db_short/db_short_reload_empty.a1": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_gl/db_short/db_short_reload_empty.a1"
+      }
+    ]
   }
 }

@@ -5,14 +5,16 @@
       "calibres": [
         "wfntm:26mm_flare"
       ],
-      "perRound": false
+      "perRound": false,
+      "cylinder": true
     }
   },
-  "action": "closed",
+  "action": "open",
   "fireModes": [
     "semi"
   ],
   "operations": [
+    "single_round_load",
     "trigger"
   ],
   "rpm": 60,
@@ -85,7 +87,7 @@
     }
   },
   "flash": "pistol",
-  "animationFamily": "wfntm:flaregun",
+  "animationFamily": "wfntm:ma_motions_gl/break",
   "sounds": {
     "dryFire": {
       "event": "wfntm:ntm.weapon.reload.dryfireclick",
@@ -117,77 +119,97 @@
       "event": "wfntm:ma_motions_pistol/glock_17/glock17_silence_3p",
       "range": 16.0
     },
-    "modeSwitch": {
-      "event": "wfntm:ma_motions_pistol/fire_select",
+    "draw": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_draw",
       "range": 16
     },
-    "casing": {
-      "event": "wfntm:ma_synth/casing",
-      "range": 8.0,
-      "delay": 0.5
+    "takedown": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_put_away",
+      "range": 16
     },
-    "charge.0.0": {
-      "event": "wfntm:ntm.weapon.reload.revolvercock",
+    "inspect.0.0": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect.a0",
       "range": 16,
-      "delay": 0.6,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 0.11
     },
-    "unjam.0.0": {
-      "event": "wfntm:ntm.weapon.reload.magsmallremove",
+    "inspect.0.1": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect.a1",
       "range": 16,
-      "delay": 0.5,
-      "volume": 1.0,
-      "pitch": 0.8
+      "delay": 1.28
     },
-    "unjam.0.1": {
-      "event": "wfntm:ntm.weapon.reload.magsmallinsert",
+    "inspect.0.2": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect.a2",
       "range": 16,
-      "delay": 1.45,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 2.01
     },
-    "reloadTactical.0.0": {
-      "event": "wfntm:ntm.weapon.reload.magsmallremove",
+    "inspect.0.3": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect.a3",
       "range": 16,
-      "delay": 0.0,
-      "volume": 1.0,
-      "pitch": 0.8
+      "delay": 4.61
     },
-    "reloadTactical.0.1": {
-      "event": "wfntm:ntm.weapon.reload.insertcanister",
+    "inspect.0.4": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect.a4",
       "range": 16,
-      "delay": 0.8,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 5.55
     },
-    "reloadTactical.0.2": {
-      "event": "wfntm:ntm.weapon.reload.magsmallinsert",
+    "inspect.0.5": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect.a5",
       "range": 16,
-      "delay": 1.2,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 6.19
     },
-    "reloadEmpty.0.0": {
-      "event": "wfntm:ntm.weapon.reload.magsmallremove",
+    "inspect.0.6": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect.a6",
       "range": 16,
-      "delay": 0.0,
-      "volume": 1.0,
-      "pitch": 0.8
+      "delay": 7.04
     },
-    "reloadEmpty.0.1": {
-      "event": "wfntm:ntm.weapon.reload.insertcanister",
+    "inspectEmpty.0.0": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a0",
       "range": 16,
-      "delay": 0.8,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 0.11
     },
-    "reloadEmpty.0.2": {
-      "event": "wfntm:ntm.weapon.reload.magsmallinsert",
+    "inspectEmpty.0.1": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a1",
       "range": 16,
-      "delay": 1.2,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 1.28
+    },
+    "inspectEmpty.0.2": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a2",
+      "range": 16,
+      "delay": 2.01
+    },
+    "inspectEmpty.0.3": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a3",
+      "range": 16,
+      "delay": 4.61
+    },
+    "inspectEmpty.0.4": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a4",
+      "range": 16,
+      "delay": 5.55
+    },
+    "inspectEmpty.0.5": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a5",
+      "range": 16,
+      "delay": 6.19
+    },
+    "inspectEmpty.0.6": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a6",
+      "range": 16,
+      "delay": 7.04
+    },
+    "loadStart.0.0": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_reload_empty.a0",
+      "range": 16,
+      "delay": 0.11
+    },
+    "loadStart.0.1": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_reload_empty.a1",
+      "range": 16,
+      "delay": 1.33
     }
-  }
+  },
+  "roundNodes": {
+    "ma_round": 0
+  },
+  "ejectDelay": 0.45
 }

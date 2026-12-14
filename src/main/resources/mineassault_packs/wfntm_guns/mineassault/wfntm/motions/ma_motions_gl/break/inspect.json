@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:ma_motions_gl/break",
+  "action": "inspect",
+  "model": "wfntm:models/ma_motions_gl/motions/break/inspect.glb",
+  "clip": "inspect",
+  "start": 0.0,
+  "end": 3.0,
+  "speed": 1.0
+}

@@ -468,7 +468,7 @@ public final class NtmAmmo {
                 case "weapon" -> 0x278400;
                 default -> 0xB52B2B;
             };
-            b.tip(body).cartridge(CartridgeLook.Override.NONE.withJacket(body).withTip(body).withBand(0xE8E8E8));
+            b.tip(body).cartridge(CartridgeLook.Override.NONE.withCase(body).withHead(0x70737A).withJacket(body).withTip(body).withBand(0xE8E8E8));
         }
         if (l.beam >= 0) {
             b.tracer(l.beam).light(24);

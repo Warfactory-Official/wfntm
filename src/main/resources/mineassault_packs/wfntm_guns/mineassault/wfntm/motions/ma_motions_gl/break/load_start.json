@@ -1,0 +1,12 @@
+{
+  "family": "wfntm:ma_motions_gl/break",
+  "action": "loadStart",
+  "model": "wfntm:models/ma_motions_gl/motions/break/load_start.glb",
+  "clip": "loadStart",
+  "start": 0.0,
+  "end": 1.816633,
+  "speed": 1.0,
+  "cuts": [
+    1.483333
+  ]
+}
