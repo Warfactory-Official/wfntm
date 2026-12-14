@@ -15,7 +15,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.FriendlyByteBuf;
@@ -38,10 +37,11 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * Charge thrower grappling hook on WFLib physics. The {@code ct/hook} round carries the {@link #GRAPPLE} impact effect: where it
  * lands (block or entity) a rope is fixed to the shooter. While the shooter holds the thrower:
  * <ul>
- * <li>alt-fire key toggles reeling (the server cannot see the jump key): reel in (accelerate towards the anchor, the rope shortens to follow); within {@link #CATCH} the hook lets go;</li>
- * <li>sneak held: brake (speed halves each tick, the rope keeps its length);</li>
- * <li>neither: the rope is a constraint, the player swings on it and cannot get further away than its length.</li>
+ * <li>attack held: reel in, as NTM's: each tick pushes the player towards the anchor (0.1 + 0.04 up); within {@link #CATCH} blocks it lets go;</li>
+ * <li>alt-fire (secondary) held: brake, speed halves each tick;</li>
+ * <li>neither: swing, the player cannot get further from the anchor than they are.</li>
  * </ul>
+ * NTM runs this on the client ({@code clientGrappleTick}); so does {@link NtmGrappleClient}, the server only keeps the rope's lifetime.
  * The hook also lets go when the shooter reloads the thrower (rounds go up), puts it away, dies, changes dimension, or the
  * anchor entity dies. Rope drawn client-side ({@link NtmGrappleClient}).
  */
@@ -49,8 +49,8 @@ public final class NtmGrapple {
     public static final ResourceLocation GRAPPLE = ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "grapple");
     private static final ResourceLocation THROWER = ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "gun_charge_thrower");
     /** Distance at which a reeling hook lets go, blocks. */
-    static final double CATCH = 2.0;
-    private static final double REEL = 0.1, LIFT = 0.04, MAX_ROPE = 160;
+    public static final double CATCH = 2.0;
+    private static final double MAX_ROPE = 160;
     private static final Map<UUID, Rope> ROPES = new HashMap<>();
 
     private static final class Rope {
@@ -59,7 +59,6 @@ public final class NtmGrapple {
         final Vec3 fixed;
         final int roundsAtCast;
         double length;
-        boolean reeling;
 
         Rope(ServerLevel level, Entity entity, Vec3 fixed, double length, int roundsAtCast) {
             this.level = level;
@@ -101,20 +100,21 @@ public final class NtmGrapple {
                 return Set.of(Target.GUN);
             }
 
-            @Override
-            public void alt(ServerPlayer p, ItemStack gun, GunDef def, Unit config) {
-                Rope r = ROPES.get(p.getUUID());
-                if (r != null) {
-                    r.reeling = !r.reeling;
-                    p.displayClientMessage(Component.literal(r.reeling ? "Reeling in" : "Rope held"), true);
-                }
-            }
         });
     }
 
     private static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar(WfNtm.MOD_ID).optional().playToClient(Sync.TYPE, Sync.CODEC,
-                (p, ctx) -> ctx.enqueueWork(() -> NtmGrappleClient.set(p.player, p.on, p.anchor)));
+        var registrar = event.registrar(WfNtm.MOD_ID).optional();
+        registrar.playToClient(Sync.TYPE, Sync.CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> NtmGrappleClient.set(p.player, p.on, p.anchor, p.entity)));
+        registrar.playToServer(Release.TYPE, Release.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp) {
+                Rope r = ROPES.get(sp.getUUID());
+                if (r != null && r.anchor().distanceTo(eye(sp)) < CATCH + 1.0) {   // the client says it reeled in: trust it only near the anchor
+                    let(sp);
+                }
+            }
+        }));
     }
 
     private static void cast(ImpactContext ctx) {
@@ -131,12 +131,12 @@ public final class NtmGrapple {
         let(p);
         int rounds = rounds(p);
         ROPES.put(p.getUUID(), new Rope(ctx.level(), hit, fixed, length, rounds));
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Sync(p.getId(), true, at));
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Sync(p.getId(), true, hit == null ? at : fixed, hit == null ? -1 : hit.getId()));
     }
 
     private static void let(ServerPlayer p) {
         if (ROPES.remove(p.getUUID()) != null) {
-            PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Sync(p.getId(), false, Vec3.ZERO));
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Sync(p.getId(), false, Vec3.ZERO, -1));
         }
     }
 
@@ -166,58 +166,33 @@ public final class NtmGrapple {
             let(p);
             return;
         }
-        step(p, r);
-    }
-
-    /** One tick of rope physics; lets go when it has reeled in. */
-    private static void step(ServerPlayer p, Rope r) {
-        Vec3 eye = eye(p), anchor = r.anchor();
-        Vec3 to = anchor.subtract(eye);
-        double line = to.length();
-        Vec3 motion = p.getDeltaMovement();
-        if (r.reeling) {
-            if (line < CATCH) {
-                let(p);
-                return;
-            }
-            Vec3 pull = to.normalize().scale(REEL);
-            motion = motion.add(pull.x, pull.y + LIFT, pull.z);
-            r.length = Math.min(r.length, line);
-        } else if (p.isShiftKeyDown()) {
-            motion = motion.scale(0.5);
-            r.length = Math.min(r.length, line);
-        } else {
-            // constraint: where the next tick would leave the player further out than the rope, pull the move back onto the sphere
-            Vec3 next = eye.add(motion);
-            Vec3 out = next.subtract(anchor);
-            if (out.length() > r.length) {
-                Vec3 onto = anchor.add(out.normalize().scale(r.length));
-                Vec3 fix = onto.subtract(eye);
-                if (fix.length() < 3.0) {
-                    motion = fix;
-                }
-            }
-        }
-        p.setDeltaMovement(motion);
-        p.hurtMarked = true;
-        if (motion.y > -0.1) {
-            p.fallDistance = 0;
-        }
     }
 
     /** The player {@code player} has a rope to {@code anchor} ({@code on}) or let go. */
-    public record Sync(int player, boolean on, Vec3 anchor) implements CustomPacketPayload {
+    public record Sync(int player, boolean on, Vec3 anchor, int entity) implements CustomPacketPayload {
         public static final Type<Sync> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "grapple"));
         public static final StreamCodec<FriendlyByteBuf, Sync> CODEC = StreamCodec.of(
                 (buf, s) -> {
                     buf.writeVarInt(s.player);
                     buf.writeBoolean(s.on);
                     buf.writeVec3(s.anchor);
+                    buf.writeVarInt(s.entity + 1);
                 },
-                buf -> new Sync(buf.readVarInt(), buf.readBoolean(), buf.readVec3()));
+                buf -> new Sync(buf.readVarInt(), buf.readBoolean(), buf.readVec3(), buf.readVarInt() - 1));
 
         @Override
         public Type<Sync> type() {
+            return TYPE;
+        }
+    }
+
+    /** Client -> server: the rope reeled in to the anchor; let go. */
+    public record Release() implements CustomPacketPayload {
+        public static final Type<Release> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "grapple_release"));
+        public static final StreamCodec<FriendlyByteBuf, Release> CODEC = StreamCodec.unit(new Release());
+
+        @Override
+        public Type<Release> type() {
             return TYPE;
         }
     }
