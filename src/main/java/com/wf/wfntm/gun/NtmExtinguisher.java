@@ -176,9 +176,9 @@ public final class NtmExtinguisher {
                 if (m.standIn.get() == fluid) {
                     NtmExtinguisherTextures.ensure();
                     return switch (m) {
-                        case FOAM -> new SprayLook(0xFFFFFF, 0xE6EEF6, 0.9F, 0.35F, 0.18F, 1.1F, false, NtmExtinguisherTextures.FOAM).shaded(SprayLook.Material.FOAM);
-                        case WATER -> new SprayLook(0xFFFFFF, 0xB8D8FF, 0.85F, 0.1F, 0.07F, 0.22F, false, NtmExtinguisherTextures.WATER).shaded(SprayLook.Material.DROPLET);
-                        case SAND -> new SprayLook(0xFFFFFF, 0xE8D8B0, 1F, 0.6F, 0.12F, 0.32F, false, NtmExtinguisherTextures.SAND).shaded(SprayLook.Material.GRAIN);
+                        case FOAM -> new SprayLook(0xFFFFFF, 0xDCE4EC, 1F, 0.15F, 0.3F, 1.7F, false, NtmExtinguisherTextures.FOAM).shaded(SprayLook.Material.FOAM);
+                        case WATER -> new SprayLook(0xE8F4FF, 0xA8D0FF, 1F, 0.2F, 0.14F, 0.34F, false, NtmExtinguisherTextures.WATER).shaded(SprayLook.Material.DROPLET);
+                        case SAND -> new SprayLook(0xD6BC7C, 0xBFA062, 1F, 0.2F, 0.22F, 1.2F, false, NtmExtinguisherTextures.SAND).shaded(SprayLook.Material.GRAIN);
                     };
                 }
             }
