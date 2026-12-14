@@ -88,7 +88,7 @@ configurations.all {
 dependencies {
     implementation "dev.golem:golemcore-neoforge-${minecraft_version}:${golemcore_version}-SNAPSHOT"
     implementation "com.hbm:hbm-neoforge-${minecraft_version}:${hbm_version}-SNAPSHOT"
-    implementation "com.wf.wflib:wflib:${wflib_version}-SNAPSHOT"
+    implementation "com.wf.wflib:wflib-neoforge-${minecraft_version}:${wflib_version}-SNAPSHOT"
     implementation "com.wf.ahf:ahf-1.21.1-neoforge:${ahf_version}-SNAPSHOT"
     implementation "com.wf.combinedassault:combinedassault:${combinedassault_version}-SNAPSHOT"
     implementation "com.wf.mineassault:mineassault:${mineassault_version}-SNAPSHOT"
