@@ -11,6 +11,7 @@ import com.wf.wflib.ammo.api.AmmoItems;
 import com.wf.wflib.ammo.api.AmmoVariant;
 import com.wf.wflib.ammo.api.Calibre;
 import com.wf.wflib.ammo.api.CalibreKind;
+import com.wf.wflib.ammo.api.CartridgeLook;
 import com.wf.wflib.ammo.api.CaseMaterial;
 import com.wf.wflib.ammo.api.Casing;
 import com.wf.wflib.core.api.WFLibContent;
@@ -461,6 +462,13 @@ public final class NtmAmmo {
         }
         if (l.cal == Cal.G26) {
             b.light(32);
+            // the flare shell as NTM's item draws it: its colour on the body and cap (red flare, blue supply, green weapon drop)
+            int body = switch (l.role) {
+                case "supply" -> 0x1E4FE2;
+                case "weapon" -> 0x278400;
+                default -> 0xB52B2B;
+            };
+            b.tip(body).cartridge(CartridgeLook.Override.NONE.withJacket(body).withTip(body).withBand(0xE8E8E8));
         }
         if (l.beam >= 0) {
             b.tracer(l.beam).light(24);

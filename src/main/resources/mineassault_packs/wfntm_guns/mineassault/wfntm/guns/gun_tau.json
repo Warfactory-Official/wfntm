@@ -34,6 +34,14 @@
     "prone": {
       "pitch": 0.5,
       "yaw": 0.5
+    },
+    "feel": 2.2,
+    "visual": {
+      "kick": {
+        "attack": 0.05,
+        "gain": 0.06,
+        "max": 0.16
+      }
     }
   },
   "ads": {
@@ -124,7 +132,7 @@
       "loop": {
         "clip": "tau_spin_loop",
         "start": 0,
-        "end": 0.25
+        "end": 0.5
       },
       "fadeOut": 0.15
     }

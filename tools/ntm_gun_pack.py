@@ -1825,7 +1825,9 @@ def tau_spin(target: Path):
         parent['children'][parent['children'].index(rotor)] = pivot
         nodes[rotor]['translation'] = [0, 0.25, 0]
         nodes.append({'name': 'tau_rotor_pivot', 'translation': [0, -0.25, 0], 'children': [rotor]})
-    existing = {a['name'] for a in doc.get('animations', [])}
+    # rebuilt every run: the loop has to end on the quaternion it starts on (see below), older bakes did not
+    doc['animations'] = [a for a in doc.get('animations', []) if a['name'] not in ('tau_spin_up', 'tau_spin_loop')]
+    existing = set()
 
     def accessor(array, kind):
         binary.extend(b'\0' * (-len(binary) % 4))
@@ -1837,10 +1839,12 @@ def tau_spin(target: Path):
         doc['accessors'].append(acc)
         return len(doc['accessors']) - 1
 
-    for name, duration, turns, accelerate in (('tau_spin_up', 3.0, 6, True), ('tau_spin_loop', 0.25, 1, False)):
+    # Quaternions double-cover rotations: one turn ends on -q, so a one turn loop jumps from -1 to +1 at its seam (a glitch frame
+    # per revolution). Two turns end on +1, the key it starts on. 4 turns/s both ways: the spin-up ends at its fastest.
+    for name, duration, turns, accelerate in (('tau_spin_up', 3.0, 6, True), ('tau_spin_loop', 0.5, 2, False)):
         if name in existing:
             continue
-        times = np.linspace(0, duration, turns * 24 + 1).astype('<f4')
+        times = np.linspace(0, duration, turns * 48 + 1).astype('<f4')
         phase = times / duration
         angle = -2 * np.pi * turns * (phase * phase if accelerate else phase)
         q = np.stack([angle * 0, angle * 0, np.sin(angle / 2), np.cos(angle / 2)], 1).astype('<f4')
@@ -1852,7 +1856,7 @@ def tau_spin(target: Path):
     gun = json.loads(definition.read_text())
     gun.setdefault('layers', {})['tau_rotor'] = {'activation': 'alt_trigger_held', 'blend': 'override',
         'enter': {'clip': 'tau_spin_up', 'start': 0, 'end': 3},
-        'loop': {'clip': 'tau_spin_loop', 'start': 0, 'end': 0.25}, 'fadeOut': 0.15}
+        'loop': {'clip': 'tau_spin_loop', 'start': 0, 'end': 0.5}, 'fadeOut': 0.15}
     definition.write_text(json.dumps(gun, indent=2) + '\n')
 
 

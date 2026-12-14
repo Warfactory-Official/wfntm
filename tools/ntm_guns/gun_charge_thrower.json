@@ -2,5 +2,13 @@
  "family": "gl",
  "lengthM": 0.8,
  "massKg": 6.0,
- "calibre": "wfntm:ct"
+ "calibre": "wfntm:ct",
+ "def": {
+  "features": {
+   "wfntm:grapple": {}
+  },
+  "altFire": {
+   "feature": "wfntm:grapple"
+  }
+ }
 }

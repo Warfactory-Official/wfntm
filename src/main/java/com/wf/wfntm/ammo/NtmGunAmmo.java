@@ -6,7 +6,10 @@ import com.wf.wflib.ammo.api.AmmoVariant;
 import com.wf.wflib.ammo.api.Calibre;
 import com.wf.wflib.ammo.api.CalibreKind;
 import com.wf.wflib.ammo.api.CaseMaterial;
+import com.google.gson.JsonObject;
+import com.wf.wfntm.gun.NtmGrapple;
 import com.wf.wflib.ammo.api.Casing;
+import com.wf.wflib.round.api.ImpactTrigger;
 import com.wf.wflib.damage.api.Core;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
@@ -52,7 +55,12 @@ public final class NtmGunAmmo {
         NtmAmmo.alias("ammo_secret_folly_nuke", NtmAmmo.rl("folly/nuke"));
 
         ResourceLocation ct = calibre("ct", "Charge thrower charge", CalibreKind.GRENADE, 60f, 2f, CaseMaterial.NONE);
-        kinetic(ct, "hook", "Grappling hook", 60f, 1f, 60f, 10f, 0f, Core.SOFT, null, 0);
+        kinetic(ct, "hook", "Grappling hook", 60f, 1f, 60f, 10f, 0f, Core.SOFT, null, 0,
+                b -> {
+                    for (ImpactTrigger on : new ImpactTrigger[]{ImpactTrigger.BLOCK, ImpactTrigger.HIT}) {
+                        b.effect(new AmmoVariant.Effect(NtmGrapple.GRAPPLE, on, 1f, new JsonObject()));
+                    }
+                });
         kinetic(ct, "mortar", "Mortar charge", 60f, 1.5f, 60f, 10f, 0f, Core.SOFT, NtmAmmo.STANDARD, 2f);
         kinetic(ct, "mortar_charge", "Heavy mortar charge", 60f, 2f, 60f, 10f, 0f, Core.SOFT, NtmAmmo.STANDARD, 4f);
         NtmAmmo.alias("ammo_standard_ct_hook", NtmAmmo.rl("ct/hook"));
@@ -90,12 +98,20 @@ public final class NtmGunAmmo {
     private static void kinetic(ResourceLocation cal, String role, String name, float speed, float kg, float bore,
                                 float ntmDamage, float blockPen, Core core, @Nullable ResourceLocation warhead,
                                 float size) {
+        kinetic(cal, role, name, speed, kg, bore, ntmDamage, blockPen, core, warhead, size, b -> {
+        });
+    }
+
+    private static void kinetic(ResourceLocation cal, String role, String name, float speed, float kg, float bore,
+                                float ntmDamage, float blockPen, Core core, @Nullable ResourceLocation warhead,
+                                float size, java.util.function.Consumer<AmmoVariant.Builder> more) {
         AmmoVariant.Builder b = AmmoVariant.builder(NtmAmmo.rl(cal.getPath() + "/" + role), cal, name)
                 .flight(speed, kg, AmmoCatalogue.quadDrag(bore, kg * 1000, 0.3f))
                 .damagePerKJ(ntmDamage / ke(speed, kg)).blockPen(blockPen).core(core);
         if (warhead != null) {
             b.explosive(warhead, size);
         }
+        more.accept(b);
         Ammo.register(b.build(), NtmAmmo.SOURCE);
     }
 

@@ -45,6 +45,7 @@ public final class WfNtm {
         com.wf.wfntm.fire.NtmFire.init();
         com.wf.wfntm.gun.NtmFlamers.init(modBus);
         com.wf.wfntm.gun.NtmExtinguisher.init(modBus);
+        com.wf.wfntm.gun.NtmGrapple.init(modBus);
         com.wf.wfntm.player.NtmFlight.init();
         com.wf.wfntm.gun.NtmGluon.init();
         com.wf.wfntm.gun.NtmTau.init();
@@ -66,6 +67,7 @@ public final class WfNtm {
             com.wf.wfntm.armor.client.NtmSuitHud.init(modBus);
             com.wf.wfntm.spray.client.NtmSprayLooks.init();
             com.wf.wfntm.gun.NtmExtinguisher.initClient();
+            com.wf.wfntm.gun.client.NtmGrappleClient.init();
             com.wf.wfntm.turret.client.NtmBeams.init();
             modBus.addListener(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent.class, event -> {
                 event.register(com.wf.wfntm.turret.NtmTurretMenu.TYPE.get(), com.wf.wfntm.turret.client.NtmTurretScreen::new);

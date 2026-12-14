@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory() as work:
     gun = json.loads((target / definition).read_text())
     layer = gun['layers']['tau_rotor']
     assert layer['activation'] == 'alt_trigger_held'
-    assert layer['enter']['end'] == 3 and layer['loop']['end'] == 0.25
+    assert layer['enter']['end'] == 3 and layer['loop']['end'] == 0.5
     doc = json.loads(chunks(target / model)[0][1])
     pivot = next(i for i, n in enumerate(doc['nodes']) if n.get('name') == 'tau_rotor_pivot')
     assert doc['nodes'][pivot]['translation'] == [0, -0.25, 0]

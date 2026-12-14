@@ -132,5 +132,11 @@
       "volume": 1.0,
       "pitch": 1.0
     }
+  },
+  "features": {
+    "wfntm:grapple": {}
+  },
+  "altFire": {
+    "feature": "wfntm:grapple"
   }
 }

@@ -78,6 +78,7 @@ public final class NtmRoundEffects {
                 };
             });
         }
+        com.wf.wfntm.gun.NtmGrapple.registerEffect();
         ImpactEffects.register(ANTHRAX, ctx -> {
             if (ctx.entity() instanceof LivingEntity living) {
                 HbmLivingProps.applyAnthrax(living);

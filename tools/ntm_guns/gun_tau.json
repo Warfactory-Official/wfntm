@@ -18,7 +18,17 @@
   "features": {
    "wfntm:tau": {}
   },
-  "flash": "none"
+  "flash": "none",
+  "recoil": {
+   "feel": 2.2,
+   "visual": {
+    "kick": {
+     "attack": 0.05,
+     "gain": 0.06,
+     "max": 0.16
+    }
+   }
+  }
  },
  "accepts": [
   "hbm:ammo_standard_tau_uranium"

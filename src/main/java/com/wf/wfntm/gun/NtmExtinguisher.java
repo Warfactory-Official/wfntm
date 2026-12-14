@@ -14,6 +14,7 @@ import com.wf.mineassault.pack.api.feature.GunFeature;
 import com.wf.mineassault.pack.api.feature.PackFeature;
 import com.wf.mineassault.pack.def.GunDef;
 import com.wf.wfntm.WfNtm;
+import com.wf.wfntm.gun.client.NtmExtinguisherTextures;
 import com.wf.wfntm.fire.NtmFire;
 import com.wf.wflib.fire.api.FireLingeringEntity;
 import com.wf.wflib.fire.api.FireType;
@@ -167,16 +168,17 @@ public final class NtmExtinguisher {
 
     /** Client: each mode's parcels look like what they are. */
     public static void initClient() {
-        SprayLooks.RESOLVERS.register(id("extinguisher"), -10, (fluid, burning) -> {
+        SprayLooks.RESOLVERS.register(id("extinguisher"), 10, (fluid, burning) -> {
             if (burning) {
                 return null;
             }
             for (Mode m : Mode.values()) {
                 if (m.standIn.get() == fluid) {
+                    NtmExtinguisherTextures.ensure();
                     return switch (m) {
-                        case FOAM -> new SprayLook(0xF6FAFF, 0xDCE6F0, 0.95F, 0.55F, 0.12F, 0.95F, false);
-                        case WATER -> new SprayLook(0xA8D4FF, 0x7FB4F0, 0.8F, 0.15F, 0.05F, 0.2F, false);
-                        case SAND -> new SprayLook(0xDCC48C, 0xB89C5C, 1F, 0.7F, 0.05F, 0.14F, false);
+                        case FOAM -> new SprayLook(0xFFFFFF, 0xE6EEF6, 0.9F, 0.35F, 0.18F, 1.1F, false, NtmExtinguisherTextures.FOAM);
+                        case WATER -> new SprayLook(0xFFFFFF, 0xB8D8FF, 0.85F, 0.1F, 0.07F, 0.22F, false, NtmExtinguisherTextures.WATER);
+                        case SAND -> new SprayLook(0xFFFFFF, 0xE8D8B0, 1F, 0.6F, 0.12F, 0.32F, false, NtmExtinguisherTextures.SAND);
                     };
                 }
             }
