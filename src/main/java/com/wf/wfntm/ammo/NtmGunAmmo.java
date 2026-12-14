@@ -35,7 +35,7 @@ public final class NtmGunAmmo {
         energy(energy, "lacunae", "Lacunae laser", 12f, 0xFF3060);
         energy(energy, "tesla", "Tesla arc", 35f, 0x80C0FF);
         energy(energy, "arc", "Arc", 35f, 0xC080FF);
-        energy(energy, "tau", "Tau", 25f, 0xFFC040);
+        energy(energy, "tau", "Tau", 25f, 0xFFC040, 0.02f, 2000f);
         energy(energy, "aberrator", "Aberration", 100f, 0x40FF80);
 
         ResourceLocation coil = calibre("coil", "Coilgun slug", CalibreKind.RIFLE, 12f, 0.05f, CaseMaterial.NONE);
@@ -90,8 +90,16 @@ public final class NtmGunAmmo {
     }
 
     private static void energy(ResourceLocation cal, String role, String name, float ntmDamage, int rgb) {
+        energy(cal, role, name, ntmDamage, rgb, ENERGY_KG, ENERGY_SPEED);
+    }
+
+    /**
+     * {@code kg} / {@code speed} are the round's momentum for the gun's recoil (the beam itself is instant and the damage comes from
+     * {@code ntmDamage}): a laser is weightless, the tau cannon kicks like a 20 g slug at 2000 m/s (40 N s, a .50 BMG's).
+     */
+    private static void energy(ResourceLocation cal, String role, String name, float ntmDamage, int rgb, float kg, float speed) {
         Ammo.register(AmmoVariant.builder(NtmAmmo.rl(cal.getPath() + "/" + role), cal, name)
-                .flight(ENERGY_SPEED, ENERGY_KG, 0f).gravity(0f).damagePerKJ(ntmDamage / ke(ENERGY_SPEED, ENERGY_KG))
+                .flight(speed, kg, 0f).gravity(0f).damagePerKJ(ntmDamage / ke(ENERGY_SPEED, ENERGY_KG))
                 .blockPen(0).tracer(rgb).light(24).build(), NtmAmmo.SOURCE);
     }
 
