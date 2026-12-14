@@ -1,8 +1,12 @@
 {
   "feed": {
     "fluid": {
-      "accepts": "#wfntm:sprayer_fill",
-      "perSecond": 100
+      "accepts": [
+        "hbm:ammo_fireext",
+        "hbm:ammo_fireext_foam",
+        "hbm:ammo_fireext_sand"
+      ],
+      "perSecond": 20
     }
   },
   "action": "open",
@@ -121,7 +125,7 @@
   },
   "delivery": {
     "type": "spray",
-    "cone": 10,
+    "cone": 24,
     "dps": 0
   },
   "pose": {
@@ -132,5 +136,8 @@
         -0.0996
       ]
     }
+  },
+  "features": {
+    "wfntm:extinguisher": {}
   }
 }

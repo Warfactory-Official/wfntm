@@ -38,21 +38,30 @@ public final class NtmGunAmmo {
         ResourceLocation coil = calibre("coil", "Coilgun slug", CalibreKind.RIFLE, 12f, 0.05f, CaseMaterial.NONE);
         kinetic(coil, "tungsten", "Tungsten slug", 1500f, 0.05f, 12f, 35f, 4f, Core.TUNGSTEN, null, 0);
         kinetic(coil, "ferrouranium", "Ferrouranium slug", 1500f, 0.05f, 12f, 45f, 4f, Core.TUNGSTEN, null, 0);
+        NtmAmmo.alias("ammo_standard_coil_tungsten", NtmAmmo.rl("coil/tungsten"));
+        NtmAmmo.alias("ammo_standard_coil_ferrouranium", NtmAmmo.rl("coil/ferrouranium"));
 
         ResourceLocation nuke = calibre("ntm_nuke", "Mini nuke", CalibreKind.GRENADE, 150f, 12f, CaseMaterial.NONE);
         kinetic(nuke, "standard", "Mini nuke", 40f, 10f, 150f, 100f, 0f, Core.SOFT, mininuke(), 4f);
+        NtmAmmo.alias("ammo_standard_nuke_standard", NtmAmmo.rl("ntm_nuke/standard"));
 
         ResourceLocation folly = calibre("folly", "Folly shell", CalibreKind.TANK, 200f, 40f, CaseMaterial.BRASS);
         kinetic(folly, "sm", "Starmetal slug", 900f, 30f, 200f, 1000f, 20f, Core.TUNGSTEN, null, 0);
         kinetic(folly, "nuke", "Nuclear shell", 900f, 30f, 200f, 1000f, 0f, Core.SOFT, mininuke(), 8f);
+        NtmAmmo.alias("ammo_secret_folly_sm", NtmAmmo.rl("folly/sm"));
+        NtmAmmo.alias("ammo_secret_folly_nuke", NtmAmmo.rl("folly/nuke"));
 
         ResourceLocation ct = calibre("ct", "Charge thrower charge", CalibreKind.GRENADE, 60f, 2f, CaseMaterial.NONE);
         kinetic(ct, "hook", "Grappling hook", 60f, 1f, 60f, 10f, 0f, Core.SOFT, null, 0);
         kinetic(ct, "mortar", "Mortar charge", 60f, 1.5f, 60f, 10f, 0f, Core.SOFT, NtmAmmo.STANDARD, 2f);
         kinetic(ct, "mortar_charge", "Heavy mortar charge", 60f, 2f, 60f, 10f, 0f, Core.SOFT, NtmAmmo.STANDARD, 4f);
+        NtmAmmo.alias("ammo_standard_ct_hook", NtmAmmo.rl("ct/hook"));
+        NtmAmmo.alias("ammo_standard_ct_mortar", NtmAmmo.rl("ct/mortar"));
+        NtmAmmo.alias("ammo_standard_ct_mortar_charge", NtmAmmo.rl("ct/mortar_charge"));
 
         ResourceLocation p35 = calibre("35_800", ".35-800", CalibreKind.RIFLE, 9f, 0.04f, CaseMaterial.BRASS);
         kinetic(p35, "ball", ".35-800", 800f, 0.02f, 9f, 100f, 3f, Core.HARD, null, 0);
+        NtmAmmo.alias("ammo_secret_p35_800", NtmAmmo.rl("35_800/ball"));
     }
 
     private static ResourceLocation mininuke() {

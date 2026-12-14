@@ -3,12 +3,16 @@
  "lengthM": 0.6,
  "massKg": 9.0,
  "kind": "fluid",
- "perSecond": 100,
- "accepts": "#wfntm:sprayer_fill",
+ "perSecond": 20,
+ "accepts": [
+  "hbm:ammo_fireext",
+  "hbm:ammo_fireext_foam",
+  "hbm:ammo_fireext_sand"
+ ],
  "def": {
   "delivery": {
    "type": "spray",
-   "cone": 10,
+   "cone": 24,
    "dps": 0
   },
   "pose": {
@@ -19,6 +23,9 @@
      -0.0996
     ]
    }
+  },
+  "features": {
+   "wfntm:extinguisher": {}
   }
  }
 }

@@ -182,6 +182,8 @@ public final class NtmAmmo {
     static final List<Load> LOADS = new ArrayList<>();
     static final Map<Cal, AmmoVariant> OWN_BASE = new HashMap<>();
     private static final Map<ResourceLocation, Load> BY_VARIANT = new LinkedHashMap<>();
+    /** hbm ammo item path -> variant of a pack gun's own calibre ({@link NtmGunAmmo}): the NTM item converts like any other. */
+    private static final Map<String, ResourceLocation> ALIASES = new LinkedHashMap<>();
     @Nullable
     private static Map<Item, ResourceLocation> byItem;
 
@@ -493,6 +495,11 @@ public final class NtmAmmo {
         return v == null ? null : AmmoItems.stack(v, stack.getCount());
     }
 
+    /** The hbm item {@code hbm:<item>} stands for {@code variant}; call before the first {@link #itemVariants}. */
+    static void alias(String item, ResourceLocation variant) {
+        ALIASES.put(item, variant);
+    }
+
     /** hbm ammo item -> variant. */
     static Map<Item, ResourceLocation> itemVariants() {
         Map<Item, ResourceLocation> m = byItem;
@@ -504,6 +511,13 @@ public final class NtmAmmo {
                     throw new IllegalStateException("NTM ammo item hbm:" + l.item + " missing");
                 }
                 m.put(item, l.id());
+            }
+            for (Map.Entry<String, ResourceLocation> a : ALIASES.entrySet()) {
+                Item item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("hbm", a.getKey()));
+                if (item == Items.AIR) {
+                    throw new IllegalStateException("NTM ammo item hbm:" + a.getKey() + " missing");
+                }
+                m.put(item, a.getValue());
             }
             byItem = m;
         }
