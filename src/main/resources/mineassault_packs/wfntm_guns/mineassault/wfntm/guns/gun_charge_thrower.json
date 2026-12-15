@@ -13,6 +13,7 @@
     "auto"
   ],
   "operations": [
+    "single_round_load",
     "trigger"
   ],
   "rpm": 300,
@@ -141,5 +142,15 @@
   },
   "pose": {
     "hold": "hip"
+  },
+  "roundNodes": {
+    "ma_round": 0
+  },
+  "slots": {
+    "sight": {
+      "accepts": [
+        "wfntm:charge_thrower_scope"
+      ]
+    }
   }
 }

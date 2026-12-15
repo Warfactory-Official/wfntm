@@ -48,7 +48,7 @@ public final class NtmGunAmmo {
 
         ResourceLocation nuke = calibre("ntm_nuke", "Mini nuke", CalibreKind.GRENADE, 150f, 12f, CaseMaterial.NONE);
         kinetic(nuke, "standard", "Mini nuke", 40f, 10f, 150f, 100f, 0f, Core.SOFT, mininuke(), 4f,
-                b -> b.look(model("mini_nuke", 484f, 250f)));
+                b -> b.look(model("mini_nuke", 295f, 152f)));
         NtmAmmo.alias("ammo_standard_nuke_standard", NtmAmmo.rl("ntm_nuke/standard"));
 
         ResourceLocation folly = calibre("folly", "Folly shell", CalibreKind.TANK, 200f, 40f, CaseMaterial.BRASS);
@@ -60,15 +60,15 @@ public final class NtmGunAmmo {
         ResourceLocation ct = calibre("ct", "Charge thrower charge", CalibreKind.GRENADE, 60f, 2f, CaseMaterial.NONE);
         kinetic(ct, "hook", "Grappling hook", 60f, 1f, 60f, 10f, 0f, Core.SOFT, null, 0,
                 b -> {
-                    b.look(model("ct_hook", 734f, 487f));
+                    b.look(model("ct_hook", 342f, 227f));
                     for (ImpactTrigger on : new ImpactTrigger[]{ImpactTrigger.BLOCK, ImpactTrigger.HIT}) {
                         b.effect(new AmmoVariant.Effect(NtmGrapple.GRAPPLE, on, 1f, new JsonObject()));
                     }
                 });
         kinetic(ct, "mortar", "Mortar charge", 60f, 1.5f, 60f, 10f, 0f, Core.SOFT, NtmAmmo.STANDARD, 2f,
-                b -> b.look(model("ct_mortar", 922f, 250f)));
+                b -> b.look(model("ct_mortar", 430f, 117f)));
         kinetic(ct, "mortar_charge", "Heavy mortar charge", 60f, 2f, 60f, 10f, 0f, Core.SOFT, NtmAmmo.STANDARD, 4f,
-                b -> b.look(model("ct_mortar", 922f, 250f)));
+                b -> b.look(model("ct_mortar", 430f, 117f)));
         NtmAmmo.alias("ammo_standard_ct_hook", NtmAmmo.rl("ct/hook"));
         NtmAmmo.alias("ammo_standard_ct_mortar", NtmAmmo.rl("ct/mortar"));
         NtmAmmo.alias("ammo_standard_ct_mortar_charge", NtmAmmo.rl("ct/mortar_charge"));

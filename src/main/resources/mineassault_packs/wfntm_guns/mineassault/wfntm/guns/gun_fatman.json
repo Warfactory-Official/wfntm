@@ -13,6 +13,7 @@
     "semi"
   ],
   "operations": [
+    "single_round_load",
     "trigger",
     "charging_handle"
   ],
@@ -123,5 +124,8 @@
   },
   "thirdPerson": {
     "animation": "rpg"
+  },
+  "roundNodes": {
+    "ma_round": 0
   }
 }
