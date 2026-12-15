@@ -145,12 +145,5 @@
   },
   "roundNodes": {
     "ma_round": 0
-  },
-  "slots": {
-    "sight": {
-      "accepts": [
-        "wfntm:charge_thrower_scope"
-      ]
-    }
   }
 }
