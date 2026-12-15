@@ -16,7 +16,7 @@ import glb_pivot
 
 # NTM payload bus: [(dx, dy, dz, ms)] OBJ units; first entry is a set (ms 0). rest = loaded position (glb units), len = round length (units)
 GUNS = {
-    'charge_thrower': dict(k=0.8 / 13.75, rest=(0, 0, -5.4), length=7.4, scale=0.466, flip_x=True, hide=1.85, clips=['reload_tactical', 'reload_empty'],
+    'charge_thrower': dict(k=0.8 / 13.75, rest=(0, 0, -5.4), length=7.4, scale=0.28, flip_x=True, hide=1.85, clips=['reload_tactical', 'reload_empty'],
                            bus=[(0, -10, -5, 0), (0, -10, -5, 500), (0, 0, 5, 750), (0, 0, 0, 500), (0, 0, 0, 4000)]),
     'fatman': dict(k=1.2 / 15.75, rest=(0, 1, 1.3), length=3.9, scale=0.61, flip_x=True, clips=['reload_tactical', 'reload_empty'],
                    bus=[(5, -4, 3, 0), (5, -4, 3, 750), (2, 0.5, 3, 500), (1, 0.5, 3, 100), (0, 0, 3, 100), (0, 0, 3, 750), (0, 0, 0, 750)]),

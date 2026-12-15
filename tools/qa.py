@@ -64,30 +64,25 @@ def reload(gun, ammo, img):
     sc('clear SilentYeti69'); sc(f'give SilentYeti69 wfntm:gun_{gun}'); sc(f'give SilentYeti69 {ammo} 4')
     sc('tp SilentYeti69 700.5 -59 -2680.5 0 10'); time.sleep(1)
     ac.clear_screens(t.INSTANCE); ac.key(t.INSTANCE, 'key.hotbar.1', 'click'); time.sleep(2)
+    ac.clear_screens(t.INSTANCE)
     before = t.state(reset=True)
-    t.call('gun_trace', {'watch': 'ma_round'})
     ac.key(t.INSTANCE, 'key.mineassault.reload', 'click')
     shots, t0, busy = [], time.time(), None
     while time.time() - t0 < 9:
         time.sleep(0.25)
-        if img and len(shots) < 4 and time.time() - t0 > 0.4 + len(shots) * 0.9:
-            p = f'/tmp/claude-1000/qa{len(shots)}.png'; t.call('screenshot', {'file': p, 'max_width': 480}); shots.append(p)
+        if img and len(shots) < 6 and time.time() - t0 > 0.3 + len(shots) * 0.45:
+            p = f'/tmp/claude-1000/qa{len(shots)}.png'; t.call('screenshot', {'file': p, 'max_width': 320}); shots.append(p)
         s = t.state()
         if s.get('busy'): busy = s.get('clipLength')
         if busy and not s.get('busy'): break
     after = t.state()
-    raw = t.call('gun_trace', {'read_watch': True}); t.call('gun_trace', {'watch': ''})
-    rows = json.loads(raw[raw.find('['):raw.rfind(']') + 1].replace('\\"', '"') or '[]')
-    vis = [(r[0], math.sqrt(r[1] ** 2 + r[2] ** 2 + r[3] ** 2)) for r in rows]
-    on = [m for m, sc_ in vis if sc_ > 1e-3]
     out = {'feed': f"{t.rounds(before)[1]}->{t.rounds(after)[1]}", 'clip_s': busy,
-           'round_frames': f'{len(on)}/{len(vis)}', 'round_visible_s': round((on[-1] - on[0]) / 1000, 2) if on else 0,
-           'hands': {r: h['ndcBox'] for r, h in after.get('hands', {}).items() if h['framesOutside']}}
+                      'hands': {r: h['ndcBox'] for r, h in after.get('hands', {}).items() if h['framesOutside']}}
     print(json.dumps(out))
     if shots:
         from PIL import Image
-        W = Image.new('RGB', (960, 540))
-        for i, p in enumerate(shots): W.paste(Image.open(p).resize((480, 270)), ((i % 2) * 480, (i // 2) * 270))
+        W = Image.new('RGB', (960, 360))
+        for i, p in enumerate(shots): W.paste(Image.open(p).resize((320, 180)), ((i % 3) * 320, (i // 3) * 180))
         W.save('/tmp/claude-1000/qa.jpg', quality=60); print('img /tmp/claude-1000/qa.jpg')
 
 
