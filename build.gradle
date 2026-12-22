@@ -38,7 +38,9 @@ neoForge {
         }
         gameTestServer {
             type = 'gameTestServer'
-            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+            // -PwithWarforge runs only the claim tests, in their own save (WarForge keeps claims in it)
+            if (project.hasProperty('withWarforge')) gameDirectory = project.file('run-warforge')
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.hasProperty('withWarforge') ? 'wfntm_claims' : mod_id
         }
     }
 }
@@ -59,7 +61,8 @@ repositories {
         url = 'https://cursemaven.com'
         content { includeGroup 'curse.maven' }
     }
-    mavenLocal { content { includeGroup 'com.wf.wflib'; includeGroup 'com.wf.gemrender'; includeGroup 'com.wf.wfweight'; includeGroup 'com.wf.mineassault'; includeGroup 'com.wf.combinedassault'; includeGroup 'dev.golem'; includeGroup 'com.hbm' } }
+    maven { name = 'FirstDark'; url = 'https://maven.firstdark.dev/snapshots'; content { includeGroupAndSubgroups 'com.lowdragmc' } }
+    mavenLocal { content { includeGroup 'com.flansmod.warforge'; includeGroup 'com.wf.wflib'; includeGroup 'com.wf.gemrender'; includeGroup 'com.wf.wfweight'; includeGroup 'com.wf.mineassault'; includeGroup 'com.wf.combinedassault'; includeGroup 'dev.golem'; includeGroup 'com.hbm' } }
     maven {
         name = 'Warfactory Snapshots'
         url = 'https://repo.warfactory.co/snapshots'
@@ -95,6 +98,11 @@ dependencies {
     compileOnly "com.wf.gemrender:gemrender-1.21.1:[${gemrender_version}-SNAPSHOT,1)"
     // MineAssault's gametests link the optional wfweight API
     localRuntime "com.wf.wfweight:wfweight-1.21.1-neoforge:1.0.0-SNAPSHOT@jar"
+    // WarForge for the claim tests; a local build (`publishToMavenLocal` in its checkout)
+    if (project.hasProperty('withWarforge')) {
+        localRuntime("com.flansmod.warforge:warforge-remaintained-${minecraft_version}-neoforge:2.4.3-SNAPSHOT") { transitive = false }
+        localRuntime "com.lowdragmc.ldlib2:ldlib2-neoforge-${minecraft_version}:2.2.41:all"
+    }
 }
 
 tasks.named('processResources', ProcessResources).configure {

@@ -5,4 +5,5 @@ out
 build
 .gradle
 run
+run-warforge/
 .claude/
