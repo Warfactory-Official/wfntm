@@ -1,0 +1,12 @@
+{
+  "family": "wfntm:ma_motions_revolver/revolver",
+  "action": "loadLoop",
+  "model": "wfntm:models/ma_motions_revolver/motions/revolver/load_loop.glb",
+  "clip": "loadLoop",
+  "start": 0.0,
+  "end": 0.75,
+  "speed": 1.0,
+  "cuts": [
+    0.494048
+  ]
+}

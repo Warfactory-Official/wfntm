@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:ma_motions_revolver/revolver",
+  "action": "inspect",
+  "model": "wfntm:models/ma_motions_revolver/motions/revolver/inspect.glb",
+  "clip": "inspect",
+  "start": 0.0,
+  "end": 13.5333,
+  "speed": 1.0
+}
