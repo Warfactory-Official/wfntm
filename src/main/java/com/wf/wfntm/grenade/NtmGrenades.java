@@ -1,0 +1,168 @@
+package com.wf.wfntm.grenade;
+
+import com.hbm.entity.grenade.EntityGrenadeBouncyGeneric;
+import com.hbm.entity.grenade.EntityGrenadeUniversal;
+import com.hbm.items.ModDataComponents;
+import com.hbm.items.ModEntityItems;
+import com.hbm.items.weapon.ItemGenericGrenade;
+import com.hbm.items.weapon.grenade.GrenadeData;
+import com.hbm.items.weapon.grenade.ItemGrenadeExtra;
+import com.hbm.items.weapon.grenade.ItemGrenadeFilling;
+import com.hbm.items.weapon.grenade.ItemGrenadeFuze;
+import com.hbm.items.weapon.grenade.ItemGrenadeShell;
+import com.hbm.items.weapon.grenade.ItemGrenadeUniversal;
+import com.wf.mineassault.grenade.LiveGrenade;
+import com.wf.wflib.warhead.api.Warheads;
+import com.wf.wfntm.WfNtm;
+import com.wf.wfntm.convert.NtmConversions;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Locale;
+
+/**
+ * NTM hand grenades in MineAssault's hands: {@code hbm:grenade_universal} stacks become
+ * {@code wfntm:grenade_<shell>_<filling>} (fuze and extra stay on the stack in NTM's own component), dynamite sticks
+ * likewise. Released, the grenade is NTM's own entity, so fuzes, fillings and extras are NTM's code.
+ */
+public final class NtmGrenades {
+    private static final ResourceLocation UNIVERSAL = id("grenade_universal");
+    private static final ResourceLocation STICK = id("grenade_stick");
+
+    private NtmGrenades() {
+    }
+
+    public static void init() {
+        NtmConversions.register(NtmGrenades::convert);
+        // MineAssault's defs need a registered warhead; its own flight and detonation are never used
+        Warheads.register(UNIVERSAL, (source, pos) -> {
+        });
+        Warheads.register(STICK, (source, pos) -> {
+        });
+        LiveGrenade.register(UNIVERSAL, new Universal());
+        LiveGrenade.register(STICK, new Stick());
+    }
+
+    static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, path);
+    }
+
+    private static String name(Enum<?> e) {
+        return e.name().toLowerCase(Locale.ROOT);
+    }
+
+    static ResourceLocation itemId(ItemGrenadeShell.EnumGrenadeShell shell, ItemGrenadeFilling.EnumGrenadeFilling filling) {
+        return id("grenade_" + name(shell) + "_" + name(filling));
+    }
+
+    private static @Nullable ItemStack convert(ItemStack stack) {
+        ResourceLocation to;
+        GrenadeData data = null;
+        if (stack.is(ModEntityItems.grenade_universal.get())) {
+            data = ItemGrenadeUniversal.getData(stack);
+            to = itemId(data.shell(), data.filling());
+        } else if (stack.is(ModEntityItems.stick_dynamite.get())) {
+            to = id("grenade_dynamite");
+        } else if (BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals("hbm:stick_dynamite_fishing")) {
+            to = id("grenade_dynamite_fishing");
+        } else {
+            return null;
+        }
+        if (!BuiltInRegistries.ITEM.containsKey(to)) {
+            return null;
+        }
+        ItemStack out = new ItemStack(BuiltInRegistries.ITEM.get(to));
+        // an oversized stack stays NTM's: converting would delete the rest
+        if (stack.getCount() > out.getMaxStackSize()) {
+            return null;
+        }
+        out.setCount(stack.getCount());
+        if (data != null) {
+            ModDataComponents.GRENADE.set(out, data);
+        }
+        return out;
+    }
+
+    /** Shell and filling from the item, fuze and extra from the stack; no component = NTM's default 3 s, none. */
+    static GrenadeData data(ItemStack stack) {
+        String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+        GrenadeData held = ModDataComponents.GRENADE.get(stack).orElse(GrenadeData.DEFAULT);
+        for (ItemGrenadeShell.EnumGrenadeShell shell : ItemGrenadeShell.EnumGrenadeShell.values()) {
+            for (ItemGrenadeFilling.EnumGrenadeFilling filling : ItemGrenadeFilling.EnumGrenadeFilling.values()) {
+                if (path.equals(itemId(shell, filling).getPath())) {
+                    return new GrenadeData(shell, filling, held.fuze(), held.extra());
+                }
+            }
+        }
+        return held;
+    }
+
+    private static void place(net.minecraft.world.entity.Entity grenade, Vec3 pos, Vec3 velocity) {
+        grenade.setPos(pos);
+        grenade.setDeltaMovement(velocity);
+    }
+
+    private static final class Universal implements LiveGrenade {
+        @Override
+        public int fuseTicks(ItemStack stack) {
+            // impact and airburst have no in-hand timer
+            return switch (data(stack).fuze()) {
+                case S3 -> 60;
+                case S7 -> 140;
+                case S15 -> 300;
+                case IMPACT, AIRBURST -> Integer.MAX_VALUE;
+            };
+        }
+
+        @Override
+        public double throwSpeed(ItemStack stack) {
+            return data(stack).shell().getYeetForce();
+        }
+
+        @Override
+        public void launch(ServerPlayer thrower, ItemStack look, Vec3 pos, Vec3 velocity, int cooked) {
+            GrenadeData data = data(look);
+            ItemStack ntm = ItemGrenadeUniversal.make(data.shell(), data.filling(), data.fuze(), data.extra());
+            EntityGrenadeUniversal grenade = new EntityGrenadeUniversal(thrower.level(), thrower, ntm);
+            place(grenade, pos, velocity);
+            // NTM's timer starts at the throw; a cooked timed fuze starts part-way (impact / airburst arm from release)
+            boolean timed = data.fuze() != ItemGrenadeFuze.EnumGrenadeFuze.IMPACT
+                    && data.fuze() != ItemGrenadeFuze.EnumGrenadeFuze.AIRBURST;
+            grenade.ticksInAir = timed ? cooked : 0;
+            thrower.level().addFreshEntity(grenade);
+        }
+    }
+
+    private static final class Stick implements LiveGrenade {
+        private static ItemGenericGrenade item(ItemStack look) {
+            boolean fishing = BuiltInRegistries.ITEM.getKey(look.getItem()).getPath().endsWith("fishing");
+            return fishing ? (ItemGenericGrenade) BuiltInRegistries.ITEM.get(
+                    ResourceLocation.parse("hbm:stick_dynamite_fishing")) : ModEntityItems.stick_dynamite.get();
+        }
+
+        @Override
+        public int fuseTicks(ItemStack stack) {
+            return 60;
+        }
+
+        @Override
+        public double throwSpeed(ItemStack stack) {
+            return 1.5;
+        }
+
+        @Override
+        public void launch(ServerPlayer thrower, ItemStack look, Vec3 pos, Vec3 velocity, int cooked) {
+            EntityGrenadeBouncyGeneric grenade = new EntityGrenadeBouncyGeneric(thrower.level(), thrower) {
+                {
+                    this.timer = cooked;
+                }
+            }.setType(item(look));
+            place(grenade, pos, velocity);
+            thrower.level().addFreshEntity(grenade);
+        }
+    }
+}

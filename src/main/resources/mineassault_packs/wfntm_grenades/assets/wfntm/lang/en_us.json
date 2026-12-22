@@ -1,0 +1,23 @@
+{
+ "item.wfntm.grenade_frag_powder": "Frag Grenade (Black Powder)",
+ "item.wfntm.grenade_stick_powder": "Stick Grenade (Black Powder)",
+ "item.wfntm.grenade_frag_he": "Frag Grenade (HE)",
+ "item.wfntm.grenade_stick_he": "Stick Grenade (HE)",
+ "item.wfntm.grenade_frag_demo": "Frag Grenade (Demolition)",
+ "item.wfntm.grenade_stick_demo": "Stick Grenade (Demolition)",
+ "item.wfntm.grenade_frag_inc": "Frag Grenade (Incendiary)",
+ "item.wfntm.grenade_stick_inc": "Stick Grenade (Incendiary)",
+ "item.wfntm.grenade_frag_wp": "Frag Grenade (White Phosphorus)",
+ "item.wfntm.grenade_stick_wp": "Stick Grenade (White Phosphorus)",
+ "item.wfntm.grenade_frag_cluster": "Frag Grenade (Cluster)",
+ "item.wfntm.grenade_stick_cluster": "Stick Grenade (Cluster)",
+ "item.wfntm.grenade_tech_emp": "Tech Grenade (EMP)",
+ "item.wfntm.grenade_tech_plasma": "Tech Grenade (Plasma)",
+ "item.wfntm.grenade_tech_laser": "Tech Grenade (Laser)",
+ "item.wfntm.grenade_nuke_cluster_heavy": "Nuke Grenade (Heavy Cluster)",
+ "item.wfntm.grenade_nuke_nuclear": "Nuke Grenade (Nuclear)",
+ "item.wfntm.grenade_nuke_nuclear_demo": "Nuke Grenade (Nuclear Demolition)",
+ "item.wfntm.grenade_nuke_schrab": "Nuke Grenade (Schrabidium)",
+ "item.wfntm.grenade_dynamite": "Dynamite",
+ "item.wfntm.grenade_dynamite_fishing": "Fishing Dynamite"
+}

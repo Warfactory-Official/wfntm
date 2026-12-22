@@ -1,6 +1,6 @@
 # NTM grenades through MineAssault: research and tracker
 
-Research only. No grenade conversion is implemented. Target: NTM effects and recipes, WFLib damage, MineAssault hand animation and controls. The MineAssault handling requirement deliberately changes NTM's original draw/throw controls and permits cooking; compare effects from release onward, with that difference explicit.
+Implemented 2026-12-21 (`com.wf.wfntm.grenade`, pack `wfntm_grenades` from `tools/ntm_grenade_pack.py`): MineAssault handles the hand and releases NTM's own grenade entity, so the effect work below is NTM code and the checklist items are verification, not reimplementation. Target: NTM effects and recipes, WFLib damage, MineAssault hand animation and controls. The MineAssault handling requirement deliberately changes NTM's original draw/throw controls and permits cooking; compare effects from release onward, with that difference explicit.
 
 Source baseline: the local NTM Continuum, WFNTM, MineAssault and WFLib source trees. WFNTM targets Minecraft 1.21.1; Continuum is a multi-version port whose common code also documents 26.1 and 1.7 behavior. These are source findings, not proof of historical NTM or runtime parity. All tick times below assume 20 ticks per second.
 

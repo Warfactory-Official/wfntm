@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "pack_format": 34,
+    "description": "[MA] NTM grenades"
+  },
+  "mineassault": {
+    "id": "wfntm_grenades",
+    "tab": "[MA] NTM"
+  }
+}
