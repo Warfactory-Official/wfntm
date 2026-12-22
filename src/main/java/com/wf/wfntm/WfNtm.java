@@ -57,6 +57,10 @@ public final class WfNtm {
         NtmSuitFeatures.init();
         NtmModules.init();
         com.wf.wfntm.spray.NtmSprays.init();
+        com.wf.wfntm.satellite.NtmPdaSatellites.init();
+        if (net.neoforged.neoforge.gametest.GameTestHooks.isGametestEnabled()) {
+            com.wf.wfntm.satellite.NtmPdaSatelliteGameTests.register();
+        }
         com.wf.wfntm.turret.NtmTurrets.init(modBus);
         com.wf.wfntm.turret.NtmTurretConversion.init();
         if (FMLEnvironment.dist == Dist.CLIENT) {
