@@ -1,5 +1,21 @@
 {
   "key.categories.wfntm": "NTM Compatibility",
   "key.wfntm.suit_hud": "Toggle suit HUD",
-  "block.wfntm.turret_pad": "Turret Power Pad"
+  "block.wfntm.turret_pad": "Turret Power Pad",
+  "wfntm.pda.radar.linked": "PDA linked to the radar at %s",
+  "wfntm.pda.radar.unlinked": "PDA unlinked from the radar at %s",
+  "wfntm.pda.radar.full": "This PDA holds %s radar links at most",
+  "wfntm.pda.app.strike": "Air Strike",
+  "wfntm.pda.strike.carpet": "Carpet bombing",
+  "wfntm.pda.strike.napalm": "Napalm",
+  "wfntm.pda.strike.chlorine": "Poison gas",
+  "wfntm.pda.strike.orange": "Agent orange",
+  "wfntm.pda.strike.abomb": "Atomic bomb",
+  "wfntm.pda.strike.stinger": "VT stinger rockets",
+  "wfntm.pda.strike.boxcar": "Boxcar",
+  "wfntm.pda.strike.pc": "Cloud",
+  "wfntm.pda.strike.called": "Bomber inbound",
+  "wfntm.pda.strike.range": "Target out of range",
+  "wfntm.pda.strike.none": "No designator for that strike",
+  "wfntm.pda.strike.no_pda": "No PDA carried"
 }

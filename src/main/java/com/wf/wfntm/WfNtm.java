@@ -59,6 +59,10 @@ public final class WfNtm {
         NtmModules.init();
         com.wf.wfntm.spray.NtmSprays.init();
         com.wf.wfntm.satellite.NtmPdaSatellites.init();
+        com.wf.wfntm.radar.NtmPdaRadar.init();
+        com.wf.wfntm.radar.NtmRadarVehicles.init();
+        com.wf.wfntm.drone.NtmDrones.init(modBus);
+        com.wf.wfntm.strike.NtmPdaStrikes.init(modBus);
         if (net.neoforged.neoforge.gametest.GameTestHooks.isGametestEnabled()) {
             com.wf.wfntm.satellite.NtmPdaSatelliteGameTests.register();
         }
@@ -66,6 +70,9 @@ public final class WfNtm {
         com.wf.wfntm.turret.NtmTurretConversion.init();
         if (FMLEnvironment.dist == Dist.CLIENT) {
             CustomMissileLook.init();
+            com.wf.wfntm.drone.client.NtmDroneView.init();
+            modBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class,
+                    event -> event.enqueueWork(com.wf.wfntm.strike.client.StrikeApp::register));
             com.wf.wfntm.grenade.client.NtmGrenadeTooltip.init();
             com.wf.wfntm.ammo.client.NtmAmmoClient.init(modBus);
             com.wf.wfntm.gun.client.NtmGunDump.init();
