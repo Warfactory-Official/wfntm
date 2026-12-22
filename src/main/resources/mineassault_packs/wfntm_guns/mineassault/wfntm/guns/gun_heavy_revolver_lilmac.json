@@ -5,14 +5,16 @@
       "calibres": [
         "wflib:10.9x33r"
       ],
-      "perRound": false
+      "perRound": false,
+      "cylinder": true
     }
   },
-  "action": "closed",
+  "action": "open",
   "fireModes": [
     "semi"
   ],
   "operations": [
+    "single_round_load",
     "trigger"
   ],
   "rpm": 86,
@@ -82,7 +84,7 @@
     }
   },
   "flash": "pistol",
-  "animationFamily": "wfntm:heavy_revolver_lilmac",
+  "animationFamily": "wfntm:ma_motions_revolver/revolver",
   "sounds": {
     "dryFire": {
       "event": "wfntm:ma_motions_revolver/dry_fire",
@@ -99,6 +101,70 @@
       "range": 64.0,
       "volume": 1.0,
       "pitch": 1.0
+    },
+    "draw": {
+      "event": "wfntm:ma_motions_revolver/rhino357/rhino_draw",
+      "range": 16
+    },
+    "holster": {
+      "event": "wfntm:ma_motions_revolver/rhino357/rhino_put_away",
+      "range": 16
+    },
+    "loadStart.1": {
+      "event": "wfntm:ma_motions_revolver/rhino357/rhino_reload_raise",
+      "range": 16
+    },
+    "loadStart.2": {
+      "event": "wfntm:ma_motions_revolver/rhino357/rhino_reload_cylinder_turn",
+      "range": 16
+    },
+    "loadStart.3": {
+      "event": "wfntm:ma_motions_revolver/rhino357/rhino_reload_eject",
+      "range": 16
+    },
+    "loadLoop.0": {
+      "event": "wfntm:ma_motions_revolver/rhino357/rhino_reload_clothes_light",
+      "range": 16
+    },
+    "loadLoop.1": {
+      "event": "wfntm:ma_motions_revolver/rhino357/rhino_reload_bulletin",
+      "range": 16
+    },
+    "loadEnd.0": {
+      "event": "wfntm:ma_motions_revolver/rhino357/rhino_cylinder_spin",
+      "range": 16
+    },
+    "loadEnd.1": {
+      "event": "wfntm:ma_motions_revolver/rhino357/rhino_reload_cylinder_close",
+      "range": 16
+    },
+    "loadEnd.2": {
+      "event": "wfntm:ma_motions_revolver/rhino357/rhino_reload_reset",
+      "range": 16
+    },
+    "unload.1": {
+      "event": "wfntm:ma_motions_revolver/rhino357/rhino_reload_raise",
+      "range": 16
+    },
+    "unload.2": {
+      "event": "wfntm:ma_motions_revolver/rhino357/rhino_reload_cylinder_turn",
+      "range": 16
+    },
+    "unload.3": {
+      "event": "wfntm:ma_motions_revolver/rhino357/rhino_reload_eject",
+      "range": 16
+    },
+    "unload.4": {
+      "event": "wfntm:ma_motions_revolver/rhino357/rhino_cylinder_spin",
+      "range": 16
+    },
+    "unload.5": {
+      "event": "wfntm:ma_motions_revolver/rhino357/rhino_reload_cylinder_close",
+      "range": 16
+    },
+    "unload.6": {
+      "event": "wfntm:ma_motions_revolver/rhino357/rhino_reload_reset",
+      "range": 16
     }
   },
   "slots": {
@@ -107,6 +173,28 @@
         "wfntm:heavy_revolver_lilmac_scope"
       ],
       "default": "wfntm:heavy_revolver_lilmac_scope"
+    }
+  },
+  "roundNodes": {
+    "ma_round": 0
+  },
+  "ejectDelay": 1.033,
+  "layers": {
+    "hammer_pull": {
+      "activation": "trigger_progress",
+      "blend": "override",
+      "loop": {
+        "clip": "@motion/wfntm:ma_motions_revolver/revolver/fire",
+        "start": 0.0,
+        "end": 0.051
+      }
+    }
+  },
+  "animations": {
+    "fire": {
+      "clip": "@motion/wfntm:ma_motions_revolver/revolver/fire",
+      "start": 0.051,
+      "end": 0.1177
     }
   }
 }

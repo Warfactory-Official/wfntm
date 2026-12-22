@@ -1,0 +1,17 @@
+{
+  "family": "wfntm:ma_motions_revolver/revolver",
+  "action": "unload",
+  "model": "wfntm:models/ma_motions_revolver/motions/revolver/unload.glb",
+  "clip": "unload",
+  "start": 0.0,
+  "end": 2.3667,
+  "speed": 1.0,
+  "cuts": [
+    0.033333,
+    0.3667,
+    1.0333,
+    1.5,
+    1.9667,
+    2.2334
+  ]
+}

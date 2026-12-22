@@ -111,3 +111,16 @@ In-game tool for moving / rotating / scaling any model node of the held gun live
   hand point on every gun except lag (5 cm, hand-tuned with a hip offset); no gun lacks anchors. So the floating hands and
   missing arms in the visual review are not a right-grip placement error: the left anchor against the real handle, and the
   arm solve, need looking at in game (hold editor, clip motion panel).
+
+## Heavy revolvers on MineAssault's revolver family (2026-12-21)
+The three heavy revolvers play `ma_motions_revolver:revolver` (vendored) with the Rhino's handling sounds; NTM's own draw / inspect /
+fire clips and reload sounds no longer play on them. `tools/revolver_crane.py` adds the crane, cylinder pivot and round nodes (edits
+the built pack: regenerating overwrites it). Seen in the harness: reload loads and animates on all three. Firing not checked (the
+harness attack key fired no revolver, the untouched light one included). The arm / hold pose faults are unchanged.
+`tools/anim_audit.py` still reads the unused `motions/heavy_revolver*` clips for them.
+
+## Light revolvers on MineAssault's break-action family (2026-12-21)
+Both play `ma_motions_gl:break`, like the flare gun, with its handling sounds (`tools/revolver_break.py`, edits the built pack).
+Barrel and drum tip down, one cartridge is shown going in, all rounds load at once. NTM's draw / inspect / fire clips and reload
+sounds no longer play; the break family has no fire clip. Seen in the harness: `light_revolver` frames; the Atlas only by its feed
+count. Firing not checked.
