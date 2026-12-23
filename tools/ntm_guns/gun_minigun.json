@@ -39,7 +39,7 @@
    }
   },
   "pose": {
-   "hold": "hip"
+   "hold": "hip", "hip": {"offset": [-0.06, 0.1, -0.1]}
   }
  },
  "grip_right": [

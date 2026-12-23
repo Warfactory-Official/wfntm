@@ -206,7 +206,7 @@
     "spinDown": 1.0
   },
   "pose": {
-    "hold": "hip"
+    "hold": "hip", "hip": {"offset": [-0.06, 0.1, -0.1]}
   },
   "layers": {
     "spin": {
