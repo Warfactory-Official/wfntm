@@ -15,7 +15,7 @@ from ntm_gun_pack import g3_furniture, g3_scope, g3_stock_removal, g3_suppressor
 pack = ROOT / 'src/main/resources/mineassault_packs/wfntm_guns'
 with tempfile.TemporaryDirectory() as work:
     target = Path(work) / 'pack'
-    for name in ('CREDITS.md', 'assets/wfntm/lang/en_us.json', 'assets/wfntm/models/gun_g3.glb',
+    for name in ('CREDITS.md', 'assets/wfntm/lang/en_us.json', 'assets/wfntm/sounds.json', 'assets/wfntm/models/gun_g3.glb',
                  'assets/wfntm/textures/sketchfab/gun_g3_0.png',
                  'assets/wfntm/textures/sketchfab/g3_polymer_green.png',
                  'assets/wfntm/textures/sketchfab/g3_polymer_black.png',

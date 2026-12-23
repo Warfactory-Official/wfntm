@@ -165,5 +165,12 @@
       "volume": 1.0,
       "pitch": 1.0
     }
+  },
+  "slots": {
+    "barrel": {
+      "accepts": [
+        "wfntm:pepperbox_choke"
+      ]
+    }
   }
 }

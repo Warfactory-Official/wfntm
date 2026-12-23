@@ -207,5 +207,37 @@
   "roundNodes": {
     "ma_round": 0
   },
-  "ejectDelay": 0.45
+  "ejectDelay": 0.45,
+  "slots": {
+    "skin": {
+      "accepts": [
+        "wfntm:light_revolver_finish_atlas"
+      ],
+      "placement": {
+        "wfntm:light_revolver_finish_atlas": {
+          "hide": [
+            "grip_finish_base",
+            "chamber_finish_base",
+            "charging handle_finish_base",
+            "drum_finish_base",
+            "hammer_finish_base"
+          ],
+          "show": [
+            "grip_finish_base_atlas",
+            "chamber_finish_base_atlas",
+            "charging handle_finish_base_atlas",
+            "drum_finish_base_atlas",
+            "hammer_finish_base_atlas"
+          ]
+        }
+      }
+    }
+  },
+  "hide": [
+    "grip_finish_base_atlas",
+    "chamber_finish_base_atlas",
+    "charging handle_finish_base_atlas",
+    "drum_finish_base_atlas",
+    "hammer_finish_base_atlas"
+  ]
 }

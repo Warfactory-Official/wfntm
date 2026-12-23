@@ -199,5 +199,31 @@
       "volume": 1.0,
       "pitch": 1.25
     }
-  }
+  },
+  "slots": {
+    "skin": {
+      "accepts": [
+        "wfntm:laser_pistol_finish_morning_glory"
+      ],
+      "placement": {
+        "wfntm:laser_pistol_finish_morning_glory": {
+          "hide": [
+            "gun_finish_base",
+            "charging handle_finish_base",
+            "battery_finish_base"
+          ],
+          "show": [
+            "gun_finish_base_morning_glory",
+            "charging handle_finish_base_morning_glory",
+            "battery_finish_base_morning_glory"
+          ]
+        }
+      }
+    }
+  },
+  "hide": [
+    "gun_finish_base_morning_glory",
+    "charging handle_finish_base_morning_glory",
+    "battery_finish_base_morning_glory"
+  ]
 }

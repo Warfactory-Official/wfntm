@@ -38,7 +38,10 @@
   },
   "ads": {
     "time": 0.1,
-    "zoom": 1.2
+    "zoom": 1.2,
+    "zeros": [
+      0
+    ]
   },
   "massKg": 6.0,
   "model": "wfntm:models/gun_charge_thrower.glb",
@@ -145,5 +148,12 @@
   },
   "roundNodes": {
     "ma_round": 0
+  },
+  "slots": {
+    "sight": {
+      "accepts": [
+        "wfntm:charge_thrower_scope"
+      ]
+    }
   }
 }

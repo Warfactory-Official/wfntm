@@ -228,5 +228,31 @@
         "end": 1.0
       }
     }
-  }
+  },
+  "slots": {
+    "skin": {
+      "accepts": [
+        "wfntm:minigun_finish_lacunae"
+      ],
+      "placement": {
+        "wfntm:minigun_finish_lacunae": {
+          "hide": [
+            "gun_finish_base",
+            "grip_finish_base",
+            "chamber_finish_base"
+          ],
+          "show": [
+            "gun_finish_base_lacunae",
+            "grip_finish_base_lacunae",
+            "chamber_finish_base_lacunae"
+          ]
+        }
+      }
+    }
+  },
+  "hide": [
+    "gun_finish_base_lacunae",
+    "grip_finish_base_lacunae",
+    "chamber_finish_base_lacunae"
+  ]
 }

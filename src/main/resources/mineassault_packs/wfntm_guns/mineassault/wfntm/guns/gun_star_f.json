@@ -106,11 +106,11 @@
       "range": 96.0
     },
     "fireSuppressed": {
-      "event": "wfntm:ma_motions_pistol/glock_17/glock17_silence",
+      "event": "wfntm:ntm.weapon.fire.silenced",
       "range": 16.0
     },
     "fireSuppressed3p": {
-      "event": "wfntm:ma_motions_pistol/glock_17/glock17_silence_3p",
+      "event": "wfntm:ntm.weapon.fire.silenced",
       "range": 16.0
     },
     "modeSwitch": {
@@ -282,6 +282,13 @@
       "delay": 0.733,
       "volume": 1.0,
       "pitch": 1.1
+    }
+  },
+  "slots": {
+    "barrel": {
+      "accepts": [
+        "wfntm:star_f_suppressor"
+      ]
     }
   }
 }

@@ -177,5 +177,12 @@
       "volume": 1.0,
       "pitch": 0.7
     }
+  },
+  "slots": {
+    "barrel": {
+      "accepts": [
+        "wfntm:maresleg_choke"
+      ]
+    }
   }
 }

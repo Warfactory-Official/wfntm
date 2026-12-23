@@ -108,5 +108,19 @@
   },
   "thirdPerson": {
     "animation": "rpg"
+  },
+  "slots": {
+    "skin": {
+      "accepts": [
+        "wfntm:panzerschreck_shield_removal"
+      ],
+      "placement": {
+        "wfntm:panzerschreck_shield_removal": {
+          "hide": [
+            "shield"
+          ]
+        }
+      }
+    }
   }
 }

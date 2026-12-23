@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:mas36",
+  "action": "stab",
+  "model": "wfntm:models/motions/mas36/stab.glb",
+  "clip": "stab",
+  "start": 0,
+  "end": 1.5,
+  "speed": 1
+}

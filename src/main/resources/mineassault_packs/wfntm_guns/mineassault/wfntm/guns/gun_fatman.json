@@ -40,7 +40,10 @@
   },
   "ads": {
     "time": 0.2,
-    "zoom": 1.2
+    "zoom": 1.2,
+    "zeros": [
+      0
+    ]
   },
   "massKg": 20.0,
   "model": "wfntm:models/gun_fatman.glb",

@@ -248,5 +248,30 @@
     "wear": {
       "spread": 0.353
     }
+  },
+  "slots": {
+    "sight": {
+      "accepts": [
+        "wfntm:carbine_scope"
+      ],
+      "placement": {
+        "wfntm:carbine_scope": {
+          "hide": [
+            "ironsight"
+          ]
+        }
+      }
+    },
+    "barrel": {
+      "accepts": [
+        "wfntm:carbine_bayonet"
+      ]
+    }
+  },
+  "features": {
+    "wfntm:bayonet": {}
+  },
+  "altFire": {
+    "feature": "wfntm:bayonet"
   }
 }

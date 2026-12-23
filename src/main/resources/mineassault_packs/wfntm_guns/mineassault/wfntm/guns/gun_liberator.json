@@ -201,5 +201,12 @@
       "volume": 1.0,
       "pitch": 0.9
     }
+  },
+  "slots": {
+    "barrel": {
+      "accepts": [
+        "wfntm:liberator_choke"
+      ]
+    }
   }
 }

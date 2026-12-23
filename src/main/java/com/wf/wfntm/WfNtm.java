@@ -50,6 +50,7 @@ public final class WfNtm {
         com.wf.wfntm.player.NtmFlight.init();
         com.wf.wfntm.gun.NtmGluon.init();
         com.wf.wfntm.gun.NtmTau.init();
+        com.wf.wfntm.gun.NtmBayonet.init();
         com.wf.wfntm.gun.NtmVehicleHits.init();
         NtmConversions.init();
         com.wf.wfntm.grenade.NtmGrenades.init();

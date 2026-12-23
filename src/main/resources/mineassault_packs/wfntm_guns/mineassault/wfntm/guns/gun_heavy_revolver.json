@@ -188,5 +188,70 @@
       "start": 0.051,
       "end": 0.1177
     }
-  }
+  },
+  "slots": {
+    "skin": {
+      "accepts": [
+        "wfntm:heavy_revolver_finish_lilmac",
+        "wfntm:heavy_revolver_finish_protege"
+      ],
+      "placement": {
+        "wfntm:heavy_revolver_finish_lilmac": {
+          "hide": [
+            "gun_finish_base",
+            "pivot_finish_base",
+            "cylinder_finish_base",
+            "bullets_finish_base",
+            "casings_finish_base",
+            "hammer_finish_base"
+          ],
+          "show": [
+            "gun_finish_base_lilmac",
+            "pivot_finish_base_lilmac",
+            "cylinder_finish_base_lilmac",
+            "bullets_finish_base_lilmac",
+            "casings_finish_base_lilmac",
+            "hammer_finish_base_lilmac"
+          ]
+        },
+        "wfntm:heavy_revolver_finish_protege": {
+          "hide": [
+            "gun_finish_base",
+            "pivot_finish_base",
+            "cylinder_finish_base",
+            "bullets_finish_base",
+            "casings_finish_base",
+            "hammer_finish_base"
+          ],
+          "show": [
+            "gun_finish_base_protege",
+            "pivot_finish_base_protege",
+            "cylinder_finish_base_protege",
+            "bullets_finish_base_protege",
+            "casings_finish_base_protege",
+            "hammer_finish_base_protege"
+          ]
+        }
+      }
+    },
+    "sight": {
+      "accepts": [
+        "wfntm:heavy_revolver_lilmac_scope"
+      ]
+    }
+  },
+  "hide": [
+    "gun_finish_base_lilmac",
+    "pivot_finish_base_lilmac",
+    "cylinder_finish_base_lilmac",
+    "bullets_finish_base_lilmac",
+    "casings_finish_base_lilmac",
+    "hammer_finish_base_lilmac",
+    "gun_finish_base_protege",
+    "pivot_finish_base_protege",
+    "cylinder_finish_base_protege",
+    "bullets_finish_base_protege",
+    "casings_finish_base_protege",
+    "hammer_finish_base_protege"
+  ]
 }

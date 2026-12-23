@@ -2,6 +2,8 @@
 
 Research tracker. Grades: A = mostly fits MineAssault today; B = useful but needs model or behavior work; C = substantial engine work. A grade is an estimate, not proof that the exported model fits. Keep existing item IDs and loaded ammunition safe when migrating.
 
+Working instruction: When asked to continue attachment work, use this tracker and work through multiple actionable items per prompt, in list order where practical. Implement and verify each, update its status and limitations here, and keep going until the requested work is complete or a real blocker requires input. Do not stop after one item just to ask whether to continue.
+
 Broader source review: [weapon effects research](weapon-effects-research.md).
 
 ## G3 first
@@ -35,17 +37,17 @@ Evidence: NTM `BallisticGunCatalog` G3/Zebra definitions and `XFactory556mm.ince
 - [x] AMAT suppressor: Penance's NTM suppressor geometry and the AMAT-specific silenced sound are available on the standard AMAT. Model and generator checks pass; in-game fit remains to check.
 - [ ] Auto shotgun → Shredder: different model and belt feed. C.
 - [ ] Auto shotgun → Sexy / Heretic: models, feeds, rate and animations. C.
-- [ ] Double barrel → Sacred Dragon: short barrel, 1.5× base damage, 6× durability and 1.35× ammo spread. Same 10ga configurations and two-round feed. B/C: short muzzle, pellet spread and animation need support; preserve existing gun and loaded shells.
-- [ ] Flamer → Topaz / Daybreaker: models and flame delivery; Daybreaker also changes feed, rate and sound. C.
-- [ ] Heavy revolver → Lil Mac / Protégé: model and dimensions; Protégé sound. B; check source behavior and geometry.
-- [ ] Henry → Lincoln: model, animation and sound. A/B; check source stats and geometry.
-- [ ] Henry → Counter: model, sound and ammo. B/C.
+- [ ] Double barrel → Sacred Dragon: conversion uses the original short barrel and texture, moves the muzzle, and applies 1.5× damage, 6× durability and 1.35× pellet spread. The barrel attachment follows the break-action; the regular paired choke remains available as an alternative. Pack and generator checks pass. Verify fit, muzzle and reload in game; preserve the existing Sacred Dragon ID and loaded shells until migration is implemented. Grade B.
+- [ ] Flamer → Topaz / Daybreaker: Topaz has the same geometry and UVs, so a cosmetic Topaz finish now covers the standard flamer's model. Flame behavior remains separate; Daybreaker adds a heat shield and changes feed, rate and sound. Retain existing guns and verify finish in game. C.
+- [ ] Heavy revolver → Lil Mac / Protégé: body geometry and UVs match the standard revolver. Cosmetic finishes now use both alternate NTM textures on all the moving parts, and the Lil Mac scope can be attached separately. Source weapon stats and Protégé sound still need conversion; retain existing weapon IDs and verify finishes and scope in game. B.
+- [ ] Henry → Lincoln: identical exported geometry; a Lincoln finish now covers the Henry and its animated parts. NTM Lincoln doubles base damage (10 → 20 by default), removes hip-fire spread and raises shot pitch. The finish is cosmetic; its separate gun remains until those differences and loaded-ammo migration are handled. Verify in game. B.
+- [ ] Henry → Counter: identical exported geometry; a Counter finish now covers the Henry and its animated parts. NTM Counter uses rebar-only ammunition, 5× default base damage, 100× durability, different shot pitch, kill tracking and a protection module. The finish is cosmetic; retain the separate gun until those differences and safe migration are handled. Verify in game. C.
 - [ ] Laser pistol → Pew Pew: five-shot volley, rate, model and sound. C.
-- [ ] Laser pistol → Morning Glory: model, rate and sound. B.
-- [ ] Light revolver → Atlas: model and animation. A/B; check source stats and geometry.
+- [ ] Laser pistol → Morning Glory: matching geometry and UVs; a cosmetic Morning Glory finish covers its moving parts. Rate and sound still need conversion; keep the existing gun and verify in game. B.
+- [ ] Light revolver → Atlas: matching geometry and UVs; a cosmetic Atlas finish covers its moving parts. Check remaining source stats and animation differences before migration; keep the existing gun and verify in game. B.
 - [ ] Mare's leg → Broken: model and dimensions. B; check behavior and geometry.
-- [ ] Minigun → Hell / Lacunae: ammo or energy feed, model, rate and sound. C.
-- [ ] Missile launcher → Laser: energy feed, rate, model and sound. C.
+- [ ] Minigun → Hell / Lacunae: Lacunae has matching geometry and UVs, so a cosmetic Lacunae finish now covers the standard minigun and its moving parts. Ammo or energy feed, rate and sound still need conversion; Hell has a different chamber. Retain existing guns and verify finish in game. C.
+- [ ] Missile launcher → Laser: matching geometry and UVs; a cosmetic laser finish now covers the standard launcher and its moving parts. Energy feed, rate and sound still need conversion; retain the existing gun and verify finish in game. C.
 - [ ] Dual and akimbo weapons: two firing configurations. C; separate behavior review.
 
 ## AMAT ammunition and behavior investigation
@@ -61,7 +63,7 @@ NTM Continuum source defaults, not guaranteed values in a configured world. All 
 | Durability | Base 350, Subtlety 1,000, Penance 5,000. | MineAssault has part wear and `durability` modifier; it is not the same single NTM durability pool. The three generated AMAT barrel wear definitions are the same. | Receiver/material upgrade, after mapping equivalent lifetime across part wear. Raw 1,000/350 or 5,000/350 is only an approximation. |
 | Penance hip accuracy | Penance removes the source's 0.05 hip-fire penalty; others retain it. | All three generated guns currently have the same posture and ADS spread. The existing attachment `spread` modifier scales overall gun spread, including ADS; it cannot remove only the hip penalty. | Receiver or stock upgrade with a separate hip-fire modifier; do not use a blanket spread multiplier as an exact replacement. |
 | Penance thermal scope | Thermal sight and a separate scope texture. | The Penance optic is a separate model, but its definition currently uses ordinary 4×/8× PiP and mildot; no thermal behavior is specified. | Optional scope attachment, once thermal rendering exists. Its item/model also needs fitting to the standard rifle. |
-| Suppressor and sound | Penance has a suppressor and silenced report. The standard AMAT's NTM suppressor uses the AMAT-specific silenced report. | AMAT suppressor attachment is present, but currently delegates to generic `hbm:weapon.silencer_shoot`; verify and correct the AMAT-specific event separately. | Suppressor attachment; keep correct sound tied to the fitted part. |
+| Suppressor and sound | Penance has a suppressor and silenced report. The standard AMAT's NTM suppressor uses `FIRE_AMAT_SILENCER`, registered as `hbm:weapon.silencer_shoot`. | The AMAT suppressor uses that same sound event. | Suppressor attachment; keep the sound tied to the fitted part. |
 | Mode selection | All three are semi-auto. Ammo type is chosen by loading it, not by a gun mode. | MineAssault supports semi, auto and burst modes, but attachments do not alter feed or modes. | Keep semi-auto. Do not add a fictitious mode to change cartridge effects or bypass ammunition consumption. |
 
 **Migration:** Keep existing gun and magazine IDs until a migration preserves each loaded magazine, chambered round, wear, and attachments. A skin or receiver upgrade must not silently replace or discard special rounds. The separate scope, bipod and magazine do not yet inherit the AMAT skin.
@@ -82,16 +84,18 @@ Evidence: NTM `BallisticGunCatalog.bmgGun`, `XFactory50` and `EntityBulletBaseMK
 - [ ] Generic damage tiers: +15% damage. A. No visible change found; needs visual design if all upgrades must show.
 - [ ] Generic durability tiers: double durability. A/B. No visible change found; needs visual design.
 - [ ] Suppressors: sound and visible parts on supported weapons. A; export and fit parts.
-- [ ] Scopes: visible optics. A; export and fit parts.
-- [ ] G3 furniture and Uzi saturnite: alternate appearance; G3 furniture changes recoil. A/B.
-- [ ] Shotgun choke: visible SPAS-12 and shared Sexy/Heretic auto-shotgun attachments use 0.5× pellet pattern. Verify fit and spread in game; other compatible guns still need fitted models. Grade B.
+- [ ] Scopes: G3, heavy revolver, MAS-36, carbine and charge thrower have visible NTM optics, covering NTM's compatible list. MAS-36, carbine and charge thrower use original scope meshes and textures with approximately 3× magnification; carbine's iron sight is hidden when scoped. Model and generator checks pass; verify sight picture and fit in game. Grade B.
+- [x] G3 furniture: alternate appearance and recoil changes. A/B.
+- [ ] Uzi Saturnite furniture: generated attachment changes the body, stock, and animated charging handle to the NTM texture and applies 5x durability. The damage multiplier is 2x, matching NTM's default 3 + 3 damage but scaling differently for other ammunition or configuration. The separate magazine model still uses its normal texture; matching NTM needs magazine skin support in MineAssault. Akimbo is not covered. Generator checks pass; verify appearance and stats in game. B.
+- [ ] Uzi, Star F and AM-180 suppressors: generated from NTM's original silencer meshes and textures; suppress flash and use the NTM silenced report. The Uzi and Star F use the same NTM mesh; akimbo guns are not covered. The Uzi suppressor does not yet take the Saturnite texture. Model and generation checks pass; verify attachment fit and report in game. Grade B.
+- [ ] Shotgun choke: visible SPAS-12, Mare's Leg, double-barrel, Liberator, and shared Sexy/Heretic auto-shotgun attachments use 0.5× pellet pattern. The double-barrel's paired collars follow its break-action barrel, and the Liberator's four collars follow its rotating barrel assembly. The collars are new designs; NTM does not show separate choke meshes. Verify fit and spread in game; other compatible guns still need fitted models. Grade B.
 - [ ] Sawed-off shotguns / Mare's leg: 1.35× damage, ammo spread 1.5×, innate spread at least 0.025; Mare's leg also changes draw and animations. C: pellet-pattern modifier, shortened muzzle and visuals needed. The source renderer only hides Mare's leg stock and barrel for the Broken gun, not for the saw upgrade; the upgrade does change its inventory pose.
 - [ ] G3 stock removal: visible stock removal and shorter draw. B.
-- [ ] Panzerschreck shield removal: shield and firing/animation changes. B/C; inspect mesh.
-- [ ] Grease gun furniture: triple durability, +2 damage, spread and firing speed; alternate texture. B.
+- [ ] Panzerschreck shield removal: attachment hides the shield and its server shot handler uses NTM's 4 fire damage and 100 fire effect. Models pass pack validation and a server game test checks shielded and unshielded shots against NTM's damage call. Verify appearance in game. NTM's reduced 5-tick draw time remains unsupported. Grade B/C.
+- [ ] Grease Gun refurbished furniture: clean texture on receiver, stock, charging handle and flap; 3× durability, 2× RPM and zero gun spread. Damage uses 5/3×, matching NTM's default 3 + 2 but scaling differently with other ammunition or configuration. The separate magazine and round remain their normal textures. NTM also changes casing presentation; verify model, reload and stats in game. Grade B.
 - [ ] Minigun speedup/slowdown; shotgun and MK108 speedup: RPM change. A/B; no model change confirmed.
 - [ ] Liberator speedloader: reload behavior. B/C; visible loader and reload support needed.
-- [ ] MAS-36 / carbine bayonets: visible attachment and melee effect. B/C.
+- [ ] MAS-36 / carbine bayonets: original visible NTM meshes and alternate-fire stab, with 15-tick hit delay, 30-tick action, firing lockout, configurable NTM damage, hit sounds, and first-person thrust following NTM's timing. Server game test checks timing, single-hit and lockout; model and motion checks pass. Verify fit, animation and melee in game. Grade B.
 - [ ] Stacked magazines: capacity and magazine behavior. B/C; preserve loaded rounds when removing; verify visuals.
 - [ ] LAS rifle shotgun, capacitor and auto: firing or energy changes. C; inspect each visual.
 - [ ] N.I.4.N.I. nickel / doubloons: special behavior; coin-related model identifiers exist. B/C; inspect visuals.
