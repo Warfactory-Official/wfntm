@@ -1,8 +1,8 @@
 package com.wf.wfntm.turret;
 
 import com.hbm.tileentity.turret.TileEntityTurretBaseNT;
-import com.wf.combinedassault.firecontrol.FireControl;
-import com.wf.combinedassault.firecontrol.TargetClasses;
+import com.wf.combinedassault.vehicleai.VehicleAI;
+import com.wf.combinedassault.vehicleai.TargetClasses;
 import com.wf.combinedassault.pack.CommonAssetsManager;
 import com.wf.combinedassault.vehicle.item.VehicleSpawnItem;
 import com.wf.combinedassault.vehicle.data.BaseVehicleData;
@@ -114,24 +114,25 @@ public final class NtmTurretConversion {
             hold.set(held, new ItemStack(WeaponContent.AMMO_CREATIVE.get()));
         }
         WeaponUnit unit = vehicle.getPartUnit(STATION).orElse(null) instanceof WeaponUnit w ? w : null;
-        FireControl fc = unit == null ? null : unit.fireControl();
+        VehicleAI fc = unit == null ? null : unit.vehicleAI();
         if (fc == null) {
             return;
         }
-        fc.setMode(damaged || turret.isOn ? FireControl.Mode.AUTO : FireControl.Mode.OFF);
+        fc.setMode(damaged || turret.isOn ? VehicleAI.Mode.AUTO : VehicleAI.Mode.OFF);
         if (damaged) {
             return;
         }
         set(fc, TargetClasses.PLAYERS, turret.targetPlayers);
         set(fc, TargetClasses.PASSIVE, turret.targetAnimals);
         set(fc, TargetClasses.HOSTILE, turret.targetMobs);
-        set(fc, TargetClasses.AIR, turret.targetMachines);
+        set(fc, TargetClasses.MISSILES, turret.targetMachines);
+        set(fc, TargetClasses.AUTONOMOUS, turret.targetMachines);
         set(fc, NtmTurrets.MACHINES, turret.targetMachines);
-        turret.mobFilter.forEach(id -> fc.filter(ResourceLocation.parse(id)));
-        fc.setBlacklist(turret.isBlacklistMobFilter);
+        turret.mobFilter.forEach(id -> ntm.filter().add(ResourceLocation.parse(id)));
+        ntm.setBlacklist(turret.isBlacklistMobFilter);
     }
 
-    private static void set(FireControl fc, ResourceLocation id, boolean on) {
+    private static void set(VehicleAI fc, ResourceLocation id, boolean on) {
         if (fc.classes().contains(id) != on) {
             fc.toggle(id);
         }

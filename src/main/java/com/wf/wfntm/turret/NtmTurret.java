@@ -2,7 +2,7 @@ package com.wf.wfntm.turret;
 
 import com.hbm.api.energymk2.IBatteryItem;
 import com.hbm.items.machine.ItemTurretBiometry;
-import com.wf.combinedassault.firecontrol.FireControl;
+import com.wf.combinedassault.vehicleai.VehicleAI;
 import com.wf.combinedassault.vehicle.part.PartUnit;
 import com.wf.combinedassault.weapon.part.WeaponUnit;
 import com.wf.combinedassault.vehicle.VehicleContent;
@@ -12,9 +12,13 @@ import com.wf.combinedassault.vehicle.lock.VehicleLock;
 import com.wf.wfntm.WfNtm;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.SimpleContainer;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -60,6 +64,10 @@ public class NtmTurret extends NoneVehicle {
     private final SimpleContainer upgrades;
     /** NTM slot 0: {@code turret_chip}; whitelist names live on it. */
     private final SimpleContainer chip = new SimpleContainer(1);
+    /** NTM mob filter: entity type ids, never players. */
+    private final List<ResourceLocation> filter = new ArrayList<>();
+    /** true: {@link #filter} entries are refused; false: only they are engaged. */
+    private boolean blacklist = true;
     /** NTM {@code stattrak}: targets that died while engaged. */
     private int kills;
     @Nullable
@@ -89,11 +97,32 @@ public class NtmTurret extends NoneVehicle {
         return names == null ? List.of() : List.of(names);
     }
 
+    public List<ResourceLocation> filter() {
+        return filter;
+    }
+
+    public boolean blacklist() {
+        return blacklist;
+    }
+
+    public void setBlacklist(boolean blacklist) {
+        this.blacklist = blacklist;
+    }
+
+    /** Chip names (player / custom name) and mob filter. */
+    boolean refuses(Entity e) {
+        String name = e instanceof Player p ? p.getGameProfile().getName()
+                : e.hasCustomName() ? e.getCustomName().getString() : null;
+        return name != null && chipNames().contains(name)
+                || !(e instanceof Player) && !filter.isEmpty()
+                && filter.contains(EntityType.getKey(e.getType())) == blacklist;
+    }
+
     @Nullable
-    public FireControl station() {
+    public VehicleAI station() {
         for (PartUnit<?> part : getPartUnits()) {
-            if (part instanceof WeaponUnit unit && unit.fireControl() != null) {
-                return unit.fireControl();
+            if (part instanceof WeaponUnit unit && unit.vehicleAI() != null) {
+                return unit.vehicleAI();
             }
         }
         return null;
@@ -112,6 +141,8 @@ public class NtmTurret extends NoneVehicle {
         }
         tag.put("Chip", ContainerHelper.saveAllItems(new CompoundTag(), chip.getItems(), registryAccess()));
         tag.putInt("Kills", kills);
+        tag.put("Filter", filterTag());
+        tag.putBoolean("Blacklist", blacklist);
     }
 
     @Override
@@ -122,6 +153,15 @@ public class NtmTurret extends NoneVehicle {
         }
         ContainerHelper.loadAllItems(tag.getCompound("Chip"), chip.getItems(), registryAccess());
         kills = tag.getInt("Kills");
+        filter.clear();
+        tag.getList("Filter", Tag.TAG_STRING).forEach(t -> filter.add(ResourceLocation.parse(t.getAsString())));
+        blacklist = !tag.contains("Blacklist") || tag.getBoolean("Blacklist");
+    }
+
+    ListTag filterTag() {
+        ListTag out = new ListTag();
+        filter.forEach(id -> out.add(StringTag.valueOf(id.toString())));
+        return out;
     }
 
     static void register(IEventBus modBus) {
@@ -183,14 +223,9 @@ public class NtmTurret extends NoneVehicle {
         if (hasBatterySlot() && tickCount % CHARGE_INTERVAL == 0) {
             charge();
         }
-        FireControl fc = station();
+        VehicleAI fc = station();
         if (fc == null) {
             return;
-        }
-        List<String> names = chipNames();
-        if (!fc.whitelist().equals(names)) {
-            fc.whitelist().clear();
-            names.forEach(fc::whitelist);
         }
         Entity target = fc.target();
         if (target != engaged) {

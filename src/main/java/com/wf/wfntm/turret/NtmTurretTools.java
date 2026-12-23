@@ -4,7 +4,7 @@ import com.hbm.items.ModAmmoItems;
 import com.hbm.items.ModDataComponents;
 import com.hbm.items.ModToolItems;
 import com.hbm.sound.ModSounds;
-import com.wf.combinedassault.firecontrol.FireControl;
+import com.wf.combinedassault.vehicleai.VehicleAI;
 import com.wf.combinedassault.vehicle.lock.VehicleLock;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -51,7 +51,7 @@ final class NtmTurretTools {
         }
         Player player = event.getEntity();
         ItemStack stack = event.getItemStack();
-        FireControl fc = turret.station();
+        VehicleAI fc = turret.station();
         if (stack.is(ModToolItems.turret_mob_filter.get()) && player.isShiftKeyDown() && fc != null) {
             if (player instanceof ServerPlayer sp && VehicleLock.check(turret, sp)) {
                 sp.openMenu(new SimpleMenuProvider((id, inventory, p) -> new NtmTurretMenu(id, inventory, turret, true),
@@ -59,7 +59,7 @@ final class NtmTurretTools {
             }
             done(event);
         } else if (stack.is(ModAmmoItems.designator_arty_range.get()) && player.isShiftKeyDown() && fc != null
-                && fc.modes().contains(FireControl.Mode.QUEUE)) {
+                && fc.modes().contains(VehicleAI.Mode.QUEUE)) {
             if (!player.level().isClientSide()) {
                 ModDataComponents.ARTY_DESIGNATOR_TARGET.set(stack, turret.blockPosition().asLong());
                 CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();

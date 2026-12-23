@@ -43,13 +43,14 @@
                 "y_rot_speed": 9,
                 "need_power": false
             },
-            "fire_control": {
+            "vehicle_ai": {
                 "range": 64,
                 "min_range": 5,
                 "aim_tolerance": 2,
                 "classes": [
                     "combinedassault:hostile",
-                    "combinedassault:air",
+                    "combinedassault:missiles",
+                    "combinedassault:autonomous",
                     "wfntm:machines"
                 ],
                 "energy_per_tick": 10000

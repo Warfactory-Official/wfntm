@@ -18,9 +18,9 @@ import com.hbm.particle.helper.ParticleEffects;
 import com.hbm.potion.ModEffects;
 import com.hbm.sound.ModSounds;
 import com.hbm.util.EntityDamageUtil;
-import com.wf.combinedassault.firecontrol.FireControl;
-import com.wf.combinedassault.firecontrol.FireControlSpec;
-import com.wf.combinedassault.firecontrol.TargetClasses;
+import com.wf.combinedassault.vehicleai.VehicleAI;
+import com.wf.combinedassault.vehicleai.VehicleAISpec;
+import com.wf.combinedassault.vehicleai.TargetClasses;
 import com.wf.combinedassault.vehicle.entity.AbstractVehicle;
 import com.wf.combinedassault.weapon.VehicleLaser;
 import com.wf.wfntm.WfNtm;
@@ -75,8 +75,10 @@ public final class NtmTurrets {
         TargetClasses.register(MACHINES, 35, e -> e instanceof EntityMissileBaseNT m ? m.getDeltaMovement().y < 0D
                 : e instanceof AbstractMinecart || e instanceof EntityRailCarBase || e instanceof EntityBomber
                 || e instanceof EntityArtilleryRocket || e instanceof EntityArtilleryShell);
-        FireControl.VETOES.register(rl("radar_stealth"), 0,
+        VehicleAI.VETOES.register(rl("radar_stealth"), 0,
                 (fc, e) -> e instanceof IRadarDetectableNT d && !d.canBeSeenBy(null));
+        VehicleAI.VETOES.register(rl("turret_filter"), 10,
+                (fc, e) -> fc.unit().getVehicle() instanceof NtmTurret turret && turret.refuses(e));
         VehicleLaser.HITS.register(rl("tauon"), NtmTurrets::tauon);
         VehicleLaser.HITS.register(rl("maxwell"), NtmTurrets::maxwell);
         modBus.addListener(NtmBeamPacket::register);
@@ -111,8 +113,8 @@ public final class NtmTurrets {
         return Math.min(level, MAXWELL_CAPS.getOrDefault(type, 0));
     }
 
-    static void tuneMaxwell(NtmTurret turret, FireControl fc) {
-        FireControlSpec base = fc.base();
+    static void tuneMaxwell(NtmTurret turret, VehicleAI fc) {
+        VehicleAISpec base = fc.base();
         fc.tune(base.range() + RANGE_PER_EFFECT * level(turret, UpgradeType.EFFECT),
                 installed(turret, ModFinalConsumableItems.upgrade_5g.get()) ? DRAW_5G
                         : base.energyPerTick() - DRAW_PER_POWER * level(turret, UpgradeType.POWER));

@@ -9,7 +9,7 @@ import com.hbm.entity.effect.EntityNukeTorex;
 import com.hbm.entity.ModEntities;
 import com.hbm.entity.projectile.EntityArtilleryShell;
 import com.hbm.items.ModDataComponents;
-import com.wf.combinedassault.firecontrol.FireControl;
+import com.wf.combinedassault.vehicleai.VehicleAI;
 import com.wf.combinedassault.vehicle.entity.AbstractVehicle;
 import com.wf.combinedassault.weapon.ordnance.Munitions;
 import com.wf.combinedassault.weapon.part.WeaponUnit;
@@ -136,15 +136,15 @@ public final class NtmShells {
         shell.setPos(from.x, from.y, from.z);
         shell.setDeltaMovement(velocity);
         Vec3 aim = unit.indirectFire() != null && unit.indirectFire().target() != null ? unit.indirectFire().target()
-                : unit.fireControl() != null && unit.fireControl().target() != null
-                ? unit.fireControl().target().position()
+                : unit.vehicleAI() != null && unit.vehicleAI().target() != null
+                ? unit.vehicleAI().target().position()
                 : level.clip(new ClipContext(from, from.add(velocity.normalize().scale(CARGO_REACH)),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, vehicle)).getLocation();
         shell.setTarget(aim.x, aim.y, aim.z);
         shell.setType(ArtilleryShellType.CARGO.ordinal());
         ModDataComponents.ARTY_CARGO.get(round).filter(c -> !c.isEmpty()).ifPresent(c -> shell.setCargo(c.copy()));
         // NTM: lobbed shots whistle, cannon mode does not
-        shell.setWhistle(unit.fireControl() == null || unit.fireControl().mode() != FireControl.Mode.AUTO_DIRECT);
+        shell.setWhistle(unit.vehicleAI() == null || unit.vehicleAI().mode() != VehicleAI.Mode.AUTO_DIRECT);
         level.addFreshEntity(shell);
     }
 
