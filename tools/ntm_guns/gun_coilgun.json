@@ -2,5 +2,6 @@
  "family": "pistol",
  "lengthM": 0.4,
  "massKg": 3.5,
- "calibre": "wfntm:coil"
+ "calibre": "wfntm:coil",
+ "def": {"pose": {"hold": "pistol"}}
 }

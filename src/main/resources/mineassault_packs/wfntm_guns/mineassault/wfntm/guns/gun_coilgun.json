@@ -40,6 +40,9 @@
     "zoom": 1.2
   },
   "massKg": 3.5,
+  "pose": {
+    "hold": "pistol"
+  },
   "model": "wfntm:models/gun_coilgun.glb",
   "display": {
     "thirdPerson": {
