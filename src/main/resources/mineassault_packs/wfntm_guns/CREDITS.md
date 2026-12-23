@@ -198,3 +198,4 @@
 - `models/light_revolver_finish_atlas.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
 - `models/charge_thrower_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port)
 - `models/heavy_revolver_lilmac_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model and texture
+- `models/stinger_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model

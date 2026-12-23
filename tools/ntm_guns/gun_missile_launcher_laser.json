@@ -8,5 +8,6 @@
  "accepts": [
   "minecraft:redstone"
  ],
- "inventory": true
+ "inventory": true,
+ "grip_left": [0.0, -0.295, 4.841]
 }

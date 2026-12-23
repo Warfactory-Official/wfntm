@@ -1,5 +1,6 @@
 {
  "family": "mg",
  "lengthM": 2.0,
- "massKg": 58.0
+ "massKg": 58.0,
+ "grip_left": [0.0, -1.576, 0.028]
 }

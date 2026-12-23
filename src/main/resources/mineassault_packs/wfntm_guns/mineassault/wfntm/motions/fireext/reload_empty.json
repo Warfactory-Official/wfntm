@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:fireext",
+  "action": "reloadEmpty",
+  "model": "wfntm:models/motions/fireext/reload_empty.glb",
+  "clip": "reloadEmpty",
+  "start": 0.0,
+  "end": 2.5,
+  "speed": 1.0
+}

@@ -108,5 +108,8 @@
   },
   "thirdPerson": {
     "animation": "rpg"
+  },
+  "pose": {
+    "hold": "pistol"
   }
 }

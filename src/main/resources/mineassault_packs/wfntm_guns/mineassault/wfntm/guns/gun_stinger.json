@@ -119,5 +119,13 @@
     "targets": "air",
     "seekerFov": 25,
     "launchSpeed": 28
+  },
+  "slots": {
+    "sight": {
+      "accepts": [
+        "wfntm:stinger_scope"
+      ],
+      "default": "wfntm:stinger_scope"
+    }
   }
 }

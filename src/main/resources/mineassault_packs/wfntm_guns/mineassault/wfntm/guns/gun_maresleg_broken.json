@@ -177,5 +177,8 @@
       "volume": 1.0,
       "pitch": 0.7
     }
+  },
+  "pose": {
+    "hold": "pistol"
   }
 }

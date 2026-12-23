@@ -2,5 +2,6 @@
  "family": "launcher",
  "lengthM": 1.8,
  "massKg": 40.0,
- "calibre": "wfntm:folly"
+ "calibre": "wfntm:folly",
+ "grip_left": [0.0, -0.274, -0.352]
 }

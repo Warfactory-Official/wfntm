@@ -785,6 +785,89 @@ def copy_model(model: Path, directory: Path) -> Path:
     return dest
 
 
+def stinger_scope(target: Path, tmp: Path):
+    """NTM aims the Stinger through the tube beside the launch tube, but has no scope overlay, so `auto_optic` skips it:
+    cut that welded island out of the built body and mount it as a PiP optic (no-op once cut)."""
+    from glb_format import chunks, encode
+    from malib import sketchfab_attachments
+    from malib.rig import metres_per_unit
+
+    path = target / f'assets/{NS}/models/gun_stinger.glb'
+    (_, head), (_, binary) = chunks(path)
+    doc = json.loads(head)
+    if any(n.get('name') == 'ma_mount_socket_sight' for n in doc['nodes']):
+        return
+    def_path = target / f'mineassault/{NS}/guns/gun_stinger.json'
+    definition = json.loads(def_path.read_text())
+    scale = metres_per_unit(definition)
+    body = next(m for m in doc['meshes'] if m['name'] == 'stinger')['primitives'][0]
+
+    def read(i, dtype, width):
+        a = doc['accessors'][i]
+        start = doc['bufferViews'][a['bufferView']].get('byteOffset', 0) + a.get('byteOffset', 0)
+        return np.frombuffer(binary, dtype, a['count'] * width, start).reshape(-1, width)
+
+    points = read(body['attributes']['POSITION'], np.float32, 3)
+    kind = doc['accessors'][body['indices']]['componentType']
+    tris = read(body['indices'], {5123: np.uint16, 5125: np.uint32}[kind], 1).reshape(-1, 3).astype(np.uint32)
+    corners = points[tris]
+    lo, hi = np.array([-1.9, 3.8, -8.3]), np.array([-0.9, 4.8, -5.4])  # model units: the scope tube
+    tube = ((corners >= lo) & (corners <= hi)).all((1, 2))
+    if not tube.any():
+        raise SystemExit('gun_stinger: scope tube not found')
+    glass = tube.copy()
+    glass[tube] = ~lens_caps(corners[tube].reshape(-1, 3) * scale)
+
+    def accessor(values, component, kind, **bounds) -> int:
+        nonlocal binary
+        data = values.tobytes()
+        doc['bufferViews'].append({'buffer': 0, 'byteOffset': len(binary), 'byteLength': len(data)})
+        doc['accessors'].append({'bufferView': len(doc['bufferViews']) - 1, 'componentType': component,
+                                 'count': len(values), 'type': kind, **bounds})
+        binary += data
+        doc['buffers'][0]['byteLength'] = len(binary)
+        return len(doc['accessors']) - 1
+
+    # the optic gets its own vertices: shared ones would keep the whole gun in its bounds
+    used, optic_tris = np.unique(tris[glass], return_inverse=True)
+    attributes = {}
+    for name, i in body['attributes'].items():
+        kind = doc['accessors'][i]['type']
+        values = read(i, np.float32, int(kind[-1]))[used]
+        bounds = {'min': values.min(0).tolist(), 'max': values.max(0).tolist()} if name == 'POSITION' else {}
+        attributes[name] = accessor(values, 5126, kind, **bounds)
+    optic_primitive = {**body, 'attributes': attributes,
+                       'indices': accessor(optic_tris.astype(np.uint32).ravel(), 5125, 'SCALAR')}
+    body['indices'] = accessor(tris[~tube].ravel(), 5125, 'SCALAR')
+    source = tmp / 'stinger' / 'stinger.glb'
+    source.parent.mkdir(parents=True)
+    optic = {**doc, 'meshes': [{'name': 'optic', 'primitives': [optic_primitive]}],
+             'nodes': [{'name': 'optic', 'mesh': 0}], 'scenes': [{'nodes': [0]}], 'scene': 0}
+    for image in doc['images']:
+        dest = source.parent / image['uri']
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path.parent / image['uri'], dest)
+    source.write_bytes(encode(optic, binary))
+
+    low, high = corners[tube].min((0, 1)) * scale * 1000, corners[tube].max((0, 1)) * scale * 1000
+    mount = [round(float(v), 2) for v in ((low[0] + high[0]) / 2, low[1], (low[2] + high[2]) / 2)]
+    sight = {'zoom': [1.2], 'pip': True, 'reticle': 'mineassault:textures/reticle/fine_cross.png',
+             'reticleSize': RETICLE_MOA, 'channels': [{'id': 'main', 'zoom': [1.2]}]}
+    attachment = {'local': str(source.parent), 'keep': '.', 'kind': 'sight', 'slot': 'sight', 'name': 'Stinger scope',
+                  'scale': scale, 'lens': {'disc': True}, 'eyeMm': EYE_RELIEF_MM, 'frames': {'mount': mount},
+                  'def': {'massKg': 0.5, 'sight': sight}}
+    built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                            'attachments': {'stinger_scope': attachment}}, tmp)
+    merge_optics(built, target)
+    doc['nodes'].append({'name': 'ma_mount_socket_sight', 'translation': [v / 1000 / scale for v in mount],
+                         'extras': {'mineassaultRole': 'mount_socket', 'mineassaultInterface': 'sight'}})
+    root = next(n for n in doc['nodes'] if (n.get('extras') or {}).get('mineassaultRole') == 'root')
+    root.setdefault('children', []).append(len(doc['nodes']) - 1)
+    path.write_bytes(encode(doc, binary))
+    definition['slots'] = {'sight': {'accepts': [f'{NS}:stinger_scope'], 'default': f'{NS}:stinger_scope'}}
+    def_path.write_text(json.dumps(definition, indent=2) + '\n')
+
+
 def g3_suppressor(target: Path, tmp: Path, zebra: Path | None = None):
     """Use Zebra's NTM silencer mesh as a removable G3 barrel attachment."""
     from malib import sketchfab_attachments
@@ -2918,6 +3001,8 @@ def main():
                      fallback if zebra else target)
             g3_stock_removal(target, Path(tmp) / 'g3_stock')
             g3_furniture(target, a.resources)
+        if 'gun_stinger' in guns:
+            stinger_scope(target, Path(tmp) / 'stinger_scope')
         if 'gun_amat' in guns:
             amat_suppressor(target, Path(tmp) / 'amat_attachment', penance)
             amat_skins(target, a.resources, Path(tmp) / 'amat_skins')

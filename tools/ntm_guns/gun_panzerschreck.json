@@ -2,5 +2,6 @@
  "family": "launcher",
  "lengthM": 1.64,
  "massKg": 11.0,
- "calibre": "wfntm:ntm_rocket"
+ "calibre": "wfntm:ntm_rocket",
+ "grip_left": [0.0, -0.469, 4.219]
 }
