@@ -55,6 +55,23 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # Private, unpublished: compiled against, never shipped. EMPYREAN_DEPLOY_KEY = read-only deploy key.
+      - name: Checkout Empyrean
+        uses: actions/checkout@v4
+        with:
+          repository: Warfactory-Official/Empyrean
+          ref: main
+          path: Empyrean
+          ssh-key: ${{ secrets.EMPYREAN_DEPLOY_KEY }}
+          persist-credentials: false
+
+      - name: Build Empyrean
+        working-directory: Empyrean
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :1.21.1-neoforge:assemble --no-daemon --stacktrace
+          echo "ORG_GRADLE_PROJECT_empyreanJar=$(ls "$PWD"/versions/1.21.1-neoforge/build/libs/spacemod-1.0.0.jar)" >> "$GITHUB_ENV"
+
       - name: Build
         run: |
           chmod +x ./gradlew
