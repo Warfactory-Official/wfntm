@@ -28,7 +28,7 @@
     "ads": 0.1974126
   },
   "recoil": {
-    "mechanism": "short_recoil",
+    "mechanism": "recoilless",
     "device": "bare",
     "character": "wfntm:ma_recoil/pistol",
     "prone": {
@@ -82,7 +82,7 @@
       ]
     }
   },
-  "flash": "pistol",
+  "flash": "none",
   "animationFamily": "wfntm:laser_pistol",
   "sounds": {
     "dryFire": {

@@ -13,5 +13,13 @@
  },
  "calibre": "wfntm:capacitor",
  "capacity": 24,
- "perRound": false
+ "perRound": false,
+ "recoil": {
+  "mechanism": "recoilless",
+  "device": "bare",
+  "character": "ma_recoil:ar"
+ },
+ "def": {
+  "flash": "none"
+ }
 }

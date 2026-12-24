@@ -27,8 +27,8 @@
     "ads": 0.172736
   },
   "recoil": {
-    "mechanism": "short_recoil",
-    "device": "flash_hider",
+    "mechanism": "recoilless",
+    "device": "bare",
     "character": "wfntm:ma_recoil/battle",
     "prone": {
       "pitch": 0.1,
@@ -81,7 +81,7 @@
       ]
     }
   },
-  "flash": "mg",
+  "flash": "none",
   "animationFamily": "wfntm:minigun_lacunae",
   "sounds": {
     "dryFire": {

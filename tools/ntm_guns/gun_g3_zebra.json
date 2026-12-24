@@ -11,5 +11,10 @@
   "zoom": 3.0,
   "reticle": "fine_cross",
   "massKg": 0.5
+ },
+ "recoil": {
+  "mechanism": "delayed",
+  "device": "flash_hider",
+  "character": "ma_recoil:battle"
  }
 }

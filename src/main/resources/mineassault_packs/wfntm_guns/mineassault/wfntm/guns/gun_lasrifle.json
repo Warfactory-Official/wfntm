@@ -28,8 +28,8 @@
     "ads": 0.0987063
   },
   "recoil": {
-    "mechanism": "direct_gas",
-    "device": "flash_hider",
+    "mechanism": "recoilless",
+    "device": "bare",
     "character": "wfntm:ma_recoil/ar",
     "prone": {
       "pitch": 0.5,
@@ -82,7 +82,7 @@
       ]
     }
   },
-  "flash": "rifle",
+  "flash": "none",
   "animationFamily": "wfntm:lasrifle",
   "sounds": {
     "dryFire": {
