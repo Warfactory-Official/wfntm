@@ -4,6 +4,6 @@
   "model": "wfntm:models/motions/stg77/load_start.glb",
   "clip": "loadStart",
   "start": 0.0,
-  "end": 1.543333,
+  "end": 2.0,
   "speed": 1.0
 }

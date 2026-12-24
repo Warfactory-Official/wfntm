@@ -13,10 +13,11 @@ import json
 import sys
 from pathlib import Path
 
+from checkouts import checkout
 import numpy as np
 
 WFNTM = Path(__file__).resolve().parents[1]
-MA = WFNTM.parent / 'MineAssault'
+MA = checkout('MineAssault')
 sys.path.insert(0, str(MA / 'tools'))
 from malib.gltf import Gltf  # noqa: E402
 

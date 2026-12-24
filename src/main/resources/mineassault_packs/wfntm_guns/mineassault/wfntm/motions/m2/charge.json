@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:m2",
+  "action": "charge",
+  "model": "wfntm:models/motions/m2/charge.glb",
+  "clip": "charge",
+  "start": 0.0,
+  "end": 1.8,
+  "speed": 1.0
+}

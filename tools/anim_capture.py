@@ -17,9 +17,11 @@ import sys
 import time
 from pathlib import Path
 
+from checkouts import checkout
+
 WFNTM = Path(__file__).resolve().parents[1]
 PACK = WFNTM / 'src/main/resources/mineassault_packs/wfntm_guns/mineassault/wfntm'
-MA_MCP = Path.home() / 'Codebases/MineAssault/tools/ma_mcp.py'
+MA_MCP = checkout('MineAssault') / 'tools/ma_mcp.py'
 
 # hold < 0: key stays down while the frames are taken (ADS, sprint; sprint also walks forward)
 # (step, keys held then released after `hold` s, frames to grab, seconds between frames); None key = just look

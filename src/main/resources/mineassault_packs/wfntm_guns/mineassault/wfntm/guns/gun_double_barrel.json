@@ -5,7 +5,7 @@
       "calibres": [
         "wfntm:10ga"
       ],
-      "perRound": false
+      "perRound": true
     }
   },
   "action": "closed",
@@ -17,7 +17,8 @@
   ],
   "operations": [
     "trigger",
-    "charging_handle"
+    "charging_handle",
+    "single_round_load"
   ],
   "rpm": 120,
   "ballistics": {
@@ -122,95 +123,59 @@
       "delay": 0.5
     },
     "inspect.0.0": {
-      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
       "range": 16,
-      "delay": 0.25,
-      "volume": 1.0,
-      "pitch": 0.75
+      "delay": 0.0
     },
     "inspect.0.1": {
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "range": 16,
+      "delay": 1.75
+    },
+    "inspect.0.2": {
       "event": "wfntm:ntm.weapon.reload.revolverclose",
       "range": 16,
-      "delay": 0.95,
-      "volume": 1.0,
-      "pitch": 0.8
+      "delay": 3.56
+    },
+    "inspect.0.3": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
+      "range": 16,
+      "delay": 4.4
     },
     "inspectEmpty.0.0": {
-      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
       "range": 16,
-      "delay": 0.25,
-      "volume": 1.0,
-      "pitch": 0.75
+      "delay": 0.0
     },
     "inspectEmpty.0.1": {
-      "event": "wfntm:ntm.weapon.reload.revolverclose",
-      "range": 16,
-      "delay": 0.95,
-      "volume": 1.0,
-      "pitch": 0.8
-    },
-    "reloadTactical.0.0": {
       "event": "wfntm:ntm.weapon.reload.revolvercock",
       "range": 16,
-      "delay": 0.25,
-      "volume": 1.0,
-      "pitch": 0.75
+      "delay": 1.75
     },
-    "reloadTactical.0.1": {
-      "event": "wfntm:ntm.weapon.reload.magsmallinsert",
-      "range": 16,
-      "delay": 0.95,
-      "volume": 1.0,
-      "pitch": 0.9
-    },
-    "reloadTactical.0.2": {
+    "inspectEmpty.0.2": {
       "event": "wfntm:ntm.weapon.reload.revolverclose",
       "range": 16,
-      "delay": 1.45,
-      "volume": 1.0,
-      "pitch": 0.8
+      "delay": 3.56
     },
-    "reloadEmpty.0.0": {
-      "event": "wfntm:ntm.weapon.reload.revolvercock",
+    "inspectEmpty.0.3": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
       "range": 16,
-      "delay": 0.25,
-      "volume": 1.0,
-      "pitch": 0.75
-    },
-    "reloadEmpty.0.1": {
-      "event": "wfntm:ntm.weapon.reload.magsmallinsert",
-      "range": 16,
-      "delay": 0.95,
-      "volume": 1.0,
-      "pitch": 0.9
-    },
-    "reloadEmpty.0.2": {
-      "event": "wfntm:ntm.weapon.reload.revolverclose",
-      "range": 16,
-      "delay": 1.45,
-      "volume": 1.0,
-      "pitch": 0.8
+      "delay": 4.4
     },
     "loadStart.0.0": {
       "event": "wfntm:ntm.weapon.reload.revolvercock",
       "range": 16,
-      "delay": 0.25,
-      "volume": 1.0,
-      "pitch": 0.75
+      "delay": 0.26
     },
-    "loadStart.0.1": {
+    "loadLoop.0.0": {
       "event": "wfntm:ntm.weapon.reload.magsmallinsert",
       "range": 16,
-      "delay": 0.95,
-      "volume": 1.0,
-      "pitch": 0.9
+      "delay": 0.54
     },
-    "loadStart.0.2": {
+    "loadEnd.0.0": {
       "event": "wfntm:ntm.weapon.reload.revolverclose",
       "range": 16,
-      "delay": 1.45,
-      "volume": 1.0,
-      "pitch": 0.8
+      "delay": 0.4
     }
   },
   "altFire": {
@@ -228,7 +193,9 @@
             "stock_sacred_base",
             "buckle_sacred_base",
             "charging handle_sacred_base",
-            "shells_sacred_base",
+            "shells_sacred_base1",
+            "shells_sacred_base2",
+            "held_shells_sacred_base",
             "chamber_sacred_base",
             "barrelshort"
           ],
@@ -236,7 +203,9 @@
             "stock_sacred",
             "buckle_sacred",
             "charging handle_sacred",
-            "shells_sacred"
+            "shells_sacred1",
+            "shells_sacred2",
+            "held_shells_sacred"
           ]
         }
       }
@@ -246,6 +215,12 @@
     "stock_sacred",
     "buckle_sacred",
     "charging handle_sacred",
-    "shells_sacred"
-  ]
+    "shells_sacred1",
+    "shells_sacred2",
+    "held_shells_sacred"
+  ],
+  "roundNodes": {
+    "shells1": 0,
+    "shells2": 1
+  }
 }

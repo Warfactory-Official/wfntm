@@ -11,7 +11,9 @@ The gun def then says animationFamily `wfntm:<pack>/<family>` and its sound even
 import json, shutil, sys
 from pathlib import Path
 
-MA = Path.home() / 'Codebases/MineAssault/content/packs'
+from checkouts import checkout
+
+MA = checkout('MineAssault') / 'content/packs'
 PACK = Path(__file__).resolve().parents[1] / 'src/main/resources/mineassault_packs/wfntm_guns'
 
 

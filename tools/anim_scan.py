@@ -20,11 +20,11 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial import cKDTree
 
+from checkouts import checkout
+
 ROOT = Path(__file__).resolve().parents[1]
-SUFFIX = ROOT.name.removeprefix('wfntm')  # '-merge' for the integration worktrees
-beside = lambda name: next(p for p in (ROOT.parent / f'{name}{SUFFIX}', ROOT.parent / name) if p.exists())  # noqa: E731
-MA = beside('MineAssault')
-ARMS = beside('WFLib') / 'src/main/resources/assets/wflib/models/arms/player_arms.glb'
+MA = checkout('MineAssault')
+ARMS = checkout('WFLib') / 'src/main/resources/assets/wflib/models/arms/player_arms.glb'
 sys.path.insert(0, str(MA / 'tools'))
 from malib import assetcheck, preview, reference  # noqa: E402
 from malib.gltf import Gltf  # noqa: E402

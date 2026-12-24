@@ -40,13 +40,17 @@ def take(gun, load):
     gun_client.stage('clear @s')
     gun_client.stage(f'give @s wfntm:gun_{gun}')
     for item, count in ac.ammo_items(feed):
+        mag = DEFS.parent / f"magazines/{item.split(':')[1]}.json"
+        spec = json.loads(mag.read_text()) if mag.exists() else {}
+        if (not load or 'belt' in feed) and spec.get('calibre', '').startswith('wflib:'):  # full, so the counter shows whether the gun loads
+            item += f'[wflib:mag_contents={{runs:[{{round:"{spec["calibre"]}/ball",count:{spec["capacity"]}}}]}}]'
         gun_client.stage(f'give @s {item} {count}')
     ac.clear_screens(t.INSTANCE)
     ac.key(t.INSTANCE, 'key.hotbar.1', 'click')
     time.sleep(3.5)
-    if load and 'magazine' in feed:
+    if load and {'magazine', 'belt'} & feed.keys():
         ac.key(t.INSTANCE, 'key.mineassault.reload', 'click')
-        time.sleep(5)
+        time.sleep(8 if 'belt' in feed else 5)
 
 
 def main():

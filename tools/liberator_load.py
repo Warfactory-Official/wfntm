@@ -15,12 +15,13 @@ from pathlib import Path
 import numpy as np
 
 from apply_hold import read, write
+from checkouts import checkout
 from lever_reload import PACK, committed_lever, euler
 from pepperbox_reload import keyed, Gltf, vec
 from malib.gltf import quaternion_matrix
 
 GUN = 'liberator'
-M79 = PACK.parents[5] / 'MineAssault/content/packs/ma_motions_gl/assets/ma_motions_gl/models/motions/break/load_start.glb'
+M79 = checkout('MineAssault') / 'content/packs/ma_motions_gl/assets/ma_motions_gl/models/motions/break/load_start.glb'
 ENDS = {'load_start': 0.9, 'load_loop': 0.85, 'load_end': 0.5}  # s; also the real loading time
 INSERT = 0.48  # s of the loop that is M79 0.9..1.38 (shell out to seated); the rest takes the hand back
 LIFT = [-0.02, 0.08, -0.05]  # m added to the M79's gun path: ours sits lower than its sight ladder does, off screen

@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:double_barrel_sacred_dragon",
+  "action": "loadLoop",
+  "model": "wfntm:models/motions/double_barrel_sacred_dragon/load_loop.glb",
+  "clip": "loadLoop",
+  "start": 0.0,
+  "end": 0.88,
+  "speed": 1.0
+}

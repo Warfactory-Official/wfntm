@@ -15,8 +15,10 @@ from pathlib import Path
 
 import numpy as np
 
+from checkouts import checkout
+
 PACK = Path(__file__).resolve().parents[1] / 'src/main/resources/mineassault_packs/wfntm_guns/assets/wfntm'
-HBM = Path.home() / 'Codebases/NTM-Continuum/src/main/resources/assets/hbm'
+HBM = checkout('NTM-Continuum') / 'src/main/resources/assets/hbm'
 
 
 def read_group(path, group):
