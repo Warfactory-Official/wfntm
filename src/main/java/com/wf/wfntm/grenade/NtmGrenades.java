@@ -4,6 +4,8 @@ import com.hbm.entity.grenade.EntityGrenadeBouncyGeneric;
 import com.hbm.entity.grenade.EntityGrenadeUniversal;
 import com.hbm.items.ModDataComponents;
 import com.hbm.items.ModEntityItems;
+import com.hbm.sound.ModGunSounds;
+import com.hbm.sound.ModSounds;
 import com.hbm.items.weapon.ItemGenericGrenade;
 import com.hbm.items.weapon.grenade.GrenadeData;
 import com.hbm.items.weapon.grenade.ItemGrenadeExtra;
@@ -18,6 +20,7 @@ import com.wf.wfntm.convert.NtmConversions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -105,6 +108,28 @@ public final class NtmGrenades {
         return held;
     }
 
+    /** The hand grenade item drawn for a thrown NTM grenade, null for another mod's filling. */
+    public static @Nullable ItemStack look(ItemStack ntm) {
+        if (ntm.isEmpty() || !(ItemGrenadeUniversal.getData(ntm).filling()
+                instanceof ItemGrenadeFilling.EnumGrenadeFilling filling)) {
+            return null;
+        }
+        return item(itemId(ItemGrenadeUniversal.getData(ntm).shell(), filling));
+    }
+
+    /** As {@link #look} for a dynamite stick; NTM's other generic grenades stay NTM's. */
+    public static @Nullable ItemStack stickLook(ItemGenericGrenade stick) {
+        if (stick == ModEntityItems.stick_dynamite.get()) {
+            return item(id("grenade_dynamite"));
+        }
+        return BuiltInRegistries.ITEM.getKey(stick).toString().equals("hbm:stick_dynamite_fishing")
+                ? item(id("grenade_dynamite_fishing")) : null;
+    }
+
+    private static @Nullable ItemStack item(ResourceLocation id) {
+        return BuiltInRegistries.ITEM.containsKey(id) ? new ItemStack(BuiltInRegistries.ITEM.get(id)) : null;
+    }
+
     private static void place(net.minecraft.world.entity.Entity grenade, Vec3 pos, Vec3 velocity) {
         grenade.setPos(pos);
         grenade.setDeltaMovement(velocity);
@@ -125,6 +150,17 @@ public final class NtmGrenades {
         @Override
         public double throwSpeed(ItemStack stack) {
             return data(stack).shell().getYeetForce();
+        }
+
+        /** NTM's own arming sound for the shell. */
+        @Override
+        public SoundEvent pinSound(ItemStack stack) {
+            return switch (data(stack).shell()) {
+                case FRAG -> ModGunSounds.REVOLVER_COCK.get();
+                case STICK -> ModGunSounds.BOLT_OPEN.get();
+                case TECH -> ModSounds.GRENADE_TECH.get();
+                case NUKE -> ModSounds.GRENADE_NUKA.get();
+            };
         }
 
         @Override
@@ -156,6 +192,12 @@ public final class NtmGrenades {
         @Override
         public double throwSpeed(ItemStack stack) {
             return 1.5;
+        }
+
+        /** Dynamite has a wick to light, not a pin. */
+        @Override
+        public boolean lit(ItemStack stack) {
+            return true;
         }
 
         @Override
