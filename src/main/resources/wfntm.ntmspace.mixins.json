@@ -18,6 +18,8 @@
     "SpaceRadiationMixin",
     "SpaceRoomChangeMixin",
     "SpaceRoomMixin",
+    "SpaceRocketMixin",
+    "SpacePortMixin",
     "SpaceSkyMixin",
     "SpaceStructureMixin",
     "SpaceTerrainMixin"

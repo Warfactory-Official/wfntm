@@ -1,0 +1,6 @@
+{
+  "values": [
+    { "id": "ntmspace:entity_rideable_rocket", "required": false },
+    { "id": "ntmspace:entity_rideable_rocket_dummy", "required": false }
+  ]
+}

@@ -51,6 +51,8 @@ public final class PlanetCompat {
             event.register(Registries.DENSITY_FUNCTION_TYPE, id("column_cache"), ColumnCache.CODEC::codec);
         });
         modBus.addListener(PlanetCompat::addPack);
+        SpaceStations.init(modBus);
+        RocketCrew.init();
         if (client) {
             Client.init(modBus);
         }

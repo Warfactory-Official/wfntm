@@ -1,0 +1,7 @@
+{
+  "parts": [
+    { "mesh": "ntmspace:models/machines/docking_port.obj", "texture": "ntmspace:textures/models/machines/docking_port.png" }
+  ],
+  "scale": 6,
+  "up": "zenith"
+}
