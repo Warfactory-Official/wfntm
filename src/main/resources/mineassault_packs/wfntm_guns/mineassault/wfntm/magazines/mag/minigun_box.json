@@ -6,6 +6,8 @@
   "model": "wfntm:models/mag_minigun_box.glb",
   "belt": {
     "link": "wfntm:models/mag_minigun_box_link.glb",
+    "empty": "wfntm:models/mag_minigun_box_empty.glb",
+    "disintegrating": true,
     "pitch": 0.00609
   },
   "display": {

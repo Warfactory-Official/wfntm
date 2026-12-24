@@ -25,6 +25,8 @@
   "feed": "belt",
   "belt": {
     "link": "wfntm:models/mag_mk108_30_link.glb",
+    "empty": "wfntm:models/mag_mk108_30_empty.glb",
+    "disintegrating": true,
     "pitch": 0.03387
   }
 }

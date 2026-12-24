@@ -443,9 +443,19 @@ def link(file, doc, size, length=0.046, radius=0.0044, pitch=0.01):
     normal = np.cross(flat[:, 1] - flat[:, 0], flat[:, 2] - flat[:, 0])
     normal /= np.linalg.norm(normal, axis=1)[:, None]
     normal *= np.where((normal * (flat.mean(1) * [1, 1, 0.05])).sum(1) < 0, -1, 1)[:, None]
-    ship(file, doc, {'POSITION': flat.reshape(-1, 3) * size, 'NORMAL': np.repeat(normal, 3, 0),
-                     'TEXCOORD_0': np.repeat(paint, 3, 0)},
-         [{'name': 'link'}, {'name': 'belt_link', 'children': [0]}])
+    arrays = {'POSITION': flat.reshape(-1, 3) * size, 'NORMAL': np.repeat(normal, 3, 0), 'TEXCOORD_0': np.repeat(paint, 3, 0)}
+    bands = {k: v[-24:] for k, v in arrays.items()}  # the last 8 faces: what a fired round leaves
+    for out, a in ((file, arrays), (empty_link(file), bands)):
+        ship(out, doc, a, [{'name': 'link'}, {'name': 'belt_link', 'children': [0]}])
+
+
+def belt_models(model):
+    """NTM's belts come apart: one bare link leaves with each case."""
+    return {'link': model.replace('.glb', '_link.glb'), 'empty': model.replace('.glb', '_empty.glb'), 'disintegrating': True}
+
+
+def empty_link(file):
+    return file.with_name(file.name.replace('_link.glb', '_empty.glb'))
 
 
 def belt(file, doc, binary, spec, add, root, slot):
@@ -492,11 +502,13 @@ def drum_belt(file, doc, spec, add, root):
     obj, parts = b['source']
     groups = ntm.obj_groups(NTM / f'models/weapons/{obj}.obj')
     metres = 0.09375 * spec['scale']
-    p, uv, n = (np.concatenate(a) for a in zip(*(groups[part] for part in parts)))
     face = np.array([1, -1, -1])  # OBJ -> link: X down the belt, nose -Z
-    ship(drum.with_name(f'{name}_link.glb'), mag, {
-        'POSITION': (p * face - [0, 0, b['centre']]) * metres, 'NORMAL': n * face,
-        'TEXCOORD_0': np.column_stack([uv[:, 0], 1 - uv[:, 1]])}, [{'name': 'link'}, {'name': 'belt_link', 'children': [0]}])
+    file = drum.with_name(f'{name}_link.glb')
+    for out, some in ((file, parts), (empty_link(file), parts[-1:])):  # the link itself is the last part
+        p, uv, n = (np.concatenate(a) for a in zip(*(groups[part] for part in some)))
+        ship(out, mag, {
+            'POSITION': (p * face - [0, 0, b['centre']]) * metres, 'NORMAL': n * face,
+            'TEXCOORD_0': np.column_stack([uv[:, 0], 1 - uv[:, 1]])}, [{'name': 'link'}, {'name': 'belt_link', 'children': [0]}])
 
     add(root, name='ma_belt_feed', translation=b['feed'], rotation=turn_z(180), extras={'mineassaultRole': 'belt_feed'})
     add(root, name='ma_belt_box_socket', translation=[float(v) for v in spec['seat']], extras={'mineassaultRole': 'belt_box_socket'})
@@ -1050,13 +1062,13 @@ def definition(file, spec, moved):
         for one in accepts:
             mag = PACK / f"mineassault/wfntm/magazines/{one.split(':')[1]}.json"
             m = json.loads(mag.read_text())
-            m.update(feed='belt', belt={'link': m['model'].replace('.glb', '_link.glb'), 'pitch': round(spec['belt']['pitch'] * 0.09375 * spec['scale'], 5)})
+            m.update(feed='belt', belt={**belt_models(m['model']), 'pitch': round(spec['belt']['pitch'] * 0.09375 * spec['scale'], 5)})
             mag.write_text(json.dumps(m, indent=2) + '\n')
     elif 'belt' in spec:
         name = f'{file.stem[4:]}_box'
         mag = PACK / f'mineassault/wfntm/magazines/mag/{name}.json'
         m, scale, (x, y, z) = json.loads(mag.read_text()), third['scale'], spec['seat']
-        m.update(model=f'wfntm:models/mag_{name}.glb', belt={'link': f'wfntm:models/mag_{name}_link.glb', 'pitch': round(0.01 * link_size(file.stem), 5)},
+        m.update(model=f'wfntm:models/mag_{name}.glb', belt={**belt_models(f'wfntm:models/mag_{name}.glb'), 'pitch': round(0.01 * link_size(file.stem), 5)},
                  display={'thirdPerson': {'translate': [round(h - v * scale[0] * 0.1, 5) for h, v in
                                                         zip((-0.0625, 0.625, 0.0), (-x, -z, -y))],
                                           'rotate': [-90, 0, 180], 'scale': scale},
