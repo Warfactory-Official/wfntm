@@ -237,7 +237,7 @@ public final class NtmAmmoFireGameTests {
     }
 
     /** A player at z=8 looking down +Z; {@code ropes} collects the anchors of grapple ropes sent to it. */
-    static ServerPlayer player(GameTestHelper h, List<Vec3> ropes) {
+    public static ServerPlayer player(GameTestHelper h, List<Vec3> ropes) {
         var profile = new GameProfile(UUID.randomUUID(), "wfntm_ammo");
         var player = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), profile, ClientInformation.createDefault());
         new ServerGamePacketListenerImpl(h.getLevel().getServer(), new Connection(PacketFlow.SERVERBOUND), player,

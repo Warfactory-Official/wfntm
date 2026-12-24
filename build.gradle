@@ -40,7 +40,9 @@ neoForge {
             type = 'gameTestServer'
             // -PwithWarforge runs only the claim tests, in their own save (WarForge keeps claims in it)
             if (project.hasProperty('withWarforge')) gameDirectory = project.file('run-warforge')
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.hasProperty('withWarforge') ? 'wfntm_claims' : mod_id
+            if (project.hasProperty('withWfmedical')) gameDirectory = project.file('run-medical')
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.hasProperty('withWarforge') ? 'wfntm_claims'
+                    : project.hasProperty('withWfmedical') ? 'wfntm_medical' : mod_id
         }
     }
 }
@@ -62,7 +64,7 @@ repositories {
         content { includeGroup 'curse.maven' }
     }
     maven { name = 'FirstDark'; url = 'https://maven.firstdark.dev/snapshots'; content { includeGroupAndSubgroups 'com.lowdragmc' } }
-    mavenLocal { content { includeGroup 'com.flansmod.warforge'; includeGroup 'com.wf.wflib'; includeGroup 'com.wf.gemrender'; includeGroup 'com.wf.wfweight'; includeGroup 'com.wf.mineassault'; includeGroup 'com.wf.combinedassault'; includeGroup 'dev.golem'; includeGroup 'com.hbm' } }
+    mavenLocal { content { includeGroup 'com.flansmod.warforge'; includeGroup 'com.wf.wflib'; includeGroup 'com.wf.gemrender'; includeGroup 'com.wf.wfweight'; includeGroup 'com.wf.mineassault'; includeGroup 'com.wf.combinedassault'; includeGroup 'com.wf.wfmedical'; includeGroup 'dev.golem'; includeGroup 'com.hbm' } }
     maven {
         name = 'Warfactory Snapshots'
         url = 'https://repo.warfactory.co/snapshots'
@@ -98,6 +100,11 @@ dependencies {
     compileOnly "com.wf.gemrender:gemrender-1.21.1:[${gemrender_version}-SNAPSHOT,1)"
     // MineAssault's gametests link the optional wfweight API
     localRuntime "com.wf.wfweight:wfweight-1.21.1-neoforge:1.0.0-SNAPSHOT@jar"
+    // WFMedical is optional; a local build. -PwithWfmedical runs only its tests, with it loaded
+    compileOnly "com.wf.wfmedical:wfmedical:0.3.3-SNAPSHOT"
+    if (project.hasProperty('withWfmedical')) {
+        localRuntime "com.wf.wfmedical:wfmedical:0.3.3-SNAPSHOT"
+    }
     // WarForge for the claim tests; a local build (`publishToMavenLocal` in its checkout)
     if (project.hasProperty('withWarforge')) {
         localRuntime("com.flansmod.warforge:warforge-remaintained-${minecraft_version}-neoforge:2.4.3-SNAPSHOT") { transitive = false }
