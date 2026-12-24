@@ -178,6 +178,7 @@ final class MunChecks {
         Map<String, java.util.UUID> flying = new java.util.TreeMap<>();
         Map<String, BlockPos> targets = new java.util.HashMap<>();
         List<EntityRideableRocket> rockets = new java.util.ArrayList<>();
+        Map<java.util.UUID, Way> ways = new java.util.HashMap<>();
         for (int i = 0; i < planets.size(); i++) {
             String planet = planets.get(i);
             ServerLevel to = PlanetChecks.level(helper, planet);
@@ -213,6 +214,7 @@ final class MunChecks {
             }
             for (EntityRideableRocket rocket : rockets) {
                 if (!rocket.isRemoved()) {
+                    ways.computeIfAbsent(rocket.getUUID(), id -> new Way(planets.get(rockets.indexOf(rocket)))).step(helper, rocket.level(), rocket.position());
                     loadAt(forced, (ServerLevel) rocket.level(), rocket.blockPosition());
                 }
             }
@@ -235,6 +237,121 @@ final class MunChecks {
             if (flying.isEmpty()) {
                 forced.forEach(at -> earth.getServer().getLevel(at.dimension()).setChunkForced(at.pos().getX(), at.pos().getZ(), false));
                 LogUtils.getLogger().info("empyrean: PASS planet flights");
+                helper.succeed();
+            }
+        });
+    }
+
+    /** Follows something from one body to another: from tick to tick its distance to both changes by little, so it never jumps. */
+    private static final class Way {
+        private final int[] ends;
+        private double[] last;
+        private Level level;
+
+        Way(String planet) {
+            ends = new int[]{RocketFlight.body(SolarSystem.body("kerbin")).index(), RocketFlight.body(SolarSystem.body(planet)).index()};
+        }
+
+        void step(GameTestHelper helper, Level now, net.minecraft.world.phys.Vec3 at) {
+            var motion = com.golem.spacemod.api.space.Places.motion(now, at);
+            helper.assertTrue(motion != null, "nowhere: " + at + " in " + now.dimension().location());
+            step(helper, now, com.golem.spacemod.api.ApiMath.toMod(motion.position()), now == level ? 0.05 : 0.005);
+            level = now;
+        }
+
+        void step(GameTestHelper helper, Level now, com.golem.spacemod.planet.math.Vec3 universe, double most) {
+            var states = com.golem.spacemod.api.space.Bodies.states(now);
+            double[] far = new double[ends.length];
+            for (int i = 0; i < far.length; i++) {
+                far[i] = universe.sub(states[ends[i]].position()).length();
+                helper.assertTrue(last == null || Math.abs(far[i] / last[i] - 1) < most, "a jump by " + Universe.server().entry(ends[i]).id() + " in " + now.dimension().location() + ": " + (last == null ? 0 : last[i]) + " to " + far[i]);
+            }
+            last = far;
+        }
+    }
+
+    /**
+     * A station with an engine from Earth to Duna: its satellite makes the trip without a jump, somebody who leaves it on
+     * the way can come back in, one who stays out arrives as well, and it ends up over Duna.
+     */
+    static void stationMove(GameTestHelper helper, ServerLevel earth) {
+        var server = earth.getServer();
+        ServerLevel orbit = server.getLevel(Orbit.ORBIT);
+        ServerLevel space = server.getLevel(SpaceLevels.SPACE);
+        int square = 11;
+        OrbitalStation.addStation(server, square, square, SolarSystem.body("kerbin"));
+        OrbitalStation station = OrbitalStation.getStation(server, square, square);
+        int middle = square * OrbitalStation.STATION_SIZE + OrbitalStation.STATION_SIZE / 2;
+        BlockPos engine = new BlockPos(middle + 8, 128, middle);
+        java.util.Set<net.minecraft.core.GlobalPos> forced = new java.util.HashSet<>();
+        loadAt(forced, orbit, new BlockPos(middle, 0, middle));
+        loadAt(forced, orbit, engine);
+        loadAt(forced, space, BlockPos.ZERO);
+        SpaceStations.sync(server);
+        ServerPlayer walker = join(earth, "walker" + earth.random.nextInt(1_000_000));
+        ServerPlayer stray = join(earth, "stray" + earth.random.nextInt(1_000_000));
+        Way way = new Way("duna");
+        int[] step = {0};
+        int[] longest = {0};
+        int[] rest = {0};
+        helper.runAfterDelay(20, () -> {
+            OrbitalStation.spawn(orbit, middle, middle);
+            orbit.setBlockAndUpdate(engine, com.ntmspace.registry.StationBlocks.PROPULSION_CREATIVE.get().defaultBlockState());
+        });
+        helper.runAfterDelay(40, () -> {
+            // one that failed may have left it anywhere
+            station.setState(OrbitalStation.StationState.ORBIT, 0);
+            OrbitalStation.addStation(server, square, square, SolarSystem.body("kerbin"));
+            station.travelTo(orbit, SolarSystem.body("duna"));
+            helper.assertTrue(station.state == OrbitalStation.StationState.LEAVING, "under way with one engine, not " + station.state);
+        });
+        helper.onEachTick(() -> {
+            if (helper.getTick() < 41) {
+                return;
+            }
+            for (ServerPlayer player : List.of(walker, stray)) {
+                // what the connection does for a real one
+                player.hasChangedDimension();
+                if (!player.isRemoved()) {
+                    player.serverLevel().getChunkSource().move(player);
+                }
+            }
+            var shown = SpaceStations.shown(station);
+            helper.assertTrue(shown != null, "always shown");
+            var fix = com.golem.spacemod.api.satellite.Satellites.server(server).fix(shown);
+            way.step(helper, orbit, fix.position(), 50.0 / Math.max(500, station.maxStateTimer));
+            if (step[0] == 0 && station.state == OrbitalStation.StationState.TRANSFER && station.stateTimer > station.maxStateTimer / 2) {
+                longest[0] = station.maxStateTimer;
+                helper.assertTrue(shown.orbit() instanceof com.golem.spacemod.api.satellite.TransferOrbit, "on a trip");
+                helper.assertTrue(SpaceStations.leave(walker, station) && SpaceStations.leave(stray, station), "out beside it");
+                step[0] = 1;
+            } else if (step[0] == 1 && walker.level() == space) {
+                var beside = com.golem.spacemod.api.satellite.Satellites.server(server).context(shown).fix().position();
+                double far = com.golem.spacemod.api.ApiMath.toMod(com.golem.spacemod.api.space.Places.motion(space, walker.position()).position())
+                        .sub(beside).length();
+                helper.assertTrue(far < 70, "beside it under way, not " + far);
+                walker.setPos(SpaceStations.place(station));
+                step[0] = 2;
+            } else if (step[0] == 2 && walker.level() == orbit) {
+                step[0] = 3;
+            } else if (step[0] == 3 && station.state == OrbitalStation.StationState.ORBIT) {
+                helper.assertTrue(station.orbiting == SolarSystem.body("duna"), "over Duna, by Space");
+                SpaceStations.sync(server);
+                shown = SpaceStations.shown(station);
+                helper.assertTrue(shown.orbit() instanceof StationOrbit && shown.body().equals(RocketFlight.body(station.orbiting).key()), "over Duna");
+                step[0] = 4;
+            } else if (step[0] == 4 && ++rest[0] == 5) {
+                var by = com.golem.spacemod.api.space.Places.overBody(space, stray.position());
+                helper.assertTrue(stray.level() == space && by != null && by.body().key().equals(shown.body()) && by.height() < 10_000,
+                        "who stayed out is left by Duna, not at " + stray.position() + " in " + stray.level().dimension().location());
+                server.getPlayerList().remove(walker);
+                server.getPlayerList().remove(stray);
+                orbit.removeBlock(engine, false);
+                station.hasStation = false;
+                StationData.get(server).removeStation(station);
+                SpaceStations.sync(server);
+                forced.forEach(at -> server.getLevel(at.dimension()).setChunkForced(at.pos().getX(), at.pos().getZ(), false));
+                LogUtils.getLogger().info("empyrean: PASS station move, {} ticks under way", longest[0]);
                 helper.succeed();
             }
         });
@@ -319,17 +436,17 @@ final class MunChecks {
     }
 
     /**
-     * Two players off to the Mun. A restart on the way puts both back in their seats; then one leaves the game, comes back
+     * Two players off to Duna. A restart on the way puts both back in their seats; then one leaves the game, comes back
      * after the landing and stands beside the rocket.
      */
-    static void crewTrip(GameTestHelper helper, ServerLevel mun) {
-        ServerLevel earth = mun.getServer().overworld();
-        ServerLevel space = mun.getServer().getLevel(SpaceLevels.SPACE);
-        FaceLayout layout = PlanetLevels.geometry(mun).layout();
+    static void crewTrip(GameTestHelper helper, ServerLevel duna) {
+        ServerLevel earth = duna.getServer().overworld();
+        ServerLevel space = duna.getServer().getLevel(SpaceLevels.SPACE);
+        FaceLayout layout = PlanetLevels.geometry(duna).layout();
         BlockPos there = new BlockPos(layout.worldX(CubeFace.NEG_Z, 5000), 0, layout.worldZ(CubeFace.NEG_Z, 700));
         java.util.Set<net.minecraft.core.GlobalPos> forced = new java.util.HashSet<>();
         loadAt(forced, earth, new BlockPos(8, 0, 8));
-        loadAt(forced, mun, there);
+        loadAt(forced, duna, there);
         // new players each run: those of one that failed still have their seat in its rocket
         int run = earth.random.nextInt(1_000_000);
         ServerPlayer[] crew = {join(earth, "pilot" + run), join(earth, "guest" + run)};
@@ -339,13 +456,13 @@ final class MunChecks {
         long[] left = {0};
         int[] step = {0};
         helper.runAfterDelay(40, () -> {
-            clear(mun, there);
+            clear(duna, there);
             earth.addFreshEntity(rocket);
             for (ServerPlayer player : crew) {
                 player.teleportTo(earth, 8.5, 890, 8.5, 0, 0);
                 helper.assertTrue(player.startRiding(rocket), "a seat for " + player.getScoreboardName());
             }
-            launch(rocket, DriveBody.MUN, there);
+            launch(rocket, DriveBody.DUNA, there);
         });
         helper.onEachTick(() -> {
             if (helper.getTick() < 41) {
@@ -359,7 +476,7 @@ final class MunChecks {
                 }
             }
             EntityRideableRocket now = flying(earth.getServer(), id, last);
-            if (step[0] == 0 && now != null && now.level() == space && now.getStateTimer() == 200) {
+            if (step[0] == 0 && now != null && now.level() == space && now.getStateTimer() == 100) {
                 helper.assertTrue(now.getPassengers().size() == 2, "both aboard in space");
                 earth.getServer().getPlayerList().remove(crew[0]);
                 // as a server that stops saves it: the rocket with its chunk, not with the last player
@@ -368,11 +485,12 @@ final class MunChecks {
                 left[0] = helper.getTick();
                 step[0] = 1;
             } else if (step[0] == 1 && helper.getTick() == left[0] + 400) {
-                helper.assertTrue(now == null || now.getStateTimer() < 400, "nobody aboard: the rocket waits, not at " + now);
+                helper.assertTrue(now == null || now.level() == space, "it waits for its crew on the way, not at " + now);
                 crew[0] = join(earth, "pilot" + run);
                 crew[1] = join(earth, "guest" + run);
+                left[0] = helper.getTick();
                 step[0] = 2;
-            } else if (step[0] == 2 && helper.getTick() == left[0] + 550) {
+            } else if (step[0] == 2 && helper.getTick() == left[0] + 150) {
                 for (ServerPlayer player : crew) {
                     helper.assertTrue(now != null && player.getVehicle() == now && now.level() == space, "back in the seat: "
                             + player.getVehicle() + " in " + player.level().dimension().location() + " at " + player.position());
@@ -380,12 +498,12 @@ final class MunChecks {
                 earth.getServer().getPlayerList().remove(crew[1]);
                 step[0] = 3;
             } else if (step[0] == 3 && now != null && now.getState() == EntityRideableRocket.RocketState.LANDED) {
-                helper.assertTrue(now.level() == mun && crew[0].getVehicle() == now, "landed on the Mun with its pilot");
+                helper.assertTrue(now.level() == duna && crew[0].getVehicle() == now, "landed on Duna with its pilot");
                 crew[1] = join(earth, "guest" + run);
                 left[0] = helper.getTick();
                 step[0] = 4;
             } else if (step[0] == 4 && helper.getTick() == left[0] + 20) {
-                helper.assertTrue(now != null && crew[1].level() == mun && crew[1].distanceTo(now) < 6, "the other one beside the rocket: "
+                helper.assertTrue(now != null && crew[1].level() == duna && crew[1].distanceTo(now) < 6, "the other one beside the rocket: "
                         + crew[1].level().dimension().location() + " at " + crew[1].position());
                 for (ServerPlayer player : crew) {
                     earth.getServer().getPlayerList().remove(player);

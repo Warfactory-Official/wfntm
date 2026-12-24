@@ -195,6 +195,16 @@ public final class SpaceGameTests {
         MunChecks.stationTrip(helper, mun.getServer().overworld());
     }
 
+    @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 6000)
+    public static void stationMove(GameTestHelper helper) {
+        ServerLevel mun = moon(helper);
+        if (mun == null) {
+            helper.succeed();
+            return;
+        }
+        MunChecks.stationMove(helper, mun.getServer().overworld());
+    }
+
     @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 12000)
     public static void crewTrip(GameTestHelper helper) {
         ServerLevel mun = moon(helper);
@@ -202,7 +212,7 @@ public final class SpaceGameTests {
             helper.succeed();
             return;
         }
-        MunChecks.crewTrip(helper, mun);
+        MunChecks.crewTrip(helper, PlanetChecks.level(helper, "duna"));
     }
 
     @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 400)

@@ -9,11 +9,13 @@ import com.golem.spacemod.api.satellite.SatelliteManager;
 import com.golem.spacemod.api.satellite.SatelliteRegistries;
 import com.golem.spacemod.api.satellite.SatelliteType;
 import com.golem.spacemod.api.satellite.Satellites;
+import com.golem.spacemod.api.satellite.TransferOrbit;
 import com.golem.spacemod.api.space.Places;
 import com.golem.spacemod.api.space.SpaceTravel;
 import com.golem.spacemod.space.SpaceLevels;
 import com.golem.spacemod.space.Universe;
 import com.ntmspace.orbit.Orbit;
+import com.ntmspace.world.SolarSystem;
 import com.ntmspace.orbit.OrbitalStation;
 import com.ntmspace.orbit.OrbitalStation.StationState;
 import com.ntmspace.orbit.SpaceTeleporter;
@@ -29,6 +31,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -41,7 +44,8 @@ import java.util.Map;
  * out beside it.
  */
 public final class SpaceStations {
-    private static final ResourceLocation TYPE = ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "station");
+    public static final ResourceLocation TYPE = ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "station");
+    /** Which station it shows, for the clients too. */
     private static final String SQUARE = "wfntm_station";
     private static final double HULL = 24;
     private static final double BESIDE = 64;
@@ -53,10 +57,13 @@ public final class SpaceStations {
     static void init(IEventBus modBus) {
         modBus.addListener((RegisterEvent event) -> event.register(SatelliteRegistries.SATELLITE_TYPES, TYPE,
                 () -> new SatelliteType(SatelliteType.Properties.of().size(40))));
+        modBus.addListener((RegisterEvent event) -> event.register(SatelliteRegistries.SATELLITE_TYPES, RocketFlight.TYPE,
+                () -> new SatelliteType(SatelliteType.Properties.of().size(20))));
         modBus.addListener((RegisterEvent event) -> event.register(SatelliteRegistries.ORBIT_TYPES, TYPE, () -> StationOrbit.TYPE));
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, event -> {
             if (event.getServer().getTickCount() % PERIOD == 0) {
                 sync(event.getServer());
+                RocketFlight.sweep(event.getServer());
             }
             dock(event.getServer());
         });
@@ -66,28 +73,47 @@ public final class SpaceStations {
         return station.dX + "," + station.dZ;
     }
 
-    /** One satellite for every launched station that is not between two bodies. */
+    /** Whether a satellite shows the station at block {@code x, z} of Space's orbit. Either side. */
+    public static boolean shows(Satellite satellite, int x, int z) {
+        return satellite.syncData().getString(SQUARE).equals(OrbitalStation.gridOf(x) + "," + OrbitalStation.gridOf(z));
+    }
+
+    /** One satellite for every launched station: over its body, or on its way to the next. */
     static void sync(MinecraftServer server) {
         if (Universe.server().isEmpty()) {
             return;
         }
         Map<String, OrbitalStation> stations = new HashMap<>();
         for (OrbitalStation station : StationData.get(server).getStations()) {
-            if (station.hasStation && station.state != StationState.TRANSFER && RocketFlight.body(station.orbiting) != null) {
+            if (station.hasStation && RocketFlight.body(station.orbiting) != null) {
                 stations.put(square(station), station);
             }
         }
         SatelliteManager orbits = Satellites.server(server);
         for (Satellite shown : new ArrayList<>(orbits.all())) {
-            if (!shown.data().contains(SQUARE)) {
+            if (!shown.syncData().contains(SQUARE)) {
                 continue;
             }
-            OrbitalStation station = stations.get(shown.data().getString(SQUARE));
-            if (station == null || !RocketFlight.body(station.orbiting).key().equals(shown.body())) {
+            OrbitalStation station = stations.get(shown.syncData().getString(SQUARE));
+            if (station == null || !RocketFlight.body(station.orbiting).key().equals(shown.body())
+                    || shown.orbit() instanceof TransferOrbit && !travels(station)) {
+                // launched again before it goes, so that whoever is aboard has a sky
+                if (station != null) {
+                    launch(orbits, station);
+                    stations.remove(square(station));
+                }
                 orbits.remove(shown, Satellite.RemovalReason.OTHER);
                 continue;
             }
             stations.remove(square(station));
+            if (travels(station)) {
+                if (shown.orbit() instanceof StationOrbit) {
+                    shown.setOrbit(new TransferOrbit(end(shown), end(RocketFlight.body(station.target), over(orbits, station, station.target)),
+                            orbits.tick() - station.stateTimer, station.maxStateTimer));
+                } else {
+                    RocketFlight.keep(server, shown, station.stateTimer);
+                }
+            }
             if (!shown.name().equals(name(station))) {
                 shown.setName(name(station));
             }
@@ -99,31 +125,60 @@ public final class SpaceStations {
         return station.name.isEmpty() ? "Station " + station.identifier() : station.name;
     }
 
-    private static void launch(SatelliteManager orbits, OrbitalStation station) {
-        Universe.Entry body = RocketFlight.body(station.orbiting);
+    private static boolean travels(OrbitalStation station) {
+        return station.state == StationState.TRANSFER && station.maxStateTimer > 0 && RocketFlight.body(station.target) != null;
+    }
+
+    /** Where a station stays over a body. */
+    private static StationOrbit over(SatelliteManager orbits, OrbitalStation station, SolarSystem.Body about) {
+        Universe.Entry body = RocketFlight.body(about);
         long tick = orbits.tick();
         OrbitContext context = OrbitContext.of(body, orbits.universe().ephemeris().states(tick, 0)[body.index()], tick, 0);
         // round the equator, each station at its own place on it
         double along = square(station).hashCode() * 0.618034 % 1 * 2 * Math.PI;
+        return new StationOrbit(along, OrbitClass.LEO.defaultAltitude(OrbitClass.bands(body, context.state())));
+    }
+
+    private static void launch(SatelliteManager orbits, OrbitalStation station) {
         CompoundTag data = new CompoundTag();
         data.putString(SQUARE, square(station));
-        orbits.launch(new SatelliteManager.Launch(SatelliteRegistries.SATELLITE_TYPE_REGISTRY.get(TYPE), body.key(),
-                new StationOrbit(along, OrbitClass.LEO.defaultAltitude(OrbitClass.bands(body, context.state()))))
-                .name(name(station)).data(data));
+        orbits.launch(new SatelliteManager.Launch(SatelliteRegistries.SATELLITE_TYPE_REGISTRY.get(TYPE),
+                RocketFlight.body(station.orbiting).key(), over(orbits, station, station.orbiting)).name(name(station)).syncData(data));
+    }
+
+    private static TransferOrbit.End end(Universe.Entry body, StationOrbit orbit) {
+        return TransferOrbit.End.space(body, orbit.direction().scale(body.radius() + orbit.altitude()));
+    }
+
+    private static TransferOrbit.End end(Satellite shown) {
+        return end(Universe.server().entry(shown.body()), (StationOrbit) shown.orbit());
+    }
+
+    /** Where a station hangs over its body and how it stands there, or null for one that is under way or not shown. */
+    static TransferOrbit.End end(OrbitalStation station) {
+        Satellite shown = shown(station);
+        return shown != null && shown.orbit() instanceof StationOrbit ? end(shown) : null;
     }
 
     /** Where a station is in Empyrean's space now, or null if it is not shown there. */
     public static Vec3 place(OrbitalStation station) {
-        MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        for (Satellite shown : Satellites.server(server).all()) {
-            if (shown.data().getString(SQUARE).equals(square(station))) {
-                return place(server, shown);
+        Satellite shown = shown(station);
+        return shown == null ? null : place(ServerLifecycleHooks.getCurrentServer(), shown);
+    }
+
+    static Satellite shown(OrbitalStation station) {
+        for (Satellite shown : station == null ? List.<Satellite>of() : Satellites.server(ServerLifecycleHooks.getCurrentServer()).all()) {
+            if (shown.syncData().getString(SQUARE).equals(square(station))) {
+                return shown;
             }
         }
         return null;
     }
 
     private static Vec3 place(MinecraftServer server, Satellite shown) {
+        if (shown.orbit() instanceof TransferOrbit) {
+            return Places.cabin(shown);
+        }
         SatelliteContext now = Satellites.server(server).context(shown);
         ServerLevel space = server.getLevel(SpaceLevels.SPACE);
         return now == null || space == null ? null : Places.toSpace(space, ApiMath.toGame(now.fix().position()));
@@ -136,13 +191,13 @@ public final class SpaceStations {
             return;
         }
         for (Satellite shown : Satellites.server(server).all()) {
-            if (!shown.data().contains(SQUARE)) {
+            if (!shown.syncData().contains(SQUARE)) {
                 continue;
             }
             Vec3 at = place(server, shown);
             for (ServerPlayer player : at == null ? List.<ServerPlayer>of() : List.copyOf(space.players())) {
                 if (!player.isPassenger() && !player.isSpectator() && passes(player, at)) {
-                    board(server, player, shown.data().getString(SQUARE).split(","));
+                    board(server, player, shown.syncData().getString(SQUARE).split(","));
                 }
             }
         }
@@ -176,7 +231,7 @@ public final class SpaceStations {
         if (at == null) {
             return false;
         }
-        Vec3 out = at.subtract(RocketFlight.centre(RocketFlight.body(station.orbiting))).normalize();
+        Vec3 out = end(station) == null ? new Vec3(0, 1, 0) : at.subtract(RocketFlight.centre(RocketFlight.body(station.orbiting))).normalize();
         SpaceTravel.toSpace(player, at.add(out.scale(BESIDE)), Vec3.ZERO);
         return true;
     }

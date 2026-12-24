@@ -8,6 +8,7 @@ import com.golem.spacemod.planet.world.PlanetLevels;
 import com.wf.wfntm.WfNtm;
 import com.wf.wfntm.empyrean.client.EveFlash;
 import com.wf.wfntm.empyrean.client.SpaceFog;
+import com.wf.wfntm.empyrean.client.TripSky;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -100,6 +101,7 @@ public final class PlanetCompat {
         private static void init(IEventBus modBus) {
             SpaceFog.init();
             EveFlash.init();
+            TripSky.init();
             // Empyrean's sky; the name also gives a planet Empyrean's clock (SpaceTime). Clouds only where it can rain.
             modBus.addListener((RegisterDimensionSpecialEffectsEvent event) -> {
                 for (String body : PlanetGenerator.bodies()) {

@@ -1,0 +1,6 @@
+{
+  "parts": [
+    { "mesh": "ntmspace:models/missile_parts/mp_f_20_usa.obj", "texture": "ntmspace:textures/models/missile_parts/fuselages/mp_f_20_kerosene_usa.png" }
+  ],
+  "up": "zenith"
+}

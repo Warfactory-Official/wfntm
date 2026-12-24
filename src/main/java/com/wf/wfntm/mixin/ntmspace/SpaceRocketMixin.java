@@ -22,7 +22,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -50,6 +49,8 @@ public abstract class SpaceRocketMixin extends Entity {
     protected EntityChunkLoader chunkLoader;
     @Unique
     private Level wfntm$level;
+    @Unique
+    private float wfntm$tilt;
 
     private SpaceRocketMixin(EntityType<?> type, Level level) {
         super(type, level);
@@ -178,12 +179,13 @@ public abstract class SpaceRocketMixin extends Entity {
         if (level().isClientSide() || isRemoved()) {
             return;
         }
-        Vec3 nose = RocketFlight.tick(wfntm$self());
-        if (nose != null) {
-            pitch = (float) Math.toDegrees(Math.acos(Math.clamp(nose.y, -1, 1)));
+        if (RocketFlight.tick(wfntm$self())) {
+            // Space puts it upright at once; it rights itself from its climb
+            pitch = wfntm$tilt;
             entityData.set(PITCH, pitch);
-            setXRot(pitch);
-            setYRot((float) Math.toDegrees(Math.atan2(-nose.x, -nose.z)));
+            wfntm$tilt *= 0.95f;
+        } else {
+            wfntm$tilt = pitch;
         }
         RocketCrew.tick(wfntm$self());
     }

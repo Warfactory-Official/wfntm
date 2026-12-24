@@ -26,9 +26,14 @@ public record StationOrbit(double longitude, double altitude) implements Orbit {
         return TYPE;
     }
 
+    /** In the body's own axes. */
+    Vec3 direction() {
+        return new Vec3(0, Math.cos(longitude), Math.sin(longitude));
+    }
+
     @Override
     public Vec3 position(OrbitContext c) {
-        return c.state().orientation().rotate(new Vec3(0, Math.cos(longitude), Math.sin(longitude)).scale(periapsis(c)));
+        return c.state().orientation().rotate(direction().scale(periapsis(c)));
     }
 
     @Override
