@@ -1,5 +1,9 @@
 package com.wf.wfntm.gun;
 
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import java.util.function.Consumer;
+import com.hbm.entity.logic.EntityC130;
 import com.hbm.capability.HbmLivingProps;
 import com.mojang.authlib.GameProfile;
 import com.wf.mineassault.fire.ServerFire;
@@ -136,6 +140,15 @@ public final class NtmAmmoFireGameTests {
         boolean[] rope = new boolean[1];
         float[] hurt = new float[2];
         boolean[] seen = new boolean[3];
+        // the C-130 spawns 200 b out, where an entity query does not see it until that chunk has loaded
+        Consumer<EntityJoinLevelEvent> plane = e -> {
+            if (e.getLevel() == h.getLevel() && e.getEntity() instanceof EntityC130 && !drops.contains("hbm:c130")) {
+                drops.add("hbm:c130");
+            }
+        };
+        if (flight) {
+            NeoForge.EVENT_BUS.addListener(plane);
+        }
         h.onEachTick(() -> {
             hurt[0] = Math.max(hurt[0], target.isRemoved() ? HEALTH : HEALTH - target.getHealth());
             hurt[1] = Math.max(hurt[1], bystander.isRemoved() ? HEALTH : HEALTH - bystander.getHealth());
@@ -151,6 +164,7 @@ public final class NtmAmmoFireGameTests {
             });
         });
         h.runAtTickTime(100, () -> {
+            NeoForge.EVENT_BUS.unregister(plane);
             List<String> bad = new ArrayList<>();
             if (!refused.isEmpty()) {
                 bad.add("did not fire: " + refused);

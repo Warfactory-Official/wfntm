@@ -171,7 +171,7 @@ public final class NtmGrenadeGameTests {
         helper.assertTrue(thrown.size() == ItemGrenadeFilling.EnumGrenadeFilling.values().length, thrown.size() + " thrown");
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(thrown.stream().allMatch(Entity::isRemoved),
-                        "still live: " + thrown.stream().filter(g -> !g.isRemoved()).map(g -> g.getFilling().name()).toList()))
+                        "still live: " + thrown.stream().filter(g -> !g.isRemoved()).map(g -> g.getFilling().id()).toList()))
                 .thenSucceed();
     }
 }

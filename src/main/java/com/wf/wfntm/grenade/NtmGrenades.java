@@ -64,7 +64,11 @@ public final class NtmGrenades {
         GrenadeData data = null;
         if (stack.is(ModEntityItems.grenade_universal.get())) {
             data = ItemGrenadeUniversal.getData(stack);
-            to = itemId(data.shell(), data.filling());
+            // another mod's registered filling has no wfntm item: it stays NTM's
+            if (!(data.filling() instanceof ItemGrenadeFilling.EnumGrenadeFilling filling)) {
+                return null;
+            }
+            to = itemId(data.shell(), filling);
         } else if (stack.is(ModEntityItems.stick_dynamite.get())) {
             to = id("grenade_dynamite");
         } else if (BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals("hbm:stick_dynamite_fishing")) {
