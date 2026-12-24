@@ -137,10 +137,11 @@ Always name the guns. With no names a script rebuilds all of its guns, approved 
 **Approved:** pepperbox, Henrys and Liberator (reload, inspect), MAS-36, flare gun reload and inspect, light revolver reload and
 inspect, launchers, coilgun, miniguns, MK108, bolter reload, egon, folly, laser pistol reload.
 
-**Redone, waiting for approval:**
-- Batch 1: Fat Man (side panel), extinguisher (bottle), Congo Lake, sprints.
-- Batch 2: Star F, Aberrator, charge thrower, bolter and laser pistol inspects and unjams.
-- Draws of those guns and of the Henrys and Mare's Leg.
+**Approved with batch 2:** Star F and Aberrator (draw, reload), charge thrower (draw, reload), and the draws of the bolter, laser
+pistols, Mare's Leg, Fat Man, extinguisher and Henrys.
+
+**Redone and shown, no complaint but no clear yes:** batch 1's Fat Man side panel, extinguisher bottle, Congo Lake and sprints;
+batch 2's bolter and laser pistol inspects and unjams.
 
 **Parked:** the broken Mare's Leg, not approved. All its issues: [animation-maresleg.md](animation-maresleg.md).
 
