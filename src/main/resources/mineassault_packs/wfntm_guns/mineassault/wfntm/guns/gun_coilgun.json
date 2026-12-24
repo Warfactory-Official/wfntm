@@ -43,6 +43,7 @@
   },
   "massKg": 3.5,
   "pose": {
+    "hold": "pistol",
     "hip": {
       "offset": [
         0,
