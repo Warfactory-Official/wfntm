@@ -79,6 +79,11 @@ public final class StormFog {
         }
         float[] fog = RenderSystem.getShaderFogColor();
         RenderSystem.defaultBlendFunc();
+        fill(fog[0], fog[1], fog[2], share);
+    }
+
+    /** Fills the picture with a colour, blended as is set. */
+    static void fill(float r, float g, float b, float a) {
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         // the corners are the screen's own
         RenderSystem.backupProjectionMatrix();
@@ -87,10 +92,10 @@ public final class StormFog {
         view.pushMatrix().identity();
         RenderSystem.applyModelViewMatrix();
         BufferBuilder quad = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        quad.addVertex(-1, -1, 0).setColor(fog[0], fog[1], fog[2], share);
-        quad.addVertex(1, -1, 0).setColor(fog[0], fog[1], fog[2], share);
-        quad.addVertex(1, 1, 0).setColor(fog[0], fog[1], fog[2], share);
-        quad.addVertex(-1, 1, 0).setColor(fog[0], fog[1], fog[2], share);
+        quad.addVertex(-1, -1, 0).setColor(r, g, b, a);
+        quad.addVertex(1, -1, 0).setColor(r, g, b, a);
+        quad.addVertex(1, 1, 0).setColor(r, g, b, a);
+        quad.addVertex(-1, 1, 0).setColor(r, g, b, a);
         BufferUploader.drawWithShader(quad.buildOrThrow());
         view.popMatrix();
         RenderSystem.applyModelViewMatrix();

@@ -6,6 +6,7 @@ import com.golem.spacemod.planet.world.FaceLayout;
 import com.golem.spacemod.planet.world.PlanetGeometry;
 import com.golem.spacemod.planet.world.PlanetLevels;
 import com.wf.wfntm.WfNtm;
+import com.wf.wfntm.empyrean.client.EveFlash;
 import com.wf.wfntm.empyrean.client.StormFog;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -96,6 +97,7 @@ public final class PlanetCompat {
     private static final class Client {
         private static void init(IEventBus modBus) {
             StormFog.init();
+            EveFlash.init();
             // Empyrean's sky; the name also gives a planet Empyrean's clock (SpaceTime). Clouds only where it can rain.
             modBus.addListener((RegisterDimensionSpecialEffectsEvent event) -> {
                 for (String body : PlanetGenerator.bodies()) {

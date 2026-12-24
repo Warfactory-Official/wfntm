@@ -9,6 +9,7 @@
     "SpaceCraterMixin",
     "SpaceDriveMixin",
     "SpaceFeatureEdgeMixin",
+    "SpaceFlashMixin",
     "SpaceGravityMixin",
     "SpaceOrbitFallMixin",
     "SpacePlateauMixin",
