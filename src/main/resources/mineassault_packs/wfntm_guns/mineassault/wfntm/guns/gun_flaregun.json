@@ -50,8 +50,8 @@
     "thirdPerson": {
       "translate": [
         -0.0625,
-        0.6907,
-        -0.01558
+        0.66617,
+        -0.00196
       ],
       "rotate": [
         -90,
@@ -87,7 +87,7 @@
     }
   },
   "flash": "pistol",
-  "animationFamily": "wfntm:ma_motions_gl/break",
+  "animationFamily": "wfntm:flaregun_break",
   "sounds": {
     "dryFire": {
       "event": "wfntm:ntm.weapon.reload.dryfireclick",
@@ -127,76 +127,6 @@
       "event": "wfntm:ma_motions_gl/db_short/db_short_put_away",
       "range": 16
     },
-    "inspect.0.0": {
-      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect.a0",
-      "range": 16,
-      "delay": 0.11
-    },
-    "inspect.0.1": {
-      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect.a1",
-      "range": 16,
-      "delay": 1.28
-    },
-    "inspect.0.2": {
-      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect.a2",
-      "range": 16,
-      "delay": 2.01
-    },
-    "inspect.0.3": {
-      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect.a3",
-      "range": 16,
-      "delay": 4.61
-    },
-    "inspect.0.4": {
-      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect.a4",
-      "range": 16,
-      "delay": 5.55
-    },
-    "inspect.0.5": {
-      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect.a5",
-      "range": 16,
-      "delay": 6.19
-    },
-    "inspect.0.6": {
-      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect.a6",
-      "range": 16,
-      "delay": 7.04
-    },
-    "inspectEmpty.0.0": {
-      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a0",
-      "range": 16,
-      "delay": 0.11
-    },
-    "inspectEmpty.0.1": {
-      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a1",
-      "range": 16,
-      "delay": 1.28
-    },
-    "inspectEmpty.0.2": {
-      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a2",
-      "range": 16,
-      "delay": 2.01
-    },
-    "inspectEmpty.0.3": {
-      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a3",
-      "range": 16,
-      "delay": 4.61
-    },
-    "inspectEmpty.0.4": {
-      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a4",
-      "range": 16,
-      "delay": 5.55
-    },
-    "inspectEmpty.0.5": {
-      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a5",
-      "range": 16,
-      "delay": 6.19
-    },
-    "inspectEmpty.0.6": {
-      "event": "wfntm:ma_motions_gl/db_short/db_short_inspect_empty.a6",
-      "range": 16,
-      "delay": 7.04
-    },
     "loadStart.0.0": {
       "event": "wfntm:ma_motions_gl/db_short/db_short_reload_empty.a0",
       "range": 16,
@@ -205,7 +135,82 @@
     "loadStart.0.1": {
       "event": "wfntm:ma_motions_gl/db_short/db_short_reload_empty.a1",
       "range": 16,
-      "delay": 1.33
+      "delay": 1.4
+    },
+    "loadStart.0.2": {
+      "event": "wfntm:ntm.weapon.reload.maginsert",
+      "range": 16,
+      "delay": 1.05
+    },
+    "inspect.0.0": {
+      "event": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_raise",
+      "range": 16,
+      "delay": 0.0
+    },
+    "inspect.0.1": {
+      "event": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_turn",
+      "range": 16,
+      "delay": 1.95
+    },
+    "inspect.0.2": {
+      "event": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_tilt",
+      "range": 16,
+      "delay": 3.55
+    },
+    "inspect.0.3": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_reload_empty.a0",
+      "range": 16,
+      "delay": 4.45
+    },
+    "inspect.0.4": {
+      "event": "wfntm:ntm.weapon.reload.maginsert",
+      "range": 16,
+      "delay": 6.28
+    },
+    "inspect.0.5": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_reload_empty.a1",
+      "range": 16,
+      "delay": 6.7
+    },
+    "inspect.0.6": {
+      "event": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_end",
+      "range": 16,
+      "delay": 7.5
+    },
+    "inspectEmpty.0.0": {
+      "event": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_raise",
+      "range": 16,
+      "delay": 0.0
+    },
+    "inspectEmpty.0.1": {
+      "event": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_turn",
+      "range": 16,
+      "delay": 1.95
+    },
+    "inspectEmpty.0.2": {
+      "event": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_tilt",
+      "range": 16,
+      "delay": 3.55
+    },
+    "inspectEmpty.0.3": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_reload_empty.a0",
+      "range": 16,
+      "delay": 4.45
+    },
+    "inspectEmpty.0.4": {
+      "event": "wfntm:ntm.weapon.reload.maginsert",
+      "range": 16,
+      "delay": 6.28
+    },
+    "inspectEmpty.0.5": {
+      "event": "wfntm:ma_motions_gl/db_short/db_short_reload_empty.a1",
+      "range": 16,
+      "delay": 6.7
+    },
+    "inspectEmpty.0.6": {
+      "event": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_end",
+      "range": 16,
+      "delay": 7.5
     }
   },
   "roundNodes": {

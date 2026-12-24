@@ -124,34 +124,6 @@
       "range": 8.0,
       "delay": 0.5
     },
-    "inspect.0.0": {
-      "event": "wfntm:ntm.weapon.reload.revolvercock",
-      "range": 16,
-      "delay": 0.0,
-      "volume": 1.0,
-      "pitch": 0.75
-    },
-    "inspect.0.1": {
-      "event": "wfntm:ntm.weapon.reload.revolverclose",
-      "range": 16,
-      "delay": 1.0,
-      "volume": 1.0,
-      "pitch": 0.9
-    },
-    "inspectEmpty.0.0": {
-      "event": "wfntm:ntm.weapon.reload.revolvercock",
-      "range": 16,
-      "delay": 0.0,
-      "volume": 1.0,
-      "pitch": 0.75
-    },
-    "inspectEmpty.0.1": {
-      "event": "wfntm:ntm.weapon.reload.revolverclose",
-      "range": 16,
-      "delay": 1.0,
-      "volume": 1.0,
-      "pitch": 0.9
-    },
     "unjam.0.0": {
       "event": "wfntm:ntm.weapon.reload.revolverclose",
       "range": 16,
@@ -176,30 +148,119 @@
     "loadStart.0.0": {
       "event": "wfntm:ntm.weapon.reload.revolvercock",
       "range": 16,
-      "delay": 0.0,
+      "delay": 0.1,
       "volume": 1.0,
       "pitch": 0.75
-    },
-    "loadStart.0.1": {
-      "event": "wfntm:ntm.weapon.reload.magsmallinsert",
-      "range": 16,
-      "delay": 0.75,
-      "volume": 1.0,
-      "pitch": 1.0
     },
     "loadLoop.0.0": {
       "event": "wfntm:ntm.weapon.reload.magsmallinsert",
       "range": 16,
-      "delay": 0.25,
+      "delay": 0.17,
       "volume": 1.0,
       "pitch": 1.0
     },
     "loadEnd.0.0": {
       "event": "wfntm:ntm.weapon.reload.revolverclose",
       "range": 16,
-      "delay": 0.1,
+      "delay": 0.08,
       "volume": 1.0,
       "pitch": 0.9
+    },
+    "inspect.0.0": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
+      "range": 16,
+      "delay": 0.0
+    },
+    "inspect.0.1": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_rotate",
+      "range": 16,
+      "delay": 1.5
+    },
+    "inspect.0.2": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_twist",
+      "range": 16,
+      "delay": 2.82
+    },
+    "inspect.0.3": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_rattle",
+      "range": 16,
+      "delay": 3.4
+    },
+    "inspect.0.4": {
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "range": 16,
+      "delay": 4.25
+    },
+    "inspect.0.5": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_rattle3",
+      "range": 16,
+      "delay": 4.9
+    },
+    "inspect.0.6": {
+      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "range": 16,
+      "delay": 5.8
+    },
+    "inspect.0.7": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_rattle4",
+      "range": 16,
+      "delay": 6.16
+    },
+    "inspect.0.8": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
+      "range": 16,
+      "delay": 7.5
+    },
+    "inspectEmpty.0.0": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
+      "range": 16,
+      "delay": 0.0
+    },
+    "inspectEmpty.0.1": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_rotate",
+      "range": 16,
+      "delay": 1.5
+    },
+    "inspectEmpty.0.2": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_twist",
+      "range": 16,
+      "delay": 2.82
+    },
+    "inspectEmpty.0.3": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_rattle",
+      "range": 16,
+      "delay": 3.4
+    },
+    "inspectEmpty.0.4": {
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "range": 16,
+      "delay": 4.25
+    },
+    "inspectEmpty.0.5": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_rattle3",
+      "range": 16,
+      "delay": 4.9
+    },
+    "inspectEmpty.0.6": {
+      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "range": 16,
+      "delay": 5.8
+    },
+    "inspectEmpty.0.7": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_rattle4",
+      "range": 16,
+      "delay": 6.16
+    },
+    "inspectEmpty.0.8": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
+      "range": 16,
+      "delay": 7.5
     }
+  },
+  "roundNodes": {
+    "shell1": 0,
+    "shell3": 1,
+    "shell4": 2,
+    "shell2": 3
   }
 }

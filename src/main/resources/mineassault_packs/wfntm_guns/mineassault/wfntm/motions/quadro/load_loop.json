@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:quadro",
+  "action": "loadLoop",
+  "model": "wfntm:models/motions/quadro/load_loop.glb",
+  "clip": "loadLoop",
+  "start": 0.0,
+  "end": 1.0,
+  "speed": 1.0
+}

@@ -190,6 +190,27 @@
       "delay": 1.45,
       "volume": 1.0,
       "pitch": 0.8
+    },
+    "loadStart.0.0": {
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "range": 16,
+      "delay": 0.25,
+      "volume": 1.0,
+      "pitch": 0.75
+    },
+    "loadStart.0.1": {
+      "event": "wfntm:ntm.weapon.reload.magsmallinsert",
+      "range": 16,
+      "delay": 0.95,
+      "volume": 1.0,
+      "pitch": 0.9
+    },
+    "loadStart.0.2": {
+      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "range": 16,
+      "delay": 1.45,
+      "volume": 1.0,
+      "pitch": 0.8
     }
   },
   "altFire": {

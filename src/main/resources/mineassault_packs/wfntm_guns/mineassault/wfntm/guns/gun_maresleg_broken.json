@@ -166,7 +166,7 @@
     "loadLoop.0.0": {
       "event": "wfntm:ntm.weapon.reload.shotgunreload",
       "range": 16,
-      "delay": 0.0,
+      "delay": 0.527,
       "volume": 1.0,
       "pitch": 1.0
     },
@@ -177,5 +177,8 @@
       "volume": 1.0,
       "pitch": 0.7
     }
+  },
+  "roundNodes": {
+    "ma_round": 0
   }
 }

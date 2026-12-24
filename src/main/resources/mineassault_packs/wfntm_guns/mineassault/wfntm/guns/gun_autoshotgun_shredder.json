@@ -43,8 +43,8 @@
     "thirdPerson": {
       "translate": [
         -0.0625,
-        0.65499,
-        -0.1041
+        0.92495,
+        -0.0847
       ],
       "rotate": [
         -90,
@@ -118,6 +118,26 @@
       "event": "wfntm:ma_synth/casing_shotgun",
       "range": 8.0,
       "delay": 0.5
+    },
+    "reloadEmpty.0.0": {
+      "event": "wfntm:ntm.weapon.reload.magremove",
+      "range": 16,
+      "delay": 0.38
+    },
+    "reloadTactical.0.0": {
+      "event": "wfntm:ntm.weapon.reload.magremove",
+      "range": 16,
+      "delay": 0.38
+    },
+    "reloadEmpty.0.1": {
+      "event": "wfntm:ntm.weapon.reload.maginsert",
+      "range": 16,
+      "delay": 1.71
+    },
+    "reloadTactical.0.1": {
+      "event": "wfntm:ntm.weapon.reload.maginsert",
+      "range": 16,
+      "delay": 1.71
     }
   }
 }

@@ -11,6 +11,7 @@ guns to look at, this shows what the player sees.
 """
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -24,7 +25,7 @@ MA_MCP = Path.home() / 'Codebases/MineAssault/tools/ma_mcp.py'
 # (step, keys held then released after `hold` s, frames to grab, seconds between frames); None key = just look
 STEPS = [
     ('idle', None, 0, 1, 0.0),
-    ('ads', 'key.use', -1, 3, 0.35),
+    ('ads', 'key.use', 0.13, 3, 0.35),   # a tap (< 4 ticks) toggles the sights; a held button only zooms
     ('reload', 'key.mineassault.reload', 0.05, 12, 0.3),
     ('fire', 'key.attack', 0.12, 3, 0.08),
     ('mag_check', 'key.mineassault.mag_check', 0.05, 4, 0.5),
@@ -73,7 +74,9 @@ def clear_screens(instance):
             return
         windows = json.loads(subprocess.run(['hyprctl', 'clients', '-j'], capture_output=True, text=True).stdout)
         for w in windows:
-            if w['title'].startswith('Minecraft'):
+            # only this instance's window: never send keys to another client, above all the user's own game
+            if w['title'].startswith('Minecraft') and os.path.realpath(f"/proc/{w['pid']}/cwd") == os.path.realpath(
+                    os.path.join(instance, 'minecraft')):
                 subprocess.run(['hyprctl', 'dispatch',
                                 f'hl.dsp.send_shortcut({{mods="", key="ESCAPE", window="address:{w["address"]}"}})'],
                                capture_output=True)
@@ -144,6 +147,8 @@ def capture(instance, gun, out_dir):
             time.sleep(gap)
         for k in held:
             key(instance, k, 'up')
+        if step == 'ads':
+            press(instance, binding, hold)
         time.sleep(0.6)
     sheet(frames, out_dir / f'{gun}.png')
     return len(frames)

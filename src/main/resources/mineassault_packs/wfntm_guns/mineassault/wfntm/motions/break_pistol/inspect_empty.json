@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:break_pistol",
+  "action": "inspectEmpty",
+  "model": "wfntm:models/motions/flaregun_break/inspect_empty.glb",
+  "clip": "inspectEmpty",
+  "start": 0.0,
+  "end": 8.6,
+  "speed": 1.0
+}

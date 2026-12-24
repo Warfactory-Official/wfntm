@@ -4,6 +4,6 @@
   "model": "wfntm:models/motions/liberator/load_end.glb",
   "clip": "loadEnd",
   "start": 0.0,
-  "end": 0.3,
+  "end": 0.5,
   "speed": 1.0
 }

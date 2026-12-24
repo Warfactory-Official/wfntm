@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:flaregun_break",
+  "action": "takedown",
+  "model": "wfntm:models/ma_motions_gl/motions/break/takedown.glb",
+  "clip": "takedown",
+  "start": 0.0,
+  "end": 1.133335,
+  "speed": 1.0
+}

@@ -13,7 +13,8 @@
     "semi"
   ],
   "operations": [
-    "trigger"
+    "trigger",
+    "single_round_load"
   ],
   "rpm": 240,
   "ballistics": {
@@ -33,20 +34,31 @@
     "prone": {
       "pitch": 0.75,
       "yaw": 0.75
-    }
+    },
+    "feel": 0.16
   },
   "ads": {
     "time": 0.13,
     "zoom": 1.2
   },
   "massKg": 3.5,
+  "pose": {
+    "hold": "pistol",
+    "hip": {
+      "offset": [
+        0,
+        0,
+        0.03
+      ]
+    }
+  },
   "model": "wfntm:models/gun_coilgun.glb",
   "display": {
     "thirdPerson": {
       "translate": [
         -0.0625,
-        0.7651,
-        -0.04094
+        0.7647,
+        -0.0407
       ],
       "rotate": [
         -90,
@@ -81,7 +93,7 @@
       ]
     }
   },
-  "flash": "pistol",
+  "flash": "none",
   "animationFamily": "wfntm:coilgun",
   "sounds": {
     "dryFire": {
@@ -121,19 +133,20 @@
       "range": 8.0,
       "delay": 0.5
     },
-    "reloadTactical.0.0": {
-      "event": "wfntm:ntm.weapon.coilgunreload",
-      "range": 16,
-      "delay": 0.0,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
     "reloadEmpty.0.0": {
       "event": "wfntm:ntm.weapon.coilgunreload",
       "range": 16,
-      "delay": 0.0,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 1.0
+    },
+    "loadStart.0.0": {
+      "event": "wfntm:ntm.weapon.coilgunreload",
+      "range": 16,
+      "delay": 1.0
+    },
+    "reloadTactical.0.0": {
+      "event": "wfntm:ntm.weapon.coilgunreload",
+      "range": 16,
+      "delay": 1.0
     }
   }
 }

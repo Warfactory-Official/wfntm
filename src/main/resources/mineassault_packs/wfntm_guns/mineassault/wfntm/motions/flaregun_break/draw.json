@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:flaregun_break",
+  "action": "draw",
+  "model": "wfntm:models/ma_motions_gl/motions/break/draw.glb",
+  "clip": "draw",
+  "start": 0.0,
+  "end": 1.166668,
+  "speed": 1.0
+}

@@ -17,6 +17,7 @@ Results: OUT/results.json and OUT/report.md (failures first).
 """
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -26,7 +27,7 @@ import anim_capture as ac
 
 WFNTM = ac.WFNTM
 PACK = ac.PACK
-INSTANCE = 'WFLib Continuum Test'
+INSTANCE = os.environ.get('WFNTM_INSTANCE', 'WFLib Continuum Test')
 ANGLES = {'level': (0, 0), 'down': (0, 90), 'up': (0, -90), 'left': (-90, 0), 'right': (90, 0)}  # (yaw, pitch)
 
 

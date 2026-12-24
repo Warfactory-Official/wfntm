@@ -1892,5 +1892,54 @@
         "name": "wfntm:ma_motions_revolver/rhino357/rhino_reload_reset"
       }
     ]
+  },
+  "ma_motions_pump/m870/m870_inspect_raise": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pump/m870/m870_inspect_raise"
+      }
+    ]
+  },
+  "ma_motions_pump/m870/m870_inspect_rotate": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pump/m870/m870_inspect_rotate"
+      }
+    ]
+  },
+  "ma_motions_pump/m870/m870_inspect_twist": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pump/m870/m870_inspect_twist"
+      }
+    ]
+  },
+  "ma_motions_pump/m870/m870_inspect_rattle": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pump/m870/m870_inspect_rattle"
+      }
+    ]
+  },
+  "ma_motions_pump/m870/m870_inspect_rattle3": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pump/m870/m870_inspect_rattle3"
+      }
+    ]
+  },
+  "ma_motions_pump/m870/m870_inspect_rattle4": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pump/m870/m870_inspect_rattle4"
+      }
+    ]
+  },
+  "ma_motions_pump/m870/m870_inspect_end": {
+    "sounds": [
+      {
+        "name": "wfntm:ma_motions_pump/m870/m870_inspect_end"
+      }
+    ]
   }
 }

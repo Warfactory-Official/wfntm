@@ -4,6 +4,6 @@
   "model": "wfntm:models/motions/autoshotgun_shredder/reload_empty.glb",
   "clip": "reloadEmpty",
   "start": 0.0,
-  "end": 2.2,
+  "end": 2.6,
   "speed": 1.0
 }

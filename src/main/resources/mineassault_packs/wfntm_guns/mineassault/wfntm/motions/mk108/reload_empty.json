@@ -4,7 +4,14 @@
   "model": "wfntm:models/motions/mk108/reload_empty.glb",
   "clip": "reloadEmpty",
   "start": 0.0,
-  "end": 6.75,
+  "end": 6.05,
   "speed": 1.0,
-  "commit": 4.49
+  "commit": 4.8,
+  "swap": 2.1,
+  "belt": {
+    "held": [
+      3.55,
+      4.75
+    ]
+  }
 }

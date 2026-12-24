@@ -1,0 +1,19 @@
+{
+    "vertex": "minecraft:position_tex",
+    "fragment": "wfntm:gun_screens",
+    "samplers": [ { "name": "Scene" }, { "name": "SceneDepth" }, { "name": "Clear" }, { "name": "Targets" }, { "name": "TargetsDepth" } ],
+    "uniforms": [
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "Seconds", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Look", "type": "int", "count": 1, "values": [ 0 ] },
+        { "name": "Power", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Centre", "type": "float", "count": 2, "values": [ 0.0, 0.0 ] },
+        { "name": "Span", "type": "float", "count": 2, "values": [ 0.3, 0.24 ] },
+        { "name": "Pixels", "type": "float", "count": 2, "values": [ 1.0, 1.0 ] },
+        { "name": "Pulse", "type": "float", "count": 2, "values": [ 18.0, 3.0 ] },
+        { "name": "Since", "type": "float", "count": 1, "values": [ -1.0 ] },
+        { "name": "Aim", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Depth", "type": "float", "count": 2, "values": [ -1.0, -0.1 ] }
+    ]
+}

@@ -14,7 +14,8 @@
   ],
   "operations": [
     "trigger",
-    "bolt"
+    "bolt",
+    "single_round_load"
   ],
   "rpm": 46,
   "ballistics": {
@@ -47,8 +48,8 @@
     "thirdPerson": {
       "translate": [
         -0.0625,
-        0.9715,
-        -0.03675
+        0.961,
+        -0.0948
       ],
       "rotate": [
         -90,
@@ -106,50 +107,65 @@
       "event": "wfntm:ma_motions_rpg/rpg7/rpg7_shoot.gen_distant",
       "range": 96.0
     },
-    "reloadTactical.0.0": {
-      "event": "wfntm:ntm.weapon.reload.screw",
-      "range": 16,
-      "delay": 1.0,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
-    "reloadTactical.0.1": {
-      "event": "wfntm:ntm.weapon.reload.insertrocket",
-      "range": 16,
-      "delay": 4.0,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
-    "reloadTactical.0.2": {
-      "event": "wfntm:ntm.weapon.reload.screw",
-      "range": 16,
-      "delay": 6.0,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
     "reloadEmpty.0.0": {
       "event": "wfntm:ntm.weapon.reload.screw",
       "range": 16,
-      "delay": 1.0,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 1.0
+    },
+    "loadStart.0.0": {
+      "event": "wfntm:ntm.weapon.reload.screw",
+      "range": 16,
+      "delay": 1.0
+    },
+    "reloadTactical.0.0": {
+      "event": "wfntm:ntm.weapon.reload.screw",
+      "range": 16,
+      "delay": 1.0
     },
     "reloadEmpty.0.1": {
       "event": "wfntm:ntm.weapon.reload.insertrocket",
       "range": 16,
-      "delay": 4.0,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 4.37
+    },
+    "loadStart.0.1": {
+      "event": "wfntm:ntm.weapon.reload.insertrocket",
+      "range": 16,
+      "delay": 4.37
+    },
+    "reloadTactical.0.1": {
+      "event": "wfntm:ntm.weapon.reload.insertrocket",
+      "range": 16,
+      "delay": 4.37
     },
     "reloadEmpty.0.2": {
       "event": "wfntm:ntm.weapon.reload.screw",
       "range": 16,
-      "delay": 6.0,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 6.0
+    },
+    "loadStart.0.2": {
+      "event": "wfntm:ntm.weapon.reload.screw",
+      "range": 16,
+      "delay": 6.0
+    },
+    "reloadTactical.0.2": {
+      "event": "wfntm:ntm.weapon.reload.screw",
+      "range": 16,
+      "delay": 6.0
     }
   },
   "thirdPerson": {
     "animation": "rpg"
+  },
+  "roundNodes": {
+    "shell": 0
+  },
+  "pose": {
+    "hip": {
+      "offset": [
+        -0.01,
+        0.04,
+        0
+      ]
+    }
   }
 }

@@ -4,7 +4,8 @@
   "model": "wfntm:models/motions/bolter/reload_tactical.glb",
   "clip": "reloadTactical",
   "start": 0.0,
-  "end": 2.0,
+  "end": 2.4,
   "speed": 1.0,
-  "commit": 1.49
+  "commit": 1.62,
+  "swap": 0.95
 }

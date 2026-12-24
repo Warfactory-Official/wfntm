@@ -44,9 +44,9 @@
   "display": {
     "thirdPerson": {
       "translate": [
-        -0.0625,
-        0.505,
-        0.3
+        0.0335,
+        0.877,
+        0.0324
       ],
       "rotate": [
         -90,
@@ -83,12 +83,6 @@
   },
   "flash": "none",
   "animationFamily": "wfntm:egon",
-  "delivery": {
-    "type": "beam",
-    "dps": 40,
-    "range": 32,
-    "color": "#60a8ff"
-  },
   "features": {
     "wfntm:gluon": {}
   },
@@ -96,11 +90,17 @@
     "hold": "hip",
     "hip": {
       "offset": [
-        -0.1,
-        0.1,
-        -0.1
+        -0.04,
+        -0.09,
+        -0.04
       ]
     }
+  },
+  "delivery": {
+    "type": "beam",
+    "dps": 40,
+    "range": 32,
+    "color": "#60a8ff"
   },
   "sounds": {
     "dryFire": {

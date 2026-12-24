@@ -4,6 +4,17 @@
   "model": "wfntm:models/motions/minigun_hell/reload_tactical.glb",
   "clip": "reloadTactical",
   "start": 0.0,
-  "end": 1.05,
-  "speed": 1.0
+  "end": 3.6,
+  "speed": 1.0,
+  "swap": 1.12,
+  "belt": {
+    "held": [
+      2.3,
+      2.85
+    ],
+    "drawn": [
+      0.25,
+      0.6
+    ]
+  }
 }

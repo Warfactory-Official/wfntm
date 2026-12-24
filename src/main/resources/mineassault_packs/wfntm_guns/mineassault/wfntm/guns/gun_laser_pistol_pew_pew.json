@@ -49,8 +49,8 @@
     "thirdPerson": {
       "translate": [
         -0.0625,
-        0.60594,
-        -0.03094
+        0.60219,
+        0.0003
       ],
       "rotate": [
         -90,
@@ -196,6 +196,34 @@
       "pitch": 1.25
     },
     "reloadEmpty.0.3": {
+      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "range": 16,
+      "delay": 2.0,
+      "volume": 1.0,
+      "pitch": 1.25
+    },
+    "loadStart.0.0": {
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "range": 16,
+      "delay": 0.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "loadStart.0.1": {
+      "event": "wfntm:ntm.weapon.reload.magsmallremove",
+      "range": 16,
+      "delay": 0.5,
+      "volume": 1.0,
+      "pitch": 1.25
+    },
+    "loadStart.0.2": {
+      "event": "wfntm:ntm.weapon.reload.magsmallinsert",
+      "range": 16,
+      "delay": 1.7,
+      "volume": 1.0,
+      "pitch": 1.25
+    },
+    "loadStart.0.3": {
       "event": "wfntm:ntm.weapon.reload.revolverclose",
       "range": 16,
       "delay": 2.0,

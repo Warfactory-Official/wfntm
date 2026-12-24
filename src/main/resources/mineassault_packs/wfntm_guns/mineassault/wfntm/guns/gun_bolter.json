@@ -43,8 +43,8 @@
     "thirdPerson": {
       "translate": [
         -0.0625,
-        0.47519,
-        0.12873
+        0.84926,
+        0.10926
       ],
       "rotate": [
         -90,
@@ -52,9 +52,9 @@
         180
       ],
       "scale": [
-        1.4545454545454548,
-        1.4545454545454548,
-        1.4545454545454548
+        1.15,
+        1.15,
+        1.15
       ]
     },
     "gui": {
@@ -66,16 +66,16 @@
     },
     "ground": {
       "scale": [
-        1.3636363636363638,
-        1.3636363636363638,
-        1.3636363636363638
+        1.07812,
+        1.07812,
+        1.07812
       ]
     },
     "frame": {
       "scale": [
-        2.7272727272727275,
-        2.7272727272727275,
-        2.7272727272727275
+        2.15625,
+        2.15625,
+        2.15625
       ]
     }
   },
@@ -119,47 +119,44 @@
       "range": 8.0,
       "delay": 0.5
     },
-    "reloadTactical.0.0": {
-      "event": "wfntm:ntm.weapon.reload.magremove",
-      "range": 16,
-      "delay": 0.25,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
-    "reloadTactical.0.1": {
-      "event": "wfntm:ntm.weapon.reload.maginsert",
-      "range": 16,
-      "delay": 1.3,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
     "reloadEmpty.0.0": {
       "event": "wfntm:ntm.weapon.reload.magremove",
       "range": 16,
-      "delay": 0.25,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 0.43
     },
     "reloadEmpty.0.1": {
       "event": "wfntm:ntm.weapon.reload.maginsert",
       "range": 16,
-      "delay": 1.3,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 1.5
     },
-    "unload.0.0": {
+    "reloadTactical.0.0": {
       "event": "wfntm:ntm.weapon.reload.magremove",
       "range": 16,
-      "delay": 0.25,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 0.43
+    },
+    "reloadTactical.0.1": {
+      "event": "wfntm:ntm.weapon.reload.maginsert",
+      "range": 16,
+      "delay": 1.5
     },
     "loadStart.0.0": {
       "event": "wfntm:ntm.weapon.reload.maginsert",
       "range": 16,
-      "delay": 0.3,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 1.0
+    },
+    "unload.0.0": {
+      "event": "wfntm:ntm.weapon.reload.magremove",
+      "range": 16,
+      "delay": 0.43
+    }
+  },
+  "pose": {
+    "hip": {
+      "offset": [
+        0.02,
+        0.0,
+        -0.09
+      ]
     }
   }
 }

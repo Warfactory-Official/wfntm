@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:coilgun",
+  "action": "loadStart",
+  "model": "wfntm:models/motions/coilgun/reload_empty.glb",
+  "clip": "reloadEmpty",
+  "start": 0.0,
+  "end": 2.1,
+  "speed": 1.0
+}

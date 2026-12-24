@@ -14,7 +14,8 @@
   ],
   "operations": [
     "trigger",
-    "bolt"
+    "bolt",
+    "single_round_load"
   ],
   "rpm": 48,
   "ballistics": {
@@ -213,7 +214,7 @@
     "reloadTactical.0.2": {
       "event": "wfntm:ntm.weapon.reload.boltclose",
       "range": 16,
-      "delay": 1.8,
+      "delay": 1.75,
       "volume": 1.0,
       "pitch": 1.0
     },
@@ -234,7 +235,28 @@
     "reloadEmpty.0.2": {
       "event": "wfntm:ntm.weapon.reload.boltclose",
       "range": 16,
-      "delay": 1.8,
+      "delay": 1.75,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "loadStart.0.0": {
+      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "range": 16,
+      "delay": 0.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "loadStart.0.1": {
+      "event": "wfntm:ntm.weapon.reload.riflecock",
+      "range": 16,
+      "delay": 1.0,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "loadStart.0.2": {
+      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "range": 16,
+      "delay": 1.75,
       "volume": 1.0,
       "pitch": 1.0
     }

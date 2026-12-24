@@ -2,5 +2,41 @@
   "calibre": "wflib:7.62x51",
   "capacity": 500,
   "feed": "belt",
-  "massKg": 3.0
+  "massKg": 3.0,
+  "model": "wfntm:models/mag_minigun_box.glb",
+  "belt": {
+    "link": "wfntm:models/mag_minigun_box_link.glb",
+    "pitch": 0.00609
+  },
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.76722,
+        -0.10667
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        0.35555555555555557,
+        0.35555555555555557,
+        0.35555555555555557
+      ]
+    },
+    "gui": {
+      "rotate": [
+        -90.0,
+        -45.0,
+        -90.0
+      ],
+      "scale": [
+        0.837,
+        0.837,
+        0.837
+      ]
+    }
+  }
 }

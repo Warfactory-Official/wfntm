@@ -32,6 +32,15 @@ neoForge {
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
         }
+        // standalone gun-testing client, driven by tools/gun_client.py
+        gunClient {
+            client()
+            gameDirectory = project.file('run/guns/minecraft')
+            logLevel = org.slf4j.event.Level.INFO
+            jvmArgument '-Xmx3G'
+            jvmArgument '-Djava.net.preferIPv4Stack=true'  // harness tools connect to 127.0.0.1
+            programArguments.addAll '--username', 'SilentYeti69', '--width', '1920', '--height', '1080'
+        }
         server {
             server()
             programArgument '--nogui'
@@ -47,6 +56,9 @@ neoForge {
         }
     }
 }
+
+// -PlocalAhf (tools/gun_client.py): AHF from mavenLocal, not the remote snapshot that dropped AhfHooks.addFlying
+def localAhf = project.hasProperty('localAhf')
 
 repositories {
     maven {
@@ -65,11 +77,11 @@ repositories {
         content { includeGroup 'curse.maven' }
     }
     maven { name = 'FirstDark'; url = 'https://maven.firstdark.dev/snapshots'; content { includeGroupAndSubgroups 'com.lowdragmc' } }
-    mavenLocal { content { includeGroup 'com.flansmod.warforge'; includeGroup 'com.wf.wflib'; includeGroup 'com.wf.gemrender'; includeGroup 'com.wf.wfweight'; includeGroup 'com.wf.mineassault'; includeGroup 'com.wf.combinedassault'; includeGroup 'dev.golem'; includeGroup 'com.hbm' } }
+    mavenLocal { content { includeGroup 'com.flansmod.warforge'; includeGroup 'com.wf.wflib'; includeGroup 'com.wf.gemrender'; includeGroup 'com.wf.wfweight'; includeGroup 'com.wf.mineassault'; includeGroup 'com.wf.combinedassault'; includeGroup 'dev.golem'; includeGroup 'com.hbm'; if (localAhf) includeGroup 'com.wf.ahf' } }
     maven {
         name = 'Warfactory Snapshots'
         url = 'https://repo.warfactory.co/snapshots'
-        content { includeGroupByRegex 'com\\.wf\\..*'; includeGroup 'dev.golem'; includeGroup 'com.hbm' }
+        content { includeGroupByRegex 'com\\.wf\\..*'; includeGroup 'dev.golem'; includeGroup 'com.hbm'; if (localAhf) excludeGroup 'com.wf.ahf' }
         def warfactoryUser = project.findProperty('warfactoryUser') ?: System.getenv('WARFACTORY_MAVEN_USER')
         def warfactoryToken = project.findProperty('warfactoryToken') ?: System.getenv('WARFACTORY_MAVEN_TOKEN')
         if (warfactoryUser != null && warfactoryToken != null) {

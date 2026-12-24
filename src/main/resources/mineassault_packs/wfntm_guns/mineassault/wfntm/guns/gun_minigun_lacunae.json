@@ -45,7 +45,7 @@
     "thirdPerson": {
       "translate": [
         -0.0625,
-        0.93433,
+        0.95922,
         0.12445
       ],
       "rotate": [
@@ -158,19 +158,50 @@
       "volume": 1.0,
       "pitch": 0.75
     },
-    "reloadTactical.0.0": {
-      "event": "wfntm:ntm.weapon.reload.revolverspin",
-      "range": 16,
-      "delay": 0.0,
-      "volume": 1.0,
-      "pitch": 0.75
-    },
     "reloadEmpty.0.0": {
+      "event": "wfntm:ntm.weapon.reload.magremove",
+      "range": 16,
+      "delay": 0.45
+    },
+    "loadStart.0.0": {
+      "event": "wfntm:ntm.weapon.reload.magremove",
+      "range": 16,
+      "delay": 0.45
+    },
+    "reloadTactical.0.0": {
+      "event": "wfntm:ntm.weapon.reload.magremove",
+      "range": 16,
+      "delay": 0.45
+    },
+    "reloadEmpty.0.1": {
+      "event": "wfntm:ntm.weapon.reload.maginsert",
+      "range": 16,
+      "delay": 1.79
+    },
+    "loadStart.0.1": {
+      "event": "wfntm:ntm.weapon.reload.maginsert",
+      "range": 16,
+      "delay": 1.79
+    },
+    "reloadTactical.0.1": {
+      "event": "wfntm:ntm.weapon.reload.maginsert",
+      "range": 16,
+      "delay": 1.79
+    },
+    "reloadEmpty.0.2": {
       "event": "wfntm:ntm.weapon.reload.revolverspin",
       "range": 16,
-      "delay": 0.0,
-      "volume": 1.0,
-      "pitch": 0.75
+      "delay": 2.0
+    },
+    "loadStart.0.2": {
+      "event": "wfntm:ntm.weapon.reload.revolverspin",
+      "range": 16,
+      "delay": 2.0
+    },
+    "reloadTactical.0.2": {
+      "event": "wfntm:ntm.weapon.reload.revolverspin",
+      "range": 16,
+      "delay": 2.0
     }
   },
   "trigger": {
@@ -208,7 +239,14 @@
     }
   },
   "pose": {
-    "hold": "hip"
+    "hold": "hip",
+    "hip": {
+      "offset": [
+        0,
+        0.02,
+        -0.1
+      ]
+    }
   },
   "layers": {
     "spin": {

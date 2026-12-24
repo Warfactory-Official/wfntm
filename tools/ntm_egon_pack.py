@@ -24,9 +24,10 @@ LENGTH_M = 0.9
 UNIT = 0.09375  # MA THIRD_PERSON_UNIT: metres per model unit at display scale 1
 # OBJ frame (+X gun left, +Y up, +Z muzzle); measured on egon_hose.obj
 MUZZLE = (0, 0, 4.25)
-BUTT = (0, 0, -3.75)
-TOP_GRIP = (0, 2.5, 1.0)     # Lever group, the thick upper half: right hand
+BUTT = (0, 0, -4.3)            # shoulder point, a little behind the hose's end: puts the side handle in reach and in view
+LENGTH = 8.0                   # muzzle to the hose's end
 SIDE_GRIP = (2.88, 0, 2.0)   # Main, the thick outer half of the left arm: left hand
+REAR_GRIP = (-0.8, 0.27, -2.1)  # right side of the hose, behind the view: right hand
 SIGHT_Y = 1.6
 
 
@@ -46,22 +47,22 @@ def model(resources: Path) -> bytes:
     groups = ntm.obj_groups(resources / 'assets/hbm/models/weapons/egon_hose.obj')
     tex = resources / 'assets/hbm/textures/models/weapons'
     g = ntm.Glb([(tex / 'egon_hose.png').read_bytes(), (tex / 'egon_display.png').read_bytes()])
-    flip = np.diag([-1.0, 1.0, -1.0])
+    flip = np.array([pack(axis) for axis in np.eye(3)])
     meshes = []
     for name, material in (('Main', 0), ('Lever', 0), ('Screen', 1)):
         p, uv, n = groups[name]
         meshes.append(g.mesh(name.lower(), p @ flip, uv, None if n is None else n @ flip, material))
-    # grip frames: the tau's (MA family convention), the right one turned over for a handle above the bore
-    right = [0.0, -0.0406, 0.0, 0.9992]
+    # grip frames: the tau's (MA family convention)
+    right = [0.0, 0.9992, 0.0, -0.0406]
     left = [0.0, 0.9066, 0.0, 0.4221]
     roles = [
         role('ma_muzzle', MUZZLE, mineassaultRole='muzzle'),
         role('ma_breech', (0, 0, 2.0), mineassaultRole='breech'),
         role('ma_eject', (-0.6, 0.3, 2.0), mineassaultRole='eject'),
         role('ma_butt', BUTT, mineassaultRole='butt'),
-        role('ma_grip_right', TOP_GRIP, right, mineassaultRole='grip_right'),
+        role('ma_grip_right', REAR_GRIP, right, mineassaultRole='grip_right'),
         role('ma_grip_left', SIDE_GRIP, left, mineassaultRole='grip_left'),
-        role('trigger', TOP_GRIP, mineassaultRole='trigger'),
+        role('trigger', REAR_GRIP, mineassaultRole='trigger'),
         role('ma_cheek', (0, SIGHT_Y, -3.0), mineassaultRole='cheek'),
         role('ma_sight_front', (0, SIGHT_Y, 3.5), mineassaultRole='sight_front'),
         role('ma_sight_rear', (0, SIGHT_Y, -1.5), mineassaultRole='sight_rear'),
@@ -83,19 +84,21 @@ def model(resources: Path) -> bytes:
 def definition(ma: Path) -> dict:
     from grenades import third_person
     tau = json.loads((PACK / 'mineassault/wfntm/guns/gun_tau.json').read_text())
-    scale = LENGTH_M / ((MUZZLE[2] - BUTT[2]) * UNIT)
-    d = {k: v for k, v in tau.items() if k not in ('altFire', 'sounds')}
+    scale = LENGTH_M / (LENGTH * UNIT)
+    d = {k: v for k, v in tau.items() if k not in ('altFire', 'sounds', 'layers')}
+    d['recoil'] = {k: v for k, v in d['recoil'].items() if k not in ('feel', 'visual')}  # a steady beam: no kick
+    d['animationFamily'] = 'wfntm:egon'
     d.update({
         'feed': {'energy': {'accepts': ['hbm:ammo_standard_tau_uranium'], 'perSecond': 24, 'inventory': True}},
         'delivery': {'type': 'beam', 'dps': 40, 'range': 32, 'color': '#60a8ff'},
         'fireModes': ['auto'], 'rpm': 1200, 'massKg': 14.0,
         'model': f'wfntm:models/{GUN}.glb',
-        'display': {'thirdPerson': third_person(pack(TOP_GRIP), scale), 'gui': {'rotate': [0, -90, 0]},
+        'display': {'thirdPerson': third_person(pack(REAR_GRIP), scale), 'gui': {'rotate': [0, -90, 0]},
                     'ground': {'scale': [10 * scale * UNIT] * 3}, 'frame': {'scale': [20 * scale * UNIT] * 3}},
         'flash': 'none',
         'features': {'wfntm:gluon': {}},  # NTM's beam, burn, sounds and backpack (gun.NtmGluon)
-        # side grip ~0.32 m off the bore: shifted toward the left shoulder so it stays in reach looking down
-        'pose': {'hold': 'hip', 'hip': {'offset': [-0.1, 0.0, 0.05]}},  # heavy, carried low by the top handle like the minigun
+        # Half-Life's: low in the middle, nozzle ahead, left hand on the side handle, the right one out of view
+        'pose': {'hold': 'hip', 'hip': {'offset': [-0.04, -0.09, -0.04]}},
         'sounds': {'dryFire': tau['sounds']['dryFire']},  # beam start / loop / end: NTM's own (gun.NtmGluon)
     })
     return d

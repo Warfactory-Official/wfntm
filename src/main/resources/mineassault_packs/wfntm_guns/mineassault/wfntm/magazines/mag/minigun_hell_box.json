@@ -2,5 +2,41 @@
   "calibre": "wflib:7.62x51",
   "capacity": 500,
   "feed": "belt",
-  "massKg": 3.0
+  "massKg": 3.0,
+  "model": "wfntm:models/mag_minigun_hell_box.glb",
+  "belt": {
+    "link": "wfntm:models/mag_minigun_hell_box_link.glb",
+    "pitch": 0.00859
+  },
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.82578,
+        -0.15059
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        0.5019607843137255,
+        0.5019607843137255,
+        0.5019607843137255
+      ]
+    },
+    "gui": {
+      "rotate": [
+        -90.0,
+        -45.0,
+        -90.0
+      ],
+      "scale": [
+        0.837,
+        0.837,
+        0.837
+      ]
+    }
+  }
 }

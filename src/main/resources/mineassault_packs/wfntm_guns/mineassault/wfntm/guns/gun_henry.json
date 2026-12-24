@@ -123,5 +123,8 @@
       "range": 8.0,
       "delay": 0.5
     }
+  },
+  "roundNodes": {
+    "ma_round": 0
   }
 }

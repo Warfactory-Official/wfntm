@@ -132,6 +132,20 @@
       "delay": 2.0,
       "volume": 1.0,
       "pitch": 1.0
+    },
+    "loadStart.0.0": {
+      "event": "wfntm:ntm.weapon.reload.insertrocket",
+      "range": 16,
+      "delay": 1.5,
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "loadStart.0.1": {
+      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "range": 16,
+      "delay": 2.0,
+      "volume": 1.0,
+      "pitch": 1.0
     }
   },
   "features": {

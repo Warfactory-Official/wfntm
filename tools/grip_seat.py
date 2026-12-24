@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Seat NTM pistol handles in the first-person fist: move both grip anchors (mostly forward; too far up and the arm
+hides the sights when aiming) and the third-person
+translate with them. Values were chosen by eye per gun (docs/animation-findings.md). Edits the built pack: rerun after
+ntm_gun_pack.py. Targets are absolute, so running twice changes nothing."""
+import json
+from pathlib import Path
+
+from apply_hold import read, write
+
+PACK = Path(__file__).resolve().parents[1] / 'src/main/resources/mineassault_packs/wfntm_guns'
+HAND = (-0.0625, 0.625, 0.0)
+# gun: right grip anchor, model units (y, z)
+SEAT = {
+    'heavy_revolver': (-0.763, 4.675),
+    'heavy_revolver_lilmac': (-0.762, 4.675),
+    'heavy_revolver_protege': (-0.762, 4.675),
+    'light_revolver': (-2.509, 3.669),
+    'light_revolver_atlas': (-2.509, 3.669),
+    'flaregun': (-0.144, 3.022),
+    'aberrator': (0.806, 2.263),
+    'n_i_4_n_i': (-0.048, 1.555),
+    'laser_pistol': (0.008, -0.606),
+    'laser_pistol_morning_glory': (0.008, -0.606),
+    'laser_pistol_pew_pew': (0.008, -0.606),
+    'star_f': (-0.005, 3.476),
+    'pepperbox': (-1.9, 4.2),
+}
+# third-person scale (also sizes first person) for guns too small to see past the arm
+SCALE = {'pepperbox': 0.2844}
+
+for gun, (y, z) in SEAT.items():
+    model = PACK / f'assets/wfntm/models/gun_{gun}.glb'
+    magic, ver, jtype, doc, rest = read(model)
+    node = {(n.get('extras') or {}).get('mineassaultRole'): n for n in doc['nodes']}
+    right, left = node['grip_right']['translation'], node['grip_left']['translation']
+    dy, dz = y - right[1], z - right[2]
+    node['grip_right']['translation'] = [right[0], y, z]
+    node['grip_left']['translation'] = [left[0], round(left[1] + dy, 5), round(left[2] + dz, 5)]
+    write(model, magic, ver, jtype, doc, rest)
+    path = PACK / f'mineassault/wfntm/guns/gun_{gun}.json'
+    definition = json.loads(path.read_text())
+    third = definition['display']['thirdPerson']
+    if gun in SCALE:
+        third['scale'] = [SCALE[gun]] * 3
+    unit = third['scale'][0] * 0.1
+    gx, gy, gz = node['grip_right']['translation']
+    third['translate'] = [round(h - v * unit, 5) for h, v in zip(HAND, (-gx, -gz, -gy))]
+    path.write_text(json.dumps(definition, indent=2) + '\n')
+    print(gun, node['grip_right']['translation'])

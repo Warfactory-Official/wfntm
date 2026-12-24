@@ -120,6 +120,13 @@
       "delay": 0.0,
       "volume": 1.0,
       "pitch": 1.0
+    },
+    "loadStart.0.0": {
+      "event": "wfntm:ntm.weapon.reload.fatmanfull",
+      "range": 16,
+      "delay": 0.0,
+      "volume": 1.0,
+      "pitch": 1.0
     }
   },
   "thirdPerson": {

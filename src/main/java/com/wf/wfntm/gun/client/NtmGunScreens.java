@@ -1,0 +1,195 @@
+package com.wf.wfntm.gun.client;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.wf.gemrender.direct.HandLayer;
+import com.wf.mineassault.fx.client.GunFx;
+import com.wf.mineassault.pack.RigRole;
+import com.wf.mineassault.pack.def.GunAction;
+import com.wf.mineassault.pack.def.GunDef;
+import com.wf.mineassault.view.GunDrawObservers;
+import com.wf.wflib.cam.api.client.FeedPass;
+import com.wf.wfntm.WfNtm;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.lwjgl.opengl.GL11;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+
+/** Live displays: the folly's millimeter scanner, the egon's scope screen and warning lamp. */
+@EventBusSubscriber(modid = WfNtm.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+public final class NtmGunScreens implements GunDrawObservers {
+    private static final ResourceLocation FOLLY = ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "gun_folly");
+    private static final ResourceLocation EGON = ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "gun_egon");
+    private static final int SIGHT = 0, SCOPE = 1, LAMP = 2;
+    /** The folly's window, model units: centre (on its sight line, tools/hand_load.py) and half size. */
+    private static final Vector3f WINDOW = new Vector3f(-2, 1, 2.75F);
+    private static final float WINDOW_X = 0.56F, WINDOW_Y = 0.44F;
+
+    private record Gun(Matrix4f at, boolean folly, float power) {
+    }
+
+    /** Beam ramp per egon holder: {level 0..1, last seen s}. */
+    private static final Map<Integer, float[]> POWER = new HashMap<>();
+    private static final List<Gun> WORLD = new ArrayList<>();
+    @Nullable
+    private static Gun hand;
+    @Nullable
+    private static ShaderInstance shader, scanBody;
+
+    private NtmGunScreens() {
+    }
+
+    @SubscribeEvent
+    static void setup(FMLClientSetupEvent event) {
+        GunDrawObservers.OBSERVERS.register(ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "gun_screens"), 0, new NtmGunScreens());
+        NeoForge.EVENT_BUS.addListener(NtmGunScreens::level);
+    }
+
+    @SubscribeEvent
+    static void shaders(RegisterShadersEvent event) throws IOException {
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "gun_screens"), DefaultVertexFormat.POSITION_TEX),
+                s -> shader = s);
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "scan_body"), DefaultVertexFormat.NEW_ENTITY),
+                s -> scanBody = s);
+    }
+
+    @Override
+    public void drawn(Entity holder, GunDef def, boolean inHand, Matrix4fc at, Function<RigRole, Matrix4fc> node,
+                      @Nullable GunAction action, float actionS) {
+        boolean folly = def.id().equals(FOLLY);
+        if (!folly && !def.id().equals(EGON)) {
+            return;
+        }
+        Gun gun = new Gun(new Matrix4f(at).mul(node.apply(RigRole.ROOT)), folly, folly ? 0 : power(holder));
+        if (inHand) {
+            hand = gun;
+            HandLayer.supersample(1);  // its depth reaches the screen only then
+        } else {
+            WORLD.add(gun);
+        }
+    }
+
+    private static float power(Entity holder) {
+        float now = now();
+        float[] p = POWER.computeIfAbsent(holder.getId(), id -> new float[]{0, now});
+        float step = Math.clamp((now - p[1]) * 5, 0, 1);
+        p[0] += ((GunFx.isHeldFiring(holder) ? 1 : 0) - p[0]) * step;
+        p[1] = now;
+        return p[0];
+    }
+
+    @Override
+    public void overlay() {
+        Gun gun = hand;
+        hand = null;
+        if (gun != null && shader != null) {
+            draw(List.of(gun), true, Minecraft.getInstance().gameRenderer.getMainCamera().rotation());
+        }
+    }
+
+    private static void level(RenderLevelStageEvent event) {
+        if (scanBody != null && !FeedPass.active()) {
+            NtmScanner.level(event, FOLLY, scanBody, now());
+        }
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+            return;
+        }
+        if (shader != null && !WORLD.isEmpty()) {
+            draw(WORLD, false, event.getCamera().rotation());
+        }
+        WORLD.clear();
+        float now = now();
+        POWER.values().removeIf(p -> Math.abs(now - p[1]) > 2);
+    }
+
+    private static void draw(List<Gun> guns, boolean inHand, Quaternionf camera) {
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthFunc(GL11.GL_LEQUAL);
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        shader.safeGetUniform("Seconds").set(now());
+        for (Gun gun : guns) {
+            if (gun.folly) {
+                sight(gun.at, inHand);
+            } else {
+                egon(gun, camera);
+            }
+        }
+        RenderSystem.disableBlend();
+        RenderSystem.enableCull();
+        RenderSystem.depthMask(true);
+    }
+
+    /** Collimated: the reticle stays on the bore line wherever the eye is, held inside the glass when far off it. */
+    private static void sight(Matrix4f at, boolean inHand) {
+        Vector3f eye = at.invert(new Matrix4f()).transformPosition(new Vector3f());
+        float away = eye.z - WINDOW.z;
+        if (away < 0.05F) {
+            return;  // seen from the front
+        }
+        shader.safeGetUniform("Centre").set(held((eye.x - WINDOW.x) / WINDOW_X), held((eye.y - WINDOW.y) / WINDOW_Y));
+        shader.safeGetUniform("Span").set(WINDOW_X / away, WINDOW_Y / away);
+        quad(SIGHT, inHand && NtmScanner.feed(shader) ? 1 : 0, at.transformPosition(new Vector3f(WINDOW).add(-WINDOW_X, -WINDOW_Y, 0)),
+                at.transformDirection(new Vector3f(2 * WINDOW_X, 0, 0)), at.transformDirection(new Vector3f(0, 2 * WINDOW_Y, 0)));
+    }
+
+    private static float held(float off) {
+        return 0.3F * (float) Math.tanh(off / 0.3F);
+    }
+
+    private static void egon(Gun gun, Quaternionf camera) {
+        // egon_hose.obj's Screen face, just proud of it
+        quad(SCOPE, gun.power, gun.at.transformPosition(new Vector3f(1.219F, 0.435F, -0.117F)),
+                gun.at.transformDirection(new Vector3f(0.4375F, 0, 0)), gun.at.transformDirection(new Vector3f(0, 0.219F, -0.379F)));
+        Vector3f lamp = gun.at.transformPosition(new Vector3f(1.815F, 0.6F, -0.5F));
+        float size = 0.8F * gun.at.getScale(new Vector3f()).x;
+        Vector3f right = camera.transform(new Vector3f(size, 0, 0)), up = camera.transform(new Vector3f(0, size, 0));
+        lamp.sub(new Vector3f(right).add(up).mul(0.5F)).add(camera.transform(new Vector3f(0, 0, size * 0.3F)));
+        quad(LAMP, gun.power, lamp, right, up);
+    }
+
+    private static void quad(int look, float power, Vector3f from, Vector3f right, Vector3f up) {
+        shader.safeGetUniform("Look").set(look);
+        shader.safeGetUniform("Power").set(power);
+        RenderSystem.setShader(() -> shader);
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        for (int k = 0; k < 4; k++) {
+            int u = k == 1 || k == 2 ? 1 : 0, v = k > 1 ? 1 : 0;
+            b.addVertex(from.x + right.x * u + up.x * v, from.y + right.y * u + up.y * v, from.z + right.z * u + up.z * v).setUv(u, v);
+        }
+        BufferUploader.drawWithShader(b.buildOrThrow());
+    }
+
+    /** Game seconds: pauses and slows with it. */
+    private static float now() {
+        return GunFx.now(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true));
+    }
+}
