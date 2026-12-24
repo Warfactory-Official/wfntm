@@ -9,8 +9,8 @@ uses as the cartridge / held round / item / ground model of a **caseless** load 
 |---|---|---|
 | nuke_standard / demo / high | fatman.obj `MiniNuke` (0.125) | `wfntm:ntm_nuke/standard` |
 | folly_nuke | projectiles.obj `MissileMIRV` (0.5) | `wfntm:folly/nuke` |
-| ct_mortar, ct_mortar_charge | charge_thrower.obj `Mortar` (0.125) | `wfntm:ct/mortar`, `ct/mortar_charge` |
-| ct_hook | charge_thrower.obj `Hook` (0.125) + HookWire | `wfntm:ct/hook` (rope is ours now: `NtmGrapple`) |
+| ct_mortar, ct_mortar_charge | charge_thrower.obj `Mortar` (0.0583, `--nose +z --bore`) | `wfntm:ct/mortar`, `ct/mortar_charge` |
+| ct_hook | charge_thrower.obj `Hook` (0.0583, `--nose +z --bore`) + HookWire | `wfntm:ct/hook` (rope is ours now: `NtmGrapple`) |
 | rocket_rpzb_*, rocket_ncrpa_*, nuke_hive | panzerschreck.obj `Rocket` (0.125) | `wfntm:ntm_rocket/*` |
 | rocket_ml_* | missile_launcher.obj `Missile` (0.25) | missile launcher rounds |
 | rocket_qd_* | projectiles.obj `Rocket` (1.0) | quadro rounds |

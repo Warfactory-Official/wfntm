@@ -56,6 +56,8 @@ def family():
     # The launcher's inspect takes a pistol off screen for 3 s: use the flare gun's (flare_load.py), without its loose shell.
     own = json.loads((motions / 'flaregun_break/inspect_empty.json').read_text())
     for f in sorted((motions / 'ma_motions_gl/break').glob('*.json')):
+        if f.stem == 'sprint':  # drops a pistol off screen; without one MineAssault poses the run itself
+            continue
         motion = json.loads(f.read_text())
         motion['family'] = FAMILY
         if f.stem.startswith('inspect'):

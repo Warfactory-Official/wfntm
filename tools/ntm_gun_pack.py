@@ -2398,7 +2398,7 @@ def gun_motions(ma: Path, target: Path, gun: Gun, continuum: Path, build: Path, 
                    'contacts': contacts_spec, 'parts': source_parts},
         'actions': actions, 'commits': commits,
         'partsOnly': {'fire': [c for c in channels if c != 'magazine'] + (['trigger'] if 'trigger' in k.roles else [])},
-        'reuse': {'sprint': donor} if sprint_fits(ma, donor, k.roles, Gltf) else {}, 'reversed': {'takedown': 'draw'},
+        'reuse': {'sprint': donor} if gun_id not in OWN_CARRY and sprint_fits(ma, donor, k.roles, Gltf) else {}, 'reversed': {'takedown': 'draw'},
         'keyed': {'gun': {'model': str(model), 'def': str(definition)}, 'hold': hold, 'points': points,
                   'orient': ORIENT, 'parts': parts, 'clips': clips}}
     keyed.build(spec_)
@@ -2419,6 +2419,8 @@ def gun_motions(ma: Path, target: Path, gun: Gun, continuum: Path, build: Path, 
     definition.write_text(json.dumps(old, indent=2) + '\n')
 
 
+# the donor's sprint takes these off screen; without a clip MineAssault poses the run itself
+OWN_CARRY = {f'gun_{g}' for g in ('lasrifle', 'minigun', 'minigun_hell', 'minigun_lacunae', 'stg77', 'tau')}
 M4 = np.diag([-1.0, 1.0, 1.0, 1.0])  # gun-frame X mirror
 FEED_REUSE = ('draw', 'fire', 'cycle', 'inspect', 'inspectEmpty', 'sprint', 'takedown')
 FEED_RATE = 60  # MA clip samples / s
