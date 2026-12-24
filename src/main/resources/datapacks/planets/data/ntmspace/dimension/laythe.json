@@ -1,0 +1,100 @@
+{
+ "type": "ntmspace:laythe",
+ "generator": {
+  "type": "wfntm:planet",
+  "body": "laythe",
+  "biome_source": {
+   "type": "minecraft:multi_noise",
+   "biomes": [
+    {
+     "biome": "ntmspace:laythe_ocean",
+     "parameters": {
+      "temperature": [
+       -2,
+       -0.3008
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:laythe_coast",
+     "parameters": {
+      "temperature": [
+       -0.3008,
+       0.393
+      ],
+      "humidity": [
+       -2,
+       0.7528
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:laythe_polar",
+     "parameters": {
+      "temperature": [
+       -0.3008,
+       0.393
+      ],
+      "humidity": [
+       0.7528,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:laythe_islands",
+     "parameters": {
+      "temperature": [
+       0.393,
+       2
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    }
+   ]
+  },
+  "settings": "wfntm:laythe",
+  "planet": {
+   "face_size": 83328
+  }
+ }
+}

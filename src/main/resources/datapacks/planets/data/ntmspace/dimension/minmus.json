@@ -1,0 +1,58 @@
+{
+ "type": "ntmspace:minmus",
+ "generator": {
+  "type": "wfntm:planet",
+  "body": "minmus",
+  "biome_source": {
+   "type": "minecraft:multi_noise",
+   "biomes": [
+    {
+     "biome": "ntmspace:minmus_basins",
+     "parameters": {
+      "temperature": [
+       -2,
+       0.0158
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:minmus_hills",
+     "parameters": {
+      "temperature": [
+       0.0158,
+       2
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    }
+   ]
+  },
+  "settings": "wfntm:minmus",
+  "planet": {
+   "face_size": 10000
+  }
+ }
+}

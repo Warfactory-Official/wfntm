@@ -1,0 +1,21 @@
+{
+ "parent": "spacemod:sun",
+ "orbit": {
+  "radius": 1501464282,
+  "period": 14986837,
+  "phase": 0.8
+ },
+ "radius": 15898,
+ "color": [
+  0.318,
+  0.306,
+  0.318
+ ],
+ "dimension": "ntmspace:dres",
+ "slot": 7,
+ "day": {
+  "length": 38695,
+  "noon": 6000
+ },
+ "gravity": 0.115
+}

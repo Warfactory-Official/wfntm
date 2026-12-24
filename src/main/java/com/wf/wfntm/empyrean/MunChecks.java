@@ -26,6 +26,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 
+import java.util.Map;
+import java.util.List;
+
 /** The Mun tests of {@link SpaceGameTests}, apart from it: their signatures only load with both mods present. */
 final class MunChecks {
     private MunChecks() {
@@ -33,7 +36,7 @@ final class MunChecks {
 
     /** The Mun's ground meets itself over every edge of a face, and has its seas, craters, caves and ores. */
     static void munGround(GameTestHelper helper, ServerLevel mun) {
-        helper.assertTrue(mun.getServer().getPackRepository().getPack("mod/wfntm:mun").location().knownPackInfo().isEmpty(),
+        helper.assertTrue(mun.getServer().getPackRepository().getPack("mod/wfntm:planets").location().knownPackInfo().isEmpty(),
                 "clients are sent the Mun, not left to look for it in their own packs");
         FaceLayout layout = PlanetLevels.geometry(mun).layout();
         int n = layout.faceSize();
@@ -114,12 +117,7 @@ final class MunChecks {
         ServerLevel earth = mun.getServer().getLevel(Level.OVERWORLD);
         FaceLayout layout = PlanetLevels.geometry(mun).layout();
         BlockPos there = new BlockPos(layout.worldX(CubeFace.POS_X, 9000), 0, layout.worldZ(CubeFace.POS_X, 700));
-        RocketStruct parts = new RocketStruct(RocketParts.get(RocketParts.CAPSULE));
-        for (int stage = 0; stage < 2; stage++) {
-            parts.addStage(RocketParts.get("ntmspace:rp_f_20_12"), RocketParts.get("ntmspace:rp_l_20"),
-                    RocketParts.get("hbm:mp_thruster_20_kerosene"), 1, 1);
-        }
-        EntityRideableRocket rocket = EntityRideableRocket.create(earth, 8.5, 890, 8.5, ItemCustomRocket.build(parts, true));
+        EntityRideableRocket rocket = rocket(earth, 8.5, 8.5);
         LivingEntity pilot = EntityType.ARMOR_STAND.create(earth);
         pilot.setPos(8.5, 890, 8.5);
         java.util.UUID id = rocket.getUUID();
@@ -176,6 +174,81 @@ final class MunChecks {
             LogUtils.getLogger().info("empyrean: PASS mun round trip");
             helper.succeed();
         });
+    }
+
+    /** One crewed rocket from Earth to every other planet, all at once: each lands on the ground it was sent to. */
+    static void planetFlights(GameTestHelper helper, List<String> planets) {
+        ServerLevel earth = helper.getLevel().getServer().getLevel(Level.OVERWORLD);
+        java.util.Set<net.minecraft.core.GlobalPos> forced = new java.util.HashSet<>();
+        Map<String, java.util.UUID> flying = new java.util.TreeMap<>();
+        Map<String, BlockPos> targets = new java.util.HashMap<>();
+        for (int i = 0; i < planets.size(); i++) {
+            String planet = planets.get(i);
+            ServerLevel to = PlanetChecks.level(helper, planet);
+            FaceLayout layout = PlanetLevels.geometry(to).layout();
+            // on dry land: Space's rockets tip over in a sea
+            int along = 700;
+            while (!to.getChunk(layout.worldX(CubeFace.NEG_Z, layout.faceSize() / 3) >> 4, layout.worldZ(CubeFace.NEG_Z, along) >> 4)
+                    .getFluidState(to.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, new BlockPos(
+                            layout.worldX(CubeFace.NEG_Z, layout.faceSize() / 3), 0, layout.worldZ(CubeFace.NEG_Z, along))).below()).isEmpty()) {
+                along += 64;
+            }
+            BlockPos there = new BlockPos(layout.worldX(CubeFace.NEG_Z, layout.faceSize() / 3), 0, layout.worldZ(CubeFace.NEG_Z, along));
+            targets.put(planet, there);
+            double x = 8.5 + 64 * i;
+            loadAt(forced, earth, BlockPos.containing(x, 0, 8));
+            loadAt(forced, to, there);
+            helper.runAfterDelay(20, () -> {
+                EntityRideableRocket rocket = rocket(earth, x, 8.5);
+                LivingEntity pilot = EntityType.ARMOR_STAND.create(earth);
+                pilot.setPos(x, 890, 8.5);
+                earth.addFreshEntity(pilot);
+                earth.addFreshEntity(rocket);
+                pilot.startRiding(rocket, true);
+                launch(rocket, DriveBody.valueOf(planet.toUpperCase(java.util.Locale.ROOT)), there);
+                flying.put(planet, rocket.getUUID());
+            });
+        }
+        helper.onEachTick(() -> {
+            if (helper.getTick() < 21) {
+                return;
+            }
+            for (OrbitalStation station : StationData.get(earth.getServer()).getStations()) {
+                int half = OrbitalStation.STATION_SIZE / 2;
+                loadAt(forced, earth.getServer().getLevel(Orbit.ORBIT), new BlockPos(station.dX * OrbitalStation.STATION_SIZE + half,
+                        0, station.dZ * OrbitalStation.STATION_SIZE + half));
+            }
+            flying.entrySet().removeIf(flight -> {
+                String planet = flight.getKey();
+                ServerLevel level = PlanetChecks.level(helper, planet);
+                if (!(level.getEntity(flight.getValue()) instanceof EntityRideableRocket now)
+                        || now.getState() != EntityRideableRocket.RocketState.LANDED) {
+                    return false;
+                }
+                int floor = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, now.getBlockX(), now.getBlockZ());
+                BlockPos there = targets.get(planet);
+                helper.assertTrue(now.isVehicle() && Math.abs(now.getY() - floor) < 1.01 && now.getBlockX() == there.getX()
+                        && now.getBlockZ() == there.getZ(), planet + ": landed at " + now.position() + ", ground " + floor + ", sent to " + there);
+                LogUtils.getLogger().info("planets: landed at {} on {} on tick {}", now.blockPosition(), planet, helper.getTick());
+                now.getPassengers().forEach(net.minecraft.world.entity.Entity::discard);
+                now.discard();
+                return true;
+            });
+            if (flying.isEmpty()) {
+                forced.forEach(at -> earth.getServer().getLevel(at.dimension()).setChunkForced(at.pos().getX(), at.pos().getZ(), false));
+                LogUtils.getLogger().info("empyrean: PASS planet flights");
+                helper.succeed();
+            }
+        });
+    }
+
+    private static EntityRideableRocket rocket(ServerLevel level, double x, double z) {
+        RocketStruct parts = new RocketStruct(RocketParts.get(RocketParts.CAPSULE));
+        for (int stage = 0; stage < 2; stage++) {
+            parts.addStage(RocketParts.get("ntmspace:rp_f_20_12"), RocketParts.get("ntmspace:rp_l_20"),
+                    RocketParts.get("hbm:mp_thruster_20_kerosene"), 1, 1);
+        }
+        return EntityRideableRocket.create(level, x, 890, z, ItemCustomRocket.build(parts, true));
     }
 
     private static void launch(EntityRideableRocket rocket, DriveBody to, BlockPos at) {

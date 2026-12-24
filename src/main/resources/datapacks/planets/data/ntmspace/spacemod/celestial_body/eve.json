@@ -1,0 +1,33 @@
+{
+ "parent": "spacemod:sun",
+ "orbit": {
+  "radius": 361499988,
+  "period": 1770516,
+  "phase": 0.18
+ },
+ "radius": 80619,
+ "color": [
+  0.408,
+  0.298,
+  0.553
+ ],
+ "dimension": "ntmspace:eve",
+ "slot": 5,
+ "day": {
+  "length": 90735,
+  "noon": 6000
+ },
+ "gravity": 1.7,
+ "atmosphere": {
+  "breathable": false,
+  "height": 3000,
+  "scale_height": 600,
+  "rayleigh": [
+   0.13,
+   0.075,
+   0.19
+  ],
+  "mie": 0.09,
+  "density": 5
+ }
+}

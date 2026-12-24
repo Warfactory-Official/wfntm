@@ -1,0 +1,121 @@
+{
+ "type": "ntmspace:duna",
+ "generator": {
+  "type": "wfntm:planet",
+  "body": "duna",
+  "biome_source": {
+   "type": "minecraft:multi_noise",
+   "biomes": [
+    {
+     "biome": "ntmspace:duna_lowlands",
+     "parameters": {
+      "temperature": [
+       -2,
+       -0.5977
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:duna_plains",
+     "parameters": {
+      "temperature": [
+       -0.5977,
+       -0.3072
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:duna_polar",
+     "parameters": {
+      "temperature": [
+       -0.3072,
+       -0.1006
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:duna_hills",
+     "parameters": {
+      "temperature": [
+       -0.1006,
+       0.1062
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:duna_polar_hills",
+     "parameters": {
+      "temperature": [
+       0.1062,
+       2
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    }
+   ]
+  },
+  "settings": "wfntm:duna",
+  "planet": {
+   "face_size": 53328
+  }
+ }
+}

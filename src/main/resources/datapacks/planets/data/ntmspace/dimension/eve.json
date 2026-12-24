@@ -1,0 +1,205 @@
+{
+ "type": "ntmspace:eve",
+ "generator": {
+  "type": "wfntm:planet",
+  "body": "eve",
+  "biome_source": {
+   "type": "minecraft:multi_noise",
+   "biomes": [
+    {
+     "biome": "ntmspace:eve_ocean",
+     "parameters": {
+      "temperature": [
+       -2,
+       -0.207
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:eve_plains",
+     "parameters": {
+      "temperature": [
+       -0.207,
+       0.3254
+      ],
+      "humidity": [
+       -2,
+       0.7304
+      ],
+      "weirdness": [
+       -2,
+       -0.0132
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:eve_seismic_plains",
+     "parameters": {
+      "temperature": [
+       -0.207,
+       0.3254
+      ],
+      "humidity": [
+       0.7304,
+       2
+      ],
+      "weirdness": [
+       -2,
+       -0.0132
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:eve_plains",
+     "parameters": {
+      "temperature": [
+       -0.207,
+       0.3254
+      ],
+      "humidity": [
+       -2,
+       0.7304
+      ],
+      "weirdness": [
+       0.0132,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:eve_seismic_plains",
+     "parameters": {
+      "temperature": [
+       -0.207,
+       0.3254
+      ],
+      "humidity": [
+       0.7304,
+       2
+      ],
+      "weirdness": [
+       0.0132,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:eve_river",
+     "parameters": {
+      "temperature": [
+       -0.207,
+       0.3254
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -0.0132,
+       0.0132
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:eve_mountains",
+     "parameters": {
+      "temperature": [
+       0.3254,
+       2
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       -0.0132
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:eve_mountains",
+     "parameters": {
+      "temperature": [
+       0.3254,
+       2
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       0.0132,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:eve_river",
+     "parameters": {
+      "temperature": [
+       0.3254,
+       2
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -0.0132,
+       0.0132
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    }
+   ]
+  },
+  "settings": "wfntm:eve",
+  "planet": {
+   "face_size": 116672
+  }
+ }
+}

@@ -3,14 +3,22 @@
   "package": "com.wf.wfntm.mixin.ntmspace",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "SpaceBiomesMixin",
     "SpaceBodyMixin",
+    "SpaceCracksMixin",
+    "SpaceCraterMixin",
     "SpaceDriveMixin",
+    "SpaceFeatureEdgeMixin",
     "SpaceGravityMixin",
     "SpaceOrbitFallMixin",
+    "SpacePlateauMixin",
+    "SpacePlatesMixin",
     "SpaceRadiationMixin",
     "SpaceRoomChangeMixin",
     "SpaceRoomMixin",
-    "SpaceSkyMixin"
+    "SpaceSkyMixin",
+    "SpaceStructureMixin",
+    "SpaceTerrainMixin"
   ],
   "client": [
     "SpaceRainMixin"

@@ -1,0 +1,14 @@
+{
+ "pack": {
+  "pack_format": 48,
+  "description": "NTM: Space's planets for Empyrean"
+ },
+ "filter": {
+  "block": [
+   {
+    "namespace": "spacemod",
+    "path": "dimension/moon\\.json"
+   }
+  ]
+ }
+}

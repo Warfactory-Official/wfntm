@@ -15,7 +15,7 @@ public final class EmpyreanCompat {
         NtmEnvironment.init();
         NtmOrbits.init();
         if (ModList.get().isLoaded("ntmspace")) {
-            MunCompat.init(modBus, FMLEnvironment.dist.isClient());
+            PlanetCompat.init(modBus, FMLEnvironment.dist.isClient());
         }
     }
 }

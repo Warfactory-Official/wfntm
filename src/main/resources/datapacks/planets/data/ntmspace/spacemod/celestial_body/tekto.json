@@ -1,0 +1,33 @@
+{
+ "parent": "ntmspace:sarnus",
+ "orbit": {
+  "radius": 4700000,
+  "period": 740171,
+  "phase": 0.6
+ },
+ "radius": 55279,
+ "color": [
+  0.357,
+  0.47,
+  0.313
+ ],
+ "dimension": "ntmspace:tekto",
+ "slot": 9,
+ "day": {
+  "length": 64364,
+  "noon": 6000
+ },
+ "gravity": 0.085,
+ "atmosphere": {
+  "breathable": false,
+  "height": 2600,
+  "scale_height": 520,
+  "rayleigh": [
+   0.055,
+   0.15,
+   0.1
+  ],
+  "mie": 0.08,
+  "density": 1.5
+ }
+}

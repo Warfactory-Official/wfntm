@@ -1,0 +1,15 @@
+{
+ "type": "ntmspace:ike",
+ "generator": {
+  "type": "wfntm:planet",
+  "body": "ike",
+  "biome_source": {
+   "type": "minecraft:fixed",
+   "biome": "ntmspace:ike"
+  },
+  "settings": "wfntm:ike",
+  "planet": {
+   "face_size": 21664
+  }
+ }
+}

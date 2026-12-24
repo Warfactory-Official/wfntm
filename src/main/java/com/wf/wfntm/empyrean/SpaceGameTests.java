@@ -7,6 +7,7 @@ import com.hbm.api.environment.SkyOwnership;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
 import com.mojang.logging.LogUtils;
+import com.ntmspace.fluid.SpaceFluids;
 import com.ntmspace.atmosphere.AtmosphereBlob;
 import com.ntmspace.atmosphere.AtmosphereHandler;
 import com.ntmspace.atmosphere.AtmosphereProvider;
@@ -56,11 +57,13 @@ public final class SpaceGameTests {
         place(helper, "Empyrean's space", server.getLevel(SpaceLevels.SPACE), 0, false, false, Fluids.NONE, false, true);
         helper.assertTrue(moon.dimension() == SpaceDimensions.MUN, "Empyrean's moon is Space's Mun");
         place(helper, "Duna", server.getLevel(SpaceDimensions.DUNA), 0.1, false, true, Fluids.NONE, true, false);
+        place(helper, "Eve", server.getLevel(SpaceDimensions.EVE), 5, false, true, Fluids.MERCURY, true, false);
+        place(helper, "Tekto", server.getLevel(SpaceDimensions.TEKTO), 1.5, false, true, SpaceFluids.CCL, true, false);
         place(helper, "Laythe", server.getLevel(SpaceDimensions.LAYTHE), 0.6, true, true, Fluids.WATER, true, false);
         place(helper, "Space's orbit", server.getLevel(Orbit.ORBIT), 0, false, false, Fluids.NONE, false, true);
 
-        helper.assertTrue(SpaceSkies.body(earth) == null && SpaceSkies.body(moon) == null, "Empyrean draws its skies");
-        helper.assertTrue(SpaceSkies.body(server.getLevel(SpaceDimensions.DUNA)) != null, "Space draws Duna's");
+        helper.assertTrue(SpaceSkies.body(earth) == null && SpaceSkies.body(moon) == null
+                && SpaceSkies.body(server.getLevel(SpaceDimensions.DUNA)) == null, "Empyrean draws its skies");
         helper.assertTrue(SkyOwnership.claimed(earth) && SkyOwnership.claimed(moon), "NTM draws neither");
         LogUtils.getLogger().info("empyrean: PASS space air by place");
         helper.succeed();
@@ -190,6 +193,63 @@ public final class SpaceGameTests {
             return;
         }
         MunChecks.munRoomOverEdges(helper, mun);
+    }
+
+    @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 600)
+    public static void planetIke(GameTestHelper helper) {
+        planet(helper, "ike");
+    }
+
+    @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 600)
+    public static void planetMinmus(GameTestHelper helper) {
+        planet(helper, "minmus");
+    }
+
+    @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 600)
+    public static void planetDres(GameTestHelper helper) {
+        planet(helper, "dres");
+    }
+
+    @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 600)
+    public static void planetMoho(GameTestHelper helper) {
+        planet(helper, "moho");
+    }
+
+    @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 600)
+    public static void planetDuna(GameTestHelper helper) {
+        planet(helper, "duna");
+    }
+
+    @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 600)
+    public static void planetEve(GameTestHelper helper) {
+        planet(helper, "eve");
+    }
+
+    @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 600)
+    public static void planetLaythe(GameTestHelper helper) {
+        planet(helper, "laythe");
+    }
+
+    @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 600)
+    public static void planetTekto(GameTestHelper helper) {
+        planet(helper, "tekto");
+    }
+
+    @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 12000)
+    public static void planetFlights(GameTestHelper helper) {
+        if (moon(helper) == null) {
+            helper.succeed();
+            return;
+        }
+        MunChecks.planetFlights(helper, java.util.List.of("ike", "minmus", "dres", "moho", "duna", "eve", "laythe", "tekto"));
+    }
+
+    private static void planet(GameTestHelper helper, String planet) {
+        if (moon(helper) != null) {
+            PlanetChecks.ground(helper, planet);
+            LogUtils.getLogger().info("empyrean: PASS planet {}", planet);
+        }
+        helper.succeed();
     }
 
     static final class Oxygen implements AtmosphereProvider {

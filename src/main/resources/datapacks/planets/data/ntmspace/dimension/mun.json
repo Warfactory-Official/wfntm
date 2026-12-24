@@ -1,0 +1,15 @@
+{
+ "type": "ntmspace:mun",
+ "generator": {
+  "type": "wfntm:planet",
+  "body": "mun",
+  "biome_source": {
+   "type": "minecraft:fixed",
+   "biome": "ntmspace:mun"
+  },
+  "settings": "wfntm:mun",
+  "planet": {
+   "face_size": 25008
+  }
+ }
+}

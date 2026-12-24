@@ -1,1 +1,4 @@
-{ "land": "#A1A1A1" }
+{
+ "land": "#A1A1A1",
+ "water": "#4F4F4F"
+}

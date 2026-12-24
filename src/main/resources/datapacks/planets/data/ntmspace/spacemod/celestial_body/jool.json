@@ -1,0 +1,14 @@
+{
+ "parent": "spacemod:sun",
+ "orbit": {
+  "radius": 2528469453,
+  "period": 32750961,
+  "phase": 0.45
+ },
+ "radius": 690990,
+ "color": [
+  0.4588,
+  0.6784,
+  0.3059
+ ]
+}

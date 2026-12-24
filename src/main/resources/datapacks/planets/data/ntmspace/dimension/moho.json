@@ -1,0 +1,100 @@
+{
+ "type": "ntmspace:moho",
+ "generator": {
+  "type": "wfntm:planet",
+  "body": "moho",
+  "biome_source": {
+   "type": "minecraft:multi_noise",
+   "biomes": [
+    {
+     "biome": "ntmspace:moho_lava_sea",
+     "parameters": {
+      "temperature": [
+       -2,
+       -0.32
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:moho_basalt",
+     "parameters": {
+      "temperature": [
+       -0.32,
+       -0.1251
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:moho_plateau",
+     "parameters": {
+      "temperature": [
+       -0.1251,
+       0.2675
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:moho_crag",
+     "parameters": {
+      "temperature": [
+       0.2675,
+       2
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    }
+   ]
+  },
+  "settings": "wfntm:moho",
+  "planet": {
+   "face_size": 41664
+  }
+ }
+}

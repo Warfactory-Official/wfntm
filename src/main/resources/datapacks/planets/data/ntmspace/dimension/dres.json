@@ -1,0 +1,58 @@
+{
+ "type": "ntmspace:dres",
+ "generator": {
+  "type": "wfntm:planet",
+  "body": "dres",
+  "biome_source": {
+   "type": "minecraft:multi_noise",
+   "biomes": [
+    {
+     "biome": "ntmspace:dres_canyon",
+     "parameters": {
+      "temperature": [
+       -2,
+       0.0158
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:dres_plains",
+     "parameters": {
+      "temperature": [
+       0.0158,
+       2
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    }
+   ]
+  },
+  "settings": "wfntm:dres",
+  "planet": {
+   "face_size": 23008
+  }
+ }
+}

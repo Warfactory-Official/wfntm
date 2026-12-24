@@ -1,0 +1,33 @@
+{
+ "parent": "ntmspace:jool",
+ "orbit": {
+  "radius": 3130000,
+  "period": 58868,
+  "phase": 0.2
+ },
+ "radius": 57579,
+ "color": [
+  0.388,
+  0.384,
+  0.851
+ ],
+ "dimension": "ntmspace:laythe",
+ "slot": 8,
+ "day": {
+  "length": 58897,
+  "noon": 6000
+ },
+ "gravity": 0.8,
+ "atmosphere": {
+  "breathable": true,
+  "height": 1800,
+  "scale_height": 360,
+  "rayleigh": [
+   0.06,
+   0.085,
+   0.24
+  ],
+  "mie": 0.03,
+  "density": 0.6
+ }
+}

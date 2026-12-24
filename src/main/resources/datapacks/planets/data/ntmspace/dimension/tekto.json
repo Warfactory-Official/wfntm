@@ -1,0 +1,226 @@
+{
+ "type": "ntmspace:tekto",
+ "generator": {
+  "type": "wfntm:planet",
+  "body": "tekto",
+  "biome_source": {
+   "type": "minecraft:multi_noise",
+   "biomes": [
+    {
+     "biome": "ntmspace:tekto_polyvinyl_plains",
+     "parameters": {
+      "temperature": [
+       -2,
+       -0.32
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:tekto_vinyl_sands",
+     "parameters": {
+      "temperature": [
+       -0.32,
+       -0.0204
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       -0.0172
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:tekto_vinyl_sands",
+     "parameters": {
+      "temperature": [
+       -0.32,
+       -0.0204
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       0.0172,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:tekto_tetrachloric_river",
+     "parameters": {
+      "temperature": [
+       -0.32,
+       -0.0204
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -0.0172,
+       0.0172
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:tekto_forest",
+     "parameters": {
+      "temperature": [
+       -0.0204,
+       0.3491
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       -0.0172
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:tekto_forest",
+     "parameters": {
+      "temperature": [
+       -0.0204,
+       0.3491
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       0.0172,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:tekto_tetrachloric_river",
+     "parameters": {
+      "temperature": [
+       -0.0204,
+       0.3491
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -0.0172,
+       0.0172
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:tekto_halogen_hills",
+     "parameters": {
+      "temperature": [
+       0.3491,
+       2
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       -0.0172
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:tekto_halogen_hills",
+     "parameters": {
+      "temperature": [
+       0.3491,
+       2
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       0.0172,
+       2
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:tekto_tetrachloric_river",
+     "parameters": {
+      "temperature": [
+       0.3491,
+       2
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -0.0172,
+       0.0172
+      ],
+      "continentalness": 0,
+      "erosion": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    }
+   ]
+  },
+  "settings": "wfntm:tekto",
+  "planet": {
+   "face_size": 80000
+  }
+ }
+}

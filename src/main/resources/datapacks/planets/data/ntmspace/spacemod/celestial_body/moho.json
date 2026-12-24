@@ -1,0 +1,21 @@
+{
+ "parent": "spacemod:sun",
+ "orbit": {
+  "radius": 193499997,
+  "period": 693360,
+  "phase": 0.62
+ },
+ "radius": 28789,
+ "color": [
+  0.4863,
+  0.4,
+  0.3456
+ ],
+ "dimension": "ntmspace:moho",
+ "slot": 6,
+ "day": {
+  "length": 257763,
+  "noon": 6000
+ },
+ "gravity": 0.275
+}

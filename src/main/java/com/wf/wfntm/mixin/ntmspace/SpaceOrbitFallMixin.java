@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.ntmspace.orbit.Orbit;
 import com.ntmspace.orbit.OrbitEnvironment;
 import com.ntmspace.orbit.OrbitalStation;
-import com.wf.wfntm.empyrean.MunCompat;
+import com.wf.wfntm.empyrean.PlanetCompat;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -15,6 +15,6 @@ public abstract class SpaceOrbitFallMixin {
     @ModifyExpressionValue(method = "orbitFall", at = @At(value = "FIELD",
             target = "Lcom/ntmspace/config/SpaceConfig;maxProbeDistance:I"))
     private static int wfntm$fallOnFace(int range, @Local OrbitalStation station) {
-        return MunCompat.reach(Orbit.levelOf(station.orbiting), range);
+        return PlanetCompat.reach(Orbit.levelOf(station.orbiting), range);
     }
 }

@@ -1,0 +1,21 @@
+{
+ "parent": "ntmspace:duna",
+ "orbit": {
+  "radius": 369000,
+  "period": 72798,
+  "phase": 0.35
+ },
+ "radius": 14970,
+ "color": [
+  0.533,
+  0.502,
+  0.526
+ ],
+ "dimension": "ntmspace:ike",
+ "slot": 4,
+ "day": {
+  "length": 73074,
+  "noon": 6000
+ },
+ "gravity": 0.112
+}
