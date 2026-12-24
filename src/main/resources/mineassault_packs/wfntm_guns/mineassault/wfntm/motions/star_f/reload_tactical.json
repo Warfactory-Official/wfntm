@@ -4,7 +4,8 @@
   "model": "wfntm:models/motions/star_f/reload_tactical.glb",
   "clip": "reloadTactical",
   "start": 0.0,
-  "end": 2.0,
+  "end": 2.35,
   "speed": 1.0,
-  "commit": 1.24
+  "commit": 1.54,
+  "swap": 0.94
 }

@@ -47,8 +47,8 @@
     "thirdPerson": {
       "translate": [
         -0.0625,
-        0.80058,
-        0.00175
+        0.80046,
+        0.00187
       ],
       "rotate": [
         -90,
@@ -121,34 +121,6 @@
       "range": 8.0,
       "delay": 0.5
     },
-    "charge.0.0": {
-      "event": "wfntm:ntm.weapon.reload.levercock",
-      "range": 16,
-      "delay": 0.4,
-      "volume": 1.0,
-      "pitch": 0.8
-    },
-    "unjam.0.0": {
-      "event": "wfntm:ntm.weapon.reload.revolvercock",
-      "range": 16,
-      "delay": 0.1,
-      "volume": 1.0,
-      "pitch": 0.7
-    },
-    "unjam.0.1": {
-      "event": "wfntm:ntm.weapon.reload.levercock",
-      "range": 16,
-      "delay": 0.85,
-      "volume": 1.0,
-      "pitch": 0.8
-    },
-    "unjam.0.2": {
-      "event": "wfntm:ntm.weapon.reload.levercock",
-      "range": 16,
-      "delay": 1.45,
-      "volume": 1.0,
-      "pitch": 0.8
-    },
     "loadStart.0.0": {
       "event": "wfntm:ntm.weapon.reload.revolvercock",
       "range": 16,
@@ -176,6 +148,21 @@
       "delay": 0.1,
       "volume": 1.0,
       "pitch": 0.7
+    },
+    "charge.0.0": {
+      "event": "wfntm:ntm.weapon.reload.levercock",
+      "range": 16,
+      "delay": 0.28
+    },
+    "unjam.0.0": {
+      "event": "wfntm:ntm.weapon.reload.levercock",
+      "range": 16,
+      "delay": 0.45
+    },
+    "unjam.0.1": {
+      "event": "wfntm:ntm.weapon.reload.levercock",
+      "range": 16,
+      "delay": 1.1
     }
   },
   "roundNodes": {

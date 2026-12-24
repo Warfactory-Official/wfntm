@@ -47,8 +47,8 @@
     "thirdPerson": {
       "translate": [
         -0.0625,
-        0.91378,
-        0.00095
+        0.9138,
+        0.00076
       ],
       "rotate": [
         -90,
@@ -122,6 +122,56 @@
       "event": "wfntm:ma_synth/casing",
       "range": 8.0,
       "delay": 0.5
+    },
+    "inspect.0.0": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
+      "range": 16,
+      "delay": 0.0
+    },
+    "inspect.0.1": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_twist",
+      "range": 16,
+      "delay": 2.05
+    },
+    "inspect.0.2": {
+      "event": "wfntm:ntm.weapon.reload.levercock",
+      "range": 16,
+      "delay": 2.98
+    },
+    "inspect.0.3": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
+      "range": 16,
+      "delay": 4.7
+    },
+    "inspectEmpty.0.0": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
+      "range": 16,
+      "delay": 0.0
+    },
+    "inspectEmpty.0.1": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_twist",
+      "range": 16,
+      "delay": 2.05
+    },
+    "inspectEmpty.0.2": {
+      "event": "wfntm:ntm.weapon.reload.levercock",
+      "range": 16,
+      "delay": 2.98
+    },
+    "inspectEmpty.0.3": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
+      "range": 16,
+      "delay": 4.7
+    },
+    "unjam.0.0": {
+      "event": "wfntm:ntm.weapon.reload.levercock",
+      "range": 16,
+      "delay": 0.45
+    },
+    "unjam.0.1": {
+      "event": "wfntm:ntm.weapon.reload.levercock",
+      "range": 16,
+      "delay": 1.1
     }
   },
   "roundNodes": {

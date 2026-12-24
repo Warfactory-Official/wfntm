@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:fireext",
+  "action": "inspectEmpty",
+  "model": "wfntm:models/motions/fireext/inspect_empty.glb",
+  "clip": "inspectEmpty",
+  "start": 0.0,
+  "end": 4.4,
+  "speed": 1.0
+}

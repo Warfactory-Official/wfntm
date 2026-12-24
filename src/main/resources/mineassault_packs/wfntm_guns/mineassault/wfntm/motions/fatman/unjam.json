@@ -4,6 +4,6 @@
   "model": "wfntm:models/motions/fatman/unjam.glb",
   "clip": "unjam",
   "start": 0.0,
-  "end": 2.0,
+  "end": 2.1,
   "speed": 1.0
 }
