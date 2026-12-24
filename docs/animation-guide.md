@@ -168,6 +168,9 @@ batch 2's bolter and laser pistol inspects and unjams.
 2. The checks in the crack-detection design.
 3. M2 approved 2026-12-24. Congo Lake model approved 2026-12-24 (ladder sight stays); open: left sleeve shows in its reload.
 4. `lag` approved 2026-12-24: own pistol reload; inspect = NTM's look down the barrel, left hand on the barrel (user 2026-12-24).
+5. Batch 4 approved 2026-12-24: `uzi` (front hand on the ribbed handguard, not the muzzle: user), `g3_zebra`, `greasegun`, `carbine`.
+   `uzi`: right arm hides most of the magazine; muzzle right shows little more and swings 50 deg to the handle.
+   Next: `am180`, `autoshotgun*`, `hangman`, `g3` loadStart.
 
 **Known and left alone:** both Mare's Legs hold the gun still for about 0.65 of each shell loaded (just over the scan's limit). Unjams were
 only previewed, no real jam was played. Quake Pro FOV needs MineAssault's fixed hip FOV (`WeaponPose.HIP_FOV`), which is a separate change
