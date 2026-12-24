@@ -103,6 +103,9 @@ Always name the guns. With no names a script rebuilds all of its guns, approved 
   from the hold. +pitch lifts the muzzle, +yaw swings it left, +roll tips the top left.
 - `grips`: where each hand sits. The drawn arm runs 4.8 cm past its target and is about 8 cm thick, so a grip on the surface
   looks sunk in; use `reach`.
+  Imported grips and `trigger` = guesses from proportions, often off the handle: check against the mesh before building clips.
+  Rear handle at the gun's end: `butt` further back, or the hand is behind the eye.
+- `carried_by`: gun mesh that belongs to the magazine (`autoshotgun` shells).
 - `slide`: the round's distance from its seat over time. `grab`: where on the round the hand is. `hold`: across it.
 - `hand`: what the left hand is on (`rest`, `pouch`, `round`, `old`, or a point on the gun).
 - `right` + `pipe` + `pulls`: right hand leaves its grip for `pipe` and travels with the part `pulls` names.
@@ -171,7 +174,8 @@ batch 2's bolter and laser pistol inspects and unjams.
 5. Batch 4 approved 2026-12-24: `uzi` (front hand on the ribbed handguard, not the muzzle: user), `g3_zebra`, `greasegun`, `carbine`.
    `uzi`: right arm hides most of the magazine; muzzle right shows little more and swings 50 deg to the handle.
    Moving parts keep the travel of the clip they replace: compare channels old vs new, the scan does not (zebra's bolt was lost).
-   Next: `am180`, `autoshotgun*`, `hangman`, `g3` loadStart.
+6. Batch 5 approved 2026-12-24: `am180`, `autoshotgun`, `autoshotgun_heretic`, `autoshotgun_sexy`, `hangman`.
+7. Next: `g3` loadStart (still MineAssault's clip) => own family, as `lag`.
 
 **Known and left alone:** both Mare's Legs hold the gun still for about 0.65 of each shell loaded (just over the scan's limit). Unjams were
 only previewed, no real jam was played. Quake Pro FOV needs MineAssault's fixed hip FOV (`WeaponPose.HIP_FOV`), which is a separate change

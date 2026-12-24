@@ -33,6 +33,9 @@ def shot(path, width):
     t.call('screenshot', {'file': str(path), 'max_width': width})
 
 
+ROUNDS = {'wflib:12ga': 'wflib:12ga/slug', 'wfntm:10ga': 'wfntm:10ga/g10', 'wfntm:22lr': 'wfntm:22lr/sp'}  # calibres without a ball round
+
+
 def take(gun, load):
     """The gun in hand with its ammo, loaded by a real reload when it takes magazines."""
     feed = json.loads((DEFS / f'gun_{gun}.json').read_text())['feed']
@@ -42,8 +45,9 @@ def take(gun, load):
     for item, count in ac.ammo_items(feed):
         mag = DEFS.parent / f"magazines/{item.split(':')[1]}.json"
         spec = json.loads(mag.read_text()) if mag.exists() else {}
-        if (not load or 'belt' in feed) and spec.get('calibre', '').startswith('wflib:'):  # full, so the counter shows whether the gun loads
-            item += f'[wflib:mag_contents={{runs:[{{round:"{spec["calibre"]}/ball",count:{spec["capacity"]}}}]}}]'
+        if (not load or 'belt' in feed) and 'calibre' in spec:  # full, so the counter shows whether the gun loads
+            loaded = ROUNDS.get(spec['calibre'], spec['calibre'] + '/ball')
+            item += f'[wflib:mag_contents={{runs:[{{round:"{loaded}",count:{spec["capacity"]}}}]}}]'
         gun_client.stage(f'give @s {item} {count}')
     ac.clear_screens(t.INSTANCE)
     ac.key(t.INSTANCE, 'key.hotbar.1', 'click')
