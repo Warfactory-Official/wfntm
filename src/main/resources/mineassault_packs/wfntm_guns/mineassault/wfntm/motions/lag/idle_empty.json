@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:lag",
+  "action": "idleEmpty",
+  "model": "wfntm:models/motions/lag/idle_empty.glb",
+  "clip": "idleEmpty",
+  "start": 0.0,
+  "end": 0.05,
+  "speed": 1.0
+}

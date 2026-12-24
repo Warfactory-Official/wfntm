@@ -83,7 +83,7 @@ Run `ntm_gun_pack.py` first if you regenerate the pack; it overwrites what the o
 
 | Script | Guns |
 |---|---|
-| `hand_load.py` | most: launchers, miniguns, coilgun, MK108, bolter, folly, pistols, laser pistols, Fat Man, extinguisher, Congo Lake, charge thrower; also inspects, unjams, draws and sprints (`LOOKS`) |
+| `hand_load.py` | most: launchers, miniguns, coilgun, MK108, bolter, folly, pistols, laser pistols, Fat Man, extinguisher, Congo Lake, charge thrower, double barrels; also inspects, unjams, draws and sprints (`LOOKS`) |
 | `lever_reload.py` | loading of the three Henrys and two Mare's Legs. Rerun it for a gun after `hand_load.py` rebuilds that gun |
 | `mas36_load.py`, `flare_break.py` + `flare_load.py`, `revolver_break.py`, `pepperbox_reload.py` | MAS-36, flare gun, light revolvers, pepperbox |
 | `reload_dip.py`, `damp_motion.py` | stand-in dip for guns with no NTM reload; toning down NTM's wild ones. Run once, not idempotent by nature |
@@ -117,6 +117,15 @@ Always name the guns. With no names a script rebuilds all of its guns, approved 
 - Guns with `hold: hip` (flamers, miniguns, charge thrower) never aim. That is by design.
 - `path()` in `mas36_load.py` eases to a stop at every key. Use `spline()` or a spring for new motion. Filter the gun first and
   work the hands out from it, or contacts drift.
+- The scan lists a double barrel's top lever as "clear of the gun": it rides the open barrels. Not a fault
+- Look for the same gun in MineAssault first and use its clips. The StG 77's reloads, load, unload, charge and unjam are its AUG's
+  (`ma_motions_bullpup`, `bullpup_tactical`), copied over. The magazine is mostly off screen there, and that is wanted: the sounds tell it
+- Two rounds carried at once leave one floating. Load them one at a time: `each`, `rounds` (double barrels). Do not
+  throw out spent shells in the same clip: it reads as two sets of shells
+- A magazine must be drawn at its gun's scale: compare `display.thirdPerson.scale` in both files. The LAG's was at 55% of it
+- A slide that locks back needs an `idleEmpty` clip, and must stay undriven in every clip that does not work it (LAG)
+- When a gun moves to another animation family, drop its sounds for clips the new family lacks: the pack is refused at boot
+- The scan needs `GRADLE_OPTS`/`GRADLE_ARGS` where the build does; without them every clip reads "missing or not playable"
 - `hand_load.py fireext` splits the bottle's mesh and cannot run on its own output. Put the unsplit GLB back first
   (`git show aa39681:src/main/resources/mineassault_packs/wfntm_guns/assets/wfntm/models/gun_fireext.glb`).
 
@@ -128,6 +137,8 @@ Always name the guns. With no names a script rebuilds all of its guns, approved 
 - The game reads the pack at boot. If a photo looks the same after a change, check that you rebooted.
 - After a preview (`ma hold`), real clips can stay frozen until the client restarts: the rounds count up and the gun does not move.
   Run `gun_shots.py reload` on a fresh boot, before `clip` or `film`.
+- Photos of a live reload come at 4 to 5 a second, which is choppy as a video. Send `tick rate 2` first, take them, and play them back
+  ten times faster (about 50 a second); then `tick rate 20`. Rounds loaded one by one need this, as `film` cannot show the count change
 - Aiming is a toggle on a quick click. Holding the button only zooms. The key hints at the lower left go away while aiming.
 - Photos sort by name: pad the times, or 0.2 lands after 0.26.
 - Sound can be captured to a file (`GUN_WAV=out.wav gun_client.py start`), but check timing against the contacts by number.
@@ -143,13 +154,16 @@ pistols, Mare's Leg, Fat Man, extinguisher and Henrys.
 **Redone and shown, no complaint but no clear yes:** batch 1's Fat Man side panel, extinguisher bottle, Congo Lake and sprints;
 batch 2's bolter and laser pistol inspects and unjams.
 
+**Batch 3, approved:** draws of the flare gun, light revolvers, N.I.4.N.I., hangman and AMATs; both double barrels (reload,
+inspect, grips, one shell at a time); the StG 77 on MineAssault's AUG reloads; the LAG's own clips in place of the borrowed Glock ones, with a magazine check
+as its inspect; the missile launcher's reload and shoulder position after Fallout 3 (the front falls open, the launcher sinks to the lower
+right, the missile drops in upright, a flick up shuts it).
+
 **Parked:** the broken Mare's Leg, not approved. All its issues: [animation-maresleg.md](animation-maresleg.md).
 
 **Next:**
-1. Draws that look odd: flare gun and light revolver flip, AMAT swings in from the top right, N.I.4.N.I. and hangman come late.
-2. `lag` (arms cross in the inspect), `double_barrel` x2 (inspect does nothing, freeze in the reload), `stg77` (stiff reload).
-3. The rest of ranks 2 and 3 in the scan results.
-4. The checks in the crack-detection design.
+1. The rest of ranks 2 and 3 in the scan results.
+2. The checks in the crack-detection design.
 
 **Known and left alone:** both Mare's Legs hold the gun still for about 0.65 of each shell loaded (just over the scan's limit). Unjams were
 only previewed, no real jam was played. Quake Pro FOV needs MineAssault's fixed hip FOV (`WeaponPose.HIP_FOV`), which is a separate change
