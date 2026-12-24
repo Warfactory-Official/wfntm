@@ -104,6 +104,7 @@ GUNS = {
     'missile_launcher': {  # as in Fallout 3: high on the shoulder; the front falls open and the launcher sinks into the lower right
         # corner, the missile is dropped in upright from the left, then a flick up swings the front shut and the hand catches it
         'grips': {'right': [1.36, 1.9, 0.4], 'left': [-1.6, 0, -4.85]}, 'butt': [0, 0.2, 3.8], 'hip': [0.02, 0.07, 0],
+        'run': [14, 8, 4], 'low': [0.02, -0.16, -0.02],  # front up: front down, the rear block fills the right of the screen
         'end': 3.3, 'round': ['missile'], 'seat': [0, 1.0, -4.69], 'opening': [0, 0.25, -2.44], 'spring': 4.5,
         'poses': [[0.28, [17, 13, 5], [0.17, -0.10, -0.52]], [0.6, [4, 20, -8], [0.23, -0.21, -0.46]], [0.95, [9, 24, -11], [0.25, -0.25, -0.44]],
                   [1.45, [6, 22, -9], [0.23, -0.23, -0.45]], [1.86, [1, 21, -7], [0.24, -0.26, -0.45]], [2.08, [4, 22, -9], [0.24, -0.25, -0.45]],
@@ -1000,7 +1001,7 @@ for gun, end in (('star_f', 0.55), ('aberrator', 0.55), ('lag', 0.55), ('laser_p
     LOOKS.setdefault(gun, {})['draw'] = drawn(end, () if end == 0.55 else [[end * 0.15, 'pouch']])
 LOOKS['missile_launcher_laser'] = LOOKS['missile_launcher']
 GUNS['missile_launcher_laser'] = {k: GUNS['missile_launcher'][k] for k in  # fed from the inventory: no reload to load by hand
-                                  ('grips', 'butt', 'hip', 'end', 'seat', 'opening', 'poses', 'mount', 'parts', 'pipe', 'lift')}
+                                  ('grips', 'butt', 'hip', 'run', 'low', 'end', 'seat', 'opening', 'poses', 'mount', 'parts', 'pipe', 'lift')}
 
 
 def own_rounds(file, names):
@@ -1400,7 +1401,7 @@ class Run(Load):
     """The sprint loop, swung about the front handle: about the rear one, behind the eye, the gun leaves the screen."""
 
     def __init__(self, spec, *at):
-        super().__init__({k: v for k, v in spec.items() if k not in ('round', 'old', 'swap', 'mag', 'parts')} |
+        super().__init__({k: v for k, v in spec.items() if k not in ('round', 'old', 'swap', 'mag', 'parts', 'mount')} |
                          {'end': 0.8, 'hand': [[0, 'rest']]}, *at)
 
     def weapon(self, t):
