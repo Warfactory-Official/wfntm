@@ -401,6 +401,8 @@ GUNS.update({
                       grab=[[0, 0]], hold=[-0.4, -1.9], sounds=MAGS)})
 for gun in ('g3_zebra', 'uzi', 'greasegun', 'carbine'):
     del GUNS[gun]['stance']
+GUNS['g3'] = {**GUNS['g3_zebra'], 'grips': {'right': [0.25555590925388433, -2.4236112236425305, 3.265999053155204], 'left': [-1.0943508873114414, -0.8513355737103816, -3.785552411460086]}, 'holding': '../ma_motions_g3/motions/g3/draw', 'only': {  # the rest = MineAssault's G3
+    'loadStart': [(f'ma_stalker/h/g3/reload_empty/magin.a{i}', at) for i, at in enumerate((0.65, 0.88, 1.05, 1.15))]}}
 GUNS['am180'] = pistol([-0.6, 1.83, 1.4], 1.45, part=('bolt', 'bolt'), clear=[-3.5, 1.5, 0.5], seen=([0.04, -0.13, -0.5], [0.03, -0.15, -0.5]),
                        turns=[[2, 14, -8], [6, 17, -12], [-2, 12, -6], [0, 14, -8], [5, 17, -13], [-2, 13, -7]],
                        worked=([5, 12, -14], [9, 15, -20], [1, 8, -6]), working=([0.06, -0.13, -0.44], [0.05, -0.11, -0.43], [0.08, -0.14, -0.44]),
@@ -1581,6 +1583,13 @@ def actions(look, spec):
 
 def definition(file, spec, moved):
     d = json.loads(file.read_text())
+    if 'only' in spec:
+        d['sounds'] = {k: v for k, v in d['sounds'].items() if not k.startswith(tuple(f'{a}.' for a in spec['only']))}
+        for action, sounds in spec['only'].items():
+            for i, (event, at) in enumerate(sounds):
+                d['sounds'][f'{action}.0.{i}'] = {'event': f'wfntm:{event}', 'range': 16, 'delay': at}
+        file.write_text(json.dumps(d, indent=2) + '\n')
+        return
     each = segments(spec)
     looks = LOOKS.get(file.stem[4:], {})
     gone = (*(('load', 'reload') if each else ()), *(f'{a}.' for look in looks for a in actions(look, spec)))
@@ -1765,6 +1774,7 @@ def build(gun):
         for action in actions(name, spec):
             file = {'inspectEmpty': 'inspect_empty', 'inspectUnloaded': 'inspect_unloaded'}.get(action, name)
             clips[file], each[action] = clips[name], (file,)
+    each = {a: clip for a, clip in each.items() if a in spec.get('only', each)}
     contacts = {'round': 'load_socket', 'magazine': 'mag_socket'}
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
