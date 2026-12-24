@@ -5,5 +5,13 @@
  "kind": "internal",
  "calibre": "wfntm:capacitor",
  "capacity": 30,
- "perRound": false
+ "perRound": false,
+ "recoil": {
+  "mechanism": "recoilless",
+  "device": "bare",
+  "character": "ma_recoil:pistol"
+ },
+ "def": {
+  "flash": "none"
+ }
 }

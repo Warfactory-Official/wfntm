@@ -1,6 +1,7 @@
 package com.wf.wfntm.gun;
 
 import com.hbm.entity.projectile.EntityBulletBeamBase;
+import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.factory.XFactoryAccelerator;
 import com.mojang.serialization.Codec;
 import com.wf.mineassault.pack.api.feature.Features;
@@ -11,7 +12,12 @@ import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -58,13 +64,30 @@ public final class NtmTau {
         if (alt) {
             damage *= XFactoryAccelerator.GUN_TAU_CANNON_CHARGE_DAMAGE.get() * chargeUnits(charge);
         }
-        EntityBulletBeamBase beam = new EntityBulletBeamBase(p,
-                alt ? XFactoryAccelerator.tau_uranium_charge : XFactoryAccelerator.tau_uranium, damage);
+        return beam(p, alt ? XFactoryAccelerator.tau_uranium_charge : XFactoryAccelerator.tau_uranium, damage, origin, dir);
+    }
+
+    /** NTM beam from the muzzle to the point under the sight line: parallel to it, it lands a hand's width off. */
+    static EntityBulletBeamBase beam(ServerPlayer p, BulletConfig config, float damage, Vec3 origin, Vec3 dir) {
+        Vec3 eye = p.getEyePosition();
+        Vec3 seen = sighted(p, eye, eye.add(dir.normalize().scale(RANGE)));
+        Vec3 to = seen.subtract(origin);
+        EntityBulletBeamBase beam = new EntityBulletBeamBase(p, config, damage);
         beam.setPos(origin);
-        beam.setRotationsFromVector(dir);
+        // a target nearer than the muzzle is behind it: keep the sight line's direction
+        beam.setRotationsFromVector(seen.distanceTo(eye) < 2 || to.dot(dir) <= 0 ? dir : to);
         beam.performHitscanExternal(RANGE);
         p.level().addFreshEntity(beam);
         return beam;
+    }
+
+    private static Vec3 sighted(ServerPlayer p, Vec3 eye, Vec3 end) {
+        Vec3 wall = p.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p))
+                .getLocation();
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(p.level(), p, eye, wall, new AABB(eye, wall).inflate(1),
+                e -> e instanceof LivingEntity && e.isPickable() && !p.isPassengerOfSameVehicle(e), 0);
+        // the result's own location is the mob's feet
+        return hit == null ? wall : hit.getEntity().getBoundingBox().clip(eye, wall).orElse(wall);
     }
 
     /** NTM adds one unit at every ten ticks, capped after twelve steps in 130 ticks. */

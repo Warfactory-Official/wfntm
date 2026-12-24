@@ -112,7 +112,8 @@ public final class NtmGunAmmo {
     private static void energy(ResourceLocation cal, String role, String name, float ntmDamage, int rgb, float kg, float speed) {
         Ammo.register(AmmoVariant.builder(NtmAmmo.rl(cal.getPath() + "/" + role), cal, name)
                 .flight(speed, kg, 0f).gravity(0f).damagePerKJ(ntmDamage / ke(ENERGY_SPEED, ENERGY_KG))
-                .blockPen(0).tracer(rgb).light(24).build(), NtmAmmo.SOURCE);
+                .blockPen(0).build(), NtmAmmo.SOURCE);
+        NtmAmmo.BEAMS.put(NtmAmmo.rl(cal.getPath() + "/" + role), rgb);
     }
 
     private static void kinetic(ResourceLocation cal, String role, String name, float speed, float kg, float bore,

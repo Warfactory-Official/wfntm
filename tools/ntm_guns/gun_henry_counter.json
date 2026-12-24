@@ -2,5 +2,10 @@
  "family": "rifle",
  "lengthM": 1.14,
  "massKg": 4.2,
- "calibre": "wfntm:75_bolt"
+ "calibre": "wfntm:75_bolt",
+ "recoil": {
+  "mechanism": "manual",
+  "device": "bare",
+  "character": "ma_recoil:battle"
+ }
 }

@@ -4,6 +4,7 @@ import com.hbm.items.weapon.sedna.impl.ItemGunEgon;
 import com.mojang.authlib.GameProfile;
 import com.wf.wfntm.WfNtm;
 import com.wf.wfntm.gun.NtmTau;
+import com.wf.wfntm.gun.NtmTesla;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -61,6 +62,28 @@ public final class EnergyBeamGameTests {
     @GameTest(template = "empty_80", timeoutTicks = 200, batch = "energy_beams")
     public static void chargedTauHurtsAMobFromEveryAngle(GameTestHelper helper) {
         sweep(helper, "charged tau", (p, husk) -> NtmTau.fire(p, p.getEyePosition().add(view(TAU_MUZZLE, p)), p.getLookAngle(), 1, true));
+    }
+
+    @GameTest(template = "empty_80", timeoutTicks = 200, batch = "energy_beams")
+    public static void teslaHurtsAMobFromEveryAngle(GameTestHelper helper) {
+        sweep(helper, "tesla", (p, husk) -> NtmTesla.fire(p, p.getEyePosition().add(view(TAU_MUZZLE, p)), p.getLookAngle(),
+                "capacitor/standard"));
+    }
+
+    /** The low wavelength capacitor's bolt jumps from the mob it hit to one the shooter never aimed at. */
+    @GameTest(template = "empty_80", batch = "energy_beams")
+    public static void teslaLowWavelengthJumps(GameTestHelper helper) {
+        ServerPlayer p = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wfntm_beam"));
+        Vec3 eye = helper.absoluteVec(new Vec3(40, 16, 40));
+        Husk hit = target(helper, eye.add(0, 0, 10)), beside = target(helper, eye.add(8, 0, 10));
+        aimAt(p, eye, eye.add(0, 0, 10));
+        NtmTesla.fire(p, p.getEyePosition().add(view(TAU_MUZZLE, p)), p.getLookAngle(), "capacitor/ir");
+        boolean jumped = hit.getHealth() < 1000 && beside.getHealth() < 1000;
+        hit.discard();
+        beside.discard();
+        p.discard();
+        helper.assertTrue(jumped, "aimed-at mob " + hit.getHealth() + ", mob 8 blocks aside " + beside.getHealth());
+        helper.succeed();
     }
 
     private static void sweep(GameTestHelper helper, String weapon, BiConsumer<ServerPlayer, Husk> fire) {

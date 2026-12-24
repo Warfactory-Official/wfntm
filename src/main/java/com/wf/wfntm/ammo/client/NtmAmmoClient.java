@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
-/** NTM tracer of each wfntm variant's config on its WFLib round; black powder muzzle discharge (1.7 Lego numbers). */
+/** Look of each wfntm variant on its WFLib round ({@link RoundFx}, or the NTM model of its config); black powder muzzle discharge (1.7 Lego numbers). */
 public final class NtmAmmoClient {
     private static final BlackPowderCreator BLACK_POWDER = new BlackPowderCreator();
 
@@ -59,17 +59,43 @@ public final class NtmAmmoClient {
                     muzzle.z, data);
         };
         NtmAmmo.blackPowder().forEach(v -> MuzzleEffects.register(v, blackPowder));
-        NtmAmmo.configs().forEach((variant, config) -> RoundRenderers.register(variant, new Tracer(config)));
+        NtmAmmo.tracers().forEach((v, rgb) -> RoundFx.style(v, new RoundFx.Style(RoundFx.Kind.TRACER, rgb)));
+        NtmAmmo.beams().forEach((v, rgb) -> RoundFx.style(v, new RoundFx.Style(RoundFx.Kind.ENERGY, rgb)));
+        NtmAmmo.rockets().forEach(v -> {
+            RoundFx.style(v, new RoundFx.Style(RoundFx.Kind.ROCKET, 0));
+            RoundRenderers.register(v, new Tracer(NtmAmmo.config(v), true));
+        });
+        // what is left is a body NTM has a model or flare for: shells, grenades, bolts, signal stars
+        NtmAmmo.configs().forEach((variant, config) -> {
+            if (!RoundFx.styled(variant)) {
+                RoundRenderers.register(variant, new Tracer(config, false));
+            }
+        });
+    }
+
+    /** The rocket NTM draws for the launcher that fired it: its shared {@code rocket_<load>} configs have no look at all. */
+    private static ResourceLocation rocket(ResourceLocation config, String gun) {
+        String launcher = switch (gun) {
+            case "gun_panzerschreck" -> "rpzb";
+            case "gun_missile_launcher" -> "ml";
+            case "gun_missile_launcher_laser" -> "ncrpa";
+            case "gun_fliegerfaust" -> null;
+            default -> "qd";
+        };
+        return ResourceLocation.fromNamespaceAndPath("hbm", launcher == null ? "rocket_ff"
+                : config.getPath().replace("rocket_", "rocket_" + launcher + "_"));
     }
 
     /** 1.7 {@code RenderBulletMK4}: length = speed (b/t), rotations from the flight. */
     private static final class Tracer implements RoundRenderer {
         private final ResourceLocation config;
+        private final boolean rocket;
         private final BulletProjectileRenderer.State state = new BulletProjectileRenderer.State();
         private final RecordingSubmitSink sink = new RecordingSubmitSink();
 
-        Tracer(ResourceLocation config) {
+        Tracer(ResourceLocation config, boolean rocket) {
             this.config = config;
+            this.rocket = rocket;
         }
 
         @Override
@@ -80,7 +106,7 @@ public final class NtmAmmoClient {
         @Override
         public void render(ClientRounds.Round round, float partialTick, PoseStack pose, MultiBufferSource buffers,
                            int light, Vec3 nose) {
-            BulletConfig c = BulletConfigs.get(config.toString());
+            BulletConfig c = BulletConfigs.get((rocket ? rocket(config, RoundFx.gun(round)) : config).toString());
             TracerRegistry.BulletTracer tracer = TracerRegistry.bullet(c.id);
             if (tracer == null) {
                 return;
@@ -91,7 +117,8 @@ public final class NtmAmmoClient {
             double flown = Math.sqrt(dx * dx + dy * dy + dz * dz);
             state.config = c;
             // The streak must not extend behind the round's spawn point on its first frame.
-            state.length = Math.min(Math.sqrt(vx * vx + vy * vy + vz * vz), flown);
+            // A rocket's flame is RoundFx's: 0 leaves out NTM's ribbon.
+            state.length = rocket ? 0 : Math.min(Math.sqrt(vx * vx + vy * vy + vz * vz), flown);
             assert state.length <= flown;
             state.yaw = (float) Math.toDegrees(Math.atan2(vx, vz));
             state.pitch = (float) Math.toDegrees(Math.atan2(vy, Math.sqrt(vx * vx + vz * vz)));

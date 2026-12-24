@@ -28,9 +28,9 @@
     "ads": 0.0987063
   },
   "recoil": {
-    "mechanism": "direct_gas",
+    "mechanism": "delayed",
     "device": "flash_hider",
-    "character": "wfntm:ma_recoil/ar",
+    "character": "wfntm:ma_recoil/battle",
     "prone": {
       "pitch": 0.5,
       "yaw": 0.5

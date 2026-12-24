@@ -182,6 +182,8 @@ public final class NtmAmmo {
 
     static final List<Load> LOADS = new ArrayList<>();
     static final Map<Cal, AmmoVariant> OWN_BASE = new HashMap<>();
+    /** Energy rounds -> beam colour: the client draws the whole beam, so none has a WFLib tracer. */
+    static final Map<ResourceLocation, Integer> BEAMS = new LinkedHashMap<>();
     private static final Map<ResourceLocation, Load> BY_VARIANT = new LinkedHashMap<>();
     /** hbm ammo item path -> variant of a pack gun's own calibre ({@link NtmGunAmmo}): the NTM item converts like any other. */
     private static final Map<String, ResourceLocation> ALIASES = new LinkedHashMap<>();
@@ -318,7 +320,9 @@ public final class NtmAmmo {
         std("rocket_phosphorus", Cal.R84, "phosphorus", "Phosphorus rocket (NTM)").dmg(0.75f).warhead(wflib("fire"), 3f)
                 .tip(TIP_INC);
 
-        // capacitors: every laser, the tesla cannon and the lacunae (NTM shares the items; configs: the laser's)
+        LOADS.stream().filter(l -> l.cal == Cal.R84).forEach(l -> l.fx(NtmRoundEffects.STEER, ImpactTrigger.FLIGHT, "{}"));
+
+        // capacitors: every laser and the lacunae (NTM shares the items; configs: the laser's); the tesla cannon: gun.NtmTesla
         turret("energy_las", "ammo_standard_capacitor", Cal.CAP, "standard", "Capacitor").beam(0xFF3020);
         turret("energy_las_overcharge", "ammo_standard_capacitor_overcharge", Cal.CAP, "overcharge",
                 "Capacitor (overcharge)").beam(0xFFA020);
@@ -368,6 +372,38 @@ public final class NtmAmmo {
         Map<ResourceLocation, ResourceLocation> out = new LinkedHashMap<>();
         BY_VARIANT.keySet().forEach(v -> out.put(v, config(v)));
         return out;
+    }
+
+    /** Energy rounds -> beam colour. */
+    public static Map<ResourceLocation, Integer> beams() {
+        return BEAMS;
+    }
+
+    /** Bullets and pellets -> the colour NTM glows them in (its light end, {@code TracerRegistry}). */
+    public static Map<ResourceLocation, Integer> tracers() {
+        Map<ResourceLocation, Integer> out = new LinkedHashMap<>();
+        BY_VARIANT.forEach((id, l) -> {
+            switch (l.cal) {
+                case STONE, M357, M44, P22, P9, P45, R556, R762, BMG50, G12, G10 -> out.put(id, switch (l.role) {
+                    case "ap" -> 0xFF8A30;
+                    case "du", "anthrax" -> 0x8CF060;
+                    case "express", "explosive" -> 0xFF5A48;
+                    case "he" -> 0xFFE860;
+                    case "sm" -> 0x70C8FF;
+                    case "black" -> 0xB030A0;
+                    case "equestrian" -> 0xFF7FED;
+                    case "phosphorus" -> 0xFFB060;
+                    default -> 0xFFD080;
+                });
+                default -> { }
+            }
+        });
+        return out;
+    }
+
+    /** Rockets every launcher shares. */
+    public static List<ResourceLocation> rockets() {
+        return BY_VARIANT.values().stream().filter(l -> l.cal == Cal.R84).map(Load::id).toList();
     }
 
     private static void own(Cal cal, String name, CalibreKind kind, float bullet, float caseLen, float caseD,
@@ -471,7 +507,7 @@ public final class NtmAmmo {
             b.tip(body).cartridge(CartridgeLook.Override.NONE.withCase(body).withHead(0x70737A).withJacket(body).withTip(body).withBand(0xE8E8E8));
         }
         if (l.beam >= 0) {
-            b.tracer(l.beam).light(24);
+            BEAMS.put(l.id(), l.beam);
         }
         l.effects.forEach(b::effect);
         return b.build();
