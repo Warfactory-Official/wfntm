@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "pack_format": 48,
+    "description": "NTM: Space's Mun as Empyrean's moon"
+  },
+  "filter": {
+    "block": [
+      { "namespace": "spacemod", "path": "dimension/moon\\.json" }
+    ]
+  }
+}

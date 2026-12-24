@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "package": "com.wf.wfntm.mixin.ntmspace",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "SpaceBodyMixin",
+    "SpaceDriveMixin",
+    "SpaceGravityMixin",
+    "SpaceOrbitFallMixin",
+    "SpaceRadiationMixin",
+    "SpaceRoomChangeMixin",
+    "SpaceRoomMixin",
+    "SpaceSkyMixin"
+  ],
+  "client": [
+    "SpaceRainMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

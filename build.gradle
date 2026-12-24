@@ -93,8 +93,8 @@ repositories {
             }
         }
     }
-    // Empyrean's required mods, for -PwithEmpyrean: GitHub release downloads, as in its own build
-    [['github.lamia-ui', 'Bruv-Network/Lamia-UI']].each { group, repo ->
+    // Empyrean's required mods, for -PwithEmpyrean, and NTM: Space: GitHub release downloads, as in their own builds
+    [['github.lamia-ui', 'Bruv-Network/Lamia-UI'], ['github.ntm-space', 'Warfactory-Official/NTM-Continuum-Space']].each { group, repo ->
         ivy {
             name = repo
             url = "https://github.com/${repo}/releases/download"
@@ -132,6 +132,12 @@ dependencies {
     if (project.hasProperty('withEmpyrean')) {
         localRuntime empyrean
         localRuntime "github.lamia-ui:lamiaui-neoforge:0.1.0:${minecraft_version}"
+    }
+    // NTM: Space (soft compat); -PwithNtmSpace runs with it
+    def ntmSpace = "github.ntm-space:ntmspace-neoforge:1.0.6:${minecraft_version}"
+    compileOnly ntmSpace
+    if (project.hasProperty('withNtmSpace')) {
+        localRuntime ntmSpace
     }
     // WFMedical is optional; a local build. -PwithWfmedical runs only its tests, with it loaded
     compileOnly "com.wf.wfmedical:wfmedical:0.3.3-SNAPSHOT"

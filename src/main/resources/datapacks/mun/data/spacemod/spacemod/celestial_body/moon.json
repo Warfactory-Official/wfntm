@@ -1,0 +1,22 @@
+{
+  "parent": "spacemod:earth",
+  "orbit": {
+    "radius": 4000000,
+    "period": 180000,
+    "phase": 0.90625
+  },
+  "dimension": "ntmspace:mun",
+  "radius": 17280,
+  "day": {
+    "length": 72000,
+    "noon": 6000
+  },
+  "gravity": 0.166,
+  "oblateness": 0.0002,
+  "slot": 1,
+  "color": [
+    0.55,
+    0.55,
+    0.53
+  ]
+}

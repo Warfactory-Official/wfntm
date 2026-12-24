@@ -41,8 +41,7 @@ public final class EmpyreanGameTests {
         if (!NtmCoverage.EMPYREAN) {
             return null;
         }
-        ServerLevel moon = helper.getLevel().getServer().getLevel(ResourceKey.create(Registries.DIMENSION,
-                ResourceLocation.fromNamespaceAndPath("spacemod", "moon")));
+        ServerLevel moon = Bodies.moon(helper.getLevel().getServer());
         if (moon == null) {
             LogUtils.getLogger().warn("empyrean: no moon level here, test skipped");
         }
@@ -254,5 +253,15 @@ public final class EmpyreanGameTests {
                 helper.succeed();
             }
         });
+    }
+
+    /** Apart from the tests: its lambdas only load with Empyrean present. */
+    private static final class Bodies {
+        /** Empyrean's moon; NTM: Space's Mun takes its place where both are installed. */
+        static ServerLevel moon(net.minecraft.server.MinecraftServer server) {
+            return com.golem.spacemod.space.Universe.server().entries().stream()
+                    .filter(body -> body.id().toString().equals("spacemod:moon")).findFirst()
+                    .flatMap(body -> body.body().dimension()).map(server::getLevel).orElse(null);
+        }
     }
 }
