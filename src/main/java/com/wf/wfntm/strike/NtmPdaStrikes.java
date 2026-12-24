@@ -1,5 +1,6 @@
 package com.wf.wfntm.strike;
 
+import com.wf.wfntm.empyrean.NtmSeams;
 import com.hbm.entity.logic.BomberPayload;
 import com.hbm.entity.logic.EntityBomber;
 import com.hbm.items.tool.ItemBombCaller;
@@ -56,7 +57,11 @@ public final class NtmPdaStrikes {
         if (!Pda.carries(player)) {
             return "wfntm.pda.strike.no_pda";
         }
-        if (Math.hypot(x + 0.5 - player.getX(), z + 0.5 - player.getZ()) > RANGE
+        // a map point past a cube planet's edge is a place on the next face
+        double[] real = NtmSeams.real(player.serverLevel(), x, z);
+        x = (int) Math.floor(real[0]);
+        z = (int) Math.floor(real[1]);
+        if (NtmSeams.distance(player.serverLevel(), player.getX(), player.getZ(), x + 0.5, z + 0.5) > RANGE
                 || !player.serverLevel().hasChunk(x >> 4, z >> 4)) {
             return "wfntm.pda.strike.range";
         }

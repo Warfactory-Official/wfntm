@@ -9,6 +9,7 @@ import com.wf.wflib.orbital.SatStatusPacket;
 import com.wf.wflib.orbital.api.PdaSatSource;
 import com.wf.wflib.pda.api.Pda;
 import com.wf.wfntm.WfNtm;
+import com.wf.wfntm.empyrean.NtmCoverage;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -114,6 +115,14 @@ public final class NtmPdaSatellites implements PdaSatSource {
         boolean fires = verb.equals("fire") || verb.equals("designate");
         if (fires && !ready(player, sat)) {
             return "err: not ready";
+        }
+        if (fires) {
+            boolean at = verb.equals("designate");
+            Integer x = at ? number(args.get(0)) : Integer.valueOf(sat.targetX);
+            Integer z = at ? number(args.get(1)) : Integer.valueOf(sat.targetZ);
+            if (x != null && z != null && NtmCoverage.blocks(sat, "fire", x, z)) {
+                return "err: below the horizon";
+            }
         }
         String reply;
         if (verb.equals("designate")) {

@@ -68,6 +68,9 @@ public final class WfNtm {
         }
         com.wf.wfntm.turret.NtmTurrets.init(modBus);
         com.wf.wfntm.turret.NtmTurretConversion.init();
+        if (com.wf.wfntm.empyrean.NtmCoverage.EMPYREAN) {
+            com.wf.wfntm.empyrean.EmpyreanCompat.init();
+        }
         if (FMLEnvironment.dist == Dist.CLIENT) {
             CustomMissileLook.init();
             com.wf.wfntm.drone.client.NtmDroneView.init();

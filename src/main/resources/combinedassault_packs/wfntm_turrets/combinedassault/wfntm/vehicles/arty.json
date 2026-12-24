@@ -56,7 +56,7 @@
                 "range": 3000,
                 "min_range": 250,
                 "scan_interval": 200,
-                "aim_tolerance": 0.5,
+                "aim_tolerance": 0.05,
                 "energy_per_tick": 100,
                 "classes": [
                     "combinedassault:hostile",

@@ -1,7 +1,7 @@
 {
     "type": "combinedassault:cannon",
     "name": "weapon.wfntm.arty",
-    "inaccuracy": 0.1,
+    "inaccuracy": 0,
     "shoot_interval": 2000,
     "recoil": 1.0,
     "max_capacity": 1,

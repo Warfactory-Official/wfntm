@@ -10,6 +10,7 @@ import com.hbm.entity.ModEntities;
 import com.hbm.entity.projectile.EntityArtilleryShell;
 import com.hbm.items.ModDataComponents;
 import com.wf.combinedassault.firecontrol.FireControl;
+import com.wf.combinedassault.indirect.RoundSpec;
 import com.wf.combinedassault.vehicle.entity.AbstractVehicle;
 import com.wf.combinedassault.weapon.ordnance.Munitions;
 import com.wf.combinedassault.weapon.part.WeaponUnit;
@@ -32,6 +33,7 @@ import com.hbm.particle.helper.HbmEffectNT;
 import com.hbm.potion.ModEffects;
 import com.hbm.sound.ModSounds;
 import com.hbm.util.Owners;
+import com.wf.wfntm.empyrean.NtmSeams;
 import com.wf.wfntm.convert.NtmConversions;
 import com.wf.wflib.ammo.api.Ammo;
 import com.wf.wflib.ammo.api.AmmoItems;
@@ -78,6 +80,9 @@ import org.jetbrains.annotations.Nullable;
 public final class NtmShells {
 
     public static final double SPLIT_HEIGHT = 300.0;
+    /** NTM {@code TileEntityTurretArty}, artillery mode: b/t, b/t^2. */
+    private static final double NTM_LOB_SPEED = 50.0;
+    private static final double NTM_GRAVITY = 9.81 * 0.05;
     /** Unlaid cargo shot: aim = first block along the bore within this, blocks. */
     private static final double CARGO_REACH = 1000.0;
     static final Supplier<BlockState> SLAG =
@@ -97,14 +102,44 @@ public final class NtmShells {
         return type.name().toLowerCase(Locale.ROOT);
     }
 
+    /**
+     * What {@code round} is laid with; {@code stock} for anything but a 16" shell. Lobbed, it leaves
+     * on a reduced charge: at {@code stock} speed WFLib's gravity takes it 59 km, so Greg's 3 km would be a shot at 88
+     * degrees and more, out of time before it lands. The charge has NTM's v^2 / g, hence the arc of NTM's gun (72
+     * degrees at full range, steeper nearer), well over any mountain.
+     */
+    @Nullable
+    public static RoundSpec laid(@Nullable RoundSpec stock, ItemStack round, boolean lobbed) {
+        AmmoVariant v = AmmoItems.variantOf(round);
+        if (stock == null || v == null || !v.calibre().equals(NtmAmmo.Cal.A406.id())) {
+            return stock;
+        }
+        // cargo is NTM's own entity, under its own gravity
+        double gravity = v.id().equals(variant(ArtilleryShellType.CARGO)) ? NTM_GRAVITY : stock.gravity();
+        return new RoundSpec(lobbed ? NTM_LOB_SPEED * Math.sqrt(gravity / NTM_GRAVITY) : stock.muzzleSpeed(),
+                stock.drag(), gravity, stock.lifeTicks(), stock.quadraticDrag());
+    }
+
+    /**
+     * Unmanned: the fire control's profile. Manned: the barrel past 45 degrees, all a server knows of the gunner's
+     * laying. shortcut: so a gunner's direct shot that steep is lobbed too, until CA syncs the laying mode.
+     */
+    public static boolean lobbed(WeaponUnit unit) {
+        if (unit.getOwner() == null && unit.fireControl() != null) {
+            return unit.fireControl().profile().indirect();
+        }
+        return (unit.indirectFire().isIndirect() ? unit.indirectFire().elevation() : -unit.worldRot().x) > 45;
+    }
+
     static void init() {
         Map<ArtilleryShellType, ImpactEffect> impacts = impacts();
         AmmoVariant base = NtmAmmo.Cal.A406.base();
         for (ArtilleryShellType type : ArtilleryShellType.values()) {
             ResourceLocation impact = NtmAmmo.rl("arty/" + key(type));
             ImpactEffects.register(impact, impacts.get(type));
+            // no drag, as NTM: with it a lob is solved by stepping its 900 ticks, 40 ms of every tick a target is tracked
             AmmoVariant.Builder v = AmmoVariant.builder(variant(type), NtmAmmo.Cal.A406.id(), "16\" " + type.name())
-                    .flight(base.speed(), base.projectileMassKg(), base.quadraticDrag()).drag(base.drag())
+                    .flight(base.speed(), base.projectileMassKg(), 0).drag(base.drag())
                     .gravity(base.gravity()).damagePerKJ(base.damagePerKJ()).blockPen(0)
                     .effect(effect(impact, ImpactTrigger.HIT)).effect(effect(impact, ImpactTrigger.BLOCK));
             ArtilleryShellType sub = type == ArtilleryShellType.MINI_NUKE_MULTI ? ArtilleryShellType.MINI_NUKE
@@ -137,7 +172,7 @@ public final class NtmShells {
         shell.setDeltaMovement(velocity);
         Vec3 aim = unit.indirectFire() != null && unit.indirectFire().target() != null ? unit.indirectFire().target()
                 : unit.fireControl() != null && unit.fireControl().target() != null
-                ? unit.fireControl().target().position()
+                ? NtmSeams.seen(level, from, unit.fireControl().target().position())
                 : level.clip(new ClipContext(from, from.add(velocity.normalize().scale(CARGO_REACH)),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, vehicle)).getLocation();
         shell.setTarget(aim.x, aim.y, aim.z);

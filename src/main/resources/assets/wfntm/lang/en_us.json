@@ -17,5 +17,7 @@
   "wfntm.pda.strike.called": "Bomber inbound",
   "wfntm.pda.strike.range": "Target out of range",
   "wfntm.pda.strike.none": "No designator for that strike",
-  "wfntm.pda.strike.no_pda": "No PDA carried"
+  "wfntm.pda.strike.no_pda": "No PDA carried",
+  "wfntm.empyrean.below_horizon": "The satellite is below the horizon there",
+  "wfntm.empyrean.no_delivery": "Nothing can be delivered in space"
 }

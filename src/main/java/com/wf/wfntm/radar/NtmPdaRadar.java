@@ -3,6 +3,7 @@ package com.wf.wfntm.radar;
 import com.hbm.api.entity.RadarEntry;
 import com.hbm.tileentity.machine.TileEntityMachineRadarNT;
 import com.hbm.util.LockTargets;
+import com.wf.wfntm.empyrean.NtmSeams;
 import com.wf.wflib.pda.api.Pda;
 import com.wf.wflib.pda.api.PdaContent;
 import com.wf.wflib.recon.api.PdaRadarSource;
@@ -91,7 +92,10 @@ public final class NtmPdaRadar implements PdaRadarSource {
                 continue;
             }
             for (RadarEntry e : radar.entries) {
-                out.putIfAbsent(e.entityID, new Contact(e.unlocalizedName, e.posX, e.posY, e.posZ));
+                // the PDA map is drawn around the player: over a cube planet's edge, where the contact is from there
+                double[] at = NtmSeams.seen(player.level(), player.getX(), player.getZ(), e.posX, e.posZ);
+                out.putIfAbsent(e.entityID, new Contact(e.unlocalizedName, (int) Math.floor(at[0]), e.posY,
+                        (int) Math.floor(at[1])));
             }
         }
         return List.copyOf(out.values());

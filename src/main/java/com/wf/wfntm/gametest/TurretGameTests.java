@@ -284,6 +284,47 @@ public final class TurretGameTests {
         });
     }
 
+    /** Artillery mode at both ends of his range, behind him and to the side: he turns, and the shell comes down there. */
+    @GameTest(template = "empty_80", timeoutTicks = 1600, batch = "turret_arty_near")
+    public static void gregLobsNear(GameTestHelper helper) {
+        lobs(helper, new Vec3(-300, 0, 0));
+    }
+
+    @GameTest(template = "empty_80", timeoutTicks = 1600, batch = "turret_arty_far")
+    public static void gregLobsFar(GameTestHelper helper) {
+        lobs(helper, new Vec3(-1500, 0, -2500));
+    }
+
+    private static void lobs(GameTestHelper helper, Vec3 off) {
+        ServerLevel level = helper.getLevel();
+        AbstractVehicle v = spawn(helper, "arty");
+        AbstractVehicleWeapon<?> gun = arm(v);
+        FireControl fc = station(v).fireControl();
+        fc.setMode(FireControl.Mode.QUEUE);
+        loaded(gun, "406mm/normal", 1);
+        Vec3 target = v.position().add(off);
+        helper.assertTrue(fc.enqueue(target), "point refused");
+        long[] shell = {0};
+        double[] was = {0};
+        helper.succeedWhen(() -> {
+            if (shell[0] == 0) {
+                long[] near = Rounds.within(level, new AABB(v.position(), v.position()).inflate(60));
+                helper.assertTrue(near.length > 0, "not fired " + why(v));
+                shell[0] = near[0];
+            }
+            Vec3 at = Rounds.position(level, shell[0]);
+            helper.assertTrue(at != null, "gone, last at height " + was[0]);
+            Vec3 step = Rounds.velocity(level, shell[0]);
+            was[0] = at.y;
+            helper.assertTrue(step.y < 0 && at.y + step.y <= target.y + 20, "in flight at " + at);
+            // on along its fall to the target's height
+            Vec3 fall = at.add(step.scale((target.y - at.y) / step.y));
+            helper.assertTrue(fall.distanceTo(target) < 10, "comes down at " + fall + " for " + target);
+            Rounds.destroy(level, shell[0]);
+            v.discard();
+        });
+    }
+
     /** QUEUE: unmanned indirect fire mission at a listed point. */
     @GameTest(template = "empty_80", timeoutTicks = 600, batch = "turret_himars")
     public static void himarsFiresAtQueuedPoint(GameTestHelper helper) {

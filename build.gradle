@@ -14,7 +14,8 @@ base {
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 neoForge {
-    version = neoforge_version
+    // Empyrean needs a newer NeoForge than the rest
+    version = project.hasProperty('withEmpyrean') ? '21.1.259' : neoforge_version
 
     mods {
         "${mod_id}" {
@@ -35,6 +36,8 @@ neoForge {
             server()
             programArgument '--nogui'
             systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+            // its own world: Empyrean's needs a cube planet world type, and its tests run there with /test
+            if (project.hasProperty('withEmpyrean')) gameDirectory = project.file('run-empyrean')
         }
         gameTestServer {
             type = 'gameTestServer'
@@ -76,6 +79,16 @@ repositories {
             }
         }
     }
+    // Empyrean's required mods, for -PwithEmpyrean: GitHub release downloads, as in its own build
+    [['github.golem-core', 'Warfactory-Official/Golem-Core'], ['github.lamia-ui', 'Bruv-Network/Lamia-UI']].each { group, repo ->
+        ivy {
+            name = repo
+            url = "https://github.com/${repo}/releases/download"
+            patternLayout { artifact 'v[revision]/[module]-[revision]+[classifier].[ext]' }
+            metadataSources { artifact() }
+            content { includeGroup group }
+        }
+    }
     mavenCentral()
 }
 
@@ -98,6 +111,17 @@ dependencies {
     compileOnly "com.wf.gemrender:gemrender-1.21.1:[${gemrender_version}-SNAPSHOT,1)"
     // MineAssault's gametests link the optional wfweight API
     localRuntime "com.wf.wfweight:wfweight-1.21.1-neoforge:1.0.0-SNAPSHOT@jar"
+    // Empyrean (soft compat): a local build of ../Empyrean, not published anywhere yet; -PwithEmpyrean runs with it
+    def empyrean = files(project.findProperty('empyreanJar') ?:
+            '../Empyrean/versions/1.21.1-neoforge/build/libs/spacemod-1.0.0.jar')
+    compileOnly empyrean
+    if (project.hasProperty('withEmpyrean')) {
+        localRuntime empyrean
+        // at least the versions in its neoforge.mods.toml; its Golem Core replaces the older snapshot at runtime
+        configurations.runtimeClasspath.exclude group: 'dev.golem'
+        localRuntime "github.golem-core:golemcore-neoforge:1.0.9:${minecraft_version}"
+        localRuntime "github.lamia-ui:lamiaui-neoforge:0.1.0:${minecraft_version}"
+    }
     // WarForge for the claim tests; a local build (`publishToMavenLocal` in its checkout)
     if (project.hasProperty('withWarforge')) {
         localRuntime("com.flansmod.warforge:warforge-remaintained-${minecraft_version}-neoforge:2.4.3-SNAPSHOT") { transitive = false }
