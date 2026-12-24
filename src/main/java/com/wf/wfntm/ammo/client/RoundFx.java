@@ -12,6 +12,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.wf.mineassault.fx.client.MuzzleFx;
 import com.wf.mineassault.gun.GunItem;
 import com.wf.wflib.fx.api.WFLights;
 import com.wf.wflib.round.api.RoundEnd;
@@ -29,6 +30,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -159,6 +161,8 @@ public final class RoundFx implements RoundObserver {
                 ntmBeam("energy_lacunae" + s, LASER, 0xB840FF, 0.13F, 0.3F);
             }
             ntmBeam("grenade_laser", LASER, 0xFF2A18, 0.16F, 0.35F);
+            fromDrawnGun("tau_uranium");
+            fromDrawnGun("tau_uranium_charge");
         });
     }
 
@@ -189,15 +193,53 @@ public final class RoundFx implements RoundObserver {
                 ntmBeam(state, pose, look, rgb, half, life));
     }
 
+    /** NTM's own look of a beam, but leaving the gun where it is drawn ({@link #drawnStart}). */
+    private static void fromDrawnGun(String config) {
+        var id = dev.golem.core.Ids.of("hbm", config);
+        TracerRegistry.BeamTracer ntm = TracerRegistry.beam(id);
+        TracerRegistry.setBeamRenderer(id, (state, pose, sink) -> {
+            Vec3 from = start(pose), drawn = drawnStart(from, state.partialTicks);
+            Vec3 move = drawn.subtract(from);
+            Vec3 line = Vec3.directionFromRotation(state.pitch, state.yaw).scale(state.length).subtract(move);
+            state.length = line.length();
+            state.yaw = (float) Math.toDegrees(Math.atan2(-line.x, line.z));
+            state.pitch = (float) Math.toDegrees(-Math.atan2(line.y, line.horizontalDistance()));
+            pose.pushPose();
+            pose.translate(move.x, move.y, move.z);
+            ntm.draw(state, pose, sink);
+            pose.popPose();
+        });
+    }
+
+    private static Vec3 start(PoseStack pose) {
+        Vector3f o = pose.last().pose().getTranslation(new Vector3f());
+        return Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().add(o.x, o.y, o.z);
+    }
+
+    /**
+     * The server fires tau and tesla beams from the gun's true muzzle; first person draws the gun at its own FOV, so on
+     * screen that is off the barrel. The local player's own beam starts at the drawn muzzle, like a predicted round.
+     */
+    private static Vec3 drawnStart(Vec3 from, float pt) {
+        LocalPlayer p = Minecraft.getInstance().player;
+        if (p == null || !(p.getMainHandItem().getItem() instanceof GunItem g)
+                || !g.def().mechanics().features().containsKey(NtmAmmo.rl("tau"))
+                && !g.def().mechanics().features().containsKey(NtmAmmo.rl("tesla"))) {
+            return from;
+        }
+        Vec3 drawn = MuzzleFx.drawnMuzzle(p, g.def(), pt, 0);
+        return drawn != null && drawn.distanceToSqr(from) <= 1 ? drawn : from;
+    }
+
     private static void ntmBeam(BeamProjectileRenderer.State state, PoseStack pose, int look, int rgb, float half,
                                 float life) {
         // 250 = the length NTM draws until its measured one arrives
         if (state.length <= 0 || state.length >= 250 && state.age < 2) {
             return;
         }
-        Vector3f o = pose.last().pose().getTranslation(new Vector3f());
-        Vec3 from = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().add(o.x, o.y, o.z);
+        Vec3 from = start(pose);
         Vec3 to = from.add(Vec3.directionFromRotation(state.pitch, state.yaw).scale(state.length));
+        from = drawnStart(from, state.partialTicks);
         if (NTM_BEAMS.containsKey(state.entityId)) {
             return;
         }

@@ -56,7 +56,7 @@ void main() {
         float sheath = exp(-d * d * 22.0) * life;
         float halo = exp(-d * d * 5.0) * 0.35 * life * life * smoothstep(1.0, 0.7, d);
         float flow = 0.8 + 0.35 * noise(vec2(p.x * 3.0 - t * 40.0, 1.0));
-        s *= smoothstep(0.0, 0.35, p.x);
+        s *= smoothstep(0.0, 0.1, p.x);
         c = (tint * (sheath * flow + halo) + white * core * 1.4) * s;
         a = clamp(core + sheath * 0.6, 0.0, 1.0) * s;
     } else if (Look == 2) {
@@ -72,7 +72,7 @@ void main() {
             float w = i == 0 ? 1.0 : 0.45 * smoothstep(0.3, 0.55, noise(vec2(p.x * 0.4 + n * 31.0, frame)));
             c += (white * smoothstep(0.04, 0.0, d) * 1.5 + tint * (exp(-d * 16.0) * 0.55 + exp(-d * 5.0) * 0.10)) * w;
         }
-        c *= smoothstep(1.0, 0.45, abs(p.y)) * smoothstep(0.0, 0.3, p.x) * life * s;
+        c *= smoothstep(1.0, 0.45, abs(p.y)) * smoothstep(0.0, 0.1, p.x) * life * s;
         a = clamp(max(c.r, max(c.g, c.b)), 0.0, 1.0) * 0.7;
     } else if (Look == 3) {
         // flash: hot centre, halo, six uneven rays
