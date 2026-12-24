@@ -6,5 +6,6 @@ build
 .gradle
 run
 run-warforge/
+run-medical/
 .claude/
 run-empyrean/

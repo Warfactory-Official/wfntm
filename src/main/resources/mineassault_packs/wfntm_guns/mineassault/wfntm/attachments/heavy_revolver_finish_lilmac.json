@@ -1,0 +1,49 @@
+{
+  "slot": "skin",
+  "model": "wfntm:models/heavy_revolver_finish_lilmac.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.625,
+        0.0
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        10.666666666666666,
+        10.666666666666666,
+        10.666666666666666
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "ground": {
+      "scale": [
+        10,
+        10,
+        10
+      ]
+    },
+    "frame": {
+      "scale": [
+        20,
+        20,
+        20
+      ]
+    }
+  }
+}

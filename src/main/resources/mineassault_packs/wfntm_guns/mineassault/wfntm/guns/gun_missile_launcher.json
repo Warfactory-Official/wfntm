@@ -217,5 +217,37 @@
   },
   "roundNodes": {
     "missile": 0
-  }
+  },
+  "slots": {
+    "skin": {
+      "accepts": [
+        "wfntm:missile_launcher_finish_laser"
+      ],
+      "placement": {
+        "wfntm:missile_launcher_finish_laser": {
+          "hide": [
+            "launcher_finish_base",
+            "front_finish_base",
+            "chamber_finish_base",
+            "missile_finish_base",
+            "held_missile_finish_base"
+          ],
+          "show": [
+            "launcher_finish_base_laser",
+            "front_finish_base_laser",
+            "chamber_finish_base_laser",
+            "missile_finish_base_laser",
+            "held_missile_finish_base_laser"
+          ]
+        }
+      }
+    }
+  },
+  "hide": [
+    "launcher_finish_base_laser",
+    "front_finish_base_laser",
+    "chamber_finish_base_laser",
+    "missile_finish_base_laser",
+    "held_missile_finish_base_laser"
+  ]
 }

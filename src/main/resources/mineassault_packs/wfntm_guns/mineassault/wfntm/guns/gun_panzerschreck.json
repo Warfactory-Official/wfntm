@@ -167,5 +167,19 @@
   },
   "roundNodes": {
     "rocket": 0
+  },
+  "slots": {
+    "skin": {
+      "accepts": [
+        "wfntm:panzerschreck_shield_removal"
+      ],
+      "placement": {
+        "wfntm:panzerschreck_shield_removal": {
+          "hide": [
+            "shield"
+          ]
+        }
+      }
+    }
   }
 }

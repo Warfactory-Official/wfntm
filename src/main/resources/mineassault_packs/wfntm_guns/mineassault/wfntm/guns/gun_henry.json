@@ -126,5 +126,65 @@
   },
   "roundNodes": {
     "ma_round": 0
-  }
+  },
+  "slots": {
+    "skin": {
+      "accepts": [
+        "wfntm:henry_skin_lincoln",
+        "wfntm:henry_skin_counter"
+      ],
+      "placement": {
+        "wfntm:henry_skin_lincoln": {
+          "hide": [
+            "gun",
+            "sight",
+            "hammer_base",
+            "charging handle_base",
+            "front_base",
+            "bullet"
+          ],
+          "show": [
+            "gun_lincoln",
+            "sight_lincoln",
+            "hammer_lincoln",
+            "charging handle_lincoln",
+            "front_lincoln",
+            "bullet_lincoln"
+          ]
+        },
+        "wfntm:henry_skin_counter": {
+          "hide": [
+            "gun",
+            "sight",
+            "hammer_base",
+            "charging handle_base",
+            "front_base",
+            "bullet"
+          ],
+          "show": [
+            "gun_counter",
+            "sight_counter",
+            "hammer_counter",
+            "charging handle_counter",
+            "front_counter",
+            "bullet_counter"
+          ]
+        }
+      }
+    }
+  },
+  "hide": [
+    "gun_lincoln",
+    "sight_lincoln",
+    "hammer_lincoln",
+    "charging handle_lincoln",
+    "front_lincoln",
+    "bullet_lincoln",
+    "gun_counter",
+    "sight_counter",
+    "hammer_counter",
+    "charging handle_counter",
+    "front_counter",
+    "bullet_counter"
+  ]
 }

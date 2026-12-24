@@ -52,7 +52,9 @@ neoForge {
             type = 'gameTestServer'
             // -PwithWarforge runs only the claim tests, in their own save (WarForge keeps claims in it)
             if (project.hasProperty('withWarforge')) gameDirectory = project.file('run-warforge')
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.hasProperty('withWarforge') ? 'wfntm_claims' : mod_id
+            if (project.hasProperty('withWfmedical')) gameDirectory = project.file('run-medical')
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.hasProperty('withWarforge') ? 'wfntm_claims'
+                    : project.hasProperty('withWfmedical') ? 'wfntm_medical' : mod_id
         }
     }
 }
@@ -77,7 +79,7 @@ repositories {
         content { includeGroup 'curse.maven' }
     }
     maven { name = 'FirstDark'; url = 'https://maven.firstdark.dev/snapshots'; content { includeGroupAndSubgroups 'com.lowdragmc' } }
-    mavenLocal { content { includeGroup 'com.flansmod.warforge'; includeGroup 'com.wf.wflib'; includeGroup 'com.wf.gemrender'; includeGroup 'com.wf.wfweight'; includeGroup 'com.wf.mineassault'; includeGroup 'com.wf.combinedassault'; includeGroup 'dev.golem'; includeGroup 'com.hbm'; if (localAhf) includeGroup 'com.wf.ahf' } }
+    mavenLocal { content { includeGroup 'com.flansmod.warforge'; includeGroup 'com.wf.wflib'; includeGroup 'com.wf.gemrender'; includeGroup 'com.wf.wfweight'; includeGroup 'com.wf.mineassault'; includeGroup 'com.wf.combinedassault'; includeGroup 'com.wf.wfmedical'; includeGroup 'dev.golem'; includeGroup 'com.hbm'; if (localAhf) includeGroup 'com.wf.ahf' } }
     maven {
         name = 'Warfactory Snapshots'
         url = 'https://repo.warfactory.co/snapshots'
@@ -92,7 +94,7 @@ repositories {
         }
     }
     // Empyrean's required mods, for -PwithEmpyrean: GitHub release downloads, as in its own build
-    [['github.golem-core', 'Warfactory-Official/Golem-Core'], ['github.lamia-ui', 'Bruv-Network/Lamia-UI']].each { group, repo ->
+    [['github.lamia-ui', 'Bruv-Network/Lamia-UI']].each { group, repo ->
         ivy {
             name = repo
             url = "https://github.com/${repo}/releases/download"
@@ -129,10 +131,12 @@ dependencies {
     compileOnly empyrean
     if (project.hasProperty('withEmpyrean')) {
         localRuntime empyrean
-        // at least the versions in its neoforge.mods.toml; its Golem Core replaces the older snapshot at runtime
-        configurations.runtimeClasspath.exclude group: 'dev.golem'
-        localRuntime "github.golem-core:golemcore-neoforge:1.0.9:${minecraft_version}"
         localRuntime "github.lamia-ui:lamiaui-neoforge:0.1.0:${minecraft_version}"
+    }
+    // WFMedical is optional; a local build. -PwithWfmedical runs only its tests, with it loaded
+    compileOnly "com.wf.wfmedical:wfmedical:0.3.3-SNAPSHOT"
+    if (project.hasProperty('withWfmedical')) {
+        localRuntime "com.wf.wfmedical:wfmedical:0.3.3-SNAPSHOT"
     }
     // WarForge for the claim tests; a local build (`publishToMavenLocal` in its checkout)
     if (project.hasProperty('withWarforge')) {

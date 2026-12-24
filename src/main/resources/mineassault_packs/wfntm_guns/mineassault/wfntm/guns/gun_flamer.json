@@ -196,6 +196,32 @@
     "ignite": "normal"
   },
   "pose": {
-    "hold": "hip"
-  }
+    "hold": "hip", "hip": {"offset": [-0.06, 0.1, -0.1]}
+  },
+  "slots": {
+    "skin": {
+      "accepts": [
+        "wfntm:flamer_finish_topaz"
+      ],
+      "placement": {
+        "wfntm:flamer_finish_topaz": {
+          "hide": [
+            "gun_finish_base",
+            "tank_finish_base",
+            "gauge_finish_base"
+          ],
+          "show": [
+            "gun_finish_base_topaz",
+            "tank_finish_base_topaz",
+            "gauge_finish_base_topaz"
+          ]
+        }
+      }
+    }
+  },
+  "hide": [
+    "gun_finish_base_topaz",
+    "tank_finish_base_topaz",
+    "gauge_finish_base_topaz"
+  ]
 }

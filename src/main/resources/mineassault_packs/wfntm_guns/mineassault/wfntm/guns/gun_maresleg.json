@@ -180,5 +180,12 @@
   },
   "roundNodes": {
     "ma_round": 0
+  },
+  "slots": {
+    "barrel": {
+      "accepts": [
+        "wfntm:maresleg_choke"
+      ]
+    }
   }
 }

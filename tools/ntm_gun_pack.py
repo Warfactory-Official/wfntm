@@ -707,6 +707,8 @@ def spec(ma: Path, guns: dict[str, Gun], rows: dict) -> dict:
             definition['operations'] = [*family['operations'], 'bolt']
         if 'zoom' in g:
             entry['ads'] = {'zoom': g['zoom']}
+            if gun_id in ('gun_fatman', 'gun_charge_thrower'):
+                entry['ads']['zeros'] = [0]  # NTM fires along the aim; MA's default 100 m zero lobs a 40-60 m/s round over everything near
         if gun.optic:
             key, s = f'{gun_id[4:]}_scope', gun.optic
             lo, hi = gun.optic_bounds * metres * 1000
@@ -783,6 +785,89 @@ def copy_model(model: Path, directory: Path) -> Path:
     return dest
 
 
+def stinger_scope(target: Path, tmp: Path):
+    """NTM aims the Stinger through the tube beside the launch tube, but has no scope overlay, so `auto_optic` skips it:
+    cut that welded island out of the built body and mount it as a PiP optic (no-op once cut)."""
+    from glb_format import chunks, encode
+    from malib import sketchfab_attachments
+    from malib.rig import metres_per_unit
+
+    path = target / f'assets/{NS}/models/gun_stinger.glb'
+    (_, head), (_, binary) = chunks(path)
+    doc = json.loads(head)
+    if any(n.get('name') == 'ma_mount_socket_sight' for n in doc['nodes']):
+        return
+    def_path = target / f'mineassault/{NS}/guns/gun_stinger.json'
+    definition = json.loads(def_path.read_text())
+    scale = metres_per_unit(definition)
+    body = next(m for m in doc['meshes'] if m['name'] == 'stinger')['primitives'][0]
+
+    def read(i, dtype, width):
+        a = doc['accessors'][i]
+        start = doc['bufferViews'][a['bufferView']].get('byteOffset', 0) + a.get('byteOffset', 0)
+        return np.frombuffer(binary, dtype, a['count'] * width, start).reshape(-1, width)
+
+    points = read(body['attributes']['POSITION'], np.float32, 3)
+    kind = doc['accessors'][body['indices']]['componentType']
+    tris = read(body['indices'], {5123: np.uint16, 5125: np.uint32}[kind], 1).reshape(-1, 3).astype(np.uint32)
+    corners = points[tris]
+    lo, hi = np.array([-1.9, 3.8, -8.3]), np.array([-0.9, 4.8, -5.4])  # model units: the scope tube
+    tube = ((corners >= lo) & (corners <= hi)).all((1, 2))
+    if not tube.any():
+        raise SystemExit('gun_stinger: scope tube not found')
+    glass = tube.copy()
+    glass[tube] = ~lens_caps(corners[tube].reshape(-1, 3) * scale)
+
+    def accessor(values, component, kind, **bounds) -> int:
+        nonlocal binary
+        data = values.tobytes()
+        doc['bufferViews'].append({'buffer': 0, 'byteOffset': len(binary), 'byteLength': len(data)})
+        doc['accessors'].append({'bufferView': len(doc['bufferViews']) - 1, 'componentType': component,
+                                 'count': len(values), 'type': kind, **bounds})
+        binary += data
+        doc['buffers'][0]['byteLength'] = len(binary)
+        return len(doc['accessors']) - 1
+
+    # the optic gets its own vertices: shared ones would keep the whole gun in its bounds
+    used, optic_tris = np.unique(tris[glass], return_inverse=True)
+    attributes = {}
+    for name, i in body['attributes'].items():
+        kind = doc['accessors'][i]['type']
+        values = read(i, np.float32, int(kind[-1]))[used]
+        bounds = {'min': values.min(0).tolist(), 'max': values.max(0).tolist()} if name == 'POSITION' else {}
+        attributes[name] = accessor(values, 5126, kind, **bounds)
+    optic_primitive = {**body, 'attributes': attributes,
+                       'indices': accessor(optic_tris.astype(np.uint32).ravel(), 5125, 'SCALAR')}
+    body['indices'] = accessor(tris[~tube].ravel(), 5125, 'SCALAR')
+    source = tmp / 'stinger' / 'stinger.glb'
+    source.parent.mkdir(parents=True)
+    optic = {**doc, 'meshes': [{'name': 'optic', 'primitives': [optic_primitive]}],
+             'nodes': [{'name': 'optic', 'mesh': 0}], 'scenes': [{'nodes': [0]}], 'scene': 0}
+    for image in doc['images']:
+        dest = source.parent / image['uri']
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path.parent / image['uri'], dest)
+    source.write_bytes(encode(optic, binary))
+
+    low, high = corners[tube].min((0, 1)) * scale * 1000, corners[tube].max((0, 1)) * scale * 1000
+    mount = [round(float(v), 2) for v in ((low[0] + high[0]) / 2, low[1], (low[2] + high[2]) / 2)]
+    sight = {'zoom': [1.2], 'pip': True, 'reticle': 'mineassault:textures/reticle/fine_cross.png',
+             'reticleSize': RETICLE_MOA, 'channels': [{'id': 'main', 'zoom': [1.2]}]}
+    attachment = {'local': str(source.parent), 'keep': '.', 'kind': 'sight', 'slot': 'sight', 'name': 'Stinger scope',
+                  'scale': scale, 'lens': {'disc': True}, 'eyeMm': EYE_RELIEF_MM, 'frames': {'mount': mount},
+                  'def': {'massKg': 0.5, 'sight': sight}}
+    built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                            'attachments': {'stinger_scope': attachment}}, tmp)
+    merge_optics(built, target)
+    doc['nodes'].append({'name': 'ma_mount_socket_sight', 'translation': [v / 1000 / scale for v in mount],
+                         'extras': {'mineassaultRole': 'mount_socket', 'mineassaultInterface': 'sight'}})
+    root = next(n for n in doc['nodes'] if (n.get('extras') or {}).get('mineassaultRole') == 'root')
+    root.setdefault('children', []).append(len(doc['nodes']) - 1)
+    path.write_bytes(encode(doc, binary))
+    definition['slots'] = {'sight': {'accepts': [f'{NS}:stinger_scope'], 'default': f'{NS}:stinger_scope'}}
+    def_path.write_text(json.dumps(definition, indent=2) + '\n')
+
+
 def g3_suppressor(target: Path, tmp: Path, zebra: Path | None = None):
     """Use Zebra's NTM silencer mesh as a removable G3 barrel attachment."""
     from malib import sketchfab_attachments
@@ -815,6 +900,10 @@ def g3_suppressor(target: Path, tmp: Path, zebra: Path | None = None):
     for key in ('fireSuppressed', 'fireSuppressed3p'):
         definition['sounds'][key] = {'event': event('weapon.fire.silenced'), 'range': 16.0}
     path.write_text(json.dumps(definition, indent=2) + '\n')
+    sounds_path = target / f'assets/{NS}/sounds.json'
+    sounds = json.loads(sounds_path.read_text())
+    sounds['ntm.weapon.fire.silenced'] = {'sounds': [{'name': 'hbm:weapon.fire.silenced', 'type': 'event'}]}
+    sounds_path.write_text(json.dumps(sounds, indent=2) + '\n')
 
 
 def g3_scope(target: Path, zebra: Path, fallback: Path):
@@ -1020,7 +1109,8 @@ def g3_furniture(target: Path, resources: Path):
     credits.write_text(text)
 
 
-def shotgun_choke(target: Path, tmp: Path, guns: list[str], key: str, name: str, radius: float):
+def shotgun_choke(target: Path, tmp: Path, guns: list[str], key: str, name: str, radius: float,
+                  offsets: tuple = (0,), z_shift: float = 0, length: float = .034, forward: float = .006):
     """Fit a visible choke to matching shotgun barrel sockets."""
     from io import BytesIO
     from PIL import Image
@@ -1037,12 +1127,15 @@ def shotgun_choke(target: Path, tmp: Path, guns: list[str], key: str, name: str,
     mount = scene.world[socket][:3, 3]
     # Open-ended collar, in the gun's model units.
     triangles = []
-    for i in range(24):
-        a, b = i * 2 * np.pi / 24, (i + 1) * 2 * np.pi / 24
-        for r, z0, z1 in ((radius, 0.006, -0.034), (radius - 0.004, -0.034, 0.006)):
-            p = [mount + np.array([r * np.cos(t), r * np.sin(t), z]) / scale
-                 for t, z in ((a, z0), (b, z0), (b, z1), (a, z1))]
-            triangles.extend((p[0], p[1], p[2], p[0], p[2], p[3]))
+    for offset in offsets:
+        ox, oy = offset if isinstance(offset, tuple) else (offset, 0)
+        for i in range(24):
+            a, b = i * 2 * np.pi / 24, (i + 1) * 2 * np.pi / 24
+            wall = .004 if radius >= .01 else .001
+            for r, z0, z1 in ((radius, forward, -length), (radius - wall, -length, forward)):
+                p = [mount + np.array([ox + r * np.cos(t), oy + r * np.sin(t), z + z_shift]) / scale
+                     for t, z in ((a, z0), (b, z0), (b, z1), (a, z1))]
+                triangles.extend((p[0], p[1], p[2], p[0], p[2], p[3]))
     png = BytesIO()
     Image.new('RGBA', (1, 1), (55, 57, 54, 255)).save(png, format='PNG')
     glb = Glb([png.getvalue()])
@@ -1067,6 +1160,177 @@ def shotgun_choke(target: Path, tmp: Path, guns: list[str], key: str, name: str,
         if f'{NS}:{key}' not in accepts:
             accepts.append(f'{NS}:{key}')
         path.write_text(json.dumps(gun, indent=2) + '\n')
+
+
+def pepperbox_choke(target: Path, tmp: Path):
+    """Six short collars rotate with the Pepperbox barrel cluster."""
+    from malib.glbedit import Glb as EditableGlb
+    from malib.gltf import decompose
+    from sketchfab_prepare import Scene
+
+    path = target / f'assets/{NS}/models/gun_pepperbox.glb'
+    scene = Scene(path)
+    cylinder = next(i for i, n in enumerate(scene.nodes) if n.get('name') == 'cylinder')
+    socket = next(i for i, n in enumerate(scene.nodes) if n.get('extras', {}).get('mineassaultInterface') == 'barrel')
+    glb = EditableGlb(path)
+    if socket not in glb.nodes[cylinder].get('children', []):
+        for node in glb.nodes:
+            if socket in node.get('children', []):
+                node['children'].remove(socket)
+        t, r, s = decompose(np.linalg.inv(scene.world[cylinder]) @ scene.world[socket])
+        glb.nodes[socket].pop('matrix', None)
+        glb.nodes[socket].update(translation=t.tolist(), rotation=r.tolist(), scale=s.tolist())
+        glb.nodes[cylinder].setdefault('children', []).append(socket)
+        path.write_bytes(glb.encode())
+    offsets = tuple((.0089 * np.sin(i * np.pi / 3), .0089 * np.cos(i * np.pi / 3)) for i in range(6))
+    shotgun_choke(target, tmp, ['gun_pepperbox'], 'pepperbox_choke', 'Pepperbox choke', .0045, offsets,
+                  length=.012, forward=.003)
+
+
+def liberator_choke(target: Path, tmp: Path):
+    """Four collars follow the Liberator's rotating four-barrel assembly."""
+    from malib.glbedit import Glb as EditableGlb
+    from malib.gltf import decompose
+    from sketchfab_prepare import Scene
+
+    path = target / f'assets/{NS}/models/gun_liberator.glb'
+    scene = Scene(path)
+    chamber = next(i for i, n in enumerate(scene.nodes) if n.get('name') == 'chamber')
+    socket = next(i for i, n in enumerate(scene.nodes) if n.get('extras', {}).get('mineassaultInterface') == 'barrel')
+    glb = EditableGlb(path)
+    if socket not in glb.nodes[chamber].get('children', []):
+        for node in glb.nodes:
+            if socket in node.get('children', []):
+                node['children'].remove(socket)
+        t, r, s = decompose(np.linalg.inv(scene.world[chamber]) @ scene.world[socket])
+        glb.nodes[socket].pop('matrix', None)
+        glb.nodes[socket].update(translation=t.tolist(), rotation=r.tolist(), scale=s.tolist())
+        glb.nodes[chamber].setdefault('children', []).append(socket)
+        path.write_bytes(glb.encode())
+    shotgun_choke(target, tmp, ['gun_liberator'], 'liberator_choke', 'Liberator choke', .009,
+                  ((-.01, -.01), (-.01, .01), (.01, -.01), (.01, .01)))
+
+
+def sacred_dragon(target: Path, resources: Path, tmp: Path):
+    """Convert the standard double barrel with NTM's short Sacred Dragon barrel and finish."""
+    import copy
+    from malib import sketchfab_attachments
+    from malib.glbedit import Glb as EditableGlb
+    from malib.rig import metres_per_unit
+    from sketchfab_prepare import Scene
+
+    path = target / f'assets/{NS}/models/gun_double_barrel.glb'
+    definition = target / f'mineassault/{NS}/guns/gun_double_barrel.json'
+    fallback = WFNTM / f'src/main/resources/mineassault_packs/{PACK}/assets/{NS}/models/gun_double_barrel_sacred_dragon.glb'
+    variant = target / f'assets/{NS}/models/gun_double_barrel_sacred_dragon.glb'
+    if not variant.exists():
+        variant = fallback
+    scale = metres_per_unit(json.loads(definition.read_text()))
+    original = Scene(path)
+    socket = next(i for i, n in enumerate(original.nodes) if n.get('extras', {}).get('mineassaultInterface') == 'barrel')
+    mount = original.world[socket][:3, 3]
+    other = Scene(variant)
+    muzzle = next(i for i, n in enumerate(other.nodes) if n.get('extras', {}).get('mineassaultRole') == 'muzzle')
+    exit_pos = other.world[muzzle][:3, 3]
+    glb = EditableGlb(path)
+    nodes = {n.get('name'): i for i, n in enumerate(glb.nodes)}
+    names = ['stock', 'buckle', 'charging handle', 'shells']
+    for name in names + ['chamber']:
+        node = glb.nodes[nodes[name]]
+        if 'mesh' in node:
+            node.setdefault('children', []).append(len(glb.nodes))
+            glb.nodes.append({'name': name + '_sacred_base', 'mesh': node.pop('mesh')})
+    nodes = {n.get('name'): i for i, n in enumerate(glb.nodes)}
+    texture = 'double_barrel_sacred_dragon.png'
+    texture_dir = target / f'assets/{NS}/textures/sketchfab'
+    texture_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(resources / f'assets/hbm/textures/models/weapons/{texture}', texture_dir / texture)
+    if 'stock_sacred' not in nodes:
+        image = len(glb.doc['images'])
+        glb.doc['images'].append({'uri': f'../textures/sketchfab/{texture}', 'mimeType': 'image/png',
+                                  'extras': {'resourceLocation': f'{NS}:textures/sketchfab/{texture}'}})
+        tex = copy.deepcopy(glb.doc['textures'][0]); tex['source'] = image
+        tex_id = len(glb.doc['textures']); glb.doc['textures'].append(tex)
+        material = copy.deepcopy(glb.doc['materials'][0])
+        material['pbrMetallicRoughness']['baseColorTexture']['index'] = tex_id
+        mat_id = len(glb.doc['materials']); glb.doc['materials'].append(material)
+        for name in names:
+            parent = glb.nodes[nodes[name]]
+            base = glb.nodes[nodes[name + '_sacred_base']]
+            node = copy.deepcopy(base); node['name'] = name + '_sacred'
+            mesh = copy.deepcopy(glb.doc['meshes'][node['mesh']]); mesh['name'] = node['name']
+            for primitive in mesh['primitives']:
+                primitive['material'] = mat_id
+            node['mesh'] = len(glb.doc['meshes']); glb.doc['meshes'].append(mesh)
+            parent['children'].append(len(glb.nodes)); glb.nodes.append(node)
+    path.write_bytes(glb.encode())
+    local = tmp / 'gun_double_barrel_sacred_dragon'
+    copy_model(variant, local)
+    key = 'double_barrel_sacred_dragon_conversion'
+    entry = {'local': str(local), 'keep': r'(^| / )chamber( |$)', 'kind': 'barrel', 'slot': 'barrel',
+             'name': 'Sacred Dragon conversion', 'scale': scale,
+             'frames': {'mount': (mount * scale * 1000).tolist(), 'muzzle': (exit_pos * scale * 1000).tolist()},
+             'def': {'modifiers': {'damage': {'multiplier': 1.5}, 'durability': {'multiplier': 6},
+                                   'pattern': {'multiplier': 1.35}}}}
+    built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                            'attachments': {key: entry}}, tmp / 'built')
+    merge_optics(built, target)
+    gun = json.loads(definition.read_text())
+    slot = gun.setdefault('slots', {}).setdefault('barrel', {'accepts': []})
+    item = f'{NS}:{key}'
+    if item not in slot['accepts']:
+        slot['accepts'].append(item)
+    show = [name + '_sacred' for name in names]
+    slot.setdefault('placement', {})[item] = {'hide': [name + '_sacred_base' for name in names]
+                                               + ['chamber_sacred_base', 'barrelshort'], 'show': show}
+    for name in show:
+        if name not in gun.setdefault('hide', []):
+            gun['hide'].append(name)
+    definition.write_text(json.dumps(gun, indent=2) + '\n')
+    credits = target / 'CREDITS.md'
+    text = credits.read_text()
+    line = f"- `textures/sketchfab/{texture}`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture\n"
+    if line not in text:
+        credits.write_text(text + line)
+
+
+def double_barrel_choke(target: Path, tmp: Path):
+    """Two choke collars move with the break-action barrel."""
+    from malib.glbedit import Glb as EditableGlb
+    from malib.gltf import decompose
+    from malib.rig import metres_per_unit
+    from sketchfab_prepare import Scene
+
+    path = target / f'assets/{NS}/models/gun_double_barrel.glb'
+    gun = json.loads((target / f'mineassault/{NS}/guns/gun_double_barrel.json').read_text())
+    scale = metres_per_unit(gun)
+    scene = Scene(path)
+    chamber = next(i for i, n in enumerate(scene.nodes) if n.get('name') == 'chamber')
+    socket = next(i for i, n in enumerate(scene.nodes) if n.get('extras', {}).get('mineassaultRole') == 'mount_socket'
+                  and n['extras'].get('mineassaultInterface') == 'barrel')
+    glb = EditableGlb(path)
+    variant = target / f'assets/{NS}/models/gun_double_barrel_sacred_dragon.glb'
+    if not variant.exists():
+        variant = WFNTM / f'src/main/resources/mineassault_packs/{PACK}/assets/{NS}/models/gun_double_barrel_sacred_dragon.glb'
+    short = Scene(variant)
+    short_muzzle = next(i for i, n in enumerate(short.nodes) if n.get('extras', {}).get('mineassaultRole') == 'muzzle')
+    muzzle = next(i for i, n in enumerate(scene.nodes) if n.get('extras', {}).get('mineassaultRole') == 'muzzle')
+    desired = scene.world[socket].copy()
+    desired[:3, 3] = short.world[short_muzzle][:3, 3]
+    desired[2, 3] += 0.25
+    if socket not in glb.nodes[chamber].get('children', []):
+        for node in glb.nodes:
+            if socket in node.get('children', []):
+                node['children'].remove(socket)
+        glb.nodes[chamber].setdefault('children', []).append(socket)
+    t, r, s = decompose(np.linalg.inv(scene.world[chamber]) @ desired)
+    glb.nodes[socket].pop('matrix', None)
+    glb.nodes[socket].update(translation=t.tolist(), rotation=r.tolist(), scale=s.tolist())
+    path.write_bytes(glb.encode())
+    socket_x = desired[0, 3] * scale
+    z_shift = (scene.world[muzzle][2, 3] - desired[2, 3]) * scale
+    shotgun_choke(target, tmp, ['gun_double_barrel'], 'double_barrel_choke', 'Double-barrel choke', 0.0215,
+                  (-0.0215 - socket_x, 0.0215 - socket_x), z_shift)
 
 
 def amat_suppressor(target: Path, tmp: Path, penance: Path | None = None):
@@ -1101,6 +1365,661 @@ def amat_suppressor(target: Path, tmp: Path, penance: Path | None = None):
     sounds = json.loads(sounds_path.read_text())
     sounds['ntm.weapon.silencer_shoot'] = {'sounds': [{'name': 'hbm:weapon.silencer_shoot', 'type': 'event'}]}
     sounds_path.write_text(json.dumps(sounds, indent=2) + '\n')
+
+
+def panzerschreck_shield_removal(target: Path, tmp: Path):
+    """Remove the shield while leaving a small tube fitting as the attachment item."""
+    from malib import sketchfab_attachments
+    from malib.glbedit import Glb as EditableGlb
+    from malib.rig import metres_per_unit
+
+    path = target / f'assets/{NS}/models/gun_panzerschreck.glb'
+    definition = target / f'mineassault/{NS}/guns/gun_panzerschreck.json'
+    gun = json.loads(definition.read_text())
+    scale = metres_per_unit(gun)
+    _, parts = sketchfab_attachments.gather(path)
+    shield = next(p for p in parts if p.path.endswith(' / shield'))
+    bounds = sketchfab_attachments.points([shield])
+    z = float((bounds[:, 2].min() + bounds[:, 2].max()) / 2)
+    glb = EditableGlb(path)
+    root = next(n for n in glb.nodes if n.get('extras', {}).get('mineassaultRole') == 'root')
+    existing = next((n for n in glb.nodes if n.get('name') == 'ma_mount_socket_shield'), None)
+    if existing:
+        existing['extras']['mineassaultInterface'] = 'skin'
+        path.write_bytes(glb.encode())
+    if not any(n.get('extras', {}).get('mineassaultInterface') == 'skin' for n in glb.nodes):
+        root.setdefault('children', []).append(len(glb.nodes))
+        glb.nodes.append({'name': 'ma_mount_socket_shield', 'translation': [0, 0, z],
+                          'extras': {'mineassaultRole': 'mount_socket', 'mineassaultInterface': 'skin'}})
+        path.write_bytes(glb.encode())
+    from io import BytesIO
+    from PIL import Image
+    local = tmp / 'shield_fitting'
+    local.mkdir(parents=True, exist_ok=True)
+    points = []
+    for i in range(24):
+        a, b = i * 2 * np.pi / 24, (i + 1) * 2 * np.pi / 24
+        r = 0.045 / scale
+        p = [np.array([r * np.cos(t), r * np.sin(t), z + dz / scale])
+             for t, dz in ((a, -.006), (b, -.006), (b, .006), (a, .006))]
+        points.extend((p[0], p[1], p[2], p[0], p[2], p[3]))
+    png = BytesIO()
+    Image.new('RGBA', (1, 1), (60, 60, 55, 255)).save(png, format='PNG')
+    fitting = Glb([png.getvalue()])
+    fitting.doc['scenes'][0]['nodes'] = [fitting.mesh('fitting', np.array(points), np.zeros((len(points), 2)), None)]
+    (local / 'shield_fitting.glb').write_bytes(fitting.encode())
+    mm = scale * 1000
+    entry = {'local': str(local), 'keep': 'fitting', 'kind': 'barrel', 'slot': 'skin',
+             'name': 'Panzerschreck shield removal', 'scale': scale, 'frames': {'mount': [0, 0, z * mm]},
+             'def': {'massKg': 0}}
+    built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                            'attachments': {'panzerschreck_shield_removal': entry}}, tmp / 'built')
+    model_path = built / f'assets/{NS}/models/panzerschreck_shield_removal.glb'
+    item_model = EditableGlb(model_path)
+    for node in item_model.nodes:
+        if node.get('extras', {}).get('mineassaultRole') == 'muzzle':
+            node.pop('extras')
+    model_path.write_bytes(item_model.encode())
+    merge_optics(built, target)
+    gun.setdefault('slots', {}).pop('shield', None)
+    gun['slots']['skin'] = {'accepts': [f'{NS}:panzerschreck_shield_removal'],
+        'placement': {f'{NS}:panzerschreck_shield_removal': {'hide': ['shield']}}}
+    definition.write_text(json.dumps(gun, indent=2) + '\n')
+
+
+def ntm_silencer(target: Path, resources: Path, tmp: Path, gun_id: str, obj: str, title: str):
+    """Fit NTM's own silencer mesh to a gun's barrel socket."""
+    from malib import sketchfab_attachments
+    from malib.rig import metres_per_unit
+    from sketchfab_prepare import Scene
+
+    path = target / f'mineassault/{NS}/guns/{gun_id}.json'
+    gun = json.loads(path.read_text())
+    scale = metres_per_unit(gun)
+    scene = Scene(target / f'assets/{NS}/models/{gun_id}.glb')
+    socket = next(i for i, n in enumerate(scene.nodes) if n.get('extras', {}).get('mineassaultRole') == 'mount_socket'
+                  and n['extras'].get('mineassaultInterface') == 'barrel')
+    mount = scene.world[socket][:3, 3]
+    p, uv, normal = obj_groups(resources / f'assets/hbm/models/weapons/{obj}.obj')['Silencer']
+    p = canon(p)
+    if normal is not None:
+        normal = canon(normal)
+    lo, hi = p.min(axis=0), p.max(axis=0)
+    p = p - np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, hi[2]]) + mount
+    front = mount + np.array([0, 0, lo[2] - hi[2]])
+    texture = (resources / f'assets/hbm/textures/models/weapons/{obj}.png').read_bytes()
+    glb = Glb([texture])
+    glb.doc['asset']['copyright'] = "HBM's Nuclear Tech Mod (NTM Continuum port)"
+    glb.doc['scenes'][0]['nodes'] = [glb.mesh('silencer', p, uv, normal)]
+    local = tmp / 'source'
+    local.mkdir(parents=True, exist_ok=True)
+    (local / 'source.glb').write_bytes(glb.encode())
+    key = gun_id.removeprefix('gun_') + '_suppressor'
+    entry = {'local': str(local), 'keep': 'silencer', 'kind': 'barrel', 'slot': 'barrel', 'name': title,
+             'scale': scale, 'frames': {'mount': (mount * scale * 1000).tolist(),
+                                        'muzzle': (front * scale * 1000).tolist()},
+             'def': {'massKg': 0.3, 'suppressor': True, 'hideFlash': True}}
+    built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                            'attachments': {key: entry}}, tmp / 'built')
+    merge_optics(built, target)
+    accepts = gun.setdefault('slots', {}).setdefault('barrel', {}).setdefault('accepts', [])
+    if f'{NS}:{key}' not in accepts:
+        accepts.append(f'{NS}:{key}')
+    for sound in ('fireSuppressed', 'fireSuppressed3p'):
+        gun.setdefault('sounds', {})[sound] = {'event': event('weapon.fire.silenced'), 'range': 16.0}
+    path.write_text(json.dumps(gun, indent=2) + '\n')
+    sounds_path = target / f'assets/{NS}/sounds.json'
+    sounds = json.loads(sounds_path.read_text())
+    sounds['ntm.weapon.fire.silenced'] = {'sounds': [{'name': 'hbm:weapon.fire.silenced', 'type': 'event'}]}
+    sounds_path.write_text(json.dumps(sounds, indent=2) + '\n')
+    credits = target / 'CREDITS.md'
+    text = credits.read_text()
+    line = f"- `models/{key}.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model and texture\n"
+    if line not in text:
+        credits.write_text(text + line)
+
+
+def greasegun_furniture(target: Path, resources: Path, tmp: Path):
+    """Restore NTM's clean Grease Gun finish and its furniture stats."""
+    import copy
+    from malib import sketchfab_attachments
+    from malib.glbedit import Glb
+    from malib.gltf import decompose
+    from malib.rig import metres_per_unit
+
+    model_path = target / f'assets/{NS}/models/gun_greasegun.glb'
+    glb = Glb(model_path)
+    nodes = {n.get('name'): i for i, n in enumerate(glb.nodes)}
+    root = next(n for n in glb.nodes if n.get('extras', {}).get('mineassaultRole') == 'root')
+    if 'ma_mount_socket_skin' not in nodes:
+        root.setdefault('children', []).append(len(glb.nodes))
+        glb.nodes.append({'name': 'ma_mount_socket_skin',
+                          'extras': {'mineassaultRole': 'mount_socket', 'mineassaultInterface': 'skin'}})
+    texture = 'greasegun_clean.png'
+    texture_dir = target / f'assets/{NS}/textures/sketchfab'
+    texture_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(resources / f'assets/hbm/textures/models/weapons/{texture}', texture_dir / texture)
+    if 'gun_clean' not in nodes:
+        image = len(glb.doc['images'])
+        glb.doc['images'].append({'uri': f'../textures/sketchfab/{texture}', 'mimeType': 'image/png',
+                                  'extras': {'resourceLocation': f'{NS}:textures/sketchfab/{texture}'}})
+        tex = copy.deepcopy(glb.doc['textures'][0]); tex['source'] = image
+        tex_id = len(glb.doc['textures']); glb.doc['textures'].append(tex)
+        material = copy.deepcopy(glb.doc['materials'][0])
+        material['pbrMetallicRoughness']['baseColorTexture']['index'] = tex_id
+        mat_id = len(glb.doc['materials']); glb.doc['materials'].append(material)
+        for name in ('gun', 'stock', 'charging handle', 'flap'):
+            original = nodes[name]
+            source = glb.nodes[original]
+            if name in ('stock', 'charging handle'):
+                parent = source
+                base = {'name': name + '_base', 'mesh': source.pop('mesh')}
+                parent.setdefault('children', []).append(len(glb.nodes)); glb.nodes.append(base)
+                source = base
+            else:
+                parent = next(n for n in glb.nodes if original in n.get('children', []))
+            node = copy.deepcopy(source)
+            node['name'] = name + '_clean'
+            node.pop('extras', None)
+            mesh = copy.deepcopy(glb.doc['meshes'][node['mesh']]); mesh['name'] = node['name']
+            for primitive in mesh['primitives']:
+                primitive['material'] = mat_id
+            node['mesh'] = len(glb.doc['meshes']); glb.doc['meshes'].append(mesh)
+            parent.setdefault('children', []).append(len(glb.nodes)); glb.nodes.append(node)
+    for node in glb.nodes:
+        if node.get('name') in ('gun', 'flap', 'gun_clean', 'flap_clean') and 'matrix' in node:
+            t, r, s = decompose(np.asarray(node.pop('matrix'), float).reshape(4, 4).T)
+            node.update(translation=t.tolist(), rotation=r.tolist(), scale=s.tolist())
+    model_path.write_bytes(glb.encode())
+
+    definition = target / f'mineassault/{NS}/guns/gun_greasegun.json'
+    gun = json.loads(definition.read_text())
+    original = ['gun', 'stock_base', 'charging handle_base', 'flap']
+    clean = ['gun_clean', 'stock_clean', 'charging handle_clean', 'flap_clean']
+    slot = gun.setdefault('slots', {}).setdefault('skin', {'accepts': [], 'placement': {}})
+    key = f'{NS}:greasegun_furniture'
+    if key not in slot['accepts']:
+        slot['accepts'].append(key)
+    slot['placement'][key] = {'hide': original, 'show': clean}
+    for name in clean:
+        if name not in gun.setdefault('hide', []):
+            gun['hide'].append(name)
+    local = tmp / 'gun_greasegun'
+    copy_model(model_path, local)
+    # spread: NTM zeroes the innate 0.015 of a 0.015 + 0.025 hip cone; MA has one spread scale
+    entry = {'local': str(local), 'keep': r'(^| / )gun_clean( |$)', 'kind': 'barrel', 'slot': 'skin',
+             'name': 'Grease Gun refurbished furniture', 'scale': metres_per_unit(gun) * 0.05,
+             'frames': {'mount': [0, 0, 0]}, 'def': {'modifiers': {
+                 'damage': {'multiplier': 5 / 3}, 'durability': {'multiplier': 3},
+                 'rpm': {'multiplier': 2}, 'spread': {'multiplier': 0.625}}}}
+    built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                            'attachments': {'greasegun_furniture': entry}}, tmp / 'built')
+    item_model = built / f'assets/{NS}/models/greasegun_furniture.glb'
+    item_glb = Glb(item_model)
+    for node in item_glb.nodes:
+        if node.get('extras', {}).get('mineassaultRole') == 'muzzle':
+            node.pop('extras')
+    item_model.write_bytes(item_glb.encode())
+    item_path = built / f'mineassault/{NS}/attachments/greasegun_furniture.json'
+    item = json.loads(item_path.read_text())
+    item['display']['gui'] = {'rotate': [0, -90, 0], 'scale': [0.75, 0.75, 0.75]}
+    item_path.write_text(json.dumps(item, indent=2) + '\n')
+    merge_optics(built, target)
+    definition.write_text(json.dumps(gun, indent=2) + '\n')
+    lang = target / f'assets/{NS}/lang/en_us.json'
+    translations = json.loads(lang.read_text())
+    translations[f'item.{NS}.greasegun_furniture'] = 'Grease Gun refurbished furniture'
+    lang.write_text(json.dumps(translations, indent=1) + '\n')
+    credits = target / 'CREDITS.md'
+    text = credits.read_text()
+    line = f"- `textures/sketchfab/{texture}`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture\n"
+    if line not in text:
+        credits.write_text(text + line)
+
+
+def ntm_bayonet(target: Path, resources: Path, tmp: Path, gun_id: str, obj: str, texture: str, title: str):
+    """Fit the NTM bayonet mesh and enable its alternate-fire feature."""
+    from malib import sketchfab_attachments
+    from malib.glbedit import Glb as EditableGlb
+    from malib.rig import metres_per_unit
+    from sketchfab_prepare import Scene
+
+    path = target / f'mineassault/{NS}/guns/{gun_id}.json'
+    gun = json.loads(path.read_text())
+    scale = metres_per_unit(gun)
+    scene = Scene(target / f'assets/{NS}/models/{gun_id}.glb')
+    socket = next(i for i, n in enumerate(scene.nodes) if n.get('extras', {}).get('mineassaultRole') == 'mount_socket'
+                  and n['extras'].get('mineassaultInterface') == 'barrel')
+    at = scene.world[socket][:3, 3]
+    p, uv, normal = obj_groups(resources / f'assets/hbm/models/weapons/{obj}.obj')['Bayonet']
+    p = canon(p)
+    if normal is not None:
+        normal = canon(normal)
+    local = tmp / 'bayonet'
+    local.mkdir(parents=True, exist_ok=True)
+    source = Glb([(resources / f'assets/hbm/textures/models/weapons/{texture}').read_bytes()])
+    source.doc['asset']['copyright'] = "HBM's Nuclear Tech Mod (NTM Continuum port)"
+    source.doc['scenes'][0]['nodes'] = [source.mesh('bayonet', p, uv, normal)]
+    (local / 'bayonet.glb').write_bytes(source.encode())
+    key = gun_id.removeprefix('gun_') + '_bayonet'
+    entry = {'local': str(local), 'keep': 'bayonet', 'kind': 'barrel', 'slot': 'barrel', 'name': title,
+             'scale': scale, 'frames': {'mount': (at * scale * 1000).tolist()}, 'def': {'massKg': .4}}
+    built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                            'attachments': {key: entry}}, tmp / 'built')
+    model_path = built / f'assets/{NS}/models/{key}.glb'
+    model = EditableGlb(model_path)
+    for node in model.nodes:
+        if node.get('extras', {}).get('mineassaultRole') == 'muzzle':
+            node.pop('extras')
+    model_path.write_bytes(model.encode())
+    merge_optics(built, target)
+    accepts = gun.setdefault('slots', {}).setdefault('barrel', {}).setdefault('accepts', [])
+    if f'{NS}:{key}' not in accepts:
+        accepts.append(f'{NS}:{key}')
+    gun.setdefault('features', {})[f'{NS}:bayonet'] = {}
+    gun['altFire'] = {'feature': f'{NS}:bayonet'}
+    path.write_text(json.dumps(gun, indent=2) + '\n')
+    family = gun_id.removeprefix('gun_')
+    motion_dir = target / f'assets/{NS}/models/motions/{family}'
+    inspect = motion_dir / 'inspect.glb'
+    source_motion = Scene(inspect)
+    motion = EditableGlb(inspect)
+    original = source_motion.doc['animations'][0]
+    for node in motion.nodes:
+        if node.get('extras', {}).get('mineassaultMotionChannel') == 'stock':
+            node['extras'].pop('mineassaultMotionChannel')
+    motion.doc['animations'] = [{'name': 'stab', 'samplers': [], 'channels': []}]
+    times = np.linspace(0, 1.5, 31)
+    def offset(t):
+        if t <= .25:
+            return np.array([0, 1, -2]) * np.sin((t / .25) * np.pi / 2)
+        if t <= .5:
+            return np.array([0, 1, -2])
+        if t <= .75:
+            return np.array([0, 1, -2]) + np.array([0, 0, 7]) * (1 - np.cos((t - .5) / .25 * np.pi / 2))
+        if t <= 1:
+            return np.array([0, 1, 5])
+        return np.array([0, 1, 5]) * (1 + np.cos((t - 1) / .5 * np.pi)) / 2
+    for channel in original['channels']:
+        node = channel['target']['node']
+        prop = channel['target']['path']
+        if source_motion.nodes[node].get('extras', {}).get('mineassaultMotionChannel') == 'stock':
+            continue
+        value = source_motion.floats(original['samplers'][channel['sampler']]['output'])[0]
+        values = np.array([value + canon(offset(t)) * scale if source_motion.nodes[node].get('name') == 'motion_weapon'
+                           and prop == 'translation' else value for t in times])
+        motion.add_channel(0, node, prop, times, values)
+    (motion_dir / 'stab.glb').write_bytes(motion.encode())
+    motion_def = target / f'mineassault/{NS}/motions/{family}/stab.json'
+    motion_def.parent.mkdir(parents=True, exist_ok=True)
+    motion_def.write_text(json.dumps({'family': f'{NS}:{family}', 'action': 'stab',
+        'model': f'{NS}:models/motions/{family}/stab.glb', 'clip': 'stab', 'start': 0, 'end': 1.5, 'speed': 1}, indent=2) + '\n')
+    credits = target / 'CREDITS.md'
+    text = credits.read_text()
+    line = f"- `models/{key}.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model and texture\n"
+    if line not in text:
+        credits.write_text(text + line)
+
+
+def ntm_scope(target: Path, resources: Path, tmp: Path, gun_id: str, obj: str, texture: str, title: str):
+    """Fit a scope exported from the gun's original NTM model."""
+    from malib import sketchfab_attachments
+    from malib.glbedit import Glb as EditableGlb
+    from malib.rig import metres_per_unit
+
+    path = target / f'assets/{NS}/models/{gun_id}.glb'
+    definition = target / f'mineassault/{NS}/guns/{gun_id}.json'
+    gun = json.loads(definition.read_text())
+    scale = metres_per_unit(gun)
+    p, uv, normal = obj_groups(resources / f'assets/hbm/models/weapons/{obj}.obj')['Scope']
+    p = canon(p)
+    if normal is not None:
+        normal = canon(normal)
+    lo, hi = p.min(axis=0), p.max(axis=0)
+    at = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2])
+    model = EditableGlb(path)
+    if not any(n.get('extras', {}).get('mineassaultInterface') == 'sight' for n in model.nodes):
+        root = next(n for n in model.nodes if n.get('extras', {}).get('mineassaultRole') == 'root')
+        root.setdefault('children', []).append(len(model.nodes))
+        model.nodes.append({'name': 'ma_mount_socket_sight', 'translation': at.tolist(),
+                            'extras': {'mineassaultRole': 'mount_socket', 'mineassaultInterface': 'sight'}})
+        path.write_bytes(model.encode())
+    local = tmp / 'scope'
+    local.mkdir(parents=True, exist_ok=True)
+    source = Glb([(resources / f'assets/hbm/textures/models/weapons/{texture}').read_bytes()])
+    source.doc['asset']['copyright'] = "HBM's Nuclear Tech Mod (NTM Continuum port)"
+    source.doc['scenes'][0]['nodes'] = [source.mesh('scope', p, uv, normal)]
+    (local / 'scope.glb').write_bytes(source.encode())
+    key = gun_id.removeprefix('gun_') + '_scope'
+    sight = {'zoom': [3.0], 'pip': True, 'reticle': 'mineassault:textures/reticle/german4.png',
+             'reticleSize': RETICLE_MOA, 'channels': [{'id': 'main', 'zoom': [3.0]}]}
+    entry = {'local': str(local), 'keep': 'scope', 'kind': 'sight', 'slot': 'sight', 'name': title,
+             'scale': scale, 'lens': {'disc': True}, 'eyeMm': EYE_RELIEF_MM,
+             'frames': {'mount': (at * scale * 1000).tolist()}, 'def': {'massKg': .5, 'sight': sight}}
+    built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                            'attachments': {key: entry}}, tmp / 'built')
+    merge_optics(built, target)
+    slot = gun.setdefault('slots', {}).setdefault('sight', {})
+    accepts = slot.setdefault('accepts', [])
+    if f'{NS}:{key}' not in accepts:
+        accepts.append(f'{NS}:{key}')
+    if gun_id == 'gun_carbine':
+        slot.setdefault('placement', {})[f'{NS}:{key}'] = {'hide': ['ironsight']}
+    definition.write_text(json.dumps(gun, indent=2) + '\n')
+    credits = target / 'CREDITS.md'
+    text = credits.read_text()
+    line = f"- `models/{key}.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model and texture\n"
+    if line not in text:
+        credits.write_text(text + line)
+
+
+def heavy_revolver_scope(target: Path):
+    """Fit the existing Lil Mac scope to the identical standard revolver."""
+    import copy
+    from malib.glbedit import Glb as EditableGlb
+    from sketchfab_prepare import Scene
+
+    source = WFNTM / f'src/main/resources/mineassault_packs/{PACK}'
+    variant = target / f'assets/{NS}/models/gun_heavy_revolver_lilmac.glb'
+    if not variant.exists():
+        variant = source / f'assets/{NS}/models/gun_heavy_revolver_lilmac.glb'
+    scope = target / f'mineassault/{NS}/attachments/heavy_revolver_lilmac_scope.json'
+    if not scope.exists():
+        scope.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source / f'mineassault/{NS}/attachments/heavy_revolver_lilmac_scope.json', scope)
+        copy_model(source / f'assets/{NS}/models/heavy_revolver_lilmac_scope.glb', target / f'assets/{NS}/models')
+    model_path = target / f'assets/{NS}/models/gun_heavy_revolver.glb'
+    glb = EditableGlb(model_path)
+    if not any(n.get('extras', {}).get('mineassaultInterface') == 'sight' for n in glb.nodes):
+        model = Scene(variant)
+        i = next(i for i, n in enumerate(model.nodes) if n.get('extras', {}).get('mineassaultInterface') == 'sight')
+        node = copy.deepcopy(model.nodes[i])
+        node.pop('children', None)
+        root = next(n for n in glb.nodes if n.get('extras', {}).get('mineassaultRole') == 'root')
+        root.setdefault('children', []).append(len(glb.nodes)); glb.nodes.append(node)
+        model_path.write_bytes(glb.encode())
+    path = target / f'mineassault/{NS}/guns/gun_heavy_revolver.json'
+    gun = json.loads(path.read_text())
+    accepts = gun.setdefault('slots', {}).setdefault('sight', {}).setdefault('accepts', [])
+    if f'{NS}:heavy_revolver_lilmac_scope' not in accepts:
+        accepts.append(f'{NS}:heavy_revolver_lilmac_scope')
+    path.write_text(json.dumps(gun, indent=2) + '\n')
+    lang = target / f'assets/{NS}/lang/en_us.json'
+    translations = json.loads(lang.read_text())
+    translations[f'item.{NS}.heavy_revolver_lilmac_scope'] = 'Lil Mac scope'
+    lang.write_text(json.dumps(translations, indent=1) + '\n')
+
+
+def same_model_skins(target: Path, resources: Path, tmp: Path, gun_id: str, variants: list[tuple[str, str, str]]):
+    """Add NTM finishes for variants whose geometry and UVs match the base gun."""
+    import copy
+    from malib import sketchfab_attachments
+    from malib.glbedit import Glb as EditableGlb
+    from malib.rig import metres_per_unit
+
+    path = target / f'assets/{NS}/models/{gun_id}.glb'
+    definition = target / f'mineassault/{NS}/guns/{gun_id}.json'
+    gun = json.loads(definition.read_text())
+    glb = EditableGlb(path)
+    root = next(n for n in glb.nodes if n.get('extras', {}).get('mineassaultRole') == 'root')
+    if not any(n.get('extras', {}).get('mineassaultInterface') == 'skin' for n in glb.nodes):
+        root.setdefault('children', []).append(len(glb.nodes))
+        glb.nodes.append({'name': 'ma_mount_socket_skin',
+                          'extras': {'mineassaultRole': 'mount_socket', 'mineassaultInterface': 'skin'}})
+    marker = '_finish_base'
+    for node in list(glb.nodes):
+        if 'mesh' in node and marker not in node.get('name', '') and '_finish_' not in node.get('name', ''):
+            mesh = node.pop('mesh')
+            node.setdefault('children', []).append(len(glb.nodes))
+            glb.nodes.append({'name': node['name'] + marker, 'mesh': mesh})
+    bases = [(i, n) for i, n in enumerate(glb.nodes) if n.get('name', '').endswith(marker)]
+    texture_dir = target / f'assets/{NS}/textures/sketchfab'
+    texture_dir.mkdir(parents=True, exist_ok=True)
+    for variant, texture, title in variants:
+        shutil.copy2(resources / f'assets/hbm/textures/models/weapons/{texture}', texture_dir / texture)
+        if not any(n.get('name') == f'{bases[0][1]["name"]}_{variant}' for n in glb.nodes):
+            image = len(glb.doc['images'])
+            glb.doc['images'].append({'uri': f'../textures/sketchfab/{texture}', 'mimeType': 'image/png',
+                                      'extras': {'resourceLocation': f'{NS}:textures/sketchfab/{texture}'}})
+            tex = copy.deepcopy(glb.doc['textures'][0]); tex['source'] = image
+            tex_id = len(glb.doc['textures']); glb.doc['textures'].append(tex)
+            material = copy.deepcopy(glb.doc['materials'][0])
+            material['pbrMetallicRoughness']['baseColorTexture']['index'] = tex_id
+            mat_id = len(glb.doc['materials']); glb.doc['materials'].append(material)
+            for i, base in bases:
+                parent = next(n for n in glb.nodes if i in n.get('children', []))
+                node = copy.deepcopy(base); node['name'] = f'{base["name"]}_{variant}'
+                mesh = copy.deepcopy(glb.doc['meshes'][node['mesh']]); mesh['name'] = node['name']
+                for primitive in mesh['primitives']:
+                    primitive['material'] = mat_id
+                node['mesh'] = len(glb.doc['meshes']); glb.doc['meshes'].append(mesh)
+                parent['children'].append(len(glb.nodes)); glb.nodes.append(node)
+    path.write_bytes(glb.encode())
+    slot = gun.setdefault('slots', {}).setdefault('skin', {'accepts': [], 'placement': {}})
+    for variant, texture, title in variants:
+        key = f'{NS}:{gun_id.removeprefix("gun_")}_finish_{variant}'
+        show = [f'{n["name"]}_{variant}' for _, n in bases]
+        if key not in slot['accepts']:
+            slot['accepts'].append(key)
+        slot['placement'][key] = {'hide': [n['name'] for _, n in bases], 'show': show}
+        for name in show:
+            if name not in gun.setdefault('hide', []):
+                gun['hide'].append(name)
+        local = tmp / variant / gun_id
+        copy_model(path, local)
+        first = bases[0][1]['name'] + '_' + variant
+        entry = {'local': str(local), 'keep': rf'(^| / ){re.escape(first)}( |$)', 'kind': 'barrel', 'slot': 'skin',
+                 'name': title, 'scale': metres_per_unit(gun) * 0.05, 'frames': {'mount': [0, 0, 0]}}
+        built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                                'attachments': {key.split(':')[1]: entry}}, tmp / f'built_{variant}')
+        model_path = built / f'assets/{NS}/models/{key.split(":")[1]}.glb'
+        item_model = EditableGlb(model_path)
+        for node in item_model.nodes:
+            if node.get('extras', {}).get('mineassaultRole') == 'muzzle':
+                node.pop('extras')
+        model_path.write_bytes(item_model.encode())
+        item_path = built / f'mineassault/{NS}/attachments/{key.split(":")[1]}.json'
+        item = json.loads(item_path.read_text()); item['display']['gui'] = {'rotate': [0, -90, 0], 'scale': [0.75] * 3}
+        item_path.write_text(json.dumps(item, indent=2) + '\n')
+        merge_optics(built, target)
+    definition.write_text(json.dumps(gun, indent=2) + '\n')
+    credits = target / 'CREDITS.md'
+    text = credits.read_text()
+    for _, texture, _ in variants:
+        line = f"- `textures/sketchfab/{texture}`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture\n"
+        if line not in text:
+            text += line
+    credits.write_text(text)
+
+
+def henry_skins(target: Path, resources: Path, tmp: Path):
+    """Lincoln and Counter use the Henry mesh; expose their textures as finishes."""
+    import copy
+    from malib import sketchfab_attachments
+    from malib.glbedit import Glb as EditableGlb
+    from malib.gltf import decompose
+    from malib.rig import metres_per_unit
+
+    path = target / f'assets/{NS}/models/gun_henry.glb'
+    definition = target / f'mineassault/{NS}/guns/gun_henry.json'
+    gun = json.loads(definition.read_text())
+    glb = EditableGlb(path)
+    nodes = {n.get('name'): i for i, n in enumerate(glb.nodes)}
+    root = next(n for n in glb.nodes if n.get('extras', {}).get('mineassaultRole') == 'root')
+    if 'ma_mount_socket_skin' not in nodes:
+        root.setdefault('children', []).append(len(glb.nodes))
+        glb.nodes.append({'name': 'ma_mount_socket_skin',
+                          'extras': {'mineassaultRole': 'mount_socket', 'mineassaultInterface': 'skin'}})
+    names = ['gun', 'sight', 'hammer', 'charging handle', 'front', 'bullet']
+    for name in ('hammer', 'charging handle'):
+        source = glb.nodes[nodes[name]]
+        if 'mesh' in source:
+            source.setdefault('children', []).append(len(glb.nodes))
+            glb.nodes.append({'name': name + '_base', 'mesh': source.pop('mesh')})
+    nodes = {n.get('name'): i for i, n in enumerate(glb.nodes)}
+    bases = ['gun', 'sight', 'hammer_base', 'charging handle_base', 'front', 'bullet']
+    texture_dir = target / f'assets/{NS}/textures/sketchfab'
+    texture_dir.mkdir(parents=True, exist_ok=True)
+    for variant in ('lincoln', 'counter'):
+        texture = f'henry_{variant}.png'
+        shutil.copy2(resources / f'assets/hbm/textures/models/weapons/{texture}', texture_dir / texture)
+        if f'gun_{variant}' not in nodes:
+            image = len(glb.doc['images'])
+            glb.doc['images'].append({'uri': f'../textures/sketchfab/{texture}', 'mimeType': 'image/png',
+                                      'extras': {'resourceLocation': f'{NS}:textures/sketchfab/{texture}'}})
+            tex = copy.deepcopy(glb.doc['textures'][0]); tex['source'] = image
+            tex_id = len(glb.doc['textures']); glb.doc['textures'].append(tex)
+            material = copy.deepcopy(glb.doc['materials'][0])
+            material['pbrMetallicRoughness']['baseColorTexture']['index'] = tex_id
+            mat_id = len(glb.doc['materials']); glb.doc['materials'].append(material)
+            for name, base in zip(names, bases):
+                original = nodes[base]
+                parent = next(n for n in glb.nodes if original in n.get('children', []))
+                node = copy.deepcopy(glb.nodes[original]); node['name'] = f'{name}_{variant}'
+                node.pop('extras', None)
+                mesh = copy.deepcopy(glb.doc['meshes'][node['mesh']]); mesh['name'] = node['name']
+                for primitive in mesh['primitives']:
+                    primitive['material'] = mat_id
+                node['mesh'] = len(glb.doc['meshes']); glb.doc['meshes'].append(mesh)
+                parent.setdefault('children', []).append(len(glb.nodes)); glb.nodes.append(node)
+        for node in glb.nodes:
+            if node.get('name') in bases + [f'{name}_{variant}' for name in names] and 'matrix' in node:
+                t, r, s = decompose(np.asarray(node.pop('matrix'), float).reshape(4, 4).T)
+                node.update(translation=t.tolist(), rotation=r.tolist(), scale=s.tolist())
+        nodes = {n.get('name'): i for i, n in enumerate(glb.nodes)}
+    path.write_bytes(glb.encode())
+    slot = gun.setdefault('slots', {}).setdefault('skin', {'accepts': [], 'placement': {}})
+    for variant in ('lincoln', 'counter'):
+        key = f'{NS}:henry_skin_{variant}'
+        variants = [f'{name}_{variant}' for name in names]
+        if key not in slot['accepts']:
+            slot['accepts'].append(key)
+        slot['placement'][key] = {'hide': bases, 'show': variants}
+        for name in variants:
+            if name not in gun.setdefault('hide', []):
+                gun['hide'].append(name)
+        local = tmp / variant / 'gun_henry'
+        copy_model(path, local)
+        entry = {'local': str(local), 'keep': rf'(^| / )gun_{variant}( |$)', 'kind': 'barrel', 'slot': 'skin',
+                 'name': f'Henry {variant.title()} finish', 'scale': metres_per_unit(gun) * 0.05,
+                 'frames': {'mount': [0, 0, 0]}}
+        built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                                'attachments': {f'henry_skin_{variant}': entry}}, tmp / f'built_{variant}')
+        model_path = built / f'assets/{NS}/models/henry_skin_{variant}.glb'
+        item_model = EditableGlb(model_path)
+        for node in item_model.nodes:
+            if node.get('extras', {}).get('mineassaultRole') == 'muzzle':
+                node.pop('extras')
+        model_path.write_bytes(item_model.encode())
+        item_path = built / f'mineassault/{NS}/attachments/henry_skin_{variant}.json'
+        item = json.loads(item_path.read_text()); item['display']['gui'] = {'rotate': [0, -90, 0], 'scale': [0.75] * 3}
+        item_path.write_text(json.dumps(item, indent=2) + '\n')
+        merge_optics(built, target)
+    definition.write_text(json.dumps(gun, indent=2) + '\n')
+    credits = target / 'CREDITS.md'
+    text = credits.read_text()
+    for variant in ('lincoln', 'counter'):
+        line = f"- `textures/sketchfab/henry_{variant}.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture\n"
+        if line not in text:
+            text += line
+    credits.write_text(text)
+
+
+def uzi_saturnite(target: Path, resources: Path, tmp: Path):
+    """Apply the NTM Saturnite texture to the Uzi's body, stock and moving handle."""
+    import copy
+    from malib import sketchfab_attachments
+    from malib.glbedit import Glb
+    from malib.gltf import decompose
+    from malib.rig import metres_per_unit
+    import numpy as np
+
+    path = target / f'assets/{NS}/models/gun_uzi.glb'
+    glb = Glb(path)
+    nodes = {n.get('name'): i for i, n in enumerate(glb.nodes)}
+    root = next(n for n in glb.nodes if n.get('extras', {}).get('mineassaultRole') == 'root')
+    if 'ma_mount_socket_skin' not in nodes:
+        root['children'].append(len(glb.nodes))
+        glb.nodes.append({'name': 'ma_mount_socket_skin',
+                          'extras': {'mineassaultRole': 'mount_socket', 'mineassaultInterface': 'skin'}})
+    texture = 'uzi_saturnite.png'
+    texture_dir = target / f'assets/{NS}/textures/sketchfab'
+    texture_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(resources / f'assets/hbm/textures/models/weapons/{texture}', texture_dir / texture)
+    if 'gun_saturnite' not in nodes:
+        image = len(glb.doc['images'])
+        glb.doc['images'].append({'uri': f'../textures/sketchfab/{texture}', 'mimeType': 'image/png',
+                                  'extras': {'resourceLocation': f'{NS}:textures/sketchfab/{texture}'}})
+        tex = copy.deepcopy(glb.doc['textures'][0]); tex['source'] = image
+        index = len(glb.doc['textures']); glb.doc['textures'].append(tex)
+        material = copy.deepcopy(glb.doc['materials'][0])
+        material['pbrMetallicRoughness']['baseColorTexture']['index'] = index
+        mat = len(glb.doc['materials']); glb.doc['materials'].append(material)
+        for name in ('gun', 'stockfront', 'stockback', 'charging handle'):
+            original = nodes[name]
+            source = glb.nodes[original]
+            if name == 'charging handle':
+                parent = source
+                base = {'name': 'charging_handle_base', 'mesh': source.pop('mesh')}
+                parent.setdefault('children', []).append(len(glb.nodes)); glb.nodes.append(base)
+                source = base
+            else:
+                parent = next(n for n in glb.nodes if original in n.get('children', []))
+            node = copy.deepcopy(source)
+            node['name'] = name + '_saturnite'
+            node.pop('extras', None)
+            mesh = copy.deepcopy(glb.doc['meshes'][node['mesh']]); mesh['name'] = node['name']
+            for primitive in mesh['primitives']:
+                primitive['material'] = mat
+            node['mesh'] = len(glb.doc['meshes']); glb.doc['meshes'].append(mesh)
+            parent.setdefault('children', []).append(len(glb.nodes)); glb.nodes.append(node)
+    for node in glb.nodes:
+        if node.get('name') in ('stockfront', 'stockback', 'stockfront_saturnite', 'stockback_saturnite') and 'matrix' in node:
+            t, r, s = decompose(np.asarray(node.pop('matrix'), float).reshape(4, 4).T)
+            node.update(translation=t.tolist(), rotation=r.tolist(), scale=s.tolist())
+    path.write_bytes(glb.encode())
+
+    definition = target / f'mineassault/{NS}/guns/gun_uzi.json'
+    gun = json.loads(definition.read_text())
+    names = ('gun', 'stockfront', 'stockback', 'charging_handle_base')
+    variants = ['gun_saturnite', 'stockfront_saturnite', 'stockback_saturnite', 'charging handle_saturnite']
+    slot = gun.setdefault('slots', {}).setdefault('skin', {'accepts': [], 'placement': {}})
+    key = f'{NS}:uzi_saturnite'
+    if key not in slot['accepts']:
+        slot['accepts'].append(key)
+    slot['placement'][key] = {'hide': list(names), 'show': variants}
+    for name in variants:
+        if name not in gun.setdefault('hide', []):
+            gun['hide'].append(name)
+    local = tmp / 'gun_uzi'
+    copy_model(path, local)
+    entry = {'local': str(local), 'keep': r'(^| / )gun_saturnite( |$)', 'kind': 'barrel', 'slot': 'skin',
+             'name': 'Uzi Saturnite furniture', 'scale': metres_per_unit(gun) * 0.05,
+             'frames': {'mount': [0, 0, 0]}, 'def': {'modifiers': {
+                 'damage': {'multiplier': 2}, 'durability': {'multiplier': 5}}}}
+    built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                            'attachments': {'uzi_saturnite': entry}}, tmp / 'built')
+    model_path = built / f'assets/{NS}/models/uzi_saturnite.glb'
+    model = Glb(model_path)
+    for node in model.nodes:
+        if node.get('extras', {}).get('mineassaultRole') == 'muzzle':
+            node.pop('extras')
+    model_path.write_bytes(model.encode())
+    item_path = built / f'mineassault/{NS}/attachments/uzi_saturnite.json'
+    item = json.loads(item_path.read_text())
+    item['display']['gui'] = {'rotate': [0, -90, 0], 'scale': [0.75, 0.75, 0.75]}
+    item_path.write_text(json.dumps(item, indent=2) + '\n')
+    merge_optics(built, target)
+    definition.write_text(json.dumps(gun, indent=2) + '\n')
+    lang = target / f'assets/{NS}/lang/en_us.json'
+    translations = json.loads(lang.read_text())
+    translations[f'item.{NS}.uzi_saturnite'] = 'Uzi Saturnite furniture'
+    lang.write_text(json.dumps(translations, indent=1) + '\n')
+    credits = target / 'CREDITS.md'
+    text = credits.read_text()
+    line = f"- `textures/sketchfab/{texture}`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture\n"
+    if line not in text:
+        credits.write_text(text + line)
 
 
 def amat_skins(target: Path, resources: Path, tmp: Path):
@@ -2082,9 +3001,55 @@ def main():
                      fallback if zebra else target)
             g3_stock_removal(target, Path(tmp) / 'g3_stock')
             g3_furniture(target, a.resources)
+        if 'gun_stinger' in guns:
+            stinger_scope(target, Path(tmp) / 'stinger_scope')
         if 'gun_amat' in guns:
             amat_suppressor(target, Path(tmp) / 'amat_attachment', penance)
             amat_skins(target, a.resources, Path(tmp) / 'amat_skins')
+        if 'gun_uzi' in guns:
+            uzi_saturnite(target, a.resources, Path(tmp) / 'uzi_saturnite')
+        if 'gun_greasegun' in guns:
+            greasegun_furniture(target, a.resources, Path(tmp) / 'greasegun_furniture')
+        if 'gun_henry' in guns:
+            henry_skins(target, a.resources, Path(tmp) / 'henry_skins')
+        for gun_id, variants in [
+            ('gun_heavy_revolver', [('lilmac', 'lilmac.png', 'Heavy revolver Lil Mac finish'),
+                                    ('protege', 'protege.png', 'Heavy revolver Protege finish')]),
+            ('gun_light_revolver', [('atlas', 'bio_revolver_atlas.png', 'Light revolver Atlas finish')]),
+            ('gun_laser_pistol', [('morning_glory', 'laser_pistol_morning_glory.png', 'Laser pistol Morning Glory finish')]),
+            ('gun_flamer', [('topaz', 'flamethrower_topaz.png', 'Flamethrower Topaz finish')]),
+            ('gun_minigun', [('lacunae', 'minigun_lacunae.png', 'Minigun Lacunae finish')]),
+            ('gun_missile_launcher', [('laser', 'missile_launcher_laser.png', 'Missile launcher laser finish')]),
+        ]:
+            if gun_id in guns:
+                same_model_skins(target, a.resources, Path(tmp) / f'{gun_id}_finishes', gun_id, variants)
+        if 'gun_heavy_revolver' in guns:
+            heavy_revolver_scope(target)
+        for gun_id, obj, texture, title in [('gun_mas36', 'mas36', 'mas36.png', 'MAS-36 scope'),
+                                             ('gun_carbine', 'carbine', 'carbine_scope.png', 'Carbine scope'),
+                                             ('gun_charge_thrower', 'charge_thrower', 'charge_thrower.png', 'Charge thrower scope')]:
+            if gun_id in guns:
+                ntm_scope(target, a.resources, Path(tmp) / f'{gun_id}_scope', gun_id, obj, texture, title)
+        for gun_id, obj, texture, title in [('gun_mas36', 'mas36', 'mas36.png', 'MAS-36 bayonet'),
+                                             ('gun_carbine', 'carbine', 'carbine_bayonet.png', 'Carbine bayonet')]:
+            if gun_id in guns:
+                ntm_bayonet(target, a.resources, Path(tmp) / f'{gun_id}_bayonet', gun_id, obj, texture, title)
+        if 'gun_maresleg' in guns:
+            shotgun_choke(target, Path(tmp) / 'maresleg_choke', ['gun_maresleg'], 'maresleg_choke', "Mare's Leg choke", 0.019)
+        if 'gun_double_barrel' in guns:
+            double_barrel_choke(target, Path(tmp) / 'double_barrel_choke')
+            sacred_dragon(target, a.resources, Path(tmp) / 'sacred_dragon')
+        if 'gun_liberator' in guns:
+            liberator_choke(target, Path(tmp) / 'liberator_choke')
+        if 'gun_pepperbox' in guns:
+            pepperbox_choke(target, Path(tmp) / 'pepperbox_choke')
+        if 'gun_panzerschreck' in guns:
+            panzerschreck_shield_removal(target, Path(tmp) / 'panzerschreck_shield')
+        for gun_id, obj, title in [('gun_uzi', 'uzi', 'Uzi suppressor'),
+                                   ('gun_star_f', 'uzi', 'Star F suppressor'),
+                                   ('gun_am180', 'am180', 'AM-180 suppressor')]:
+            if gun_id in guns:
+                ntm_silencer(target, a.resources, Path(tmp) / f'{gun_id}_suppressor', gun_id, obj, title)
         if 'gun_spas12' in guns:
             shotgun_choke(target, Path(tmp) / 'spas_choke', ['gun_spas12'], 'spas_choke', 'SPAS-12 choke', 0.022)
         auto_choke = [gun_id for gun_id in ('gun_autoshotgun_sexy', 'gun_autoshotgun_heretic') if gun_id in guns]

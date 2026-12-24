@@ -160,5 +160,6 @@
     "rockets2": 1,
     "rockets3": 2,
     "rockets4": 3
-  }
+  },
+  "pose": {}
 }

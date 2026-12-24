@@ -178,5 +178,13 @@
   },
   "roundNodes": {
     "rocket": 0
+  },
+  "slots": {
+    "sight": {
+      "accepts": [
+        "wfntm:stinger_scope"
+      ],
+      "default": "wfntm:stinger_scope"
+    }
   }
 }

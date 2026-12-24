@@ -107,11 +107,11 @@
       "range": 96.0
     },
     "fireSuppressed": {
-      "event": "wfntm:ma_motions_smg/hk_mp5a5/hk_mp5a5_silence",
+      "event": "wfntm:ntm.weapon.fire.silenced",
       "range": 16.0
     },
     "fireSuppressed3p": {
-      "event": "wfntm:ma_motions_smg/hk_mp5a5/hk_mp5a5_silence_3p",
+      "event": "wfntm:ntm.weapon.fire.silenced",
       "range": 16.0
     },
     "modeSwitch": {
@@ -226,5 +226,39 @@
     "wear": {
       "spread": 0.232
     }
-  }
+  },
+  "slots": {
+    "skin": {
+      "accepts": [
+        "wfntm:uzi_saturnite"
+      ],
+      "placement": {
+        "wfntm:uzi_saturnite": {
+          "hide": [
+            "gun",
+            "stockfront",
+            "stockback",
+            "charging_handle_base"
+          ],
+          "show": [
+            "gun_saturnite",
+            "stockfront_saturnite",
+            "stockback_saturnite",
+            "charging handle_saturnite"
+          ]
+        }
+      }
+    },
+    "barrel": {
+      "accepts": [
+        "wfntm:uzi_suppressor"
+      ]
+    }
+  },
+  "hide": [
+    "gun_saturnite",
+    "stockfront_saturnite",
+    "stockback_saturnite",
+    "charging handle_saturnite"
+  ]
 }

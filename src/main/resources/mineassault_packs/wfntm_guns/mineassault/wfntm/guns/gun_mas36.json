@@ -272,5 +272,23 @@
     "wear": {
       "spread": 0.354
     }
+  },
+  "slots": {
+    "sight": {
+      "accepts": [
+        "wfntm:mas36_scope"
+      ]
+    },
+    "barrel": {
+      "accepts": [
+        "wfntm:mas36_bayonet"
+      ]
+    }
+  },
+  "features": {
+    "wfntm:bayonet": {}
+  },
+  "altFire": {
+    "feature": "wfntm:bayonet"
   }
 }

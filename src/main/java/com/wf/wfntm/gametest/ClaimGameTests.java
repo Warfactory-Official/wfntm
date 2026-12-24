@@ -3,21 +3,32 @@ package com.wf.wfntm.gametest;
 import com.hbm.entity.effect.EntityFalloutRain;
 import com.hbm.entity.logic.EntityNukeExplosionMK5;
 import com.hbm.entity.ModEntities;
+import com.hbm.entity.projectile.EntityBulletBaseMK4;
+import com.hbm.items.weapon.sedna.factory.XFactory12ga;
+import com.hbm.items.weapon.sedna.factory.XFactoryAccelerator;
+import com.hbm.items.weapon.sedna.factory.XFactoryWarhead;
 import com.hbm.explosion.vanillant.ExplosionVNT;
 import com.hbm.explosion.vanillant.standard.BlockAllocatorStandard;
 import com.hbm.explosion.vanillant.standard.BlockProcessorStandard;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -76,6 +87,41 @@ public final class ClaimGameTests {
             helper.assertTrue(rain.isRemoved(), "the fallout is still falling");
             p.assertProtected(helper, level, Blocks.GRASS_BLOCK, "fallout");
         });
+    }
+
+    /** NTM bullet hooks that cut blocks on their own, fired by nobody: the outsider's case. */
+    @GameTest(template = "empty_80", timeoutTicks = 200, batch = "claim_hooks")
+    public static void gunHooksSpareClaims(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Patches p = patches(level, 820, Blocks.GLASS);
+        Map<String, BiConsumer<EntityBulletBaseMK4, BlockPos>> hooks = new LinkedHashMap<>();
+        hooks.put("shredder ricochet", (bullet, pos) -> XFactory12ga.LAMBDA_SHREDDER_RICOCHET.accept(bullet, hit(pos)));
+        hooks.put("turbine blade", (bullet, pos) -> XFactoryWarhead.warhead_turbine.onImpact.accept(bullet, hit(pos)));
+        hooks.put("coilgun slug", (bullet, pos) -> XFactoryAccelerator.breakInPath(bullet, 10F));
+        List<String> failed = new ArrayList<>();
+        hooks.forEach((name, hook) -> {
+            for (BlockPos pos : List.of(p.open(), p.claim(), p.safe())) {
+                level.setBlockAndUpdate(pos, Blocks.GLASS.defaultBlockState());
+                EntityBulletBaseMK4 bullet = new EntityBulletBaseMK4(ModEntities.BULLET_MK4.get(), level);
+                Vec3 at = Vec3.atCenterOf(pos);
+                bullet.setPos(at);
+                bullet.xo = at.x - 0.4;
+                bullet.yo = at.y;
+                bullet.zo = at.z;
+                hook.accept(bullet, pos);
+            }
+            try {
+                p.assertProtected(helper, level, Blocks.GLASS, name);
+            } catch (GameTestAssertException e) {
+                failed.add(e.getMessage());
+            }
+        });
+        helper.assertTrue(failed.isEmpty(), String.join("; ", failed));
+        helper.succeed();
+    }
+
+    private static BlockHitResult hit(BlockPos pos) {
+        return new BlockHitResult(Vec3.atCenterOf(pos), Direction.WEST, pos, false);
     }
 
     /** Open land one chunk west of the source, a claim one chunk east, a safe zone one chunk south. */

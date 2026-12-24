@@ -29,7 +29,14 @@
     "VehicleLaserSeamMixin",
     "ShellChargeMixin",
     "ShellLayingMixin",
-    "ShellTraverseMixin"
+    "ShellTraverseMixin",
+    "MedicineHealMixin",
+    "MedicineRestoreMixin",
+    "MedicineDrawMixin",
+    "MedicineUseMixin",
+    "ArmorBandaidMixin",
+    "ArmorInjectorMixin",
+    "ChopperBlastMixin"
   ],
   "client": [
     "DroneSmokeMixin",

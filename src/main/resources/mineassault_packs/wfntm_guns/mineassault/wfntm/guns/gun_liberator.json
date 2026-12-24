@@ -262,5 +262,12 @@
     "shell3": 1,
     "shell4": 2,
     "shell2": 3
+  },
+  "slots": {
+    "barrel": {
+      "accepts": [
+        "wfntm:liberator_choke"
+      ]
+    }
   }
 }

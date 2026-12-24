@@ -215,5 +215,37 @@
   },
   "altFire": {
     "volley": 1
-  }
+  },
+  "slots": {
+    "barrel": {
+      "accepts": [
+        "wfntm:double_barrel_choke",
+        "wfntm:double_barrel_sacred_dragon_conversion"
+      ],
+      "placement": {
+        "wfntm:double_barrel_sacred_dragon_conversion": {
+          "hide": [
+            "stock_sacred_base",
+            "buckle_sacred_base",
+            "charging handle_sacred_base",
+            "shells_sacred_base",
+            "chamber_sacred_base",
+            "barrelshort"
+          ],
+          "show": [
+            "stock_sacred",
+            "buckle_sacred",
+            "charging handle_sacred",
+            "shells_sacred"
+          ]
+        }
+      }
+    }
+  },
+  "hide": [
+    "stock_sacred",
+    "buckle_sacred",
+    "charging handle_sacred",
+    "shells_sacred"
+  ]
 }

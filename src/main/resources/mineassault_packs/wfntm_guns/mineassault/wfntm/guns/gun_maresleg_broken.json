@@ -180,5 +180,8 @@
   },
   "roundNodes": {
     "ma_round": 0
+  },
+  "pose": {
+    "hold": "pistol"
   }
 }

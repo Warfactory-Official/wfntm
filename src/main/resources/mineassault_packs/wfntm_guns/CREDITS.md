@@ -134,3 +134,68 @@
 - `models/amat_skin_subtlety.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
 - `models/amat_skin_penance.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
 - `models/autoshotgun_choke.glb`: WFNTM
+- `models/uzi_saturnite.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `textures/sketchfab/uzi_saturnite.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture
+- `models/uzi_saturnite.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/greasegun_furniture.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `textures/sketchfab/greasegun_clean.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture
+- `models/maresleg_choke.glb`: WFNTM
+- `models/uzi_suppressor.glb`: HBM's Nuclear Tech Mod (NTM Continuum port)
+- `models/uzi_suppressor.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model and texture
+- `models/star_f_suppressor.glb`: HBM's Nuclear Tech Mod (NTM Continuum port)
+- `models/star_f_suppressor.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model and texture
+- `models/am180_suppressor.glb`: HBM's Nuclear Tech Mod (NTM Continuum port)
+- `models/am180_suppressor.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model and texture
+- `models/panzerschreck_shield_removal.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/panzerschreck_shield_removal.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/double_barrel_choke.glb`: WFNTM
+- `models/henry_skin_lincoln.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/henry_skin_counter.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/henry_skin_lincoln.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/henry_skin_counter.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `textures/sketchfab/henry_lincoln.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture
+- `textures/sketchfab/henry_counter.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture
+- `models/heavy_revolver_finish_lilmac.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/heavy_revolver_finish_protege.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `textures/sketchfab/lilmac.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture
+- `textures/sketchfab/protege.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture
+- `models/light_revolver_finish_atlas.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `textures/sketchfab/bio_revolver_atlas.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture
+- `models/laser_pistol_finish_morning_glory.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `textures/sketchfab/laser_pistol_morning_glory.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture
+- `models/flamer_finish_topaz.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `textures/sketchfab/flamethrower_topaz.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture
+- `models/minigun_finish_lacunae.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `textures/sketchfab/minigun_lacunae.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture
+- `models/missile_launcher_finish_laser.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `textures/sketchfab/missile_launcher_laser.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture
+- `models/double_barrel_sacred_dragon_conversion.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `textures/sketchfab/double_barrel_sacred_dragon.png`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon texture
+- `models/double_barrel_choke.glb`: WFNTM
+- `models/double_barrel_sacred_dragon_conversion.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/double_barrel_choke.glb`: WFNTM
+- `models/double_barrel_sacred_dragon_conversion.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/mas36_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port)
+- `models/mas36_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model and texture
+- `models/carbine_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port)
+- `models/carbine_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model and texture
+- `models/mas36_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port)
+- `models/carbine_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port)
+- `models/charge_thrower_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port)
+- `models/charge_thrower_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model and texture
+- `models/mas36_bayonet.glb`: HBM's Nuclear Tech Mod (NTM Continuum port)
+- `models/mas36_bayonet.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model and texture
+- `models/carbine_bayonet.glb`: HBM's Nuclear Tech Mod (NTM Continuum port)
+- `models/carbine_bayonet.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model and texture
+- `models/mas36_bayonet.glb`: HBM's Nuclear Tech Mod (NTM Continuum port)
+- `models/carbine_bayonet.glb`: HBM's Nuclear Tech Mod (NTM Continuum port)
+- `models/mas36_bayonet.glb`: HBM's Nuclear Tech Mod (NTM Continuum port)
+- `models/carbine_bayonet.glb`: HBM's Nuclear Tech Mod (NTM Continuum port)
+- `models/liberator_choke.glb`: WFNTM
+- `models/pepperbox_choke.glb`: WFNTM
+- `models/heavy_revolver_finish_lilmac.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/heavy_revolver_finish_protege.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/light_revolver_finish_atlas.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/charge_thrower_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port)
+- `models/heavy_revolver_lilmac_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model and texture
+- `models/stinger_scope.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model

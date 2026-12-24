@@ -263,5 +263,34 @@
     "wear": {
       "spread": 0.181
     }
-  }
+  },
+  "slots": {
+    "skin": {
+      "accepts": [
+        "wfntm:greasegun_furniture"
+      ],
+      "placement": {
+        "wfntm:greasegun_furniture": {
+          "hide": [
+            "gun",
+            "stock_base",
+            "charging handle_base",
+            "flap"
+          ],
+          "show": [
+            "gun_clean",
+            "stock_clean",
+            "charging handle_clean",
+            "flap_clean"
+          ]
+        }
+      }
+    }
+  },
+  "hide": [
+    "gun_clean",
+    "stock_clean",
+    "charging handle_clean",
+    "flap_clean"
+  ]
 }
