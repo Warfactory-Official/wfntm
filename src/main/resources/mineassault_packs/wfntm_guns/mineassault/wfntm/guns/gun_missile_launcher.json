@@ -169,47 +169,47 @@
     "reloadEmpty.0.0": {
       "event": "wfntm:ntm.weapon.reload.boltopen",
       "range": 16,
-      "delay": 0.08
+      "delay": 0.14
     },
     "loadStart.0.0": {
       "event": "wfntm:ntm.weapon.reload.boltopen",
       "range": 16,
-      "delay": 0.08
-    },
-    "reloadTactical.0.0": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
-      "range": 16,
-      "delay": 0.08
+      "delay": 0.14
     },
     "reloadEmpty.0.1": {
       "event": "wfntm:ntm.weapon.reload.insertcanister",
       "range": 16,
-      "delay": 1.22
+      "delay": 1.54
     },
     "loadStart.0.1": {
       "event": "wfntm:ntm.weapon.reload.insertcanister",
       "range": 16,
-      "delay": 1.22
-    },
-    "reloadTactical.0.1": {
-      "event": "wfntm:ntm.weapon.reload.insertcanister",
-      "range": 16,
-      "delay": 1.22
+      "delay": 1.54
     },
     "reloadEmpty.0.2": {
       "event": "wfntm:ntm.weapon.reload.boltclose",
       "range": 16,
-      "delay": 2.11
+      "delay": 2.34
     },
     "loadStart.0.2": {
       "event": "wfntm:ntm.weapon.reload.boltclose",
       "range": 16,
-      "delay": 2.11
+      "delay": 2.34
+    },
+    "reloadTactical.0.0": {
+      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "range": 16,
+      "delay": 0.14
+    },
+    "reloadTactical.0.1": {
+      "event": "wfntm:ntm.weapon.reload.insertcanister",
+      "range": 16,
+      "delay": 1.54
     },
     "reloadTactical.0.2": {
       "event": "wfntm:ntm.weapon.reload.boltclose",
       "range": 16,
-      "delay": 2.11
+      "delay": 2.34
     }
   },
   "thirdPerson": {
@@ -249,5 +249,14 @@
     "chamber_finish_base_laser",
     "missile_finish_base_laser",
     "held_missile_finish_base_laser"
-  ]
+  ],
+  "pose": {
+    "hip": {
+      "offset": [
+        0.02,
+        0.07,
+        0
+      ]
+    }
+  }
 }
