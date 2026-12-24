@@ -2,8 +2,8 @@ package com.wf.wfntm.gametest;
 
 import com.wf.combinedassault.ballistics.component.StationSupport;
 import com.wf.combinedassault.ballistics.component.VehicleSystems;
-import com.wf.combinedassault.firecontrol.FireControl;
-import com.wf.combinedassault.firecontrol.TargetClasses;
+import com.wf.combinedassault.vehicleai.VehicleAI;
+import com.wf.combinedassault.vehicleai.TargetClasses;
 import com.wf.combinedassault.pack.CommonAssetsManager;
 import com.wf.combinedassault.vehicle.data.BaseVehicleData;
 import com.wf.combinedassault.vehicle.entity.AbstractVehicle;
@@ -54,10 +54,10 @@ public final class WeakPointGameTests {
 
     /** AUTO on hostiles, charged. */
     private static AbstractVehicleWeapon<?> arm(AbstractVehicle v) {
-        FireControl fc = station(v).fireControl();
+        VehicleAI fc = station(v).vehicleAI();
         fc.classes().clear();
         fc.toggle(TargetClasses.HOSTILE);
-        fc.setMode(FireControl.Mode.AUTO);
+        fc.setMode(VehicleAI.Mode.AUTO);
         v.setEnergy(1.0e9f);
         return station(v).currentWeapon();
     }
@@ -100,7 +100,7 @@ public final class WeakPointGameTests {
         zombie(helper, 12);
         helper.runAfterDelay(80, () -> {
             helper.assertTrue(gun.shotCount() == 0, "fired blind: " + gun.shotCount());
-            helper.assertTrue(station(v).fireControl().target() == null, "acquired blind");
+            helper.assertTrue(station(v).vehicleAI().target() == null, "acquired blind");
             helper.assertTrue(v.link() == 0 && v.linkLost(), "link " + v.link());
             part(v, "sensor").setHealth(part(v, "sensor").getMaxHealth());
         });
@@ -139,7 +139,7 @@ public final class WeakPointGameTests {
         breakPart(v, "magazine");
         zombie(helper, 12);
         helper.runAfterDelay(120, () -> {
-            helper.assertTrue(station(v).fireControl().target() != null, "no target");
+            helper.assertTrue(station(v).vehicleAI().target() != null, "no target");
             helper.assertTrue(gun.shotCount() == 0, "fired with a dead magazine: " + gun.shotCount());
             v.discard();
             helper.succeed();

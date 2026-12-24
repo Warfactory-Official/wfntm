@@ -5,8 +5,8 @@ import com.hbm.items.ModMachineItems;
 import com.hbm.items.machine.ItemTurretBiometry;
 import com.hbm.tileentity.turret.TileEntityTurretBaseNT;
 import com.wf.combinedassault.energy.VehicleBattery;
-import com.wf.combinedassault.firecontrol.FireControl;
-import com.wf.combinedassault.firecontrol.TargetClasses;
+import com.wf.combinedassault.vehicleai.VehicleAI;
+import com.wf.combinedassault.vehicleai.TargetClasses;
 import com.wf.wfntm.WfNtm;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -45,6 +45,8 @@ public final class NtmTurretMenu extends AbstractContainerMenu {
     public static final int GRID_Y = 63;
     public static final int BATTERY_X = 152;
     public static final int BATTERY_Y = 99;
+
+    public static final int MAX_NAME = 25;
 
     /** Edit ops; {@code Value} = mode ordinal / whitelist index / blacklist 0-1, {@code Text} = class id / name / mob id. */
     public enum Op {
@@ -129,7 +131,8 @@ public final class NtmTurretMenu extends AbstractContainerMenu {
 
     /**
      * {@code Energy}, {@code Capacity}, {@code Kills}; spray pod: {@code Tank} = fluid id, {@code Amount},
-     * {@code TankCapacity}; station: {@link FireControl#save} keys + {@code Modes}.
+     * {@code TankCapacity}; station: {@link VehicleAI#save} keys + {@code Modes},
+     * {@code Whitelist} (chip), {@code Filter}, {@code Blacklist}.
      */
     private CompoundTag snapshot() {
         CompoundTag out = new CompoundTag();
@@ -142,19 +145,24 @@ public final class NtmTurretMenu extends AbstractContainerMenu {
             out.putInt("Amount", fluid.getAmount());
             out.putInt("TankCapacity", turret.fluids().getTankCapacity(1));
         }
-        FireControl fc = turret.station();
+        VehicleAI fc = turret.station();
         if (fc != null) {
             CompoundTag s = fc.save();
             ListTag modes = new ListTag();
             fc.modes().forEach(m -> modes.add(StringTag.valueOf(m.name())));
             s.put("Modes", modes);
+            ListTag names = new ListTag();
+            turret.chipNames().forEach(n -> names.add(StringTag.valueOf(n)));
+            s.put("Whitelist", names);
+            s.put("Filter", turret.filterTag());
+            s.putBoolean("Blacklist", turret.blacklist());
             out.put("Station", s);
         }
         return out;
     }
 
     void edit(ServerPlayer sender, CompoundTag edit) {
-        FireControl fc = turret.station();
+        VehicleAI fc = turret.station();
         if (fc == null || !stillValid(sender) || !turret.mayCommand(sender)) {
             return;
         }
@@ -162,8 +170,8 @@ public final class NtmTurretMenu extends AbstractContainerMenu {
         String text = edit.getString("Text").strip();
         switch (Op.valueOf(edit.getString("Op"))) {
             case MODE -> {
-                if (v >= 0 && v < FireControl.Mode.values().length && fc.modes().contains(FireControl.Mode.values()[v])) {
-                    fc.setMode(FireControl.Mode.values()[v]);
+                if (v >= 0 && v < VehicleAI.Mode.values().length && fc.modes().contains(VehicleAI.Mode.values()[v])) {
+                    fc.setMode(VehicleAI.Mode.values()[v]);
                 }
             }
             case CLASS -> {
@@ -175,7 +183,7 @@ public final class NtmTurretMenu extends AbstractContainerMenu {
             case WHITELIST_ADD -> {
                 ItemStack chip = turret.chip().getItem(0);
                 if (!chip.isEmpty() && !text.isEmpty() && !turret.chipNames().contains(text)
-                        && text.length() <= FireControl.MAX_NAME) {
+                        && text.length() <= MAX_NAME) {
                     ItemTurretBiometry.addName(chip, text);
                 }
             }
@@ -190,17 +198,17 @@ public final class NtmTurretMenu extends AbstractContainerMenu {
             }
             case FILTER_ADD -> {
                 ResourceLocation id = ResourceLocation.tryParse(text);
-                if (id != null && filterable(id)) {
-                    fc.filter(id);
+                if (id != null && filterable(id) && !turret.filter().contains(id)) {
+                    turret.filter().add(id);
                 }
             }
             case FILTER_REMOVE -> {
                 ResourceLocation id = ResourceLocation.tryParse(text);
                 if (id != null) {
-                    fc.filter().remove(id);
+                    turret.filter().remove(id);
                 }
             }
-            case BLACKLIST -> fc.setBlacklist(v != 0);
+            case BLACKLIST -> turret.setBlacklist(v != 0);
         }
     }
 

@@ -16,7 +16,7 @@
     "SatelliteSeamRayScanMixin",
     "CargoShellSeamMixin",
     "DroneSeamMixin",
-    "FireControlSeamMixin",
+    "VehicleAISeamMixin",
     "GuidedMissileSeamMixin",
     "InterceptorSeamMixin",
     "MissileTickerSeamMixin",

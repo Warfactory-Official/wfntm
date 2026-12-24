@@ -32,5 +32,5 @@
     "weapon.wfntm.richard": "Rocket rack",
     "entity.wfntm.himars": "HIMARS",
     "weapon.wfntm.himars": "Rocket pod",
-    "fire_control.combinedassault.class.wfntm.machines": "machines (descending missiles, carts, trains, bombers, shells)"
+    "vehicle_ai.combinedassault.class.wfntm.machines": "machines (descending missiles, carts, trains, bombers, shells)"
 }

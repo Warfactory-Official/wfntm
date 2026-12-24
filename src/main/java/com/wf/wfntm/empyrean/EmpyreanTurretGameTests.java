@@ -8,8 +8,8 @@ import com.hbm.tileentity.bomb.TileEntityLaunchPad;
 import com.hbm.tileentity.bomb.TileEntityLaunchPadBase;
 import com.hbm.tileentity.machine.TileEntityMachineRadarNT;
 import com.mojang.logging.LogUtils;
-import com.wf.combinedassault.firecontrol.FireControl;
-import com.wf.combinedassault.firecontrol.TargetClasses;
+import com.wf.combinedassault.vehicleai.VehicleAI;
+import com.wf.combinedassault.vehicleai.TargetClasses;
 import com.wf.combinedassault.pack.CommonAssetsManager;
 import com.wf.combinedassault.vehicle.data.BaseVehicleData;
 import com.wf.combinedassault.vehicle.entity.AbstractVehicle;
@@ -82,10 +82,10 @@ public final class EmpyreanTurretGameTests {
         AbstractVehicle v = data.construct(moon, at, 0, 0);
         v.setDisplayId(data.getVehicleId());
         moon.addFreshEntity(v);
-        FireControl fc = station(v).fireControl();
+        VehicleAI fc = station(v).vehicleAI();
         fc.classes().clear();
         fc.toggle(TargetClasses.HOSTILE);
-        fc.setMode(FireControl.Mode.AUTO);
+        fc.setMode(VehicleAI.Mode.AUTO);
         v.setEnergy(1.0e9f);
         return v;
     }
@@ -121,7 +121,7 @@ public final class EmpyreanTurretGameTests {
         helper.succeedWhen(() -> {
             var source = z.getLastDamageSource();
             String state = String.format("%s: target %s shots %d zombie %.1f at %s by %s", id,
-                    station(v).fireControl().target(), station(v).currentWeapon().shotCount(), z.getHealth(),
+                    station(v).vehicleAI().target(), station(v).currentWeapon().shotCount(), z.getHealth(),
                     z.position(), source == null ? null : source.getMsgId());
             helper.assertTrue(station(v).currentWeapon().shotCount() > 0, state);
             // the moon's vacuum hurts it too: only the turret's own damage counts
@@ -190,7 +190,7 @@ public final class EmpyreanTurretGameTests {
     @GameTest(template = "empty_80", batch = "empyrean", timeoutTicks = 600)
     public static void ntmArtilleryHitsOverCubeEdge(GameTestHelper helper) {
         shoots(helper, "arty", 100, 600, v -> {
-            station(v).fireControl().setMode(FireControl.Mode.AUTO_DIRECT);
+            station(v).vehicleAI().setMode(VehicleAI.Mode.AUTO_DIRECT);
             load(v, "wfntm:406mm/normal", 5);
         });
     }
@@ -233,8 +233,8 @@ public final class EmpyreanTurretGameTests {
         // level with the launcher, which cannot point down at low ground
         Vec3 target = deck(moon, at[2]);
         AbstractVehicle v = turret(moon, id, deck(moon, at[0]));
-        FireControl fc = station(v).fireControl();
-        fc.setMode(FireControl.Mode.QUEUE);
+        VehicleAI fc = station(v).vehicleAI();
+        fc.setMode(VehicleAI.Mode.QUEUE);
         load(v, variant, 1);
         if (cliffs) {
             cliff(moon, at[0], at[2]);

@@ -6,8 +6,8 @@ import com.hbm.items.ModAmmoItems;
 import com.hbm.items.ModUpgradeItems;
 import com.hbm.items.machine.ItemMachineUpgrade.UpgradeType;
 import com.hbm.tileentity.turret.TileEntityTurretBaseNT;
-import com.wf.combinedassault.firecontrol.FireControl;
-import com.wf.combinedassault.firecontrol.TargetClasses;
+import com.wf.combinedassault.vehicleai.VehicleAI;
+import com.wf.combinedassault.vehicleai.TargetClasses;
 import com.wf.combinedassault.pack.CommonAssetsManager;
 import com.wf.combinedassault.vehicle.data.BaseVehicleData;
 import com.wf.combinedassault.vehicle.entity.AbstractVehicle;
@@ -44,7 +44,7 @@ import com.wf.wflib.round.api.KineticPresets;
 import com.wf.wflib.round.api.Rounds;
 import net.minecraft.world.phys.AABB;
 
-/** NTM turrets as CA emplacements: defs load, NTM mechanics on CA fire control, placed-block conversion. */
+/** NTM turrets as CA emplacements: defs load, NTM mechanics on CA vehicle AI, placed-block conversion. */
 @GameTestHolder(WfNtm.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class TurretGameTests {
@@ -80,17 +80,17 @@ public final class TurretGameTests {
 
     /** AUTO, hostile only, charged. */
     private static AbstractVehicleWeapon<?> arm(AbstractVehicle v) {
-        FireControl fc = station(v).fireControl();
+        VehicleAI fc = station(v).vehicleAI();
         fc.classes().clear();
         fc.toggle(TargetClasses.HOSTILE);
-        fc.setMode(FireControl.Mode.AUTO);
+        fc.setMode(VehicleAI.Mode.AUTO);
         v.setEnergy(1.0e9f);
         return station(v).currentWeapon();
     }
 
     private static String why(AbstractVehicle v) {
         WeaponUnit u = station(v);
-        FireControl fc = u.fireControl();
+        VehicleAI fc = u.vehicleAI();
         AbstractVehicleWeapon<?> w = u.currentWeapon();
         return String.format("[mode %s target %s energy %.0f pivot %s pos %s ammo %d reload %s xrot %.1f yrot %.1f]",
                 fc.mode(), fc.target(), v.getEnergy(), u.aimPivot(), v.position(), w.getRemainAmmo(), w.isReloading(),
@@ -125,7 +125,7 @@ public final class TurretGameTests {
                         "wfntm_turret_defs".getBytes()), "wfntm_turret_defs"));
         for (String id : NtmTurretConversion.loadedTurrets()) {
             AbstractVehicle v = spawn(helper, id);
-            helper.assertTrue(station(v).fireControl() != null, id + " station has no fire_control");
+            helper.assertTrue(station(v).vehicleAI() != null, id + " station has no vehicle_ai");
             // screen snapshot for every turret (HIMARS: no fluid handler)
             v.createMenu(1, player.getInventory(), player).broadcastChanges();
             v.discard();
@@ -228,7 +228,7 @@ public final class TurretGameTests {
         AbstractVehicle v = level.getEntitiesOfClass(AbstractVehicle.class, new net.minecraft.world.phys.AABB(pos).inflate(2))
                 .stream().findFirst().orElse(null);
         helper.assertTrue(v != null, "no emplacement spawned");
-        FireControl fc = station(v).fireControl();
+        VehicleAI fc = station(v).vehicleAI();
         boolean players = fc.classes().contains(TargetClasses.PLAYERS);
         boolean mobs = fc.classes().contains(TargetClasses.HOSTILE);
         int ammo = v.getItemStacks().get(0).getCount();
@@ -237,9 +237,10 @@ public final class TurretGameTests {
         int kills = ((NtmTurret) v).kills();
         v.discard();
         helper.assertTrue(names.equals(java.util.List.of("Alice")) && kills == 7, "chip " + names + " tally " + kills);
-        helper.assertTrue(fc.mode() == FireControl.Mode.AUTO, "mode " + fc.mode());
+        helper.assertTrue(fc.mode() == VehicleAI.Mode.AUTO, "mode " + fc.mode());
         helper.assertTrue(players && !mobs, "classes " + fc.classes());
-        helper.assertTrue(fc.filter().contains(ResourceLocation.withDefaultNamespace("creeper")), "filter " + fc.filter());
+        java.util.List<ResourceLocation> filter = ((NtmTurret) v).filter();
+        helper.assertTrue(filter.contains(ResourceLocation.withDefaultNamespace("creeper")), "filter " + filter);
         helper.assertTrue(ammo == 32, "carried " + ammo + " rounds");
         helper.assertTrue(energy == 5000, "energy " + energy);
         helper.succeed();
@@ -270,12 +271,12 @@ public final class TurretGameTests {
         killsWith(helper, "richard", "ntm_rocket/he", 20);
     }
 
-    /** Greg cannon mode = fire_control direct profile. */
+    /** Greg cannon mode = vehicle_ai direct profile. */
     @GameTest(template = "empty_80", timeoutTicks = 600, batch = "turret_arty")
     public static void gregCannonModeKills(GameTestHelper helper) {
         AbstractVehicle v = spawn(helper, "arty");
         AbstractVehicleWeapon<?> gun = arm(v);
-        station(v).fireControl().setMode(FireControl.Mode.AUTO_DIRECT);
+        station(v).vehicleAI().setMode(VehicleAI.Mode.AUTO_DIRECT);
         loaded(gun, "406mm/normal", 1);
         Zombie z = zombie(helper, 40);
         helper.succeedWhen(() -> {
@@ -299,8 +300,8 @@ public final class TurretGameTests {
         ServerLevel level = helper.getLevel();
         AbstractVehicle v = spawn(helper, "arty");
         AbstractVehicleWeapon<?> gun = arm(v);
-        FireControl fc = station(v).fireControl();
-        fc.setMode(FireControl.Mode.QUEUE);
+        VehicleAI fc = station(v).vehicleAI();
+        fc.setMode(VehicleAI.Mode.QUEUE);
         loaded(gun, "406mm/normal", 1);
         Vec3 target = v.position().add(off);
         helper.assertTrue(fc.enqueue(target), "point refused");
@@ -330,8 +331,8 @@ public final class TurretGameTests {
     public static void himarsFiresAtQueuedPoint(GameTestHelper helper) {
         AbstractVehicle v = spawn(helper, "himars");
         AbstractVehicleWeapon<?> gun = arm(v);
-        FireControl fc = station(v).fireControl();
-        fc.setMode(FireControl.Mode.QUEUE);
+        VehicleAI fc = station(v).vehicleAI();
+        fc.setMode(VehicleAI.Mode.QUEUE);
         loaded(gun, "227mm/small", 6);
         Vec3 target = v.position().add(0, 0, 400);
         helper.assertTrue(fc.enqueue(target), "point refused");
@@ -435,10 +436,10 @@ public final class TurretGameTests {
         helper.assertTrue(maxMenu.slots.size() == 1 + 9 + 1 + 36 && !maxMenu.slots.get(1).mayPlace(
                 new ItemStack(net.minecraft.world.item.Items.DIRT)), "maxwell grid is not upgrade slots");
         maxwell.discard();
-        FireControl fc = station(chekhov).fireControl();
+        VehicleAI fc = station(chekhov).vehicleAI();
         boolean players = fc.classes().contains(TargetClasses.PLAYERS);
         menu.editAs(player, NtmTurretMenu.Op.CLASS, 0, TargetClasses.PLAYERS.toString());
-        menu.editAs(player, NtmTurretMenu.Op.MODE, FireControl.Mode.AUTO.ordinal(), "");
+        menu.editAs(player, NtmTurretMenu.Op.MODE, VehicleAI.Mode.AUTO.ordinal(), "");
         menu.editAs(player, NtmTurretMenu.Op.WHITELIST_ADD, 0, "Eve");
         helper.assertTrue(((NtmTurret) chekhov).chipNames().isEmpty(), "whitelist without a chip");
         ((NtmTurret) chekhov).chip().setItem(0, chip);
@@ -449,14 +450,22 @@ public final class TurretGameTests {
         menu.editAs(player, NtmTurretMenu.Op.FILTER_ADD, 0, "minecraft:item");
         menu.editAs(player, NtmTurretMenu.Op.BLACKLIST, 1, "");
         helper.assertTrue(fc.classes().contains(TargetClasses.PLAYERS) != players, "class toggle lost");
-        helper.assertTrue(fc.mode() == FireControl.Mode.AUTO
+        helper.assertTrue(fc.mode() == VehicleAI.Mode.AUTO
                         && ((NtmTurret) chekhov).chipNames().equals(java.util.List.of("Bob")),
                 "mode " + fc.mode() + " chip " + ((NtmTurret) chekhov).chipNames());
-        helper.assertTrue(fc.filter().equals(java.util.List.of(ResourceLocation.withDefaultNamespace("zombie")))
-                && fc.blacklist(), "filter " + fc.filter() + " blacklist " + fc.blacklist());
+        NtmTurret turret = (NtmTurret) chekhov;
+        helper.assertTrue(turret.filter().equals(java.util.List.of(ResourceLocation.withDefaultNamespace("zombie")))
+                && turret.blacklist(), "filter " + turret.filter() + " blacklist " + turret.blacklist());
+        var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(helper.getLevel());
+        var skeleton = net.minecraft.world.entity.EntityType.SKELETON.create(helper.getLevel());
+        helper.assertTrue(!fc.accepts(zombie) && fc.accepts(skeleton), "blacklist not applied");
+        menu.editAs(player, NtmTurretMenu.Op.BLACKLIST, 0, "");
+        helper.assertTrue(fc.accepts(zombie) && !fc.accepts(skeleton), "whitelist mode not applied");
+        zombie.setCustomName(net.minecraft.network.chat.Component.literal("Bob"));
+        helper.assertTrue(!fc.accepts(zombie), "chip name not refused");
         menu.editAs(player, NtmTurretMenu.Op.FILTER_REMOVE, 0, "minecraft:zombie");
-        helper.assertTrue(fc.filter().isEmpty(), "filter after remove " + fc.filter());
-        fc.setMode(FireControl.Mode.OFF);
+        helper.assertTrue(turret.filter().isEmpty(), "filter after remove " + turret.filter());
+        fc.setMode(VehicleAI.Mode.OFF);
         ItemStack battery = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
                 ResourceLocation.fromNamespaceAndPath("hbm", "battery_creative")));
         helper.assertTrue(menu.slots.get(10).mayPlace(battery), "bay refuses an NTM battery");
@@ -467,7 +476,6 @@ public final class TurretGameTests {
                 "shift-click battery -> " + chekhov.batteryItem() + ", hold " + chekhov.getItem(0));
         helper.succeedWhen(() -> {
             helper.assertTrue(chekhov.getEnergy() > 0f, "bay did not charge: " + chekhov.getEnergy());
-            helper.assertTrue(fc.whitelist().equals(java.util.List.of("Bob")), "station whitelist " + fc.whitelist());
             chekhov.discard();
         });
     }
@@ -548,13 +556,13 @@ public final class TurretGameTests {
             loaded.setEnergy(1234f);
             loaded.setItem(0, new ItemStack(net.minecraft.world.item.Items.DIRT));
             loaded.setBatteryItem(new ItemStack(com.hbm.items.ModEntityItems.battery_creative.get()));
-            loaded.station().setMode(FireControl.Mode.OFF);
+            loaded.station().setMode(VehicleAI.Mode.OFF);
             net.minecraft.nbt.CompoundTag saved = loaded.saveWithoutId(new net.minecraft.nbt.CompoundTag());
             loaded.discard();
             helper.assertTrue(saved.getFloat("Energy") == 1234f, "Energy " + saved.getFloat("Energy"));
             helper.assertTrue(!saved.getList("Items", 10).isEmpty() && saved.contains("BatteryItem"),
                     "Items " + saved.get("Items") + " battery " + saved.get("BatteryItem"));
-            helper.assertTrue(saved.getCompound("PartUnits").getCompound("turret").getCompound("FireControl")
+            helper.assertTrue(saved.getCompound("PartUnits").getCompound("turret").getCompound("VehicleAI")
                     .getString("Mode").equals("OFF"), "PartUnits " + saved.get("PartUnits"));
             helper.succeed();
         });
@@ -564,7 +572,7 @@ public final class TurretGameTests {
     @GameTest(template = "empty_80", timeoutTicks = 100, batch = "turret_maxwell")
     public static void maxwellUpgradesTuneRangeAndDraw(GameTestHelper helper) {
         NtmTurret v = (NtmTurret) spawn(helper, "maxwell");
-        FireControl fc = station(v).fireControl();
+        VehicleAI fc = station(v).vehicleAI();
         v.upgrades().setItem(0, new ItemStack(ModUpgradeItems.upgrade_effect_3.get()));
         v.upgrades().setItem(1, new ItemStack(ModUpgradeItems.upgrade_effect_2.get()));
         v.upgrades().setItem(2, new ItemStack(ModUpgradeItems.upgrade_power_2.get()));
@@ -586,7 +594,7 @@ public final class TurretGameTests {
     @GameTest(template = "empty_80", timeoutTicks = 40, batch = "turret_designator")
     public static void designatorQueuesGregTarget(GameTestHelper helper) {
         AbstractVehicle v = spawn(helper, "arty");
-        FireControl fc = station(v).fireControl();
+        VehicleAI fc = station(v).vehicleAI();
         net.minecraft.server.level.ServerPlayer player = net.neoforged.neoforge.common.util.FakePlayerFactory.get(
                 helper.getLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(
                         "wfntm_designator".getBytes()), "wfntm_designator"));

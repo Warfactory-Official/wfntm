@@ -1,7 +1,7 @@
 package com.wf.wfntm.turret.client;
 
-import com.wf.combinedassault.firecontrol.FireControl;
-import com.wf.combinedassault.firecontrol.TargetClasses;
+import com.wf.combinedassault.vehicleai.VehicleAI;
+import com.wf.combinedassault.vehicleai.TargetClasses;
 import com.wf.wfntm.turret.NtmTurretMenu;
 import com.wf.wfntm.turret.NtmTurretMenu.Op;
 import com.wf.wfntm.turret.NtmTurrets;
@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * NTM {@code GUITurretBase} on a CA fire-control station: switch = OFF / on, toggles = CA target classes, whitelist
+ * NTM {@code GUITurretBase} on a CA vehicle AI station: switch = OFF / on, toggles = CA target classes, whitelist
  * prev / next / add / delete (names on the chip), power bar = vehicle energy, mode button (Greg, HIMARS) = CA modes,
  * kill tally, Fritz tank = spray pod, ammo tooltip over the empty grid. Coordinates = NTM's.
  */
@@ -66,7 +66,7 @@ public final class NtmTurretScreen extends AbstractContainerScreen<NtmTurretMenu
         super.init();
         field = new EditBox(font, leftPos + 10, topPos + 65, 50, 14, Component.empty());
         field.setBordered(false);
-        field.setMaxLength(FireControl.MAX_NAME);
+        field.setMaxLength(NtmTurretMenu.MAX_NAME);
         field.setTextColor(0x00FF00);
         addWidget(field);
     }
@@ -97,7 +97,7 @@ public final class NtmTurretScreen extends AbstractContainerScreen<NtmTurretMenu
         if (filled > 0) {
             g.blit(texture, leftPos + POWER_X, topPos + 97 - filled, 194, 52 - filled, POWER_W, filled);
         }
-        if (!FireControl.Mode.OFF.name().equals(s.getString("Mode"))) {
+        if (!VehicleAI.Mode.OFF.name().equals(s.getString("Mode"))) {
             g.blit(texture, leftPos + SWITCH_X, topPos + SWITCH_Y, 176, 40, SWITCH_SIZE, SWITCH_SIZE);
         }
         List<String> on = strings(s, "Classes");
@@ -138,9 +138,9 @@ public final class NtmTurretScreen extends AbstractContainerScreen<NtmTurretMenu
         String path = menu.turret().getDisplayId().getPath();
         String mode = s.getString("Mode");
         if (path.equals("arty")) {
-            return mode.equals(FireControl.Mode.AUTO_DIRECT.name()) ? 0 : mode.equals(FireControl.Mode.QUEUE.name()) ? 18 : -1;
+            return mode.equals(VehicleAI.Mode.AUTO_DIRECT.name()) ? 0 : mode.equals(VehicleAI.Mode.QUEUE.name()) ? 18 : -1;
         }
-        return path.equals("himars") && mode.equals(FireControl.Mode.QUEUE.name()) ? 0 : -1;
+        return path.equals("himars") && mode.equals(VehicleAI.Mode.QUEUE.name()) ? 0 : -1;
     }
 
     private boolean hasModeButton() {
@@ -223,10 +223,10 @@ public final class NtmTurretScreen extends AbstractContainerScreen<NtmTurretMenu
     private String modeKey(CompoundTag s) {
         String mode = s.getString("Mode");
         if (menu.turret().getDisplayId().getPath().equals("arty")) {
-            return mode.equals(FireControl.Mode.AUTO_DIRECT.name()) ? "turret.arty.cannon"
-                    : mode.equals(FireControl.Mode.QUEUE.name()) ? "turret.arty.manual" : "turret.arty.artillery";
+            return mode.equals(VehicleAI.Mode.AUTO_DIRECT.name()) ? "turret.arty.cannon"
+                    : mode.equals(VehicleAI.Mode.QUEUE.name()) ? "turret.arty.manual" : "turret.arty.artillery";
         }
-        return mode.equals(FireControl.Mode.QUEUE.name()) ? "turret.arty.manual_rocket" : "turret.arty.artillery_rocket";
+        return mode.equals(VehicleAI.Mode.QUEUE.name()) ? "turret.arty.manual_rocket" : "turret.arty.artillery_rocket";
     }
 
     @Override
@@ -243,10 +243,10 @@ public final class NtmTurretScreen extends AbstractContainerScreen<NtmTurretMenu
         List<String> modes = strings(s, "Modes");
         String mode = s.getString("Mode");
         if (over(SWITCH_X, SWITCH_Y, SWITCH_SIZE, SWITCH_SIZE, x, y)) {
-            String to = FireControl.Mode.OFF.name().equals(mode)
-                    ? modes.stream().filter(m -> !m.equals(FireControl.Mode.OFF.name())).findFirst().orElseThrow()
-                    : FireControl.Mode.OFF.name();
-            return send(Op.MODE, FireControl.Mode.valueOf(to).ordinal(), "");
+            String to = VehicleAI.Mode.OFF.name().equals(mode)
+                    ? modes.stream().filter(m -> !m.equals(VehicleAI.Mode.OFF.name())).findFirst().orElseThrow()
+                    : VehicleAI.Mode.OFF.name();
+            return send(Op.MODE, VehicleAI.Mode.valueOf(to).ordinal(), "");
         }
         for (int i = 0; i < TOGGLE_X.length; i++) {
             if (over(TOGGLE_X[i], TOGGLE_Y, TOGGLE_SIZE, TOGGLE_SIZE, x, y)) {
@@ -271,9 +271,9 @@ public final class NtmTurretScreen extends AbstractContainerScreen<NtmTurretMenu
             return names.isEmpty() ? click() : send(Op.WHITELIST_REMOVE, index, "");
         }
         if (hasModeButton() && over(MODE_X, MODE_Y, MODE_SIZE, MODE_SIZE, x, y)) {
-            List<String> live = modes.stream().filter(m -> !m.equals(FireControl.Mode.OFF.name())).toList();
+            List<String> live = modes.stream().filter(m -> !m.equals(VehicleAI.Mode.OFF.name())).toList();
             String next = live.get((live.indexOf(mode) + 1) % live.size());
-            return send(Op.MODE, FireControl.Mode.valueOf(next).ordinal(), "");
+            return send(Op.MODE, VehicleAI.Mode.valueOf(next).ordinal(), "");
         }
         return super.mouseClicked(x, y, button);
     }

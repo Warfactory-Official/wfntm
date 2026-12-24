@@ -4,8 +4,8 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.wf.combinedassault.firecontrol.FireControl;
-import com.wf.combinedassault.firecontrol.FireControlSpec;
+import com.wf.combinedassault.vehicleai.VehicleAI;
+import com.wf.combinedassault.vehicleai.VehicleAISpec;
 import com.wf.combinedassault.weapon.part.WeaponUnit;
 import com.wf.wfntm.empyrean.NtmSeams;
 import java.util.ArrayList;
@@ -22,14 +22,14 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /** Unmanned CA stations, NTM's turrets among them, find, lead and lay on targets over a cube planet's edges. */
-@Mixin(value = FireControl.class, remap = false)
-public abstract class FireControlSeamMixin {
+@Mixin(value = VehicleAI.class, remap = false)
+public abstract class VehicleAISeamMixin {
     @Shadow
     @Final
     private WeaponUnit unit;
 
     @Shadow
-    public abstract FireControlSpec profile();
+    public abstract VehicleAISpec profile();
 
     @Shadow
     public abstract boolean accepts(Entity e);
@@ -53,7 +53,7 @@ public abstract class FireControlSeamMixin {
     }
 
     @WrapOperation(method = {"visible", "tick", "aimPoint"}, at = @At(value = "INVOKE",
-            target = "Lcom/wf/combinedassault/firecontrol/FireControl;centre(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/phys/Vec3;"))
+            target = "Lcom/wf/combinedassault/vehicleai/VehicleAI;centre(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/phys/Vec3;"))
     private Vec3 wfntm$centre(Entity e, Operation<Vec3> original) {
         return NtmSeams.seen(e.level(), unit.aimPivot(), original.call(e));
     }
