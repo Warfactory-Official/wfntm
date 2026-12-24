@@ -29,6 +29,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -61,6 +62,25 @@ public final class MissileGameTests {
             }
         }
         helper.assertTrue(wrong.isEmpty(), "not WFLib with an NTM body and blip: " + wrong);
+        helper.succeed();
+    }
+
+    /** Over open ground a missile keeps its tier's altitude; a mountain in its way lifts it over, one elsewhere does not. */
+    @GameTest(template = "empty_80", timeoutTicks = 100, batch = "missile_altitude")
+    public static void padMissilesCruiseOverMountains(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        TileEntityLaunchPad pad = pad(helper);
+        BlockPos at = helper.absolutePos(PAD);
+        pad.inventory.setStackInSlot(0, new ItemStack(ModMissileItems.missile_generic.get()));
+        double open = ((MissileEntity) pad.instantiateMissile(at.getX() + 60, at.getZ())).flight().getCruiseAltitude();
+        BlockPos top = new BlockPos(at.getX() + 32, 200, at.getZ());
+        BlockPos.betweenClosed(top.offset(-8, 0, -1), top.offset(8, 0, 1))
+                .forEach(p -> level.setBlockAndUpdate(p, Blocks.STONE.defaultBlockState()));
+        double over = ((MissileEntity) pad.instantiateMissile(at.getX() + 60, at.getZ())).flight().getCruiseAltitude();
+        double past = ((MissileEntity) pad.instantiateMissile(at.getX(), at.getZ() + 60)).flight().getCruiseAltitude();
+        BlockPos.betweenClosed(top.offset(-8, 0, -1), top.offset(8, 0, 1)).forEach(p -> level.removeBlock(p, false));
+        helper.assertTrue(open == 150 && past == 150 && over > 230, "cruise " + open + ", " + past + " past, " + over
+                + " over the mountain");
         helper.succeed();
     }
 

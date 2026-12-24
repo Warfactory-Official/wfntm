@@ -14,6 +14,8 @@ import com.hbm.tileentity.bomb.TileEntityLaunchPadBase;
 import com.hbm.tileentity.machine.TileEntityMachineRadarNT;
 import com.hbm.util.Owners;
 import com.wf.wfntm.WfNtm;
+import com.wf.wfntm.empyrean.NtmSeams;
+import com.wf.wfntm.mixin.MissileFlightAccessor;
 import com.wf.wflib.damage.api.ThreatKind;
 import com.wf.wflib.explosion.api.BlockAllocatorStandard;
 import com.wf.wflib.explosion.api.BlockMutatorFire;
@@ -27,23 +29,34 @@ import com.wf.wflib.missile.api.MissileContent;
 import com.wf.wflib.missile.api.MissileEntity;
 import com.wf.wflib.missile.api.MissileEntity.FuelType;
 import com.wf.wflib.missile.api.MissileModels;
+import com.wf.wflib.missile.api.SimMissile;
+import com.wf.wflib.missile.api.SimMissileManager;
 import com.wf.wflib.warhead.api.EMPWarhead;
 import com.wf.wflib.warhead.api.WarheadCarrier;
 import com.wf.wflib.warhead.api.Warheads;
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -70,6 +83,11 @@ public final class NtmMissiles {
     private static final ResourceLocation CUSTOM_PAYLOAD = rl("custom_payload");
     /** Cluster split: NTM splits mid-descent. */
     private static final float CLUSTER_AIRBURST = 40F;
+
+    /** Over the highest ground on the way, blocks. */
+    private static final double GROUND_CLEARANCE = 32D;
+    /** From the pad: still climbing, blocks. */
+    private static final double CLIMB_OUT = 64D;
 
     /** Cruise speeds stay under {@code interceptor_supersonic} (9 b/t). */
     private enum Tier {
@@ -214,6 +232,60 @@ public final class NtmMissiles {
         return byItem.get(item);
     }
 
+    /**
+     * Lifts the missile's cruise over the ground on its way: WFLib's own look-ahead sees some 50 blocks of loaded ground,
+     * too late for a mountain at these speeds. Every block of loaded ground counts, before it leaves; the rest is asked
+     * of the world generator, off-thread, while it climbs.
+     * shortcut: not loaded = a point every 16 blocks or more, no buildings, no thin spires.
+     */
+    private static void clearGround(MissileEntity missile, Vec3 start, int targetX, int targetZ) {
+        if (!(missile.level() instanceof ServerLevel level)) {
+            return;
+        }
+        Vec3 target = NtmSeams.seen(level, start, new Vec3(targetX + 0.5D, start.y, targetZ + 0.5D));
+        double length = target.subtract(start).horizontalDistance();
+        int points = Math.max(1, Mth.ceil(length));
+        int sparse = Math.max(16, points / 256);
+        double highest = Double.NEGATIVE_INFINITY;
+        List<BlockPos> unseen = new ArrayList<>();
+        for (int i = 0; i <= points; i++) {
+            Vec3 p = start.lerp(target, (double) i / points);
+            double[] at = NtmSeams.walked(level, start.x, start.z, p.x, p.z);
+            BlockPos column = BlockPos.containing(at[0], 0, at[1]);
+            LevelChunk chunk = level.getChunkSource().getChunkNow(column.getX() >> 4, column.getZ() >> 4);
+            if (chunk == null) {
+                if (i % sparse == 0) {
+                    unseen.add(column);
+                }
+                continue;
+            }
+            double clear = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, column.getX(), column.getZ())
+                    + GROUND_CLEARANCE;
+            // it leans over from half its climb: by the pad, clear at two thirds of it
+            highest = Math.max(highest, length * i / points < CLIMB_OUT ? start.y + (clear - start.y) * 1.5D : clear);
+        }
+        raise(level, missile, highest);
+        if (unseen.isEmpty()) {
+            return;
+        }
+        ChunkGenerator generator = level.getChunkSource().getGenerator();
+        RandomState random = level.getChunkSource().randomState();
+        CompletableFuture.supplyAsync(() -> unseen.stream().mapToInt(c -> generator.getBaseHeight(c.getX(), c.getZ(),
+                        Heightmap.Types.MOTION_BLOCKING, level, random)).max().getAsInt() + GROUND_CLEARANCE,
+                        Util.backgroundExecutor())
+                .thenAcceptAsync(altitude -> raise(level, missile, altitude), level.getServer());
+    }
+
+    private static void raise(ServerLevel level, MissileEntity missile, double altitude) {
+        SimMissile sim = missile.isRemoved() ? SimMissileManager.find(level, missile.getUUID()) : null;
+        if (sim != null) {
+            sim.cruiseAltitude = Math.max(sim.cruiseAltitude, altitude);
+            sim.simY = Math.max(sim.simY, altitude);
+        }
+        MissileFlightAccessor flight = (MissileFlightAccessor) (Object) missile.flight();
+        flight.wfntm$cruiseAltitude(Math.max(missile.flight().getCruiseAltitude(), altitude));
+    }
+
     @Nullable
     private static Entity launch(TileEntityLaunchPadBase pad, ItemStack stack, Vec3 start, int targetX, int targetZ) {
         Spec spec = specOf(stack.getItem());
@@ -233,6 +305,7 @@ public final class NtmMissiles {
         }
         spec.extra.accept(b);
         MissileEntity missile = b.build();
+        clearGround(missile, start, targetX, targetZ);
         missile.moveTo(start.x, start.y, start.z, 0F, 0F);
         missile.setDeltaMovement(0D, 1D, 0D);
         missile.setOwner(pad.detonator);
@@ -284,6 +357,7 @@ public final class NtmMissiles {
             b.detonation(CUSTOM_PAYLOAD);
         }
         MissileEntity missile = b.build();
+        clearGround(missile, spawn, targetX, targetZ);
         missile.moveTo(spawn.x, spawn.y, spawn.z, 0F, 0F);
         missile.setDeltaMovement(0D, 1D, 0D);
         missile.setGroundTarget();
