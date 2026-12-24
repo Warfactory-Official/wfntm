@@ -10,6 +10,7 @@
     "SpaceDriveMixin",
     "SpaceFeatureEdgeMixin",
     "SpaceFlashMixin",
+    "SpaceFogColorMixin",
     "SpaceGravityMixin",
     "SpaceOrbitFallMixin",
     "SpacePlateauMixin",

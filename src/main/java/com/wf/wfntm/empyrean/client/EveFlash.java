@@ -10,7 +10,6 @@ import com.wf.wfntm.empyrean.NtmEnvironment;
 import dev.golem.core.world.Skies;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.material.FogType;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -25,7 +24,7 @@ public final class EveFlash {
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener(SkyRenderEvent.Post.class, EveFlash::sky);
-        // after Empyrean has set the horizon's colour
+        // after Empyrean and SpaceFog have set the colour
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ViewportEvent.ComputeFogColor.class, EveFlash::fog);
         Skies.MODIFIERS.register(new Skies.Modifier() {
             @Override
@@ -51,15 +50,17 @@ public final class EveFlash {
     }
 
     private static void sky(SkyRenderEvent.Post event) {
-        float flash = strength(event.draw().level(), event.draw().partialTick());
-        if (flash > 0) {
+        var draw = event.draw();
+        // the haze over the sky has the fog's colour, flash and all
+        float flash = strength(draw.level(), draw.partialTick()) * (1 - SpaceFog.share(draw.level(), draw.camera()));
+        if (flash > 0 && SpaceFog.airColored(draw.camera())) {
             RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
-            StormFog.fill(flash, flash, flash, 1);
+            SpaceFog.fill(flash, flash, flash, 1);
         }
     }
 
     private static void fog(ViewportEvent.ComputeFogColor event) {
-        if (event.getCamera().getFluidInCamera() != FogType.NONE) {
+        if (!SpaceFog.airColored(event.getCamera())) {
             return;
         }
         float flash = strength(event.getCamera().getEntity().level(), (float) event.getPartialTick());
