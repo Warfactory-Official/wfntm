@@ -207,6 +207,7 @@ def sounds():
         for i, (event, at, volume, pitch) in enumerate(cues):
             old[f'{action}.0.{i}'] = {'event': f'wfntm:ntm.weapon.reload.{event}', 'range': 16,
                                       'delay': round(at, 3), 'volume': volume, 'pitch': pitch}
+    definition['action'] = 'open'  # no chamber, or a seventh ball fits
     definition['roundNodes'] = {'ma_round': 0}
     if 'single_round_load' not in definition['operations']:  # MineAssault refuses a load_socket without it
         definition['operations'].insert(0, 'single_round_load')
