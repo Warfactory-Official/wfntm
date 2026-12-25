@@ -19,6 +19,7 @@ CORE = np.array([200, 246, 108.])
 THIN = np.array([112, 158, 58.])
 CRACK = np.array([84, 142, 46.])
 GROUND = (20, 22, 26)
+HOLE = (224, 312, 26)       # of the tag: x, y, radius
 
 # Patches in canvas px: x, y, radius, strength. Letter faces and the red 2 stay mostly clear.
 PATCHES = {
@@ -72,11 +73,11 @@ def goo(shape, patches, seed, cell=62):
     for px, py, radius, strength in patches:
         d = np.hypot(x - px, y - py) / radius
         field = np.maximum(field, strength * 1.15 - d ** 1.5)
-    puff = 1 - 2 * np.abs(noise(shape, 46, seed + 10, 5, .55))
-    field += .30 * noise(shape, 75, seed + 11, 4) + .20 * puff - .12
-    body = step(-.16, .34, field)
-    core = step(.10, .95, field + .42 * noise(shape, 52, seed + 12, 4))
-    crack = cracks(shape, cell, seed + 20) * step(.02, .35, field)
+    puff = np.abs(noise(shape, 40, seed + 10, 4, .5))          # round lobes with creases between them
+    field += .30 * noise(shape, 75, seed + 11, 4) + .55 * puff - .26
+    body = step(-.02, .17, field)
+    core = step(.10, 1.12, field + .60 * noise(shape, 48, seed + 12, 4))
+    crack = cracks(shape, cell, seed + 20) * step(.08, .30, field)
     rgb = THIN + (CORE - THIN) * core[..., None]
     rgb += (CRACK - rgb) * (crack * .8)[..., None]
     alpha = body * (.46 + .48 * core)
@@ -86,7 +87,8 @@ def goo(shape, patches, seed, cell=62):
 
 def on_surface(layer, surface):
     """Cut to the surface and shade by its relief, so letters and rims stay readable under the green."""
-    rgb, cover = surface[..., :3], surface[..., 3]
+    rgb = surface[..., :3]
+    cover = step(.80, 1, surface[..., 3])       # the layers' soft drop shadows are not surface
     light = gaussian_filter(rgb.max(-1) * cover, 1.2)
     shade = .62 + .38 * step(.06, .42, light)
     bright = step(.62, .92, light)          # polished faces: thinner film
@@ -96,8 +98,9 @@ def on_surface(layer, surface):
     return out
 
 
-def with_glow(layer):
-    glow = gaussian_filter(layer[..., 3] * layer[..., 1], 16) * .26
+def with_glow(layer, surface):
+    """Faint green light on the metal around a patch, none on the background."""
+    glow = gaussian_filter(layer[..., 3] * layer[..., 1], 12) * .22 * step(.80, 1, surface[..., 3])
     a = layer[..., 3]
     alpha = a + glow * (1 - a)
     rgb = (layer[..., :3] * a[..., None] + CORE / 255 * .8 * (glow * (1 - a))[..., None]) / np.maximum(alpha, 1e-6)[..., None]
@@ -173,11 +176,13 @@ def build(assets, out):
     tag, war = load(tex / "intro/tag.png"), load(tex / "intro/war.png")
     a = war[..., 3:]
     tag_war = np.dstack([war[..., :3] * a + tag[..., :3] * (1 - a), np.maximum(tag[..., 3:], a)])
+    y, x = np.mgrid[:tag.shape[0], :tag.shape[1]]
+    tag_war[..., 3] *= step(HOLE[2] - 1, HOLE[2] + 1, np.hypot(x - HOLE[0], y - HOLE[1]))
     surfaces = {"goo_tag": tag_war, "goo_factory": load(tex / "intro/factory.png"), "goo_ring": load(tex / "logo/gear_ring.png")}
     out.mkdir(parents=True, exist_ok=True)
     layers = {}
     for i, (name, surface) in enumerate(surfaces.items()):
-        layers[name] = image(with_glow(on_surface(goo(surface.shape[:2], PATCHES[name], 40 + 100 * i), surface)))
+        layers[name] = image(with_glow(on_surface(goo(surface.shape[:2], PATCHES[name], 40 + 100 * i), surface), surface))
         layers[name].save(out / f"{name}.png")
     preview(assets, layers).save(out / "preview.png")
     preview(assets, None).save(out / "preview_clean.png")
@@ -188,6 +193,9 @@ def check():
     assert g.min() >= 0 and g.max() <= 1
     assert g[80:120, 80:120, 3].mean() > .6 and g[:12, :12, 3].max() < .1, "patch is not where it was put"
     assert np.array_equal(g, goo((200, 200), [(100, 100, 60, 1.)], 1)), "not repeatable"
+    metal = np.ones((200, 200, 4)) * .5
+    metal[:, :100, 3], metal[:, 100:, 3] = 1, .5            # right half: drop shadow only
+    assert with_glow(on_surface(g, metal), metal)[:, 100:, 3].max() == 0, "green spills off the metal"
     print("ok")
 
 
