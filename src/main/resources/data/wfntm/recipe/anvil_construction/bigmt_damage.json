@@ -1,0 +1,15 @@
+{
+  "type": "hbm:anvil_construction",
+  "inputs": [
+    {
+      "ingredient": "hbm:weapon_mod_generic_bigmt_damage",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "id": "wfntm:bigmt_damage"
+    }
+  ],
+  "tier": 1
+}

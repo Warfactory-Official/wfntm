@@ -238,9 +238,22 @@
       "accepts": [
         "wfntm:star_f_suppressor"
       ]
+    },
+    "damage": {
+      "accepts": [
+        "wfntm:wsteel_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:wsteel_durability"
+      ]
     }
   },
   "pose": {
     "hold": "pistol"
+  },
+  "features": {
+    "wfntm:blast_damage": {}
   }
 }

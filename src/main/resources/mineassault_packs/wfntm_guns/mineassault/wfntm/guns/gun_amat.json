@@ -469,6 +469,16 @@
           ]
         }
       }
+    },
+    "damage": {
+      "accepts": [
+        "wfntm:ferro_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:ferro_durability"
+      ]
     }
   },
   "hide": [
@@ -478,5 +488,8 @@
     "gun_penance",
     "bolt_penance",
     "muzzlebrake_penance"
-  ]
+  ],
+  "features": {
+    "wfntm:blast_damage": {}
+  }
 }

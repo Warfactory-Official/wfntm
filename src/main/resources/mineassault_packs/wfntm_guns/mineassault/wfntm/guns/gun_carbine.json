@@ -250,10 +250,21 @@
       "accepts": [
         "wfntm:carbine_bayonet"
       ]
+    },
+    "damage": {
+      "accepts": [
+        "wfntm:desh_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:desh_durability"
+      ]
     }
   },
   "features": {
-    "wfntm:bayonet": {}
+    "wfntm:bayonet": {},
+    "wfntm:blast_damage": {}
   },
   "altFire": {
     "feature": "wfntm:bayonet"

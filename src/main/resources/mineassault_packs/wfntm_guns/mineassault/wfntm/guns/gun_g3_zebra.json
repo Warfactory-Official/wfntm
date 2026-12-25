@@ -266,9 +266,22 @@
           ]
         }
       }
+    },
+    "damage": {
+      "accepts": [
+        "wfntm:wsteel_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:wsteel_durability"
+      ]
     }
   },
   "maintenance": {
     "fragility": 0.5
+  },
+  "features": {
+    "wfntm:blast_damage": {}
   }
 }

@@ -44,15 +44,20 @@ public final class NtmTesla {
             @Override
             public long[] launch(ServerPlayer p, ItemStack gun, GunDef def, Unit config, Round round, Vec3 origin,
                                  Vec3 dir, float charge, boolean alt, long viewTick) {
-                return new long[]{NtmLagComp.during(p, viewTick, () -> fire(p, origin, dir, round.id().getPath())).getId()};
+                return new long[]{NtmLagComp.during(p, viewTick, () -> fire(p, origin, dir, round.id().getPath(),
+                        NtmBlastDamage.factor(gun))).getId()};
             }
         });
     }
 
     /** One bolt of the capacitor {@code variant} ({@code capacitor/<role>}); it has hit by return. */
     public static EntityBulletBeamBase fire(ServerPlayer p, Vec3 origin, Vec3 dir, String variant) {
+        return fire(p, origin, dir, variant, 1);
+    }
+
+    private static EntityBulletBeamBase fire(ServerPlayer p, Vec3 origin, Vec3 dir, String variant, float factor) {
         BulletConfig config = variant.endsWith("/overcharge") ? XFactoryEnergy.energy_tesla_overcharge
                 : variant.endsWith("/ir") ? XFactoryEnergy.energy_tesla_ir : XFactoryEnergy.energy_tesla;
-        return NtmTau.beam(p, config, XFactoryEnergy.GUN_TESLA_CANNON_DAMAGE.get(), origin, dir);
+        return NtmTau.beam(p, config, XFactoryEnergy.GUN_TESLA_CANNON_DAMAGE.get() * factor, origin, dir);
     }
 }

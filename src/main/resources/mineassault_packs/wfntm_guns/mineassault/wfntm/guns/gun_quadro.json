@@ -160,5 +160,20 @@
     "rockets2": 1,
     "rockets3": 2,
     "rockets4": 3
+  },
+  "slots": {
+    "damage": {
+      "accepts": [
+        "wfntm:ferro_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:ferro_durability"
+      ]
+    }
+  },
+  "features": {
+    "wfntm:blast_damage": {}
   }
 }

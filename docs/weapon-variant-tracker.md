@@ -83,8 +83,8 @@ Evidence: NTM `BallisticGunCatalog.bmgGun`, `XFactory50` and `EntityBulletBaseMK
 
 ## Existing NTM modifications
 
-- [ ] Generic damage tiers: +15% damage. A. No visible change found; needs visual design if all upgrades must show.
-- [ ] Generic durability tiers: double durability. A/B. No visible change found; needs visual design.
+- [x] Generic damage tiers: +15% damage. Built as nine material plates (`tiers`); see the attachment plan, step 3.
+- [x] Generic durability tiers: half the wear. Built the same way.
 - [ ] Suppressors: sound and visible parts on supported weapons. A; export and fit parts.
 - [ ] Scopes: G3, heavy revolver, MAS-36, carbine and charge thrower have visible NTM optics, covering NTM's compatible list. MAS-36, carbine and charge thrower use original scope meshes and textures with approximately 3× magnification; carbine's iron sight is hidden when scoped. Model and generator checks pass; verify sight picture and fit in game. Grade B.
 - [x] G3 furniture: alternate appearance and recoil changes. A/B.

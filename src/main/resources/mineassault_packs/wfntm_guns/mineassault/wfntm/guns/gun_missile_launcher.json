@@ -241,6 +241,16 @@
           ]
         }
       }
+    },
+    "damage": {
+      "accepts": [
+        "wfntm:tcalloy_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:tcalloy_durability"
+      ]
     }
   },
   "hide": [
@@ -258,5 +268,8 @@
         0
       ]
     }
+  },
+  "features": {
+    "wfntm:blast_damage": {}
   }
 }

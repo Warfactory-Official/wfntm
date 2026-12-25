@@ -240,11 +240,11 @@ public final class NtmAttachmentGameTests {
         return s.internal().total() + s.mag().map(MagRef::live).orElse(0) + (s.chamber().isPresent() ? 1 : 0);
     }
 
-    private static Mount mount(Item attachment) {
+    static Mount mount(Item attachment) {
         return Mount.of(BuiltInRegistries.ITEM.wrapAsHolder(attachment), 0);
     }
 
-    private static GunState strip(GunDef def, GunState s) {
+    static GunState strip(GunDef def, GunState s) {
         for (Slot slot : def.slots().keySet()) {
             var r = Loadout.detach(def, s, List.of(slot));
             if (r.state() != null) {
@@ -255,7 +255,7 @@ public final class NtmAttachmentGameTests {
     }
 
     /** Three rounds in the gun's feed and one chambered; guns with no such calibre (cells) stay as they are. */
-    private static GunState loaded(GunDef def, GunState s) {
+    static GunState loaded(GunDef def, GunState s) {
         if (def.feed() instanceof GunDef.Feed.Internal in) {
             var round = Ammo.variants().stream().filter(v -> in.calibres().contains(v.calibre())).map(v -> v.id())
                     .sorted().findFirst();

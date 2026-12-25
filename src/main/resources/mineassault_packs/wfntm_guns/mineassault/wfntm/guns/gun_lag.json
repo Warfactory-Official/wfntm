@@ -259,5 +259,20 @@
   },
   "pose": {
     "hold": "pistol"
+  },
+  "slots": {
+    "damage": {
+      "accepts": [
+        "wfntm:tcalloy_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:tcalloy_durability"
+      ]
+    }
+  },
+  "features": {
+    "wfntm:blast_damage": {}
   }
 }

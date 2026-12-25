@@ -208,5 +208,20 @@
   "roundNodes": {
     "ma_round": 0
   },
-  "ejectDelay": 0.45
+  "ejectDelay": 0.45,
+  "slots": {
+    "damage": {
+      "accepts": [
+        "wfntm:steel_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:steel_durability"
+      ]
+    }
+  },
+  "features": {
+    "wfntm:blast_damage": {}
+  }
 }

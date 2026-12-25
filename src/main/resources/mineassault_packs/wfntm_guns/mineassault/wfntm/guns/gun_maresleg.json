@@ -182,6 +182,19 @@
           ]
         }
       }
+    },
+    "damage": {
+      "accepts": [
+        "wfntm:steel_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:steel_durability"
+      ]
     }
+  },
+  "features": {
+    "wfntm:blast_damage": {}
   }
 }

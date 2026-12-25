@@ -273,6 +273,16 @@
       "accepts": [
         "wfntm:uzi_suppressor"
       ]
+    },
+    "damage": {
+      "accepts": [
+        "wfntm:desh_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:desh_durability"
+      ]
     }
   },
   "hide": [
@@ -280,5 +290,8 @@
     "stockfront_saturnite",
     "stockback_saturnite",
     "charging handle_saturnite"
-  ]
+  ],
+  "features": {
+    "wfntm:blast_damage": {}
+  }
 }

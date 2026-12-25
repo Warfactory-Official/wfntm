@@ -266,18 +266,18 @@ public final class NtmAmmoFireGameTests {
         return null;
     }
 
-    private static void power(ServerPlayer player, GunDef def) {
+    static void power(ServerPlayer player, GunDef def) {
         player.getInventory().clearContent();
         if (def.feed() instanceof GunDef.Feed.Energy energy && energy.inventory() && !energy.accepts().ids().isEmpty()) {
             player.getInventory().setItem(9, item(energy.accepts().ids().getFirst().toString()).copyWithCount(64));
         }
     }
 
-    private static ItemStack item(String id) {
+    static ItemStack item(String id) {
         return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)));
     }
 
-    private static Mob golem(GameTestHelper h, BlockPos at) {
+    static Mob golem(GameTestHelper h, BlockPos at) {
         Mob golem = h.spawnWithNoFreeWill(EntityType.IRON_GOLEM, at);
         golem.setNoGravity(true);
         golem.getAttribute(Attributes.MAX_HEALTH).setBaseValue(HEALTH);

@@ -34,6 +34,8 @@ MODS = {
     "skin_saturnite": ["uzi_saturnite"],
     "stack_mag": ["mag/aberrator_7", "mag/greasegun_45", "mag/uzi_45"],
 }
+# NTM's tier parts: <material>_damage and <material>_dura
+MATERIALS = ["iron", "steel", "dura", "desh", "wsteel", "ferro", "tcalloy", "bigmt", "bronze"]
 # looks of a special variant without its stats: plastic and dye, like NTM's own furniture
 FINISHES = {
     "amat_skin_penance": ["black", "red"],
@@ -69,6 +71,9 @@ def parts():
     for mod, items in MODS.items():
         for item in items:
             out[item] = anvil([(f"hbm:weapon_mod_special_{mod}", 1)], item)
+    for m in MATERIALS:
+        for mod, part in (("damage", "damage"), ("dura", "durability")):
+            out[f"{m}_{part}"] = anvil([(f"hbm:weapon_mod_generic_{m}_{mod}", 1)], f"{m}_{part}")
     for item, dyes in FINISHES.items():
         out[item] = anvil([("#c:ingots/any_plastic", 2)] + [(f"#c:dyes/{d}", 1) for d in dyes], item)
     for item, inputs in PARTS.items():

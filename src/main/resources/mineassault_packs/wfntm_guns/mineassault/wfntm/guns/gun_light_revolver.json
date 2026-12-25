@@ -231,6 +231,16 @@
           ]
         }
       }
+    },
+    "damage": {
+      "accepts": [
+        "wfntm:steel_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:steel_durability"
+      ]
     }
   },
   "hide": [
@@ -239,5 +249,8 @@
     "charging handle_finish_base_atlas",
     "drum_finish_base_atlas",
     "hammer_finish_base_atlas"
-  ]
+  ],
+  "features": {
+    "wfntm:blast_damage": {}
+  }
 }

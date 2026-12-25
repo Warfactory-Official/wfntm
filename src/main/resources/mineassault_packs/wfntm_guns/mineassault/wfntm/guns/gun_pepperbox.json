@@ -315,6 +315,19 @@
       "accepts": [
         "wfntm:pepperbox_choke"
       ]
+    },
+    "damage": {
+      "accepts": [
+        "wfntm:iron_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:iron_durability"
+      ]
     }
+  },
+  "features": {
+    "wfntm:blast_damage": {}
   }
 }

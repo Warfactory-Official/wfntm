@@ -208,3 +208,21 @@
 - `models/drive_speedup.glb`: WFNTM
 - `models/minigun_speedup.glb`: WFNTM
 - `models/minigun_slowdown.glb`: WFNTM
+- `models/iron_damage.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture
+- `models/iron_durability.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture
+- `models/steel_damage.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture
+- `models/steel_durability.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture
+- `models/dura_damage.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture
+- `models/dura_durability.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture
+- `models/desh_damage.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture
+- `models/desh_durability.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture
+- `models/wsteel_damage.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture
+- `models/wsteel_durability.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture
+- `models/ferro_damage.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture
+- `models/ferro_durability.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture
+- `models/tcalloy_damage.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture
+- `models/tcalloy_durability.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture
+- `models/bigmt_damage.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture
+- `models/bigmt_durability.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture
+- `models/bronze_damage.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture
+- `models/bronze_durability.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture

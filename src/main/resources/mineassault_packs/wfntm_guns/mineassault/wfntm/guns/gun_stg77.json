@@ -271,6 +271,19 @@
         "wfntm:stg77_scope"
       ],
       "default": "wfntm:stg77_scope"
+    },
+    "damage": {
+      "accepts": [
+        "wfntm:bigmt_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:bigmt_durability"
+      ]
     }
+  },
+  "features": {
+    "wfntm:blast_damage": {}
   }
 }

@@ -277,11 +277,24 @@
         "wfntm:minigun_speedup",
         "wfntm:minigun_slowdown"
       ]
+    },
+    "damage": {
+      "accepts": [
+        "wfntm:tcalloy_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:tcalloy_durability"
+      ]
     }
   },
   "hide": [
     "gun_finish_base_lacunae",
     "grip_finish_base_lacunae",
     "chamber_finish_base_lacunae"
-  ]
+  ],
+  "features": {
+    "wfntm:blast_damage": {}
+  }
 }

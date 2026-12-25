@@ -210,5 +210,20 @@
         0.05
       ]
     }
+  },
+  "slots": {
+    "damage": {
+      "accepts": [
+        "wfntm:bigmt_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:bigmt_durability"
+      ]
+    }
+  },
+  "features": {
+    "wfntm:blast_damage": {}
   }
 }

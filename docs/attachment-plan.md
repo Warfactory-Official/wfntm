@@ -9,7 +9,7 @@ A "pair" is one mod on one gun. Test mods are left out.
 
 | NTM mods | Pairs | Done | Open, gun is in wfntm | Open, gun is not in wfntm |
 | --- | --- | --- | --- | --- |
-| Damage and durability tiers | 82 | 0 | 76 (38 guns) | 6 |
+| Damage and durability tiers | 82 | 72 | 4 (refused, see step 3) | 6 |
 | Special parts (silencer, scope, saw, choke...) | 49 | 25 | 17 | 7 |
 | Caliber conversions | 23 | 0 | 18 | 5 |
 | Mining drill parts | 11 | 0 | 0 | 11 |
@@ -63,14 +63,23 @@ so they are a small motor of ours on the receiver. Moved out of this step:
   throwing, so that feature has to come first (step 6).
 - **Laser rifle barrel and under-barrel**: would do nothing until step 5, so their models are exported there.
 
-### 3. Material tiers
-Nine materials, a damage part (+15%) and a durability part (x2) each, for 38 guns: 18 items, two new slots, no new
-per-gun models. `damage` only scales direct hits, so launchers need their blast handled or the part refused.
+### 3. Material tiers: done
+Nine materials, each with a damage part (+15%) and a durability part (half the wear): 18 parts for 37 guns, in two new
+slots. The table of guns, materials and positions is `tools/ntm_tiers.json`; `tiers` in `tools/ntm_gun_pack.py` builds
+them. NTM only has item textures for them, so each is that texture as solid pixels (like a held item), on the left of the receiver
+(one on each side where only one fits; on the barrel or slide of a pistol).
+- **Damage** counts however the gun hurts: bullets and lasers by MineAssault's own stat; blasts and rocket hits through
+  the gun feature `wfntm:blast_damage` (`NtmBlastDamage`: more damage, same reach); tau and tesla in their own code;
+  the flamers' burning fuel by `NtmBlastDamage.spraying` (MineAssault's own 4 a second on top stays). The mini nuke's
+  blast stays, as in NTM.
+- **Refused**, and handed back on conversion: both parts on the chemthrower (NTM's has no gun damage to raise) and the
+  durability part on the two flamers and it (fuel-fed guns do not wear in MineAssault).
+- Any other part that raises damage, such as the saturnite skins, now raises these guns' blasts too.
 
 ### 4. Survival route: done
 NTM's recipes and loot are the source; wfntm turns the result into the pack gun (`NtmGuns`, `tools/ntm_recipes.py`).
 - **Guns** convert in the inventory or when dropped, with their mods, loaded rounds and wear. Magazine-fed guns come with
-  an empty magazine. What ours cannot hold (material and caliber parts, laser rifle parts, a second barrel part) goes back
+  an empty magazine. What ours cannot hold (caliber parts, laser rifle parts, a second barrel part) goes back
   to the player. Mobs keep NTM's gun, which NTM's AI can fire; it converts when dropped.
 - **Upgrades**: NTM's 12 crafting recipes and 10 pedestal rituals that use up a gun take ours too.
 - **Parts**: NTM's weapon mods become one gun's part on any NTM anvil (search "silencer": five suppressors). This is one way:

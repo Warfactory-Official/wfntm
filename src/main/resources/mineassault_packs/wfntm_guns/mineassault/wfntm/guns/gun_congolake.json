@@ -262,5 +262,20 @@
       "limit": 80,
       "gravity": 1
     }
+  },
+  "slots": {
+    "damage": {
+      "accepts": [
+        "wfntm:dura_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:dura_durability"
+      ]
+    }
+  },
+  "features": {
+    "wfntm:blast_damage": {}
   }
 }

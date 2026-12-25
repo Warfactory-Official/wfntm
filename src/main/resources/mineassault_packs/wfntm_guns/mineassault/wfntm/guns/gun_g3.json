@@ -420,6 +420,16 @@
           ]
         }
       }
+    },
+    "damage": {
+      "accepts": [
+        "wfntm:wsteel_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:wsteel_durability"
+      ]
     }
   },
   "hide": [
@@ -429,5 +439,8 @@
     "stock_black",
     "stock_zebra",
     "rifle_zebra"
-  ]
+  ],
+  "features": {
+    "wfntm:blast_damage": {}
+  }
 }

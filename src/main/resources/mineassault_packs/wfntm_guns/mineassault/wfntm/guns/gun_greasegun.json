@@ -263,6 +263,16 @@
           ]
         }
       }
+    },
+    "damage": {
+      "accepts": [
+        "wfntm:steel_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:steel_durability"
+      ]
     }
   },
   "hide": [
@@ -270,5 +280,8 @@
     "stock_clean",
     "charging handle_clean",
     "flap_clean"
-  ]
+  ],
+  "features": {
+    "wfntm:blast_damage": {}
+  }
 }

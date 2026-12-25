@@ -210,6 +210,19 @@
       "accepts": [
         "wfntm:drive_speedup"
       ]
+    },
+    "damage": {
+      "accepts": [
+        "wfntm:ferro_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:ferro_durability"
+      ]
     }
+  },
+  "features": {
+    "wfntm:blast_damage": {}
   }
 }

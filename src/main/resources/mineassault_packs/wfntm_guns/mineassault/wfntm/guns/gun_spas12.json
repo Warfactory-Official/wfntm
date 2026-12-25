@@ -265,6 +265,19 @@
       "accepts": [
         "wfntm:spas_choke"
       ]
+    },
+    "damage": {
+      "accepts": [
+        "wfntm:desh_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:desh_durability"
+      ]
     }
+  },
+  "features": {
+    "wfntm:blast_damage": {}
   }
 }

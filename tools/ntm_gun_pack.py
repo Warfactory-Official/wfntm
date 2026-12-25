@@ -26,6 +26,7 @@ import re
 import shutil
 import sys
 import tempfile
+from itertools import groupby
 from pathlib import Path
 
 import numpy as np
@@ -768,8 +769,9 @@ def merge_optics(built: Path, target: Path):
     lang.write_text(json.dumps({**json.loads(lang.read_text()),
                                 **json.loads((built / f'assets/{NS}/lang/en_us.json').read_text())}, indent=1) + '\n')
     credits = target / 'CREDITS.md'
-    credits.write_text(credits.read_text() + ''.join(line + '\n' for line in (built / 'CREDITS.md').read_text()
-                                                     .splitlines() if line.startswith('- ')))
+    have = credits.read_text().splitlines()
+    credits.write_text(''.join(line + '\n' for line in have + [
+        line for line in (built / 'CREDITS.md').read_text().splitlines() if line.startswith('- ') and line not in have]))
 
 
 def copy_model(model: Path, directory: Path) -> Path:
@@ -3044,15 +3046,22 @@ def sawn_off(target: Path, tmp: Path, gun_id: str, title: str, part: str, muzzle
     path.write_text(json.dumps(gun, indent=2) + '\n')
 
 
-def add_socket(path: Path, interface: str, at, turn=(0, 0, 0, 1)):
-    """A mount socket on the gun's root, once."""
+def add_socket(path: Path, interface: str, at, turn=(0, 0, 0, 1), on=None):
+    """A mount socket at {at} of the resting gun, once; on its root, or riding the unturned node {on}."""
     from malib.glbedit import Glb as EditableGlb
     glb = EditableGlb(path)
     if any(n.get('extras', {}).get('mineassaultInterface') == interface
            and n['extras'].get('mineassaultRole') == 'mount_socket' for n in glb.nodes):
         return
     root = next(n for n in glb.nodes if n.get('extras', {}).get('mineassaultRole') == 'root')
-    root['children'].append(len(glb.nodes))
+    if on:
+        from sketchfab_prepare import Scene
+        scene = Scene(path)
+        i = next(i for i, n in enumerate(glb.nodes) if n.get('name') == on)
+        root, world = glb.nodes[i], scene.world[i]
+        assert np.allclose(world[:3, :3], np.eye(3)), on
+        at = [round(float(v), 4) for v in np.array(at) - world[:3, 3]]
+    root.setdefault('children', []).append(len(glb.nodes))
     glb.nodes.append({'name': f'ma_mount_socket_{interface}', 'translation': list(at), 'rotation': list(turn),
                       'extras': {'mineassaultRole': 'mount_socket', 'mineassaultInterface': interface}})
     path.write_bytes(glb.encode())
@@ -3086,80 +3095,151 @@ DRIVES = {
 }
 
 
-def drives(target: Path, tmp: Path, guns):
-    """NTM's fire-rate parts have no model: an electric motor bolted to the receiver, coloured by what it does."""
+def bolt_on(target: Path, tmp: Path, key: str, name: str, shape, colours, kg: float, modifiers, credit='WFNTM'):
+    """A part of our own for something NTM only has an icon of. {shape}(box, drum) draws it in metres, +X off the gun."""
     from io import BytesIO
     from PIL import Image
     from malib import sketchfab_attachments
     from malib.glbedit import Glb as EditableGlb
+    triangles, uvs = [], []
 
+    def u(colour):
+        return (colour + .5) / len(colours), .5
+
+    def quad(a, b, c, d, colour):
+        triangles.extend((a, b, c, a, c, d))
+        uvs.extend([u(colour)] * 6)
+
+    def box(lo, hi, colour):
+        x0, y0, z0, x1, y1, z1 = *lo, *hi
+        v = [np.array(q) for q in ((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
+                                   (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1))]
+        for f in ((3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (3, 0, 4, 7)):
+            quad(*(v[i] for i in f), colour)
+
+    def drum(r, z0, z1, colour, x=.02):
+        ring = [(x + r * np.cos(a), r * np.sin(a)) for a in np.arange(12) * np.pi / 6]
+        for (ax, ay), (bx, by) in zip(ring, ring[1:] + ring[:1]):
+            quad(*(np.array(q) for q in ((ax, ay, z0), (ax, ay, z1), (bx, by, z1), (bx, by, z0))[::-1]), colour)
+            for z, order in ((z0, 1), (z1, -1)):
+                triangles.extend(np.array(q) for q in ((x, 0, z), (bx, by, z), (ax, ay, z))[::order])
+                uvs.extend([u(colour)] * 3)
+    shape(box, drum)
+    png = Image.new('RGBA', (len(colours), 1))
+    for i, colour in enumerate(colours):
+        png.putpixel((i, 0), (*colour, 255))
+    data = BytesIO()
+    png.save(data, format='PNG')
+    glb = Glb([data.getvalue()])
+    glb.doc['asset']['copyright'] = credit
+    glb.doc['scenes'][0]['nodes'] = [glb.mesh('drive', np.array(triangles), np.array(uvs), None)]
+    local = tmp / key / 'source'
+    local.mkdir(parents=True, exist_ok=True)
+    (local / 'source.glb').write_bytes(glb.encode())
+    entry = {'local': str(local), 'keep': 'drive', 'kind': 'barrel', 'slot': 'mount', 'name': name, 'scale': 1,
+             'frames': {'mount': [0, 0, 0]}, 'def': {'massKg': kg, 'modifiers': modifiers}}
+    built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                            'attachments': {key: entry}}, tmp / key / 'built')
+    model = built / f'assets/{NS}/models/{key}.glb'
+    edit = EditableGlb(model)
+    for node in edit.nodes:
+        if node.get('extras', {}).get('mineassaultRole') == 'muzzle':
+            node.pop('extras')
+    model.write_bytes(edit.encode())
+    merge_optics(built, target)
+
+
+def accept(gun, slot: str, key: str):
+    accepts = gun.setdefault('slots', {}).setdefault(slot, {'accepts': []})['accepts']
+    if f'{NS}:{key}' not in accepts:
+        accepts.append(f'{NS}:{key}')
+
+
+def slot_names(target: Path, **names):
+    lang = target / f'assets/{NS}/lang/en_us.json'
+    text = json.loads(lang.read_text())
+    for slot, name in names.items():
+        text |= {f'mineassault.slot.{slot}': name, f'mineassault.tooltip.slot.{slot}': f'{name}: %s'}
+    lang.write_text(json.dumps(text, indent=1) + '\n')
+
+
+def drives(target: Path, tmp: Path, guns):
+    """NTM's fire-rate parts have no model: an electric motor bolted to the receiver, coloured by what it does."""
     for key, (name, fits, modifiers, band) in DRIVES.items():
         fits = [g for g in fits if g in guns]
         if not fits:
             continue
-        triangles, uvs = [], []
 
-        def quad(a, b, c, d, colour):
-            triangles.extend((a, b, c, a, c, d))
-            uvs.extend([((colour + .5) / 3, .5)] * 6)
-
-        def box(lo, hi, colour):
-            x0, y0, z0, x1, y1, z1 = *lo, *hi
-            v = [np.array(q) for q in ((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
-                                       (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1))]
-            for f in ((3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (3, 0, 4, 7)):
-                quad(*(v[i] for i in f), colour)
-
-        def drum(r, z0, z1, colour, x=.02):
-            ring = [(x + r * np.cos(a), r * np.sin(a)) for a in np.arange(12) * np.pi / 6]
-            for (ax, ay), (bx, by) in zip(ring, ring[1:] + ring[:1]):
-                quad(*(np.array(q) for q in ((ax, ay, z0), (ax, ay, z1), (bx, by, z1), (bx, by, z0))[::-1]), colour)
-                for z, order in ((z0, 1), (z1, -1)):
-                    triangles.extend(np.array(q) for q in ((x, 0, z), (bx, by, z), (ax, ay, z))[::order])
-                    uvs.extend([((colour + .5) / 3, .5)] * 3)
-        box((-.004, -.02, -.045), (.006, .02, .045), 0)
-        if key.endswith('slowdown'):  # flat gear case, small motor
-            drum(.024, -.045, -.02, 0)
-            drum(.0245, -.036, -.029, 1)
-            drum(.013, -.02, .04, 2)
-        else:
-            drum(.017, -.045, .045, 0)
-            drum(.0185, -.03, -.018, 1)
-            drum(.0185, .018, .03, 1)
-            drum(.006, -.055, .05, 2)
-        png = Image.new('RGBA', (3, 1))
-        for i, colour in enumerate(((62, 65, 66), band, (128, 130, 128))):
-            png.putpixel((i, 0), (*colour, 255))
-        data = BytesIO()
-        png.save(data, format='PNG')
-        glb = Glb([data.getvalue()])
-        glb.doc['asset']['copyright'] = 'WFNTM'
-        glb.doc['scenes'][0]['nodes'] = [glb.mesh('drive', np.array(triangles), np.array(uvs), None)]
-        local = tmp / key / 'source'
-        local.mkdir(parents=True, exist_ok=True)
-        (local / 'source.glb').write_bytes(glb.encode())
-        entry = {'local': str(local), 'keep': 'drive', 'kind': 'barrel', 'slot': 'mount', 'name': name, 'scale': 1,
-                 'frames': {'mount': [0, 0, 0]}, 'def': {'massKg': 0.4, 'modifiers': modifiers}}
-        built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
-                                                'attachments': {key: entry}}, tmp / key / 'built')
-        model = built / f'assets/{NS}/models/{key}.glb'
-        edit = EditableGlb(model)
-        for node in edit.nodes:
-            if node.get('extras', {}).get('mineassaultRole') == 'muzzle':
-                node.pop('extras')
-        model.write_bytes(edit.encode())
-        merge_optics(built, target)
+        def shape(box, drum):
+            box((-.004, -.02, -.045), (.006, .02, .045), 0)
+            if key.endswith('slowdown'):  # flat gear case, small motor
+                drum(.024, -.045, -.02, 0)
+                drum(.0245, -.036, -.029, 1)
+                drum(.013, -.02, .04, 2)
+            else:
+                drum(.017, -.045, .045, 0)
+                drum(.0185, -.03, -.018, 1)
+                drum(.0185, .018, .03, 1)
+                drum(.006, -.055, .05, 2)
+        bolt_on(target, tmp, key, name, shape, ((62, 65, 66), band, (128, 130, 128)), .4, modifiers)
         for gun_id in fits:
             add_socket(target / f'assets/{NS}/models/{gun_id}.glb', 'drive', DRIVE_FACE[gun_id])
             path = target / f'mineassault/{NS}/guns/{gun_id}.json'
             gun = json.loads(path.read_text())
-            accepts = gun.setdefault('slots', {}).setdefault('drive', {'accepts': []})['accepts']
-            if f'{NS}:{key}' not in accepts:
-                accepts.append(f'{NS}:{key}')
+            accept(gun, 'drive', key)
             path.write_text(json.dumps(gun, indent=2) + '\n')
-    lang = target / f'assets/{NS}/lang/en_us.json'
-    lang.write_text(json.dumps({**json.loads(lang.read_text()), 'mineassault.slot.drive': 'Drive',
-                                'mineassault.tooltip.slot.drive': 'Drive: %s'}, indent=1) + '\n')
+    slot_names(target, drive='Drive')
+
+
+# NTM's materials: name, colour of its icon
+MATERIALS = {'iron': 'Iron', 'steel': 'Steel', 'dura': 'HSS', 'desh': 'Desh', 'wsteel': 'Weapon Steel',
+             'ferro': 'Ferrouranium', 'tcalloy': 'Resistant Alloy', 'bigmt': 'Saturnite', 'bronze': 'Bronze'}
+TIER_PARTS = {'damage': ('Optimized %s Receiver', {'damage': {'multiplier': 1.15}}),
+              'durability': ('High-Durability %s Parts', {'durability': {'multiplier': 2}})}
+# gun -> its material and where each part sits (model units, resting gun; "on": the moving part that carries them).
+# No durability: a fuel-fed gun does not wear. The chemthrower does no damage of its own either, so it takes neither.
+TIERS = json.loads((WFNTM / 'tools/ntm_tiers.json').read_text())
+
+
+def tiers(target: Path, tmp: Path, guns, resources: Path):
+    """NTM's damage and durability parts. NTM only has their item textures, so each is that texture, 16 mm wide, as solid
+    pixels on the receiver, like a held item."""
+    from PIL import Image
+
+    def sprite(image):
+        colours = sorted({p[:3] for p in image.getdata() if p[3]})
+
+        def shape(box, drum):
+            for row in range(16):
+                for colour, run in groupby(range(16), lambda c: image.getpixel((c, row))):
+                    run = list(run)
+                    if colour[3]:
+                        box((-.006, .007 - row * .001, .007 - run[-1] * .001),
+                            (.002, .008 - row * .001, .008 - run[0] * .001), colours.index(colour[:3]))
+        return shape, colours
+    for material, name in MATERIALS.items():
+        fits = {g: t for g, t in TIERS.items() if g in guns and t['material'] == material}
+        for slot, ntm in (('damage', 'damage'), ('durability', 'dura')):
+            if not any(slot in t for t in fits.values()):
+                continue
+            title, modifiers = TIER_PARTS[slot]
+            key = f'{material}_{slot}'
+            icon = f'assets/hbm/textures/items/weapon_mod_generic.{material}_{ntm}.png'
+            shape, colours = sprite(Image.open(resources / icon).convert('RGBA'))
+            bolt_on(target, tmp, key, title % name, shape, colours, .1, modifiers,
+                    "HBM's Nuclear Tech Mod (NTM Continuum port), item texture")
+            for gun_id, t in fits.items():
+                if slot not in t:
+                    continue
+                add_socket(target / f'assets/{NS}/models/{gun_id}.glb', slot, t[slot],
+                           (0, 0, 0, 1) if t[slot][0] > 0 else (0, 1, 0, 0), t.get('on'))
+                path = target / f'mineassault/{NS}/guns/{gun_id}.json'
+                gun = json.loads(path.read_text())
+                accept(gun, slot, key)
+                if not gun['feed'].keys() & {'fluid', 'energy'} and 'wfntm:capacitor' not in str(gun['feed']):
+                    gun.setdefault('features', {})['wfntm:blast_damage'] = {}
+                path.write_text(json.dumps(gun, indent=2) + '\n')
+    slot_names(target, damage='Damage', durability='Durability')
 
 
 STACKED = {'gun_uzi': ('uzi', 30), 'gun_greasegun': ('greasegun', 30), 'gun_aberrator': ('aberrator', 5)}
@@ -3212,7 +3292,7 @@ def stacked_mags(target: Path, guns):
         path.write_text(json.dumps(gun, indent=2) + '\n')
 
 
-def workshop_parts(target: Path, tmp: Path, guns):
+def workshop_parts(target: Path, tmp: Path, guns, resources: Path):
     """NTM's upgrades that MineAssault's own stats, slots and magazines can express."""
     variant_stats(target, guns)
     if 'gun_maresleg' in guns:
@@ -3224,6 +3304,7 @@ def workshop_parts(target: Path, tmp: Path, guns):
     if 'gun_g3_zebra' in guns:
         zebra_stock_removal(target)
     drives(target, tmp / 'drives', guns)
+    tiers(target, tmp / 'tiers', guns, resources)
     stacked_mags(target, guns)
 
 
@@ -3353,7 +3434,7 @@ def main():
         spin(target, guns)
         if 'gun_tau' in guns:
             tau_spin(target)
-        workshop_parts(target, Path(tmp), guns)
+        workshop_parts(target, Path(tmp), guns, a.resources)
         atomize(a.ma, target)
         vendor(a.ma, target)
     print(target)

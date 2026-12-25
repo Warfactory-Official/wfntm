@@ -65,14 +65,18 @@ public final class NtmTau {
                                  float charge, boolean alt, long viewTick) {
                 // sent as a change: only the shooter's client knows how fast it moves
                 PacketDistributor.sendToPlayer(p, new Push(push(dir, charge, alt)));
-                return new long[]{NtmLagComp.during(p, viewTick, () -> fire(p, origin, dir, charge, alt)).getId()};
+                return new long[]{NtmLagComp.during(p, viewTick, () -> fire(p, origin, dir, charge, alt, NtmBlastDamage.factor(gun))).getId()};
             }
         });
     }
 
     /** One tau shot from {@code origin} (the drawn muzzle) along MineAssault's shot {@code dir}; it has hit by return. */
     public static EntityBulletBeamBase fire(ServerPlayer p, Vec3 origin, Vec3 dir, float charge, boolean alt) {
-        float damage = XFactoryAccelerator.GUN_TAU_CANNON_DAMAGE.get();
+        return fire(p, origin, dir, charge, alt, 1);
+    }
+
+    private static EntityBulletBeamBase fire(ServerPlayer p, Vec3 origin, Vec3 dir, float charge, boolean alt, float factor) {
+        float damage = XFactoryAccelerator.GUN_TAU_CANNON_DAMAGE.get() * factor;
         if (alt) {
             damage *= XFactoryAccelerator.GUN_TAU_CANNON_CHARGE_DAMAGE.get() * chargeUnits(charge);
         }

@@ -161,5 +161,17 @@
   },
   "features": {
     "wfntm:tesla": {}
+  },
+  "slots": {
+    "damage": {
+      "accepts": [
+        "wfntm:tcalloy_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:tcalloy_durability"
+      ]
+    }
   }
 }

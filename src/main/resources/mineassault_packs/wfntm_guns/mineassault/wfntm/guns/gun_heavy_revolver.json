@@ -238,6 +238,16 @@
       "accepts": [
         "wfntm:heavy_revolver_lilmac_scope"
       ]
+    },
+    "damage": {
+      "accepts": [
+        "wfntm:desh_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:desh_durability"
+      ]
     }
   },
   "hide": [
@@ -253,5 +263,8 @@
     "bullets_finish_base_protege",
     "casings_finish_base_protege",
     "hammer_finish_base_protege"
-  ]
+  ],
+  "features": {
+    "wfntm:blast_damage": {}
+  }
 }

@@ -222,6 +222,16 @@
           ]
         }
       }
+    },
+    "damage": {
+      "accepts": [
+        "wfntm:bigmt_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:bigmt_durability"
+      ]
     }
   },
   "hide": [

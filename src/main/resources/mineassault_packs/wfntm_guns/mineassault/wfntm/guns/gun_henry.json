@@ -221,6 +221,16 @@
           ]
         }
       }
+    },
+    "damage": {
+      "accepts": [
+        "wfntm:steel_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:steel_durability"
+      ]
     }
   },
   "hide": [
@@ -236,5 +246,8 @@
     "charging handle_counter",
     "front_counter",
     "bullet_counter"
-  ]
+  ],
+  "features": {
+    "wfntm:blast_damage": {}
+  }
 }

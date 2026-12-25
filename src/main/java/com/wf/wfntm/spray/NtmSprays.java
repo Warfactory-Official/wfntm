@@ -5,6 +5,7 @@ import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.fluid.trait.FluidTraitSimple;
 import com.wf.wfntm.WfNtm;
+import com.wf.wfntm.gun.NtmBlastDamage;
 import com.wf.wflib.mist.api.spray.SprayJet;
 import com.wf.wflib.mist.api.spray.SprayContact;
 import com.wf.wflib.mist.api.spray.SprayPayload;
@@ -30,7 +31,7 @@ public final class NtmSprays {
     private static final SprayJet.Hit HIT = new SprayJet.Hit() {
         @Override
         public void entity(ServerLevel level, SprayContact at, Entity target) {
-            EntityChemical.affect(splash(at), target, at.intensity());
+            NtmBlastDamage.spraying(at.owner(), () -> EntityChemical.affect(splash(at), target, at.intensity()));
         }
 
         @Override

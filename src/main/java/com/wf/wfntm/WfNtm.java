@@ -52,6 +52,7 @@ public final class WfNtm {
         com.wf.wfntm.gun.NtmTau.init(modBus);
         com.wf.wfntm.gun.NtmImfe.init(modBus);
         com.wf.wfntm.gun.NtmTesla.init();
+        com.wf.wfntm.gun.NtmBlastDamage.init();
         com.wf.wfntm.gun.NtmBayonet.init();
         com.wf.wfntm.gun.NtmVehicleHits.init();
         NtmConversions.init();

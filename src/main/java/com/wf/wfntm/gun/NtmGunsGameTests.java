@@ -89,7 +89,8 @@ public final class NtmGunsGameTests {
                 fitted += on ? 1 : 0;
             }
         }
-        if (fitted != 36) {
+        // 36 special parts, 37 damage tiers (not the chemthrower), 35 durability tiers (nor the two flamers)
+        if (fitted != 108) {
             bad.add(fitted + " gun and mod pairs fitted");
         }
         check(h, bad);
@@ -126,7 +127,8 @@ public final class NtmGunsGameTests {
         ItemStack ntm = new ItemStack(ModGunItems.gun_uzi.get());
         List<ItemStack> mods = XWeaponModManager.recognizedMods(ntm).stream().filter(m -> {
             String id = BuiltInRegistries.ITEM.getKey(m.getItem()).getPath();
-            return id.endsWith("_silencer") || id.endsWith("_stack_mag") || id.endsWith("_skin_saturnite") || id.endsWith("_desh_damage");
+            return id.endsWith("_silencer") || id.endsWith("_stack_mag") || id.endsWith("_skin_saturnite") || id.endsWith("_desh_damage")
+                    || id.endsWith("_desh_dura");
         }).toList();
         XWeaponModManager.install(h.getLevel(), ntm, 0, mods.toArray(ItemStack[]::new));
         var mag = (MagazineSingleTypeBase) ((ItemGunBaseNT) ntm.getItem()).getConfig(ntm, 0).getReceivers(ntm)[0].getMagazine(ntm);
@@ -136,12 +138,11 @@ public final class NtmGunsGameTests {
         ItemStack out = NtmConversions.convert(ntm, rest::add);
         GunState s = Guns.state(out);
         h.assertTrue(s.fitted().stream().map(i -> BuiltInRegistries.ITEM.getKey(i.value()).getPath()).sorted().toList()
-                .equals(List.of("uzi_saturnite", "uzi_suppressor")), "fitted " + s.fitted());
+                .equals(List.of("desh_damage", "desh_durability", "uzi_saturnite", "uzi_suppressor")), "fitted " + s.fitted());
         h.assertTrue(BuiltInRegistries.ITEM.getKey(s.mag().orElseThrow().item().value()).getPath().equals("mag/uzi_45"),
                 "magazine " + s.mag());
         h.assertTrue(rounds(s) == 40, "rounds " + rounds(s));
-        h.assertTrue(rest.size() == 1 && BuiltInRegistries.ITEM.getKey(rest.getFirst().getItem()).getPath()
-                .equals("weapon_mod_generic_desh_damage"), "returned " + rest);
+        h.assertTrue(rest.isEmpty(), "returned " + rest);
         var maintenance = ((GunItem) out.getItem()).def().maintenance();
         for (var role : maintenance.roles()) {
             float c = PartWear.condition(maintenance, s, role);
@@ -156,7 +157,7 @@ public final class NtmGunsGameTests {
         var player = h.makeMockPlayer(GameType.SURVIVAL);
         ItemStack ntm = new ItemStack(ModGunItems.gun_uzi.get());
         ItemStack mod = XWeaponModManager.recognizedMods(ntm).stream()
-                .filter(m -> BuiltInRegistries.ITEM.getKey(m.getItem()).getPath().endsWith("_desh_damage")).findFirst().orElseThrow();
+                .filter(m -> BuiltInRegistries.ITEM.getKey(m.getItem()).getPath().endsWith("_caliber_p45")).findFirst().orElseThrow();
         XWeaponModManager.install(h.getLevel(), ntm, 0, mod.copy());
         player.getInventory().setItem(3, ntm);
         player.tickCount = 20;
@@ -262,7 +263,7 @@ public final class NtmGunsGameTests {
     public static void droppedGunsDropTheRestOnce(GameTestHelper h) {
         ItemStack ntm = new ItemStack(ModGunItems.gun_uzi.get());
         ItemStack mod = XWeaponModManager.recognizedMods(ntm).stream()
-                .filter(m -> BuiltInRegistries.ITEM.getKey(m.getItem()).getPath().endsWith("_desh_damage")).findFirst().orElseThrow();
+                .filter(m -> BuiltInRegistries.ITEM.getKey(m.getItem()).getPath().endsWith("_caliber_p45")).findFirst().orElseThrow();
         XWeaponModManager.install(h.getLevel(), ntm, 0, mod.copy());
         BlockPos real = h.absolutePos(new BlockPos(3, 3, 3));
         BlockPos fake = h.absolutePos(new BlockPos(12, 3, 3));

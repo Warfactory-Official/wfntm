@@ -196,6 +196,20 @@
     "ignite": "normal"
   },
   "pose": {
-    "hold": "hip", "hip": {"offset": [-0.06, 0.1, -0.1]}
+    "hold": "hip",
+    "hip": {
+      "offset": [
+        -0.06,
+        0.1,
+        -0.1
+      ]
+    }
+  },
+  "slots": {
+    "damage": {
+      "accepts": [
+        "wfntm:dura_damage"
+      ]
+    }
   }
 }

@@ -277,6 +277,16 @@
         "wfntm:lasrifle_scope"
       ],
       "default": "wfntm:lasrifle_scope"
+    },
+    "damage": {
+      "accepts": [
+        "wfntm:bronze_damage"
+      ]
+    },
+    "durability": {
+      "accepts": [
+        "wfntm:bronze_durability"
+      ]
     }
   }
 }

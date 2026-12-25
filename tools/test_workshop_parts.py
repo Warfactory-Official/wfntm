@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the saws, stock removal, fire-rate drives, stacked magazines and variant stats, built twice into a copy."""
+"""Check the saws, stock removal, fire-rate drives, material tiers, stacked magazines and variant stats, built twice into a copy."""
 import json
 import shutil
 import sys
@@ -12,9 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent / 'MineAssault/tools'))
 from malib.rig import metres_per_unit
 from malib.sketchfab_attachments import gather
-from ntm_gun_pack import DRIVE_FACE, DRIVES, STACKED, VARIANTS, workshop_parts
+from ntm_gun_pack import DRIVE_FACE, DRIVES, MATERIALS, STACKED, TIER_PARTS, TIERS, VARIANTS, workshop_parts
 from sketchfab_prepare import Scene
 
+RESOURCES = ROOT.parent / 'NTM-Continuum/versions/1.21.1-neoforge/build/resources/main'
 pack = ROOT / 'src/main/resources/mineassault_packs/wfntm_guns'
 data, models = 'mineassault/wfntm', 'assets/wfntm/models'
 
@@ -30,7 +31,7 @@ with tempfile.TemporaryDirectory() as work:
     guns = {p.stem for p in (target / data / 'guns').glob('*.json')}
     first = None
     for i in range(2):
-        workshop_parts(target, Path(work) / f'build{i}', guns)
+        workshop_parts(target, Path(work) / f'build{i}', guns, RESOURCES)
         state = {p.relative_to(target): p.read_bytes() for p in target.rglob('*') if p.is_file() and p.name != 'CREDITS.md'}
         assert first in (None, state), 'second run changed the pack'
         first = state
@@ -68,6 +69,37 @@ with tempfile.TemporaryDirectory() as work:
             at = [scene.world[i][:3, 3] for i, n in enumerate(scene.nodes)
                   if n.get('extras', {}).get('mineassaultInterface') == 'drive']
             assert len(at) == 1 and np.allclose(at[0], DRIVE_FACE[g]), g
+
+    assert {t['material'] for t in TIERS.values()} == set(MATERIALS)
+    for material in MATERIALS:
+        for slot, (_, modifiers) in TIER_PARTS.items():
+            part = json.loads((target / data / f'attachments/{material}_{slot}.json').read_text())
+            assert part['modifiers'] == modifiers and f'item.wfntm.{material}_{slot}' in lang
+    for g, tier in TIERS.items():
+        scene, parts = gather(target / models / f'{g}.glb')
+        unit = metres_per_unit(gun[g])
+        world = {n.get('extras', {}).get('mineassaultInterface'): scene.world[i] for i, n in enumerate(scene.nodes)
+                 if n.get('extras', {}).get('mineassaultRole') == 'mount_socket'}
+        centres = []
+        for slot in TIER_PARTS:
+            assert (slot in tier) == (slot in gun[g]['slots']), (g, slot)
+            if slot not in tier:
+                assert 'fluid' in gun[g]['feed'], g
+                continue
+            assert gun[g]['slots'][slot]['accepts'] == [f"wfntm:{tier['material']}_{slot}"], g
+            at = world[slot]
+            side = np.sign(tier[slot][0])
+            assert np.allclose(at[:3, 3], tier[slot], atol=1e-3) and np.allclose(at[:3, 0], [side, 0, 0]), (g, slot)
+            # the plate stands on the gun: some of its surface within the plate's sunk base, none far above it
+            near = np.concatenate([q.p[np.asarray(q.tri).reshape(-1, 3)] for q in parts])
+            lo, hi = near.min(1), near.max(1)
+            over = (np.abs((lo + hi)[:, 1:] / 2 - at[1:3, 3]) <= (hi - lo)[:, 1:] / 2).all(1)
+            outer = (hi if side > 0 else -lo)[over, 0].max()
+            assert -.009 < (outer - side * at[0, 3]) * unit < .004, (g, slot, (outer - side * at[0, 3]) * unit)
+            centres.append((side, at[:3, 3] * unit))
+        if len(centres) == 2 and centres[0][0] == centres[1][0]:
+            gap = np.abs(centres[0][1] - centres[1][1])
+            assert gap[2] >= .028 or gap[1] >= .016, (g, gap)
 
     for g, (name, rounds) in STACKED.items():
         more = rounds * 3 // 2
