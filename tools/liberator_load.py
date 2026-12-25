@@ -291,6 +291,7 @@ def main():
             d['end'] = ends[name]
             motion.write_text(json.dumps(d, indent=2) + '\n')
     d = json.loads(definition.read_text())
+    d['action'] = 'open'  # no chamber: every shell stays in the barrel it is drawn in
     d['roundNodes'] = {'shell1': 0, 'shell3': 1, 'shell4': 2, 'shell2': 3}  # the order the drum's quarter turns visit
     # each sample peaks a while after it starts (cock 0.26, insert 0.31, close 0.19 s): start that much before the moment
     d['sounds']['loadStart.0.0']['delay'] = 0.1  # peaks as the barrels open
