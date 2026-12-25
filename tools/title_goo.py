@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Radioactive green of the WF NTM dog tag, regenerated for the Warfactory 2 title logo.
 
-title_goo.py <wfcore assets dir> <media kit dir> <out dir> [below|top]
-    -> goo_tag/goo_factory/goo_ring.png (canvas size), ntm/goo_ntm.png (cropped), preview.png
+title_goo.py <wfcore assets dir> <media kit dir> <out dir>
+    -> goo_tag/goo_factory/goo_ring.png (canvas size), sign/goo_sign.png (cropped), preview.png
 title_goo.py    -> self-check
 """
 import json
 import math
 import sys
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -16,7 +16,7 @@ from PIL import Image
 from scipy.ndimage import binary_closing, binary_opening, gaussian_filter, label, map_coordinates
 from scipy.spatial import cKDTree
 
-from title_text import FONT, lettering
+from title_sign import sign
 
 # Measured on WF NTM.png.
 CORE = np.array([200, 246, 108.])
@@ -34,10 +34,12 @@ PATCHES = {
     "goo_ring": [(150, 690, 90, 1.0), (240, 800, 55, .8), (690, 95, 60, .8), (110, 330, 45, .7)],
 }
 
-# "NTM": font px, left and top of the letters, face brightness, canvas height it needs.
-NTM = {"below": (265, 800, 888, .74, 1160), "top": (262, 1130, 150, .85, 978)}
-# Share of the word's box: x, y; radius at FONT px; strength.
-NTM_PATCHES = [(.08, .84, 125, 1.15), (.30, .30, 80, .95), (.50, .74, 105, 1.1), (.72, .20, 80, .95), (.90, .74, 140, 1.15)]
+# Hazard sign: base of its yellow triangle, centre x and y, degrees clockwise.
+SIGN = (425, 1168, 340, 11)
+# From the sign's centre in base widths, along the picture's axes: x, y; radius; strength.
+SIGN_PATCHES = [(-.44, .24, .20, 1.1), (.42, .46, .21, 1.1), (.05, -.42, .15, 1.0), (.33, .02, .10, .8)]
+# Chain beads right of this x lie under the sign.
+LOOP = 890
 
 
 def noise(shape, cell, seed, octaves=5, gain=.5):
@@ -137,18 +139,20 @@ def image(a):
     return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype("uint8"), "RGBA")
 
 
-def preview(assets, layers, words=(), height=None):
+def preview(assets, layers, front=()):
     """Port of WFCore's TitleLogo.render at the last frame, with the goo layers in place."""
     title, tex = assets / "title", assets / "textures/gui/title"
     logo, chain = (json.loads((title / n).read_text()) for n in ("intro.json", "intro_chain.json"))
     size = tuple(logo["canvas"])
-    size = (size[0], height or size[1])
     out = Image.new("RGBA", size, GROUND + (255,))
     beads = chain["beads"][-1]
     cx, cy = chain["center"]
     zooms = [1 + max(0, b[2]) / chain["zoom_z"] for b in beads]
     view = [(cx + (b[0] - cx) * k, cy + (b[1] - cy) * k) for b, k in zip(beads, zooms)]
     under = set(chain["under"])
+    if front:
+        # the game draws the rest of the chain over every layer: the loop has to go with the part under the tag
+        under |= {i for i, v in enumerate(view) if v[0] > LOOP}
     sprites = {n: Image.open(tex / "intro" / f"{n}.png").convert("RGBA") for n in ("bead", "link", "shadow")}
 
     def sprite(name, x, y, w, h, angle=0., tint=1., alpha=1.):
@@ -156,9 +160,7 @@ def preview(assets, layers, words=(), height=None):
         if tint != 1 or alpha != 1:
             im = image(np.asarray(im) / 255. * [tint, tint, tint, alpha])
         im = im.rotate(-math.degrees(angle), expand=True, resample=Image.BICUBIC)
-        full = Image.new("RGBA", size)
-        full.paste(im, (round(x - im.width / 2), round(y - im.height / 2)))
-        out.alpha_composite(full)
+        out.alpha_composite(im, (round(x - im.width / 2), round(y - im.height / 2)))
 
     def draw_chain(below):
         n = len(beads)
@@ -190,25 +192,28 @@ def preview(assets, layers, words=(), height=None):
         draw(Image.open(tex / ("logo" if name.startswith("gear") else "intro") / f"{name}.png").convert("RGBA"), layer)
         if name in after and layers:
             draw(layers[after[name]], layer)
+    for im, at in front:
+        out.alpha_composite(im, (max(at[0], 0), max(at[1], 0)), (max(-at[0], 0), max(-at[1], 0)))
     draw_chain(False)
-    for im, at in words:
-        out.alpha_composite(im, at)
     return out.convert("RGB")
 
 
-def ntm(kit, place):
-    size, x, y, light, _ = NTM[place]
-    word, face, pad = lettering("NTM", kit / "4 Fonts/PirataOne-Regular.ttf",
-                                kit / "5 Backgrounds/Brushed steel texture (tiles).png", size, noise, light)
-    h, w = face.shape
-    k = size / FONT
-    patches = [(pad + u * (w - 2 * pad), pad + v * (h - 2 * pad), r * k, s) for u, v, r, s in NTM_PATCHES]
-    surface = np.dstack([word[..., :3], face])
-    green = with_glow(on_surface(goo(face.shape, patches, 340, 62 * max(k, .75)), surface), surface)
-    return image(word), image(green), (round(x - pad), round(y - pad))
+def ntm_sign(kit):
+    width, x, y, angle = SIGN
+    plate, front, word, c = sign("NTM", kit / "4 Fonts/PirataOne-Regular.ttf",
+                                 kit / "5 Backgrounds/Brushed steel texture (tiles).png", width, angle, noise)
+    patches = [(c + u * width, c + v * width, r * width, s) for u, v, r, s in SIGN_PATCHES]
+    surface = np.dstack([np.maximum(plate[..., :3], .24), front])      # .24: not as dull on the black rim
+    film = on_surface(goo(front.shape, patches, 340, 52), surface)
+    film[..., 3] *= 1 - .85 * word          # the word stays black
+    return image(plate), image(with_glow(film, surface)), (round(x - c), round(y - c))
 
 
-def build(assets, kit, out, place="below"):
+def green(name, seed, surface):
+    return image(with_glow(on_surface(goo(surface.shape[:2], PATCHES[name], seed), surface), surface))
+
+
+def build(assets, kit, out):
     tex = assets / "textures/gui/title"
     tag, war = load(tex / "intro/tag.png"), load(tex / "intro/war.png")
     a = war[..., 3:]
@@ -217,22 +222,16 @@ def build(assets, kit, out, place="below"):
     tag_war[..., 3] *= step(HOLE[2] - 1, HOLE[2] + 1, np.hypot(x - HOLE[0], y - HOLE[1]))
     surfaces = {"goo_tag": tag_war, "goo_factory": faces(load(tex / "intro/factory.png")), "goo_ring": load(tex / "logo/gear_ring.png")}
     out.mkdir(parents=True, exist_ok=True)
-
-    def make(item):
-        i, (name, surface) = item
-        layer = image(with_glow(on_surface(goo(surface.shape[:2], PATCHES[name], 40 + 100 * i), surface), surface))
-        layer.save(out / f"{name}.png")
-        return name, layer
-
-    with ThreadPoolExecutor() as pool:
+    with ProcessPoolExecutor() as pool:
         clean = pool.submit(preview, assets, None)
-        text = pool.submit(ntm, kit, place)
-        layers = dict(pool.map(make, enumerate(surfaces.items())))
-        word, green, at = text.result()
-        word.save(out / "ntm.png")
-        green.save(out / "goo_ntm.png")
-        preview(assets, layers, [(word, at), (green, at)], NTM[place][4]).save(out / "preview.png")
+        text = pool.submit(ntm_sign, kit)
+        jobs = {name: pool.submit(green, name, 40 + 100 * i, s) for i, (name, s) in enumerate(surfaces.items())}
+        layers = {name: job.result() for name, job in jobs.items()}
+        layers["sign"], layers["goo_sign"], at = text.result()
+        for name, layer in layers.items():
+            layer.save(out / f"{name}.png")
         clean.result().save(out / "preview_clean.png")
+    preview(assets, layers, [(layers["sign"], at), (layers["goo_sign"], at)]).save(out / "preview.png")
 
 
 def check():
@@ -247,7 +246,7 @@ def check():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) >= 4:
-        build(*map(Path, sys.argv[1:4]), *sys.argv[4:])
+    if len(sys.argv) == 4:
+        build(*map(Path, sys.argv[1:]))
     else:
         check()
