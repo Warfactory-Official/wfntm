@@ -319,7 +319,8 @@ GUNS.update({
 
 
 # breaks open, single shot, or fires from an open bolt: a closed action would hold one round too many
-NO_CHAMBER = {'double_barrel', 'double_barrel_sacred_dragon', 'coilgun', 'uzi', 'am180', 'mk108', 'minigun', 'minigun_hell'}
+NO_CHAMBER = {'double_barrel', 'double_barrel_sacred_dragon', 'coilgun', 'uzi', 'am180', 'mk108', 'minigun', 'minigun_hell',
+              'autoshotgun', 'autoshotgun_heretic', 'autoshotgun_sexy', 'autoshotgun_shredder', 'bolter'}
 HINGE = [0, -0.4375, 0.875]  # NTM's, under the breech
 DOUBLE = {  # the barrels drop on their hinge, shells go in one by one, the left hand shuts it
     'end': 2.05, 'each': [0.75, 1.45], 'round': ['shells'], 'rounds': {'shell1': 0, 'shell2': 1},

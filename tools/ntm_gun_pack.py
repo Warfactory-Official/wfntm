@@ -3250,7 +3250,23 @@ def tiers(target: Path, tmp: Path, guns, resources: Path):
         t = TIERS[gun_id]
         tier_looks.Look(target, NS, gun_id, t['material']).apply(
             {slot: f"{NS}:{t['material']}_{slot}" for slot in TIER_PARTS if slot in t})
+    hide_skin_items(target, guns)
     slot_names(target, damage='Damage', durability='Durability')
+
+
+def hide_skin_items(target: Path, guns):
+    """A fitted skin also draws its item, a hand-long copy of the gun, at its socket: too small to see."""
+    from malib.glbedit import Glb as EditableGlb
+
+    for gun_id in sorted(guns):
+        path = target / f'assets/{NS}/models/{gun_id}.glb'
+        if not path.exists():
+            continue
+        glb = EditableGlb(path)
+        for node in glb.nodes:
+            if node.get('name') == 'ma_mount_socket_skin' and 'scale' not in node:
+                node['scale'] = [.01] * 3
+                path.write_bytes(glb.encode())
 
 
 STACKED = {'gun_uzi': ('uzi', 30), 'gun_greasegun': ('greasegun', 30), 'gun_aberrator': ('aberrator', 5)}

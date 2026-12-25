@@ -17,8 +17,10 @@ import com.wf.ahf.stance.Rest;
 import com.wf.mineassault.fire.ServerFire;
 import com.wf.mineassault.gun.Bolt;
 import com.wf.mineassault.gun.CellRef;
+import com.wf.mineassault.gun.Cells;
 import com.wf.mineassault.gun.GunActions;
 import com.wf.mineassault.gun.GunItem;
+import com.wf.mineassault.gun.GunLogic;
 import com.wf.mineassault.gun.GunState;
 import com.wf.mineassault.gun.Guns;
 import com.wf.mineassault.gun.MagRef;
@@ -29,6 +31,7 @@ import com.wf.wflib.magazine.api.MagContents;
 import com.wf.wflib.magazine.api.MagFill;
 import com.wf.wflib.magazine.api.Run;
 import com.wf.wfntm.WfNtm;
+import com.wf.wfntm.ammo.NtmAmmo;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -79,7 +82,7 @@ public final class NtmAmmoFireGameTests {
     /** Ammunitions no shipped gun takes: .45 needs NTM's caliber conversion mod (not ported), these energy charges were replaced by capacitors. */
     private static final Set<String> NO_GUN = Set.of("11.43x23/sp", "11.43x23/fmj", "11.43x23/jhp", "11.43x23/ap", "11.43x23/du",
             "ntm_energy/laser", "ntm_energy/laser_overcharge", "ntm_energy/laser_ir", "ntm_energy/lacunae", "ntm_energy/tesla",
-            "ntm_energy/aberrator");
+            "ntm_energy/aberrator", "imfe/canister"); // the ZOMG takes canisters as its cell
 
     private NtmAmmoFireGameTests() {
     }
@@ -253,7 +256,7 @@ public final class NtmAmmoFireGameTests {
                 return null;
             }
             // a gun that seats its battery gets one; inventory-fed ones draw from the player, see power()
-            return energy.inventory() ? s : s.withCell(Optional.of(new CellRef(item("hbm:battery_creative"))));
+            return energy.inventory() ? s : s.withCell(Optional.of(new CellRef(cell(energy))));
         }
         for (ResourceLocation magazine : def.magazines()) {
             ItemStack mag = new ItemStack(BuiltInRegistries.ITEM.get(magazine));
@@ -264,6 +267,47 @@ public final class NtmAmmoFireGameTests {
             }
         }
         return null;
+    }
+
+    /** What {@code feed} takes: its first item, a stack of it; a creative battery for a gun that takes batteries. */
+    static ItemStack cell(GunDef.Feed.Energy feed) {
+        return feed.accepts().ids().isEmpty() ? item("hbm:battery_creative")
+                : item(feed.accepts().ids().getFirst().toString()).copyWithCount(64);
+    }
+
+    /** The ZOMG: two canisters off a stack a reload, ten charged shots, a part-used one handed back and refused by stacks. */
+    @GameTest(template = "empty_80", timeoutTicks = 420)
+    public static void zomgLoadsTwoCanisters(GameTestHelper h) {
+        ServerPlayer p = player(h, new ArrayList<>());
+        ItemStack stack = item(WfNtm.MOD_ID + ":gun_zomg");
+        GunDef def = ((GunItem) stack.getItem()).def();
+        GunDef.Feed.Energy feed = (GunDef.Feed.Energy) def.feed();
+        p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        p.getInventory().setItem(9, NtmCells.canisters(5, 0));
+        h.assertTrue(GunActions.start(p, GunActions.Kind.RELOAD, -1) == GunActions.Result.STARTED, "no reload");
+        h.startSequence().thenIdle(160).thenExecute(() -> {
+            GunState s = Guns.state(p.getMainHandItem());
+            h.assertTrue(p.getInventory().getItem(9).getCount() == 3, "canisters left: " + p.getInventory().getItem(9));
+            h.assertTrue(GunLogic.roundsLeft(def, s) == 10, "shots: " + GunLogic.roundsLeft(def, s));
+            for (int i = 0; i < 7; i++) {
+                s = GunLogic.consume(def, s).after();
+            }
+            h.assertTrue(GunLogic.roundsLeft(def, s) == 3 && s.cell().orElseThrow().stack().getCount() == 1, "after seven: " + s.cell());
+            Guns.set(p.getMainHandItem(), s);
+            h.assertTrue(GunActions.start(p, GunActions.Kind.RELOAD, -1) == GunActions.Result.STARTED, "no second reload");
+        }).thenIdle(160).thenExecute(() -> {
+            List<ItemStack> loose = p.getInventory().items.stream().filter(NtmCells::canister).toList();
+            h.assertTrue(loose.size() == 2 && loose.stream().mapToInt(i -> i.getCount() * NtmCells.canisterShots(i)).sum() == 8,
+                    "a full one and one with three shots: " + loose);
+            h.assertTrue(loose.stream().anyMatch(i -> i.getMaxStackSize() == 1), "part-used ones stack: " + loose);
+            GunState s = Guns.state(p.getMainHandItem());
+            for (int i = 0; i < 10; i++) {
+                s = GunLogic.consume(def, s).after();
+            }
+            h.assertTrue(GunLogic.roundsLeft(def, s) == 0 && GunLogic.consume(def, s) == null, "an eleventh shot");
+            h.assertTrue(Cells.ENERGY.get(NtmAmmo.rl("imfe_canister")).returned(s.cell().orElseThrow().stack()).isEmpty(), "empties kept");
+            p.discard();
+        }).thenSucceed();
     }
 
     static void power(ServerPlayer player, GunDef def) {

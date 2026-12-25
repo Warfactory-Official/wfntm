@@ -150,6 +150,38 @@ LOOKS = {
     'gun_lasrifle': {
         'piece': [f for z in (-456, -370) for f in (*ring(z, z + 28, 63, 25.4), *ring(z + 10, z + 18, 63, 26, True))],
         'finish': [('charging handle', None, None), ('battery', None, None)]},
+    'gun_autoshotgun': {
+        'piece': [*ring(-428, -380, 59.5, 34), *(f for z in (-422, -391) for f in ring(z, z + 5, 59.5, 35, True))],
+        'finish': [('gun', (90, 400, -8, 170), None)]},
+    'gun_autoshotgun_shredder': {
+        'piece': [*ring(-472, -418, 66, 37.4), *(f for z in (-465, -430) for f in ring(z, z + 5, 66, 38.5, True))],
+        'finish': [('gun', (100, 440, -8, 188), None)]},
+    'gun_spas12': {
+        'piece': [f for z in (-862, -800) for f in (*box((-20, 88, z), (20, 168, z + 20)), *box((-20.7, 87.3, z + 7), (20.7, 168.7, z + 13), True))],
+        'finish': [('bolt', None, None), ('pomp', None, None)]},
+    'gun_liberator': {
+        'on': 'chamber',
+        'piece': [f for z in (-264, -160) for f in (*box((-23, -3, z), (23, 43, z + 24)), *box((-23.7, -3.7, z + 9), (23.7, 43.7, z + 15), True))],
+        'finish': [('charging handle', None, None), ('chamber', (-60, 4, -30, 66), None)]},
+    'gun_am180': {
+        'piece': [*ring(-376, -296, 69, 9.5), *(f for i, z in enumerate(range(-372, -298, 9)) for f in ring(z, z + 4, 69, 14, i % 3 == 1))],
+        'finish': [('bolt', None, None), ('trigger', None, None)]},
+    'gun_mk108': {
+        'on': 'chamber',
+        'piece': [*ring(-444, -336, 0, 27.5), *(f for i, z in enumerate(range(-440, -340, 14)) for f in ring(z, z + 6, 0, 34, i % 3 == 0))],
+        'finish': [('cover', None, None), ('chamber', None, None)]},
+    'gun_m2': {
+        'on': 'barrel',
+        'piece': [*ring(-540, -462, 336.5, 32), *(f for z in (-530, -480) for f in ring(z, z + 8, 336.5, 33.5, True))],
+        'finish': [('cover', None, None), ('bolt', None, None), ('handle', None, None), ('butterfly', None, None)]},
+    'gun_minigun': {
+        'on': 'chamber',
+        'piece': [f for z in (-236, -176) for f in (*ring(z, z + 24, 0, 55, n=12), *ring(z + 8, z + 16, 0, 56.5, True, 12))],
+        'finish': [('chamber_finish_base', (-120, 70, -60, 60), None)]},
+    'gun_lag': {
+        'on': 'slide',
+        'piece': [*box((-8, -20, -256), (8, -5.5, -150)), *box((-8.6, -15.5, -250), (8.6, -12, -156), True)],
+        'finish': [('slide', None, None), ('hammer', None, None)]},
 }
 # the same shape under other part names
 LOOKS['gun_henry_lincoln'] = {'piece': LOOKS['gun_henry']['piece'],

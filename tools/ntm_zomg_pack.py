@@ -129,6 +129,44 @@ def model(blend, texture):
     return g.encode(), scope
 
 
+def canister():
+    """The gun's own rear canister as the loose round (WFLib's frame: metres, base at the origin, nose +Z = its cap)."""
+    import glb_pivot
+    doc, binary = glb_pivot.load(PACK / f'assets/wfntm/models/{GUN}.glb')
+    mesh = next(m for m in doc['meshes'] if m['name'] == 'canister_rear')
+    part = mesh['primitives'][0]
+
+    def read(i):
+        a = doc['accessors'][i]
+        v = doc['bufferViews'][a['bufferView']]
+        kind, n = {5126: '<f4', 5125: '<u4', 5123: '<u2'}[a['componentType']], {'VEC3': 3, 'VEC2': 2, 'SCALAR': 1}[a['type']]
+        assert 'byteStride' not in v
+        return np.frombuffer(binary, kind, a['count'] * n, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, n)
+
+    r = 0.5 ** 0.5
+    turn = np.array([[r, r, 0], [0, 0, 1], [-r, r, 0]])  # rows: its new x, y and z
+    turn[1] = np.cross(turn[2], turn[0])
+    p, normal = read(part['attributes']['POSITION']) @ turn.T * LENGTH_M / LENGTH, read(part['attributes']['NORMAL']) @ turn.T
+    lo, hi = p.min(0), p.max(0)
+    p = p - [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]]
+    out, views, accessors = b'', [], []
+    for data, kind, shape in ((p.astype('<f4'), 5126, 'VEC3'), (normal.astype('<f4'), 5126, 'VEC3'),
+                              (read(part['attributes']['TEXCOORD_0']), 5126, 'VEC2'), (read(part['indices']).astype('<u4'), 5125, 'SCALAR')):
+        views.append({'buffer': 0, 'byteOffset': len(out), 'byteLength': data.nbytes})
+        accessors.append({'bufferView': len(views) - 1, 'componentType': kind, 'count': len(data), 'type': shape})
+        out += data.tobytes()
+    accessors[0] |= {'min': p.min(0).tolist(), 'max': p.max(0).tolist()}
+    image = 'textures/sketchfab/gun_zomg_0.png'
+    glb_pivot.save(PACK / 'assets/wfntm/models/ammo/imfe_canister.glb', {
+        'asset': {'version': '2.0', 'copyright': CREDIT}, 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'name': 'imfe_canister', 'mesh': 0}],
+        'meshes': [{'primitives': [{'attributes': {'POSITION': 0, 'NORMAL': 1, 'TEXCOORD_0': 2}, 'indices': 3, 'material': 0}]}],
+        'accessors': accessors, 'bufferViews': views, 'buffers': [{'byteLength': len(out)}], 'textures': [{'source': 0, 'sampler': 0}],
+        'images': [{'mimeType': 'image/png', 'uri': f'../../{image}', 'extras': {'resourceLocation': f'wfntm:{image}'}}],
+        'samplers': [{'magFilter': 9728, 'minFilter': 9728}], 'materials': doc['materials'][:1]}, out)
+    size = np.ptp(p, 0) * 1000
+    print(f'canister: length {size[2]:.0f} mm, diameter {max(size[:2]):.0f} mm (NtmGunAmmo)')
+
+
 def icon(geometry, image, width=216):
     """The canister seen from the side, cap to the left, in greys: NtmGunScreens shows what is left on it."""
     p, uv, _ = geometry
@@ -188,8 +226,8 @@ def ntm_nodes(gun):
 def definition():
     from grenades import third_person
     tau = json.loads((PACK / 'mineassault/wfntm/guns/gun_tau.json').read_text())
-    # an NTM battery as the cell, swapped by hand: a redstone one holds 18 shots or 18 s of beam
-    tau['feed'] = {'energy': {'accepts': '#wfntm:ntm_batteries', 'perShot': 100_000, 'perSecond': 100_000, 'round': 'wfntm:ntm_energy/tau'}}
+    # two canisters (NtmCells, 100 units each) swapped by hand: 10 shots or 10 s of beam
+    tau['feed'] = {'energy': {'accepts': ['wfntm:cartridge_imfe'], 'perShot': 20, 'perSecond': 20, 'round': 'wfntm:ntm_energy/tau', 'count': 2}}
     tau['recoil']['bipod'] = 0.25  # the beam throws a standing man about; NtmImfeClient's recoil reads it
     tau['sounds'] |= {'fire': {'event': 'wfntm:imfe.blast', 'volume': 1.0, 'range': 160},
                       'modeSwitch': {'event': 'wfntm:imfe.mode', 'range': 16, 'delay': 0.13},
@@ -233,6 +271,7 @@ def main():
     sys.path.insert(0, str(Path(ma) / 'tools'))
     glb, scope_mesh = model(blend, texture)
     (PACK / f'assets/wfntm/models/{GUN}.glb').write_bytes(glb)
+    canister()
     gun = definition()
     gun['slots'] = {'sight': {'accepts': ['wfntm:zomg_scope'], 'default': 'wfntm:zomg_scope'}}
     (PACK / f'mineassault/wfntm/guns/{GUN}.json').write_text(json.dumps(gun, indent=2) + '\n')
@@ -241,7 +280,7 @@ def main():
     legs = {'legs': '^bipod.(left|right)$', 'hinge': HINGE, 'fold': 'forward'}
     ntm.bipods(PACK, {GUN: SimpleNamespace(g={'bipod': legs}, metres=LENGTH_M / LENGTH)})
     line = f'- `models/{{}}.glb`: {CREDIT}\n'
-    (PACK / 'CREDITS.md').write_text(credits + ''.join(line.format(name) for name in ('zomg_scope', f'bipod_{GUN}')
+    (PACK / 'CREDITS.md').write_text(credits + ''.join(line.format(name) for name in ('ammo/imfe_canister', 'zomg_scope', f'bipod_{GUN}')
                                                        if f'`models/{name}.glb`' not in credits))
     takedown = PACK / 'mineassault/wfntm/motions/zomg/takedown.json'  # hand_load.py fills it: the draw run backwards
     takedown.parent.mkdir(parents=True, exist_ok=True)

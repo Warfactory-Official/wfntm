@@ -281,18 +281,36 @@
     "damage": {
       "accepts": [
         "wfntm:tcalloy_damage"
-      ]
+      ],
+      "placement": {
+        "wfntm:tcalloy_damage": {
+          "hide": [],
+          "show": [
+            "tier_damage"
+          ]
+        }
+      }
     },
     "durability": {
       "accepts": [
         "wfntm:tcalloy_durability"
-      ]
+      ],
+      "placement": {
+        "wfntm:tcalloy_durability": {
+          "hide": [],
+          "show": [
+            "tier_durability_0"
+          ]
+        }
+      }
     }
   },
   "hide": [
     "gun_finish_base_lacunae",
     "grip_finish_base_lacunae",
-    "chamber_finish_base_lacunae"
+    "chamber_finish_base_lacunae",
+    "tier_damage",
+    "tier_durability_0"
   ],
   "features": {
     "wfntm:blast_damage": {}
