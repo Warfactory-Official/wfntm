@@ -34,10 +34,10 @@ PATCHES = {
     "goo_ring": [(150, 690, 90, 1.0), (240, 800, 55, .8), (690, 95, 60, .8), (110, 330, 45, .7)],
 }
 
-# Hazard sign: base of its yellow triangle, centre x and y, degrees clockwise.
-SIGN = (425, 1168, 340, 11)
-# From the sign's centre in base widths, along the picture's axes: x, y; radius; strength.
-SIGN_PATCHES = [(-.44, .24, .20, 1.1), (.42, .46, .21, 1.1), (.05, -.42, .15, 1.0), (.33, .02, .10, .8)]
+# Hazard sign: corner to corner, centre x and y, degrees clockwise.
+SIGN = (540, 1160, 322, 11)
+# From the sign's centre in sign widths, along the picture's axes: x, y; radius; strength.
+SIGN_PATCHES = [(-.36, -.06, .15, 1.1), (.24, .24, .16, 1.1), (.04, -.36, .11, 1.0), (-.12, .34, .09, .85)]
 # Chain beads right of this x lie under the sign.
 LOOP = 890
 
@@ -203,7 +203,7 @@ def ntm_sign(kit):
     plate, front, word, c = sign("NTM", kit / "4 Fonts/PirataOne-Regular.ttf",
                                  kit / "5 Backgrounds/Brushed steel texture (tiles).png", width, angle, noise)
     patches = [(c + u * width, c + v * width, r * width, s) for u, v, r, s in SIGN_PATCHES]
-    surface = np.dstack([np.maximum(plate[..., :3], .24), front])      # .24: not as dull on the black rim
+    surface = np.dstack([plate[..., :3], front])
     film = on_surface(goo(front.shape, patches, 340, 52), surface)
     film[..., 3] *= 1 - .85 * word          # the word stays black
     return image(plate), image(with_glow(film, surface)), (round(x - c), round(y - c))
