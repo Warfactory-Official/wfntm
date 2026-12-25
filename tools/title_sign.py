@@ -12,7 +12,7 @@ SIDE = (17, 21)
 SIDES = np.array([[142, 38, 32], [84, 28, 27], [70, 26, 26], [70, 26, 26.]])
 EDGE = np.array([[150, 104, 16], [104, 72, 12], [214, 170, 58], [255, 226, 120.]])
 YELLOW = np.array([232, 176, 22.])
-PAINT = np.array([30, 27, 24.])
+PAINT = np.array([13, 12, 12.])
 
 
 def by_facing(table, nx, ny):
@@ -96,13 +96,12 @@ def sign(text, font_file, steel_file, width, angle, noise):
     enamel += (np.array([92, 62, 20]) - enamel) * np.clip(dirt, 0, .7)[..., None]
     chip = np.clip((noise((n, n), 13 * FINE, 9, 4) + .55 * np.clip(1 - into / 12, 0, 1) - 1.12) * 9, 0, .85)
     enamel += (np.array([128, 126, 122]) * (1 + .5 * grain)[..., None] - enamel) * chip[..., None]
-    # black paint, flat on the metal: sun-faded, rubbed along the brushing, flaked in spots
+    # black paint, flat on the metal: solid, faintly rubbed along the brushing, flaked in a few spots
     line = (into > width * .026) & (into < width * .058)
     paint = gaussian_filter((word | line).astype(float), .5 * FINE)
-    fade = .88 + .15 * noise((n, n), 70 * FINE, 10, 3)
-    rub = 1.1 * np.clip(-grain - .05, 0, 1) + .55 * np.clip(noise((n, n), 20 * FINE, 11, 5, .65) - .15, 0, 1)
-    flake = np.clip((noise((n, n), 9 * FINE, 12, 4, .6) - .78) * 6, 0, 1)
-    paint *= np.clip(fade - rub, .30, .94) * (1 - .8 * flake) * (1 - chip)
+    rub = .35 * np.clip(-grain - .05, 0, 1) + .22 * np.clip(noise((n, n), 20 * FINE, 11, 5, .65) - .45, 0, 1)
+    flake = np.clip((noise((n, n), 9 * FINE, 12, 4, .6) - 1.0) * 6, 0, 1)
+    paint *= np.clip(.985 - rub, .75, 1) * (1 - .8 * flake) * (1 - chip)
     enamel += (PAINT * fall[..., None] - enamel) * paint[..., None]
     rgb[plate] = bevel(inside, 5, EDGE, px, py, enamel)[plate]
 
