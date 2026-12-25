@@ -39,6 +39,11 @@ with tempfile.TemporaryDirectory() as work:
     gun = {g: json.loads((target / data / f'guns/{g}.json').read_text()) for g in guns}
     lang = json.loads((target / 'assets/wfntm/lang/en_us.json').read_text())
 
+    for g in guns:  # no tiny copy of the gun beside the skinned one
+        path = target / models / f'{g}.glb'
+        for n in Scene(path).nodes if path.exists() else ():
+            assert n.get('name') != 'ma_mount_socket_skin' or max(n['scale']) <= .01, g
+
     for g, (damage, _, _) in VARIANTS.items():
         assert abs(gun[g]['ballistics']['damageFactor'] - damage) < 1e-3, g
         assert gun[g]['spread']['stand'] >= gun[g]['spread']['ads'], g

@@ -214,15 +214,35 @@
     "damage": {
       "accepts": [
         "wfntm:ferro_damage"
-      ]
+      ],
+      "placement": {
+        "wfntm:ferro_damage": {
+          "hide": [],
+          "show": [
+            "tier_damage"
+          ]
+        }
+      }
     },
     "durability": {
       "accepts": [
         "wfntm:ferro_durability"
-      ]
+      ],
+      "placement": {
+        "wfntm:ferro_durability": {
+          "hide": [],
+          "show": [
+            "tier_durability_0"
+          ]
+        }
+      }
     }
   },
   "features": {
     "wfntm:blast_damage": {}
-  }
+  },
+  "hide": [
+    "tier_damage",
+    "tier_durability_0"
+  ]
 }

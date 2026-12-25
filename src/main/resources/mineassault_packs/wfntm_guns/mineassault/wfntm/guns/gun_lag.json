@@ -264,15 +264,37 @@
     "damage": {
       "accepts": [
         "wfntm:tcalloy_damage"
-      ]
+      ],
+      "placement": {
+        "wfntm:tcalloy_damage": {
+          "hide": [],
+          "show": [
+            "tier_damage"
+          ]
+        }
+      }
     },
     "durability": {
       "accepts": [
         "wfntm:tcalloy_durability"
-      ]
+      ],
+      "placement": {
+        "wfntm:tcalloy_durability": {
+          "hide": [],
+          "show": [
+            "tier_durability_0",
+            "tier_durability_1"
+          ]
+        }
+      }
     }
   },
   "features": {
     "wfntm:blast_damage": {}
-  }
+  },
+  "hide": [
+    "tier_damage",
+    "tier_durability_0",
+    "tier_durability_1"
+  ]
 }
