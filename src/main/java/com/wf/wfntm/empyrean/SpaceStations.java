@@ -57,6 +57,8 @@ public final class SpaceStations {
     private static final String LONGITUDE = "longitude";
     /** What a station's computer is sent to move it: radians east of the prime meridian. */
     public static final String MOVE = "wfntm_longitude";
+    /** What a station's computer is sent to go to the sun. */
+    public static final String TO_SUN = "wfntm_sun";
     private static final double LEAST = 1e-4;
     private static final double HULL = 24;
     private static final TicketType<ChunkPos> UNDER_WAY = TicketType.create("wfntm_station", Comparator.comparingLong(ChunkPos::toLong), 100);
@@ -198,6 +200,15 @@ public final class SpaceStations {
         return station.state == StationState.LEAVING;
     }
 
+    /** Sends a station to the sun, which no navigation drive leads to. False if it cannot go. */
+    public static boolean toSun(Level orbit, OrbitalStation station) {
+        if (station.orbiting == Sun.BODY || station.state != StationState.ORBIT || RocketFlight.body(Sun.BODY) == null) {
+            return false;
+        }
+        station.travelTo(orbit, Sun.BODY);
+        return station.state == StationState.LEAVING;
+    }
+
     /** What the move it is about to make takes of its engines, m/s. */
     public static double deltaV(OrbitalStation station) {
         Satellite shown = shown(station);
@@ -215,6 +226,9 @@ public final class SpaceStations {
     /** Where a station stays over a body. */
     private static StationOrbit over(SatelliteManager orbits, OrbitalStation station, SolarSystem.Body about) {
         Universe.Entry body = RocketFlight.body(about);
+        if (body.isStar()) {
+            return new StationOrbit(longitude(station), Sun.HEIGHT * body.radius());
+        }
         long tick = orbits.tick();
         OrbitContext context = OrbitContext.of(body, orbits.universe().ephemeris().states(tick, 0)[body.index()], tick, 0);
         return new StationOrbit(longitude(station), OrbitClass.LEO.defaultAltitude(OrbitClass.bands(body, context.state())));

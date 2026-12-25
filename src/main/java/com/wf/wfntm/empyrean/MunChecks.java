@@ -2,6 +2,7 @@ package com.wf.wfntm.empyrean;
 
 import com.golem.spacemod.api.satellite.Satellite;
 import com.golem.spacemod.api.satellite.Satellites;
+import com.golem.spacemod.api.satellite.TransferOrbit;
 import com.golem.spacemod.planet.math.CubeFace;
 import com.golem.spacemod.planet.world.FaceLayout;
 import com.golem.spacemod.planet.world.PlanetLevels;
@@ -9,6 +10,7 @@ import com.golem.spacemod.space.SpaceTime;
 import com.hbm.api.environment.Environment;
 import com.mojang.logging.LogUtils;
 import com.golem.spacemod.space.SpaceLevels;
+import com.golem.spacemod.space.StarHeat;
 import com.golem.spacemod.space.Universe;
 import com.ntmspace.orbit.Propulsion;
 import com.ntmspace.registry.StationBlocks;
@@ -23,21 +25,27 @@ import com.ntmspace.orbit.Orbit;
 import com.ntmspace.orbit.OrbitalStation;
 import com.ntmspace.orbit.StationData;
 import com.ntmspace.registry.RocketItems;
+import com.ntmspace.tileentity.station.TileEntityOrbitalStationComputer;
 import com.ntmspace.world.SpaceDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -387,7 +395,7 @@ final class MunChecks {
             way.step(helper, orbit, fix.position(), 50.0 / Math.max(500, station.maxStateTimer));
             if (step[0] == 0 && station.state == OrbitalStation.StationState.TRANSFER && station.stateTimer > station.maxStateTimer / 2) {
                 longest[0] = station.maxStateTimer;
-                helper.assertTrue(shown.orbit() instanceof com.golem.spacemod.api.satellite.TransferOrbit, "on a trip");
+                helper.assertTrue(shown.orbit() instanceof TransferOrbit, "on a trip");
                 helper.assertTrue(SpaceStations.leave(walker, station) && SpaceStations.leave(stray, station), "out beside it");
                 step[0] = 1;
             } else if (step[0] == 1 && walker.level() == space) {
@@ -420,6 +428,112 @@ final class MunChecks {
                 helper.succeed();
             }
         });
+    }
+
+    /**
+     * A station's computer sends it to the sun: it hangs over it out of the heat, its panels have light, who drifts off is
+     * beside it in the sun's space, and it can go back to a planet. Nearer the sun they burn, but not with something against fire.
+     */
+    static void stationToSun(GameTestHelper helper, ServerLevel earth) {
+        var server = earth.getServer();
+        ServerLevel orbit = server.getLevel(Orbit.ORBIT);
+        ServerLevel space = server.getLevel(SpaceLevels.SPACE);
+        int square = 15;
+        OrbitalStation.addStation(server, square, square, SolarSystem.body("kerbin"));
+        OrbitalStation station = OrbitalStation.getStation(server, square, square);
+        int middle = square * OrbitalStation.STATION_SIZE + OrbitalStation.STATION_SIZE / 2;
+        BlockPos engine = new BlockPos(middle + 8, 128, middle);
+        BlockPos desk = new BlockPos(middle + 8, 128, middle + 8);
+        Set<GlobalPos> forced = new HashSet<>();
+        loadAt(forced, orbit, new BlockPos(middle, 0, middle));
+        loadAt(forced, orbit, engine);
+        loadAt(forced, space, BlockPos.ZERO);
+        SpaceStations.sync(server);
+        ServerPlayer walker = join(earth, "icarus" + earth.random.nextInt(1_000_000));
+        int[] step = {0};
+        int[] wait = {0};
+        boolean[] started = {false};
+        helper.runAfterDelay(20, () -> {
+            OrbitalStation.spawn(orbit, middle, middle);
+            orbit.setBlockAndUpdate(engine, StationBlocks.PROPULSION_CREATIVE.get().defaultBlockState());
+            orbit.setBlockAndUpdate(desk, StationBlocks.ORBITAL_STATION_COMPUTER.get().defaultBlockState());
+        });
+        whenPowered(helper, station, started, () -> {
+            station.setState(OrbitalStation.StationState.ORBIT, 0);
+            SpaceStations.sync(server);
+            DryEngine dry = new DryEngine(orbit.getBlockEntity(engine), new double[1]);
+            OrbitalStation.addPropulsion(dry);
+            CompoundTag order = new CompoundTag();
+            order.putBoolean(SpaceStations.TO_SUN, true);
+            var computer = (TileEntityOrbitalStationComputer) orbit.getBlockEntity(desk);
+            computer.receiveControl(order);
+            helper.assertTrue(station.state == OrbitalStation.StationState.ORBIT && dry.asked()[0] > 5000 && dry.asked()[0] < 9000,
+                    "too little fuel, no trip: asked for " + dry.asked()[0]);
+            OrbitalStation.removePropulsion(dry);
+            computer.receiveControl(order);
+            helper.assertTrue(station.state == OrbitalStation.StationState.LEAVING && station.target == Sun.BODY, "off to the sun");
+        });
+        helper.onEachTick(() -> {
+            if (!started[0]) {
+                return;
+            }
+            walker.hasChangedDimension();
+            if (!walker.isRemoved()) {
+                walker.serverLevel().getChunkSource().move(walker);
+                walker.doTick();
+            }
+            var shown = SpaceStations.shown(station);
+            var sun = RocketFlight.body(Sun.BODY);
+            if (step[0] == 0 && station.state == OrbitalStation.StationState.TRANSFER && shown.orbit() instanceof TransferOrbit trip) {
+                helper.assertTrue(trip.to().body().equals(sun.key()), "to the sun");
+                helper.assertTrue(Float.isFinite(station.getSunPower(orbit.getGameTime())), "light on the way");
+                step[0] = 1;
+            } else if (step[0] == 1 && station.state == OrbitalStation.StationState.ORBIT) {
+                SpaceStations.sync(server);
+                shown = SpaceStations.shown(station);
+                var fix = Satellites.server(server).fix(shown);
+                helper.assertTrue(shown.body().equals(sun.key()) && Math.abs(fix.altitude() - Sun.HEIGHT * sun.radius()) < 1, "over the sun, " + fix.altitude());
+                helper.assertTrue(Double.isFinite(shown.orbit().period(fix.context())), "a period");
+                float light = station.getSunPower(orbit.getGameTime());
+                helper.assertTrue(light > 1 && light == Sun.INNERMOST.getSunPower(), "bright and never eclipsed, not " + light);
+                helper.assertTrue(SpaceStations.leave(walker, station), "out beside it");
+                step[0] = 2;
+            } else if (step[0] == 2 && walker.level() == space && ++wait[0] == 25) {
+                var frame = frame(walker);
+                helper.assertTrue(frame != null && frame.body().isStar() && !frame.near(), "in the sun's space");
+                helper.assertTrue(walker.position().distanceTo(SpaceStations.place(station)) < 70, "beside the station");
+                helper.assertTrue(!burned(walker), "not hot there");
+                walker.setGameMode(GameType.SURVIVAL);
+                walker.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 1000));
+                walker.setPos(RocketFlight.centre(sun).add(0, 1.1 * sun.radius(), 0));
+                step[0] = 3;
+            } else if (step[0] == 3 && ++wait[0] == 50) {
+                helper.assertTrue(!burned(walker), "kept from the heat");
+                walker.removeAllEffects();
+                step[0] = 4;
+            } else if (step[0] == 4 && burned(walker)) {
+                station.travelTo(orbit, SolarSystem.body("duna"));
+                helper.assertTrue(station.state == OrbitalStation.StationState.LEAVING && !SpaceStations.toSun(orbit, station), "and away again");
+                step[0] = 5;
+                server.getPlayerList().remove(walker);
+                orbit.removeBlock(engine, false);
+                orbit.removeBlock(desk, false);
+                station.hasStation = false;
+                StationData.get(server).removeStation(station);
+                SpaceStations.sync(server);
+                forced.forEach(at -> server.getLevel(at.dimension()).setChunkForced(at.pos().getX(), at.pos().getZ(), false));
+                LogUtils.getLogger().info("empyrean: PASS station to the sun");
+                helper.succeed();
+            }
+        });
+    }
+
+    private static boolean burned(ServerPlayer player) {
+        return player.getLastDamageSource() != null && player.getLastDamageSource().is(StarHeat.DAMAGE);
+    }
+
+    private static SpaceLevels.Frame frame(ServerPlayer player) {
+        return SpaceLevels.frameAt(Universe.server(), player.getX(), player.getY(), player.getZ());
     }
 
     /**
@@ -584,6 +698,9 @@ final class MunChecks {
         double[] highest = {0};
         helper.runAfterDelay(40, () -> {
             clear(earth, home);
+            // a rocket tips over in water
+            BlockPos.betweenClosed(home.offset(-2, 0, -2), home.offset(2, 0, 2)).forEach(at -> earth.setBlockAndUpdate(
+                    at.atY(earth.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()) - 1), Blocks.STONE.defaultBlockState()));
             helper.assertTrue(SpaceStations.place(station) != null, "the station is a satellite");
             earth.addFreshEntity(rocket);
             for (int i = 0; i < 2; i++) {
@@ -729,7 +846,7 @@ final class MunChecks {
         new io.netty.channel.embedded.EmbeddedChannel(connection);
         net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(connection);
         level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
-        player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        player.setGameMode(GameType.CREATIVE);
         return player;
     }
 

@@ -27,5 +27,8 @@
   "wfntm.station.to": "To %s, %s",
   "wfntm.station.pick": "Pick a place",
   "wfntm.station.burn": "%s min, %s m/s",
-  "wfntm.station.move": "Move"
+  "wfntm.station.move": "Move",
+  "wfntm.station.sun": "To the sun",
+  "wfntm.station.sun.cost": "Takes %s m/s. A drive brings the station back to a planet.",
+  "wfntm.station.at_sun": "At the sun"
 }

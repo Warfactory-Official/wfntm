@@ -32,11 +32,14 @@
     "SpacePortMixin",
     "SpaceSkyMixin",
     "SpaceStructureMixin",
+    "SpaceSunMixin",
+    "SpaceSunPlanetMixin",
     "SpaceTerrainMixin"
   ],
   "client": [
     "GolemSkyInvoker",
     "SpaceDysonInvoker",
+    "SpaceOrbitLightMixin",
     "SpaceRainMixin",
     "SpaceWarSkyMixin"
   ],

@@ -96,7 +96,9 @@ public record StationOrbit(double longitude, double altitude, double turn, long 
 
     @Override
     public double period(OrbitContext c) {
-        return OrbitalMechanics.TAU / OrbitalMechanics.siderealRate(c.state());
+        double rate = OrbitalMechanics.siderealRate(c.state());
+        // a star does not turn
+        return rate == 0 ? c.body().body().day().length() : OrbitalMechanics.TAU / rate;
     }
 
     @Override

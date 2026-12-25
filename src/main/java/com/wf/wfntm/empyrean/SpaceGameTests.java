@@ -208,6 +208,16 @@ public final class SpaceGameTests {
         MunChecks.stationMove(helper, mun.getServer().overworld());
     }
 
+    @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 6000)
+    public static void stationToSun(GameTestHelper helper) {
+        ServerLevel mun = moon(helper);
+        if (mun == null) {
+            helper.succeed();
+            return;
+        }
+        MunChecks.stationToSun(helper, mun.getServer().overworld());
+    }
+
     @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 9000)
     public static void stationSail(GameTestHelper helper) {
         ServerLevel mun = moon(helper);

@@ -64,6 +64,9 @@ public final class RocketFlight {
     }
 
     static Universe.Entry body(SolarSystem.Body body) {
+        if (body == Sun.BODY) {
+            return Sun.entry();
+        }
         // Space answers the overworld for a body without a level
         Universe.Entry entry = Orbit.isLandable(body) ? Universe.server().home(Orbit.levelOf(body)) : null;
         return entry == null || entry.geometry() == null || SpaceLevels.near(entry) == null ? null : entry;
@@ -218,6 +221,9 @@ public final class RocketFlight {
     }
 
     private static TransferOrbit.End above(Universe.Entry body) {
+        if (body.isStar()) {
+            return TransferOrbit.End.space(body, Sun.above(body));
+        }
         return ground(body, new Vec3(0.5, LEAVE, 0.5));
     }
 
