@@ -1,10 +1,13 @@
 {
   "feed": {
     "energy": {
-      "accepts": "#wfntm:ntm_batteries",
-      "perShot": 100000,
-      "perSecond": 100000,
-      "round": "wfntm:ntm_energy/tau"
+      "accepts": [
+        "wfntm:cartridge_imfe"
+      ],
+      "perShot": 20,
+      "perSecond": 20,
+      "round": "wfntm:ntm_energy/tau",
+      "count": 2
     }
   },
   "action": "open",

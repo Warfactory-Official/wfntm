@@ -73,6 +73,10 @@ public final class NtmGunAmmo {
         NtmAmmo.alias("ammo_standard_ct_mortar", NtmAmmo.rl("ct/mortar"));
         NtmAmmo.alias("ammo_standard_ct_mortar_charge", NtmAmmo.rl("ct/mortar_charge"));
 
+        ResourceLocation imfe = calibre("imfe", "IMFE", CalibreKind.GRENADE, 50f, 1.5f, CaseMaterial.NONE);
+        kinetic(imfe, "canister", "canister", 60f, 1.5f, 50f, 10f, 0f, Core.SOFT, null, 0,
+                b -> b.look(model("imfe_canister", 138f, 52f)));  // never flies: the ZOMG's cell (NtmCells)
+
         ResourceLocation p35 = calibre("35_800", ".35-800", CalibreKind.RIFLE, 9f, 0.04f, CaseMaterial.BRASS);
         kinetic(p35, "ball", ".35-800", 800f, 0.02f, 9f, 100f, 3f, Core.HARD, null, 0);
         NtmAmmo.alias("ammo_secret_p35_800", NtmAmmo.rl("35_800/ball"));

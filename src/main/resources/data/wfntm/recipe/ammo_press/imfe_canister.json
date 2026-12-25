@@ -1,0 +1,12 @@
+{
+  "type": "hbm:ammo_press",
+  "output": {
+    "id": "wfntm:cartridge_imfe",
+    "count": 1
+  },
+  "grid": [
+    "", {"ingredient": "hbm:circuit_basic"}, "",
+    "", {"ingredient": "hbm:ammo_standard_tau_uranium", "count": 4}, "",
+    "", {"ingredient": "hbm:casing_large"}, ""
+  ]
+}

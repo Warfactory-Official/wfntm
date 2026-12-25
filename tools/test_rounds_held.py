@@ -6,7 +6,8 @@ from pathlib import Path
 
 GUNS = Path(__file__).resolve().parents[1] / 'src/main/resources/mineassault_packs/wfntm_guns/mineassault/wfntm/guns'
 CHAMBER = {'henry', 'henry_counter', 'henry_lincoln', 'maresleg', 'maresleg_broken', 'mas36', 'congolake', 'spas12'}  # internal feed
-OPEN_BOLT = {'uzi', 'am180', 'greasegun', 'mk108', 'minigun', 'minigun_hell'}
+OPEN_BOLT = {'uzi', 'am180', 'greasegun', 'mk108', 'minigun', 'minigun_hell',
+             'autoshotgun', 'autoshotgun_heretic', 'autoshotgun_sexy', 'autoshotgun_shredder', 'bolter'}
 
 bad = []
 for path in sorted(GUNS.glob('*.json')):

@@ -1,5 +1,6 @@
 {
   "key.categories.wfntm": "NTM Compatibility",
+  "tooltip.wfntm.imfe_canister": "ZOMG: %s charged shots, or as many seconds of beam",
   "key.wfntm.suit_hud": "Toggle suit HUD",
   "block.wfntm.turret_pad": "Turret Power Pad",
   "wfntm.pda.radar.linked": "PDA linked to the radar at %s",

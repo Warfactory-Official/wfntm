@@ -13,16 +13,21 @@ import com.wf.wflib.round.api.client.ClientRounds;
 import com.wf.wflib.round.api.client.RoundRenderer;
 import com.wf.wflib.round.api.client.RoundRenderers;
 import com.wf.wfntm.ammo.NtmAmmo;
+import com.wf.wfntm.gun.NtmCells;
 import dev.golem.core.render.RecordingSubmitSink;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /** Look of each wfntm variant on its WFLib round ({@link RoundFx}, or the NTM model of its config); black powder muzzle discharge (1.7 Lego numbers). */
 public final class NtmAmmoClient {
@@ -45,6 +50,12 @@ public final class NtmAmmoClient {
 
     public static void init(IEventBus modBus) {
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(NtmAmmoClient::capacitorSprites));
+        NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, e -> {
+            if (NtmCells.canister(e.getItemStack())) {  // it is never fired itself: what it feeds, for its speed and weight
+                e.getToolTip().set(1, Component.translatable("tooltip.wfntm.imfe_canister", NtmCells.canisterShots(e.getItemStack()))
+                        .withStyle(ChatFormatting.GRAY));
+            }
+        });
         MuzzleEffects.MuzzleEffect blackPowder = (level, shooter, muzzle, dir) -> {
             CompoundTag data = new CompoundTag();
             data.putInt("cloudCount", 10);

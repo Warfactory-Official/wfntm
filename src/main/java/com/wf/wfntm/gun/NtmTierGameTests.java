@@ -237,9 +237,9 @@ public final class NtmTierGameTests {
         for (GunItem gun : guns("durability")) {
             GunDef def = gun.def();
             GunState bare = NtmAttachmentGameTests.loaded(def, NtmAttachmentGameTests.strip(def, Guns.state(new ItemStack(gun))));
-            if (def.feed() instanceof GunDef.Feed.Energy) {
+            if (def.feed() instanceof GunDef.Feed.Energy energy) {
                 bare = bare.withCell(java.util.Optional.of(new com.wf.mineassault.gun.CellRef(
-                        NtmAmmoFireGameTests.item("hbm:ammo_standard_tau_uranium").copyWithCount(64))));
+                        NtmAmmoFireGameTests.cell(energy))));
             }
             float[] worn = new float[2];
             for (int i = 0; i < 2; i++) {
