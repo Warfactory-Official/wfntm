@@ -16,13 +16,14 @@
   ],
   "rpm": 48,
   "ballistics": {
-    "barrelLength": 630
+    "barrelLength": 630,
+    "damageFactor": 1.5
   },
   "spread": {
-    "stand": 4.935315,
-    "kneel": 2.961189,
-    "prone": 2.467658,
-    "move": 5.428847,
+    "stand": 0.04935315,
+    "kneel": 0.04935315,
+    "prone": 0.04935315,
+    "move": 0.04935315,
     "ads": 0.04935315
   },
   "recoil": {
@@ -426,5 +427,8 @@
       ],
       "default": "wfntm:bipod_gun_amat_penance"
     }
+  },
+  "maintenance": {
+    "fragility": 0.07
   }
 }

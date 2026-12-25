@@ -2,7 +2,8 @@
   "feed": {
     "magazine": {
       "accepts": [
-        "wfntm:mag/aberrator_5"
+        "wfntm:mag/aberrator_5",
+        "wfntm:mag/aberrator_7"
       ]
     }
   },

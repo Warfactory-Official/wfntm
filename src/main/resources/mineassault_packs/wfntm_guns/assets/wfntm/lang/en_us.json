@@ -135,5 +135,15 @@
  "item.wfntm.pepperbox_choke": "Pepperbox choke",
  "item.wfntm.stinger_scope": "Stinger scope",
  "item.wfntm.zomg_scope": "IMFE-15 scope",
- "item.wfntm.bipod_gun_zomg": "IMFE-15 bipod"
+ "item.wfntm.bipod_gun_zomg": "IMFE-15 bipod",
+ "item.wfntm.maresleg_sawn_off": "Mare's Leg sawn-off",
+ "item.wfntm.double_barrel_sawn_off": "Double barrel sawn-off",
+ "item.wfntm.drive_speedup": "Overdriven action",
+ "item.wfntm.minigun_speedup": "Minigun overdrive motor",
+ "item.wfntm.minigun_slowdown": "Minigun reduction gear",
+ "mineassault.slot.drive": "Drive",
+ "mineassault.tooltip.slot.drive": "Drive: %s",
+ "item.wfntm.mag.uzi_45": "Uzi stacked magazine (45)",
+ "item.wfntm.mag.greasegun_45": "M3 Grease Gun stacked magazine (45)",
+ "item.wfntm.mag.aberrator_7": "Aberrator stacked magazine (7)"
 }

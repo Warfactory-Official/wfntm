@@ -20,7 +20,8 @@
   ],
   "rpm": 109,
   "ballistics": {
-    "barrelLength": 126
+    "barrelLength": 126,
+    "damageFactor": 1.6667
   },
   "spread": {
     "stand": 3.454721,

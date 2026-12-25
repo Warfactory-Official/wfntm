@@ -2,7 +2,8 @@
   "feed": {
     "magazine": {
       "accepts": [
-        "wfntm:mag/uzi_30"
+        "wfntm:mag/uzi_30",
+        "wfntm:mag/uzi_45"
       ]
     }
   },

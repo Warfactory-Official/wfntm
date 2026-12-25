@@ -171,8 +171,17 @@
   "slots": {
     "barrel": {
       "accepts": [
-        "wfntm:maresleg_choke"
-      ]
+        "wfntm:maresleg_choke",
+        "wfntm:maresleg_sawn_off"
+      ],
+      "placement": {
+        "wfntm:maresleg_sawn_off": {
+          "hide": [
+            "stock",
+            "barrel"
+          ]
+        }
+      }
     }
   }
 }

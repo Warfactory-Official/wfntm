@@ -22,7 +22,8 @@
   ],
   "rpm": 120,
   "ballistics": {
-    "barrelLength": 495
+    "barrelLength": 495,
+    "damageFactor": 1.5
   },
   "spread": {
     "stand": 2.81313,
@@ -204,5 +205,8 @@
   "roundNodes": {
     "shell1": 0,
     "shell2": 1
+  },
+  "maintenance": {
+    "fragility": 0.1667
   }
 }

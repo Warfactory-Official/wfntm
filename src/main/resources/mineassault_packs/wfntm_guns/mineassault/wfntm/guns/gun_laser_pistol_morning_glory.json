@@ -18,13 +18,14 @@
   ],
   "rpm": 171,
   "ballistics": {
-    "barrelLength": 135
+    "barrelLength": 135,
+    "damageFactor": 1.2
   },
   "spread": {
-    "stand": 1.974126,
-    "kneel": 1.480595,
-    "prone": 0.7402973,
-    "move": 2.467658,
+    "stand": 1.0857693,
+    "kneel": 0.8390038,
+    "prone": 0.46885495,
+    "move": 1.3325353,
     "ads": 0.1974126
   },
   "recoil": {
@@ -205,5 +206,8 @@
   },
   "pose": {
     "hold": "pistol"
+  },
+  "maintenance": {
+    "fragility": 0.3333
   }
 }

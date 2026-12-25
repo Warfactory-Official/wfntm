@@ -16,7 +16,8 @@
   ],
   "rpm": 48,
   "ballistics": {
-    "barrelLength": 630
+    "barrelLength": 630,
+    "damageFactor": 1.6667
   },
   "spread": {
     "stand": 4.935315,
@@ -426,5 +427,8 @@
       ],
       "default": "wfntm:bipod_gun_amat_subtlety"
     }
+  },
+  "maintenance": {
+    "fragility": 0.35
   }
 }

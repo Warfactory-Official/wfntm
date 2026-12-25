@@ -15,7 +15,8 @@
   ],
   "rpm": 600,
   "ballistics": {
-    "barrelLength": 360
+    "barrelLength": 360,
+    "damageFactor": 4.1667
   },
   "spread": {
     "stand": 5.182081,
@@ -251,5 +252,8 @@
         "end": 1.0
       }
     }
+  },
+  "maintenance": {
+    "fragility": 0.1
   }
 }

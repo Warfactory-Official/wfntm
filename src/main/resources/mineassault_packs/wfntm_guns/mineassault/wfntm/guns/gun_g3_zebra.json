@@ -18,13 +18,14 @@
   ],
   "rpm": 600,
   "ballistics": {
-    "barrelLength": 462
+    "barrelLength": 462,
+    "damageFactor": 1.5
   },
   "spread": {
-    "stand": 4.935315,
-    "kneel": 2.714423,
-    "prone": 1.480595,
-    "move": 5.428847,
+    "stand": 2.03334978,
+    "kneel": 1.14499298,
+    "prone": 0.65146178,
+    "move": 2.23076258,
     "ads": 0.0987063
   },
   "recoil": {
@@ -253,6 +254,21 @@
         "wfntm:g3_zebra_scope"
       ],
       "default": "wfntm:g3_zebra_scope"
+    },
+    "stock": {
+      "accepts": [
+        "wfntm:g3_stock_removal"
+      ],
+      "placement": {
+        "wfntm:g3_stock_removal": {
+          "hide": [
+            "stock"
+          ]
+        }
+      }
     }
+  },
+  "maintenance": {
+    "fragility": 0.5
   }
 }

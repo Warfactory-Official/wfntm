@@ -203,3 +203,8 @@
 - `models/zomg_scope.glb`: ZOMG cannon model and texture by Glowker, supplied for wfntm
 - `models/bipod_gun_zomg.glb`: ZOMG cannon model and texture by Glowker, supplied for wfntm
 - `sounds/imfe/*.ogg`: mixed by `tools/imfe_sounds.py` from Hbm's Nuclear Tech recordings (gluon, railgun, coilgun, ZOMG, tau and tesla guns, electric hum, reload clicks, mode switches). License: GPL-3.0 / LGPL-3.0, as NTM. `screw` and `unscrew` also hold `m870_inspect_twist`, credited with `ma_motions_pump`.
+- `models/maresleg_sawn_off.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/double_barrel_sawn_off.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `models/drive_speedup.glb`: WFNTM
+- `models/minigun_speedup.glb`: WFNTM
+- `models/minigun_slowdown.glb`: WFNTM

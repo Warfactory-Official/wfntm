@@ -1162,6 +1162,21 @@ def shotgun_choke(target: Path, tmp: Path, guns: list[str], key: str, name: str,
         path.write_text(json.dumps(gun, indent=2) + '\n')
 
 
+def maresleg_choke(target: Path, tmp: Path):
+    """Barrel parts mount at the receiver, so the sawn-off barrel's muzzle is ahead of its mount too."""
+    from malib.glbedit import Glb as EditableGlb
+    from malib.rig import metres_per_unit
+    path = target / f'assets/{NS}/models/gun_maresleg.glb'
+    gun = json.loads((target / f'mineassault/{NS}/guns/gun_maresleg.json').read_text())
+    glb = EditableGlb(path)
+    muzzle = next(n for n in glb.nodes if n.get('extras', {}).get('mineassaultRole') == 'muzzle')['translation'][2]
+    socket = next(n for n in glb.nodes if n.get('extras', {}).get('mineassaultInterface') == 'barrel')
+    socket['translation'][2] = -3.75
+    path.write_bytes(glb.encode())
+    shotgun_choke(target, tmp, ['gun_maresleg'], 'maresleg_choke', "Mare's Leg choke", 0.019,
+                  z_shift=(muzzle + 3.75) * metres_per_unit(gun))
+
+
 def pepperbox_choke(target: Path, tmp: Path):
     """Six short collars rotate with the Pepperbox barrel cluster."""
     from malib.glbedit import Glb as EditableGlb
@@ -2934,6 +2949,284 @@ def fix_calibres(target: Path):
             f.write_text(json.dumps(d, indent=2) + '\n')
 
 
+# Variant -> (NTM base damage over that of the gun its round is balanced for, share of the hip-fire penalty kept,
+# base durability / its durability; 0 = NTM fires it without wear). Capacitors carry the laser pistol's 25.
+VARIANTS = {
+    'gun_g3_zebra': (7.5 / 5, 0.4, 0.5),
+    'gun_amat_subtlety': (50 / 30, 1, 350 / 1000), 'gun_amat_penance': (45 / 30, 0, 350 / 5000),
+    'gun_henry_lincoln': (20 / 10, 0, 1), 'gun_henry_counter': (50 / 15, 0, 300 / 30000),  # shares the bolter's round
+    'gun_heavy_revolver_lilmac': (30 / 15, 1, 600 / 31000), 'gun_heavy_revolver_protege': (30 / 15, 1, 600 / 31000),
+    'gun_light_revolver_atlas': (12.5 / 7.5, 1, 1), 'gun_maresleg_broken': (48 / 16, 1, 0),
+    'gun_autoshotgun_shredder': (50 / 48, 1, 1), 'gun_autoshotgun_sexy': (64 / 48, 1, 0),
+    'gun_double_barrel_sacred_dragon': (45 / 30, 1, 1000 / 6000), 'gun_autoshotgun_heretic': (100 / 30, 1, 0),
+    'gun_laser_pistol_pew_pew': (30 / 25, 1, 1), 'gun_laser_pistol_morning_glory': (30 / 25, 0.5, 500 / 1500),
+    'gun_lasrifle': (50 / 25, 1, 1), 'gun_minigun_lacunae': (12 / 25, 1, 1), 'gun_minigun_hell': (25 / 6, 1, 0.1),
+}
+
+
+def variant_stats(target: Path, guns):
+    """NTM's own damage, hip-fire penalty and durability on the special variants."""
+    for gun_id in VARIANTS:
+        if gun_id not in guns:
+            continue
+        damage, hip, wear = VARIANTS[gun_id]
+        path = target / f'mineassault/{NS}/guns/{gun_id}.json'
+        gun = json.loads(path.read_text())
+        if hip != 1 and 'damageFactor' not in gun['ballistics']:  # once: the hip cone is scaled in place
+            aimed = gun['spread']['ads']
+            for posture in ('stand', 'kneel', 'prone', 'move'):
+                gun['spread'][posture] = round(aimed + (gun['spread'][posture] - aimed) * hip, 8)
+        gun['ballistics']['damageFactor'] = round(damage, 4)
+        if wear != 1:
+            gun['maintenance'] = {'wear': 0} if wear == 0 else {'fragility': round(wear, 4)}
+        path.write_text(json.dumps(gun, indent=2) + '\n')
+
+
+def clip_z(p: np.ndarray, uv: np.ndarray, cut: float) -> tuple[np.ndarray, np.ndarray]:
+    """Triangles (n, 3, 3) kept behind the plane z = cut; the faces in front of it (the bore end) move back onto it."""
+    out_p, out_uv = [], []
+    for t, u in zip(p, uv):
+        if (t[:, 2] < cut).all():
+            if np.ptp(t[:, 2]) < 1e-4:
+                out_p.append(np.column_stack([t[:, :2], np.full(3, cut)]))
+                out_uv.append(u)
+            continue
+        poly = []
+        for i in range(3):
+            a, b, ua, ub = t[i], t[(i + 1) % 3], u[i], u[(i + 1) % 3]
+            if a[2] >= cut:
+                poly.append((a, ua))
+            if (a[2] < cut) != (b[2] < cut):
+                k = (cut - a[2]) / (b[2] - a[2])
+                poly.append((a + (b - a) * k, ua + (ub - ua) * k))
+        for i in range(1, len(poly) - 1):
+            out_p.append(np.array([poly[0][0], poly[i][0], poly[i + 1][0]]))
+            out_uv.append(np.array([poly[0][1], poly[i][1], poly[i + 1][1]]))
+    return np.concatenate(out_p), np.concatenate(out_uv)
+
+
+def sawn_off(target: Path, tmp: Path, gun_id: str, title: str, part: str, muzzle: tuple, hide: list[str],
+             cut: float | None = None):
+    """NTM's saw: the long barrel (and the Mare's Leg stock) goes, `part` of the gun's own model stays as the short one."""
+    from malib import sketchfab_attachments
+    from malib.rig import metres_per_unit
+    from sketchfab_prepare import Scene
+
+    path = target / f'mineassault/{NS}/guns/{gun_id}.json'
+    gun = json.loads(path.read_text())
+    scale = metres_per_unit(gun)
+    scene, parts = sketchfab_attachments.gather(target / f'assets/{NS}/models/{gun_id}.glb')
+    socket = next(i for i, n in enumerate(scene.nodes) if n.get('extras', {}).get('mineassaultRole') == 'mount_socket'
+                  and n['extras'].get('mineassaultInterface') == 'barrel')
+    mount = scene.world[socket][:3, 3]
+    source = next(q for q in parts if q.path.endswith(f' / {part}'))
+    p, uv = source.p[source.tri], source.uv[source.tri] * [1, -1] + [0, 1]  # Glb.mesh takes OBJ texture coordinates
+    p, uv = clip_z(p, uv, cut) if cut is not None else (p.reshape(-1, 3), uv.reshape(-1, 2))
+    texture = (target / f'assets/{NS}/textures/sketchfab/{gun_id}_0.png').read_bytes()
+    glb = Glb([texture])
+    glb.doc['asset']['copyright'] = CREDIT
+    glb.doc['scenes'][0]['nodes'] = [glb.mesh('sawn', p, uv, None)]
+    local = tmp / 'source'
+    local.mkdir(parents=True, exist_ok=True)
+    (local / 'source.glb').write_bytes(glb.encode())
+    key = gun_id.removeprefix('gun_') + '_sawn_off'
+    entry = {'local': str(local), 'keep': 'sawn', 'kind': 'barrel', 'slot': 'barrel', 'name': title, 'scale': scale,
+             'frames': {'mount': (mount * scale * 1000).tolist(), 'muzzle': (np.array(muzzle) * scale * 1000).tolist()},
+             'def': {'modifiers': {'damage': {'multiplier': 1.35}, 'pattern': {'multiplier': 1.5}}}}
+    built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                            'attachments': {key: entry}}, tmp / 'built')
+    merge_optics(built, target)
+    slot = gun.setdefault('slots', {}).setdefault('barrel', {'accepts': []})
+    item = f'{NS}:{key}'
+    if item not in slot['accepts']:
+        slot['accepts'].append(item)
+    slot.setdefault('placement', {})[item] = {'hide': hide}
+    path.write_text(json.dumps(gun, indent=2) + '\n')
+
+
+def add_socket(path: Path, interface: str, at, turn=(0, 0, 0, 1)):
+    """A mount socket on the gun's root, once."""
+    from malib.glbedit import Glb as EditableGlb
+    glb = EditableGlb(path)
+    if any(n.get('extras', {}).get('mineassaultInterface') == interface
+           and n['extras'].get('mineassaultRole') == 'mount_socket' for n in glb.nodes):
+        return
+    root = next(n for n in glb.nodes if n.get('extras', {}).get('mineassaultRole') == 'root')
+    root['children'].append(len(glb.nodes))
+    glb.nodes.append({'name': f'ma_mount_socket_{interface}', 'translation': list(at), 'rotation': list(turn),
+                      'extras': {'mineassaultRole': 'mount_socket', 'mineassaultInterface': interface}})
+    path.write_bytes(glb.encode())
+
+
+def zebra_stock_removal(target: Path):
+    """The G3's sawn-off stock fits the Zebra: same receiver."""
+    from malib import sketchfab_attachments
+    path = target / f'mineassault/{NS}/guns/gun_g3_zebra.json'
+    model = target / f'assets/{NS}/models/gun_g3_zebra.glb'
+    _, parts = sketchfab_attachments.gather(model)
+    stock = next(q for q in parts if q.path.endswith(' / stock'))
+    add_socket(model, 'stock', [0, 0, float(stock.p[:, 2].min())])
+    gun = json.loads(path.read_text())
+    item = f'{NS}:g3_stock_removal'
+    gun.setdefault('slots', {})['stock'] = {'accepts': [item], 'placement': {item: {'hide': ['stock']}}}
+    path.write_text(json.dumps(gun, indent=2) + '\n')
+
+
+# gun -> right-hand receiver face the drive sits on, model units (tools check: test_ntm_drives.py)
+DRIVE_FACE = {'gun_autoshotgun': (1.0, 1.0, 3.75), 'gun_autoshotgun_shredder': (1.0, 1.0, 3.75),
+              'gun_mk108': (1.0, -0.5, 5.5), 'gun_minigun': (2.0, -0.25, 7.25)}
+# item -> (name, guns, modifiers, band colour)
+DRIVES = {
+    'drive_speedup': ('Overdriven action', ['gun_autoshotgun', 'gun_autoshotgun_shredder', 'gun_mk108'],
+                      {'rpm': {'multiplier': 2}}, (184, 104, 48)),
+    'minigun_speedup': ('Minigun overdrive motor', ['gun_minigun'],
+                        {'rpm': {'multiplier': 3}, 'spread': {'multiplier': 1.5}}, (184, 104, 48)),
+    'minigun_slowdown': ('Minigun reduction gear', ['gun_minigun'],
+                         {'rpm': {'multiplier': 0.5}, 'spread': {'multiplier': 0.5}}, (196, 170, 60)),
+}
+
+
+def drives(target: Path, tmp: Path, guns):
+    """NTM's fire-rate parts have no model: an electric motor bolted to the receiver, coloured by what it does."""
+    from io import BytesIO
+    from PIL import Image
+    from malib import sketchfab_attachments
+    from malib.glbedit import Glb as EditableGlb
+
+    for key, (name, fits, modifiers, band) in DRIVES.items():
+        fits = [g for g in fits if g in guns]
+        if not fits:
+            continue
+        triangles, uvs = [], []
+
+        def quad(a, b, c, d, colour):
+            triangles.extend((a, b, c, a, c, d))
+            uvs.extend([((colour + .5) / 3, .5)] * 6)
+
+        def box(lo, hi, colour):
+            x0, y0, z0, x1, y1, z1 = *lo, *hi
+            v = [np.array(q) for q in ((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
+                                       (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1))]
+            for f in ((3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (3, 0, 4, 7)):
+                quad(*(v[i] for i in f), colour)
+
+        def drum(r, z0, z1, colour, x=.02):
+            ring = [(x + r * np.cos(a), r * np.sin(a)) for a in np.arange(12) * np.pi / 6]
+            for (ax, ay), (bx, by) in zip(ring, ring[1:] + ring[:1]):
+                quad(*(np.array(q) for q in ((ax, ay, z0), (ax, ay, z1), (bx, by, z1), (bx, by, z0))[::-1]), colour)
+                for z, order in ((z0, 1), (z1, -1)):
+                    triangles.extend(np.array(q) for q in ((x, 0, z), (bx, by, z), (ax, ay, z))[::order])
+                    uvs.extend([((colour + .5) / 3, .5)] * 3)
+        box((-.004, -.02, -.045), (.006, .02, .045), 0)
+        if key.endswith('slowdown'):  # flat gear case, small motor
+            drum(.024, -.045, -.02, 0)
+            drum(.0245, -.036, -.029, 1)
+            drum(.013, -.02, .04, 2)
+        else:
+            drum(.017, -.045, .045, 0)
+            drum(.0185, -.03, -.018, 1)
+            drum(.0185, .018, .03, 1)
+            drum(.006, -.055, .05, 2)
+        png = Image.new('RGBA', (3, 1))
+        for i, colour in enumerate(((62, 65, 66), band, (128, 130, 128))):
+            png.putpixel((i, 0), (*colour, 255))
+        data = BytesIO()
+        png.save(data, format='PNG')
+        glb = Glb([data.getvalue()])
+        glb.doc['asset']['copyright'] = 'WFNTM'
+        glb.doc['scenes'][0]['nodes'] = [glb.mesh('drive', np.array(triangles), np.array(uvs), None)]
+        local = tmp / key / 'source'
+        local.mkdir(parents=True, exist_ok=True)
+        (local / 'source.glb').write_bytes(glb.encode())
+        entry = {'local': str(local), 'keep': 'drive', 'kind': 'barrel', 'slot': 'mount', 'name': name, 'scale': 1,
+                 'frames': {'mount': [0, 0, 0]}, 'def': {'massKg': 0.4, 'modifiers': modifiers}}
+        built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                                'attachments': {key: entry}}, tmp / key / 'built')
+        model = built / f'assets/{NS}/models/{key}.glb'
+        edit = EditableGlb(model)
+        for node in edit.nodes:
+            if node.get('extras', {}).get('mineassaultRole') == 'muzzle':
+                node.pop('extras')
+        model.write_bytes(edit.encode())
+        merge_optics(built, target)
+        for gun_id in fits:
+            add_socket(target / f'assets/{NS}/models/{gun_id}.glb', 'drive', DRIVE_FACE[gun_id])
+            path = target / f'mineassault/{NS}/guns/{gun_id}.json'
+            gun = json.loads(path.read_text())
+            accepts = gun.setdefault('slots', {}).setdefault('drive', {'accepts': []})['accepts']
+            if f'{NS}:{key}' not in accepts:
+                accepts.append(f'{NS}:{key}')
+            path.write_text(json.dumps(gun, indent=2) + '\n')
+    lang = target / f'assets/{NS}/lang/en_us.json'
+    lang.write_text(json.dumps({**json.loads(lang.read_text()), 'mineassault.slot.drive': 'Drive',
+                                'mineassault.tooltip.slot.drive': 'Drive: %s'}, indent=1) + '\n')
+
+
+STACKED = {'gun_uzi': ('uzi', 30), 'gun_greasegun': ('greasegun', 30), 'gun_aberrator': ('aberrator', 5)}
+
+
+def stacked_mags(target: Path, guns):
+    """NTM's stacked magazine: half as many rounds again, in a body longer by as much."""
+    import mag_hud_shapes
+    from malib.glbedit import Glb as EditableGlb
+
+    lang_path = target / f'assets/{NS}/lang/en_us.json'
+    for gun_id, (name, rounds) in STACKED.items():
+        if gun_id not in guns:
+            continue
+        capacity = rounds * 3 // 2
+        old, new = f'{name}_{rounds}', f'{name}_{capacity}'
+        glb = EditableGlb(target / f'assets/{NS}/models/mag_{old}.glb')
+        body = next(n for n in glb.nodes if n.get('name') == 'mag_magazine')
+        done = set()
+        for primitive in glb.doc['meshes'][body['mesh']]['primitives']:
+            index = primitive['attributes']['POSITION']
+            if index in done:
+                continue
+            done.add(index)
+            accessor = glb.doc['accessors'][index]
+            view = glb.doc['bufferViews'][accessor['bufferView']]
+            at = view.get('byteOffset', 0) + accessor.get('byteOffset', 0)
+            step = view.get('byteStride', 12) // 4
+            p = np.frombuffer(glb.binary, np.float32, (accessor['count'] - 1) * step + 3, at).copy()
+            y = p[1::step]
+            y[y < (y.min() + y.max()) / 2] -= np.ptp(y) * (capacity / rounds - 1)
+            glb.binary[at:at + p.nbytes] = p.tobytes()
+            accessor['min'][1] = float(y.min())
+        model = target / f'assets/{NS}/models/mag_{new}.glb'
+        model.write_bytes(glb.encode())
+        folder = target / f'mineassault/{NS}/magazines/mag'
+        mag = json.loads((folder / f'{old}.json').read_text())
+        mag.update(capacity=capacity, massKg=round(mag['massKg'] * capacity / rounds, 3), model=f'{NS}:models/mag_{new}.glb')
+        mag['hudShape'] = mag_hud_shapes.shape(model)
+        (folder / f'{new}.json').write_text(json.dumps(mag, indent=2) + '\n')
+        lang = json.loads(lang_path.read_text())
+        lang[f'item.{NS}.mag.{new}'] = lang[f'item.{NS}.mag.{old}'].replace('magazine', 'stacked magazine') \
+            .replace(f'({rounds})', f'({capacity})')
+        lang_path.write_text(json.dumps(lang, indent=1) + '\n')
+        path = target / f'mineassault/{NS}/guns/{gun_id}.json'
+        gun = json.loads(path.read_text())
+        accepts = gun['feed']['magazine']['accepts']
+        if f'{NS}:mag/{new}' not in accepts:
+            accepts.append(f'{NS}:mag/{new}')
+        path.write_text(json.dumps(gun, indent=2) + '\n')
+
+
+def workshop_parts(target: Path, tmp: Path, guns):
+    """NTM's upgrades that MineAssault's own stats, slots and magazines can express."""
+    variant_stats(target, guns)
+    if 'gun_maresleg' in guns:
+        sawn_off(target, tmp / 'maresleg_sawn', 'gun_maresleg', "Mare's Leg sawn-off", 'barrel', (0, 1, -4.77),
+                 ['stock', 'barrel'], cut=-4.75)
+    if 'gun_double_barrel' in guns:
+        sawn_off(target, tmp / 'double_barrel_sawn', 'gun_double_barrel', 'Double barrel sawn-off', 'barrelshort',
+                 (0.0625, 0, -3.52), ['chamber_sacred_base', 'barrelshort'])
+    if 'gun_g3_zebra' in guns:
+        zebra_stock_removal(target)
+    drives(target, tmp / 'drives', guns)
+    stacked_mags(target, guns)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('resources', type=Path)
@@ -3037,7 +3330,7 @@ def main():
             if gun_id in guns:
                 ntm_bayonet(target, a.resources, Path(tmp) / f'{gun_id}_bayonet', gun_id, obj, texture, title)
         if 'gun_maresleg' in guns:
-            shotgun_choke(target, Path(tmp) / 'maresleg_choke', ['gun_maresleg'], 'maresleg_choke', "Mare's Leg choke", 0.019)
+            maresleg_choke(target, Path(tmp) / 'maresleg_choke')
         if 'gun_double_barrel' in guns:
             double_barrel_choke(target, Path(tmp) / 'double_barrel_choke')
             sacred_dragon(target, a.resources, Path(tmp) / 'sacred_dragon')
@@ -3060,6 +3353,7 @@ def main():
         spin(target, guns)
         if 'gun_tau' in guns:
             tau_spin(target)
+        workshop_parts(target, Path(tmp), guns)
         atomize(a.ma, target)
         vendor(a.ma, target)
     print(target)

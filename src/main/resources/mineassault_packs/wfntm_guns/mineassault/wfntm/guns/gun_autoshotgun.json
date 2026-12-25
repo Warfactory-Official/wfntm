@@ -204,5 +204,12 @@
       "range": 16,
       "delay": 0.42
     }
+  },
+  "slots": {
+    "drive": {
+      "accepts": [
+        "wfntm:drive_speedup"
+      ]
+    }
   }
 }

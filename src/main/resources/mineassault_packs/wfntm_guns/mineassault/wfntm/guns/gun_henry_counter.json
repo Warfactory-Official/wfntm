@@ -19,13 +19,14 @@
   ],
   "rpm": 60,
   "ballistics": {
-    "barrelLength": 513
+    "barrelLength": 513,
+    "damageFactor": 3.3333
   },
   "spread": {
-    "stand": 4.935315,
-    "kneel": 2.714423,
-    "prone": 1.480595,
-    "move": 5.428847,
+    "stand": 0.0987063,
+    "kneel": 0.0987063,
+    "prone": 0.0987063,
+    "move": 0.0987063,
     "ads": 0.0987063
   },
   "recoil": {
@@ -176,5 +177,8 @@
   },
   "roundNodes": {
     "ma_round": 0
+  },
+  "maintenance": {
+    "fragility": 0.01
   }
 }

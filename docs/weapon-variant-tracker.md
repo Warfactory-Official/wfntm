@@ -6,6 +6,8 @@ Working instruction: When asked to continue attachment work, use this tracker an
 
 Broader source review: [weapon effects research](weapon-effects-research.md).
 
+Current order of work: [attachment plan](attachment-plan.md).
+
 ## G3 first
 
 - [x] G3 furniture: green/black NTM textures, half recoil, and stock-removal compatibility generated as attachments. Model and generator checks pass; verify all combinations in game. Grade B.
@@ -89,16 +91,16 @@ Evidence: NTM `BallisticGunCatalog.bmgGun`, `XFactory50` and `EntityBulletBaseMK
 - [ ] Uzi Saturnite furniture: generated attachment changes the body, stock, and animated charging handle to the NTM texture and applies 5x durability. The damage multiplier is 2x, matching NTM's default 3 + 3 damage but scaling differently for other ammunition or configuration. The separate magazine model still uses its normal texture; matching NTM needs magazine skin support in MineAssault. Akimbo is not covered. Generator checks pass; verify appearance and stats in game. B.
 - [ ] Uzi, Star F and AM-180 suppressors: generated from NTM's original silencer meshes and textures; suppress flash and use the NTM silenced report. The Uzi and Star F use the same NTM mesh; akimbo guns are not covered. The Uzi suppressor does not yet take the Saturnite texture. Model and generation checks pass; verify attachment fit and report in game. Grade B.
 - [ ] Shotgun choke: visible SPAS-12, Mare's Leg, double-barrel, Liberator, and shared Sexy/Heretic auto-shotgun attachments use 0.5× pellet pattern. The double-barrel's paired collars follow its break-action barrel, and the Liberator's four collars follow its rotating barrel assembly. The collars are new designs; NTM does not show separate choke meshes. Verify fit and spread in game; other compatible guns still need fitted models. Grade B.
-- [ ] Sawed-off shotguns / Mare's leg: 1.35× damage, ammo spread 1.5×, innate spread at least 0.025; Mare's leg also changes draw and animations. C: pellet-pattern modifier, shortened muzzle and visuals needed. The source renderer only hides Mare's leg stock and barrel for the Broken gun, not for the saw upgrade; the upgrade does change its inventory pose.
+- [x] Sawed-off shotguns / Mare's leg: 1.35× damage, ammo spread 1.5×, innate spread at least 0.025; Mare's leg also changes draw and animations. C: pellet-pattern modifier, shortened muzzle and visuals needed. The source renderer only hides Mare's leg stock and barrel for the Broken gun, not for the saw upgrade; the upgrade does change its inventory pose. Built 2026-12-24 (`sawn_off`), checked in game; the 0.025 minimum spread and the changed draw animation are not reproduced.
 - [ ] G3 stock removal: visible stock removal and shorter draw. B.
 - [ ] Panzerschreck shield removal: attachment hides the shield and its server shot handler uses NTM's 4 fire damage and 100 fire effect. Models pass pack validation and a server game test checks shielded and unshielded shots against NTM's damage call. Verify appearance in game. NTM's reduced 5-tick draw time remains unsupported. Grade B/C.
 - [ ] Grease Gun refurbished furniture: clean texture on receiver, stock, charging handle and flap; 3× durability, 2× RPM and zero gun spread. Damage uses 5/3×, matching NTM's default 3 + 2 but scaling differently with other ammunition or configuration. The separate magazine and round remain their normal textures. NTM also changes casing presentation; verify model, reload and stats in game. Grade B.
-- [ ] Minigun speedup/slowdown; shotgun and MK108 speedup: RPM change. A/B; no model change confirmed.
+- [x] Minigun speedup/slowdown; shotgun and MK108 speedup: RPM change. A/B; no model change confirmed. Built 2026-12-24 (`drives`) with a small motor model of ours; fire rates measured in game.
 - [ ] Liberator speedloader: reload behavior. B/C; visible loader and reload support needed.
 - [ ] MAS-36 / carbine bayonets: original visible NTM meshes and alternate-fire stab, with 15-tick hit delay, 30-tick action, firing lockout, configurable NTM damage, hit sounds, and first-person thrust following NTM's timing. Server game test checks timing, single-hit and lockout; model and motion checks pass. Verify fit, animation and melee in game. Grade B.
-- [ ] Stacked magazines: capacity and magazine behavior. B/C; preserve loaded rounds when removing; verify visuals.
+- [x] Stacked magazines: capacity and magazine behavior. B/C; preserve loaded rounds when removing; verify visuals. Built 2026-12-24 for the Uzi, grease gun and Aberrator (`stacked_mags`), checked in game.
 - [ ] LAS rifle shotgun, capacitor and auto: firing or energy changes. C; inspect each visual.
-- [ ] N.I.4.N.I. nickel / doubloons: special behavior; coin-related model identifiers exist. B/C; inspect visuals.
+- [ ] N.I.4.N.I. nickel / doubloons: special behavior; coin-related model identifiers exist. B/C; inspect visuals. Needs coin throwing first: in NTM these parts raise the number of throwable coins.
 - [ ] Caliber conversions: ammo compatibility, capacity and damage. C; need safe feed changes and visible barrel/magazine decisions.
 - [ ] Drill heads, engines, magnet, sifter and canisters: mining and fuel systems; separate review. C.
 - [ ] Test modifiers: debug only; skip player-facing port.

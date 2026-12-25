@@ -15,7 +15,8 @@
   ],
   "rpm": 120,
   "ballistics": {
-    "barrelLength": 495
+    "barrelLength": 495,
+    "damageFactor": 1.0417
   },
   "spread": {
     "stand": 4.441784,
@@ -138,6 +139,13 @@
       "event": "wfntm:ntm.weapon.reload.maginsert",
       "range": 16,
       "delay": 1.71
+    }
+  },
+  "slots": {
+    "drive": {
+      "accepts": [
+        "wfntm:drive_speedup"
+      ]
     }
   }
 }

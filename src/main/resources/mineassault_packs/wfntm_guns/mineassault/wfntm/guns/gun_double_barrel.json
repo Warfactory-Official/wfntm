@@ -205,7 +205,8 @@
     "barrel": {
       "accepts": [
         "wfntm:double_barrel_choke",
-        "wfntm:double_barrel_sacred_dragon_conversion"
+        "wfntm:double_barrel_sacred_dragon_conversion",
+        "wfntm:double_barrel_sawn_off"
       ],
       "placement": {
         "wfntm:double_barrel_sacred_dragon_conversion": {
@@ -226,6 +227,12 @@
             "shells_sacred_1",
             "shells_sacred_2",
             "shells_sacred_held1"
+          ]
+        },
+        "wfntm:double_barrel_sawn_off": {
+          "hide": [
+            "chamber_sacred_base",
+            "barrelshort"
           ]
         }
       }

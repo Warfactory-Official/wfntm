@@ -271,6 +271,12 @@
           ]
         }
       }
+    },
+    "drive": {
+      "accepts": [
+        "wfntm:minigun_speedup",
+        "wfntm:minigun_slowdown"
+      ]
     }
   },
   "hide": [

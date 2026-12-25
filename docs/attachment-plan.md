@@ -1,0 +1,98 @@
+# Attachment plan (2026-12-24)
+
+Source: NTM Continuum `XWeaponModManager` (3e0f562d) and the gun catalogues, compared with wfntm 7f2fdd1 and
+MineAssault 6a47f00c. Read from code; nothing here has been tried in game. Per-gun notes: `weapon-variant-tracker.md`.
+
+## Where we stand
+
+A "pair" is one mod on one gun. Test mods are left out.
+
+| NTM mods | Pairs | Done | Open, gun is in wfntm | Open, gun is not in wfntm |
+| --- | --- | --- | --- | --- |
+| Damage and durability tiers | 82 | 0 | 76 (38 guns) | 6 |
+| Special parts (silencer, scope, saw, choke...) | 49 | 25 | 17 | 7 |
+| Caliber conversions | 23 | 0 | 18 | 5 |
+| Mining drill parts | 11 | 0 | 0 | 11 |
+
+"Done" means built and passing its checks; most still need the in-game look listed in the tracker.
+
+Three gaps matter beyond missing parts:
+
+1. **Special variants have no damage of their own.** No wfntm gun sets `ballistics.damageFactor`, so a variant firing the
+   same round as its base gun hits equally hard. NTM's differ by up to 3x.
+2. **No survival route.** Neither wfntm nor MineAssault converts or crafts guns or attachments: NTM's own guns and mod
+   items stay NTM's. The tracker never said this.
+3. **Attachments cannot change how a gun feeds or fires.** MineAssault attachments only change nine stats, looks, sights,
+   lights and suppression. Caliber, capacity, fire mode, pellet count and reload style need a MineAssault change.
+
+## Order of attack
+
+### 1. Variant stats (data only)
+`damageFactor` from NTM's default base damage, relative to the sibling firing the same round:
+
+| Variant | NTM damage | Factor |
+| --- | --- | --- |
+| Zebra | 7.5 vs 5 | 1.5 |
+| AMAT Subtlety / Penance | 50 / 45 vs 30 | 1.67 / 1.5 |
+| Lincoln | 20 vs 10 | 2 |
+| Lil Mac, Protege | 30 vs 15 | 2 |
+| Atlas | 12.5 vs 7.5 | 1.67 |
+| Broken | 48 vs 16 | 3 |
+| Sexy / Shredder | 64 / 50 vs 48 | 1.33 / 1.04 |
+| Sacred Dragon / Heretic | 45 / 100 vs 30 | 1.5 / 3.33 |
+| Pew Pew, Morning Glory | 30 vs 25 | 1.2 |
+| Laser rifle, Lacunae | 50 / 12 vs 25 | 2 / 0.48 |
+| Counter | 50 vs the Bolter's 15 (same .75 bolt here) | 3.33 |
+| Minigun Hell | 25 vs 6 | 4.17 |
+
+Built 2026-12-24 with the hip-spread and durability differences (`variant_stats`; game test `variantsHitAsHardAsInNtm`).
+Still different from NTM: Hell fires plain 7.62x51 instead of its armour-piercing electric pellet, and the Counter a
+Bolter round instead of rebar.
+
+### 2. Parts that work with today's MineAssault
+- **Saw**, Mare's Leg and double barrel: damage x1.35, pattern x1.5. Mare's Leg `stock` and `barrel` are already separate;
+  the double barrel reuses the Sacred Dragon short barrel. NTM's 0.025 minimum gun spread has no exact stat.
+- **Stock removal**, Zebra: reuse the G3 part.
+- **Speed-up**, auto shotgun, Shredder, MK108: rpm x2. **Slow-down**, minigun: rpm x0.5, tighter spread.
+- **Speed-up**, minigun: NTM fires 3 rounds per cycle with spread x1.5; built as rpm x3 (3,600).
+- **Stacked magazines**, grease gun 45, Uzi 45, Aberrator 7: ordinary larger magazines, with a visibly longer model.
+
+All of the above is built (`workshop_parts`; `tools/test_workshop_parts.py`). NTM has no model for the fire-rate parts,
+so they are a small motor of ours on the receiver. Moved out of this step:
+- **Coins**, N.I.4.N.I.: not skins. In NTM the gun recharges coins to throw (up to 4, +2 per part) and wfntm has no coin
+  throwing, so that feature has to come first (step 6).
+- **Laser rifle barrel and under-barrel**: would do nothing until step 5, so their models are exported there.
+
+### 3. Material tiers
+Nine materials, a damage part (+15%) and a durability part (x2) each, for 38 guns: 18 items, two new slots, no new
+per-gun models. `damage` only scales direct hits, so launchers need their blast handled or the part refused.
+
+### 4. Survival route
+Convert NTM guns and mod items, or add recipes. NTM's one silencer fits seven guns while ours are per-gun parts, so a mod
+item has to become the right part for a chosen gun. Installed mods and loaded ammo must survive a gun's conversion.
+
+### 5. MineAssault: attachments that change the gun
+Let an attachment override feed (capacity, calibres, single or whole reload), fire modes, pellets and sounds. The
+under-barrel weapons already swap in another gun definition while firing and reloading (`Underbarrel.armed`), so extend that
+path. Rule: fitting or removing such a part first returns loaded rounds to the player. It unlocks, in this order:
+1. Laser rifle: capacitor (36 shots, +5% damage), automatic (240 rpm, 0.66x, loses its scope), shotgun barrel (3x
+   projectiles, 0.35x damage each).
+2. Liberator speedloader: all four shells at once. Needs a new reload animation.
+3. Calibers, 18 pairs: Henry 7 (.22, 9 mm, .45, .357, 5.56, 7.62, .50), LAG 3, Uzi 2, minigun 2, grease gun, Star F,
+   carbine and G3 one each. Magazine guns also need a magazine per caliber.
+
+### 6. Separate projects
+- **Dual wielding**: Mare's Leg, Uzi, Star F, minigun, Dani revolvers, Aberrator pair. MineAssault has no dual wield; this is
+  shooting, reloading, HUD and new animations. Covers 7 special, 6 tier and 5 caliber pairs.
+- **Mining drill**: 4 heads, 4 engines, magnet, sifter, canisters. It is a mining tool more than a gun.
+- **Coin throwing** for the N.I.4.N.I., then its nickel and doubloon parts.
+- **Not in wfntm either**: jade shotgun (`gun_jshotgun`), B92.
+
+## Recommendation on variants
+Keep the variants as their own guns with their own IDs and give them correct stats (step 1), rather than turning base guns
+into them. That avoids migrating saved guns and loaded ammo; the matching finishes stay cosmetic.
+
+## Rules for each step
+- Every part is visible on the gun, and gets a generator check plus a game test for its effect.
+- Look at each one in the hidden game: hip, aiming, reload, third person, inventory, and with the gun's other parts.
+- Models and motions belong to the animation session: agree before touching a gun it is working on.

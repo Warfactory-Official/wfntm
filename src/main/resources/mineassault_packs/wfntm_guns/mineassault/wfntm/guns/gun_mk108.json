@@ -304,5 +304,12 @@
         -0.06
       ]
     }
+  },
+  "slots": {
+    "drive": {
+      "accepts": [
+        "wfntm:drive_speedup"
+      ]
+    }
   }
 }

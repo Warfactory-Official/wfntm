@@ -2,7 +2,8 @@
   "feed": {
     "magazine": {
       "accepts": [
-        "wfntm:mag/greasegun_30"
+        "wfntm:mag/greasegun_30",
+        "wfntm:mag/greasegun_45"
       ]
     }
   },

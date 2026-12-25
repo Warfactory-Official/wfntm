@@ -16,7 +16,8 @@
   ],
   "rpm": 400,
   "ballistics": {
-    "barrelLength": 495
+    "barrelLength": 495,
+    "damageFactor": 3.3333
   },
   "spread": {
     "stand": 4.441784,
@@ -252,5 +253,8 @@
         "wfntm:autoshotgun_choke"
       ]
     }
+  },
+  "maintenance": {
+    "wear": 0
   }
 }
