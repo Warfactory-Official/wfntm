@@ -319,15 +319,39 @@
     "damage": {
       "accepts": [
         "wfntm:iron_damage"
-      ]
+      ],
+      "placement": {
+        "wfntm:iron_damage": {
+          "hide": [],
+          "show": [
+            "tier_damage"
+          ]
+        }
+      }
     },
     "durability": {
       "accepts": [
         "wfntm:iron_durability"
-      ]
+      ],
+      "placement": {
+        "wfntm:iron_durability": {
+          "hide": [],
+          "show": [
+            "tier_durability_0",
+            "tier_durability_1",
+            "tier_durability_2"
+          ]
+        }
+      }
     }
   },
   "features": {
     "wfntm:blast_damage": {}
-  }
+  },
+  "hide": [
+    "tier_damage",
+    "tier_durability_0",
+    "tier_durability_1",
+    "tier_durability_2"
+  ]
 }

@@ -16,6 +16,7 @@ resources = ROOT.parent / 'NTM-Continuum/versions/1.21.1-neoforge/build/resource
 with tempfile.TemporaryDirectory() as work:
     target = Path(work) / 'pack'
     for name in ('CREDITS.md', 'assets/wfntm/lang/en_us.json', 'assets/wfntm/sounds.json',
+                 *(str(p.relative_to(pack)) for p in pack.glob('assets/wfntm/textures/sketchfab/tier_*.png')),
                  'assets/wfntm/models/gun_uzi.glb', 'assets/wfntm/textures/sketchfab/gun_uzi_0.png',
                  'mineassault/wfntm/guns/gun_uzi.json'):
         dest = target / name
@@ -31,7 +32,8 @@ with tempfile.TemporaryDirectory() as work:
     assert all(n in gun['hide'] for n in place['show'])
     scene = Scene(target / 'assets/wfntm/models/gun_uzi.glb')
     handle = next(n for n in scene.nodes if n.get('name') == 'charging handle')
-    assert {scene.nodes[i]['name'] for i in handle['children']} == {'charging_handle_base', 'charging handle_saturnite'}
+    assert {scene.nodes[i]['name'] for i in handle['children']} - {'tier_durability_0'} \
+        == {'charging_handle_base', 'charging handle_saturnite'}
     item = json.loads((target / 'mineassault/wfntm/attachments/uzi_saturnite.json').read_text())
     assert item['modifiers']['durability']['multiplier'] == 5
     assert item['modifiers']['damage']['multiplier'] == 2

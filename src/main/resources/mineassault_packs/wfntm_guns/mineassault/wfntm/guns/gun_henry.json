@@ -225,12 +225,30 @@
     "damage": {
       "accepts": [
         "wfntm:steel_damage"
-      ]
+      ],
+      "placement": {
+        "wfntm:steel_damage": {
+          "hide": [],
+          "show": [
+            "tier_damage"
+          ]
+        }
+      }
     },
     "durability": {
       "accepts": [
         "wfntm:steel_durability"
-      ]
+      ],
+      "placement": {
+        "wfntm:steel_durability": {
+          "hide": [],
+          "show": [
+            "tier_durability_0",
+            "tier_durability_1",
+            "tier_durability_2"
+          ]
+        }
+      }
     }
   },
   "hide": [
@@ -245,7 +263,11 @@
     "hammer_counter",
     "charging handle_counter",
     "front_counter",
-    "bullet_counter"
+    "bullet_counter",
+    "tier_damage",
+    "tier_durability_0",
+    "tier_durability_1",
+    "tier_durability_2"
   ],
   "features": {
     "wfntm:blast_damage": {}

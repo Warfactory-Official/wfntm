@@ -138,7 +138,7 @@ public final class NtmGunScreens implements GunDrawObservers {
         return holds(holder, def.id()) ? Cells.fill(def, Guns.state(((LivingEntity) holder).getMainHandItem())) : 0;
     }
 
-    private static boolean holds(Entity holder, ResourceLocation gun) {
+    static boolean holds(Entity holder, ResourceLocation gun) {
         return holder instanceof LivingEntity e && e.getMainHandItem().getItem() instanceof GunItem g && g.def().id().equals(gun);
     }
 

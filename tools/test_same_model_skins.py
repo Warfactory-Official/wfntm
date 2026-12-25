@@ -25,6 +25,7 @@ with tempfile.TemporaryDirectory() as work:
     names += [f'{directory}/{gun}{suffix}' for gun, _ in specs for directory, suffix in
               [('assets/wfntm/models', '.glb'), ('mineassault/wfntm/guns', '.json')]]
     names += [f'assets/wfntm/textures/sketchfab/{gun}_0.png' for gun, _ in specs]
+    names += (str(p.relative_to(pack)) for p in pack.glob('assets/wfntm/textures/sketchfab/tier_*.png'))
     names += [f'assets/wfntm/textures/sketchfab/{texture}' for _, vs in specs for _, texture, _ in vs]
     for name in names:
         dest = target / name

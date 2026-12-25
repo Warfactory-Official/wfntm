@@ -16,6 +16,7 @@ resources = ROOT.parent / 'NTM-Continuum/versions/1.21.1-neoforge/build/resource
 with tempfile.TemporaryDirectory() as work:
     target = Path(work) / 'pack'
     for name in ('CREDITS.md', 'assets/wfntm/lang/en_us.json', 'assets/wfntm/sounds.json',
+                 *(str(p.relative_to(pack)) for p in pack.glob('assets/wfntm/textures/sketchfab/tier_*.png')),
                  'assets/wfntm/models/gun_henry.glb', 'assets/wfntm/textures/sketchfab/gun_henry_0.png',
                  'assets/wfntm/textures/sketchfab/henry_lincoln.png',
                  'assets/wfntm/textures/sketchfab/henry_counter.png', 'mineassault/wfntm/guns/gun_henry.json'):

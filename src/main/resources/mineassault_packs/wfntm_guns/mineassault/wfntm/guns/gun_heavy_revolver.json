@@ -242,12 +242,29 @@
     "damage": {
       "accepts": [
         "wfntm:desh_damage"
-      ]
+      ],
+      "placement": {
+        "wfntm:desh_damage": {
+          "hide": [],
+          "show": [
+            "tier_damage"
+          ]
+        }
+      }
     },
     "durability": {
       "accepts": [
         "wfntm:desh_durability"
-      ]
+      ],
+      "placement": {
+        "wfntm:desh_durability": {
+          "hide": [],
+          "show": [
+            "tier_durability_0",
+            "tier_durability_1"
+          ]
+        }
+      }
     }
   },
   "hide": [
@@ -262,7 +279,10 @@
     "cylinder_finish_base_protege",
     "bullets_finish_base_protege",
     "casings_finish_base_protege",
-    "hammer_finish_base_protege"
+    "hammer_finish_base_protege",
+    "tier_damage",
+    "tier_durability_0",
+    "tier_durability_1"
   ],
   "features": {
     "wfntm:blast_damage": {}

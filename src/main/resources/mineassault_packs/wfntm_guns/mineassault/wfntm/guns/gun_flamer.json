@@ -228,12 +228,21 @@
     "damage": {
       "accepts": [
         "wfntm:dura_damage"
-      ]
+      ],
+      "placement": {
+        "wfntm:dura_damage": {
+          "hide": [],
+          "show": [
+            "tier_damage"
+          ]
+        }
+      }
     }
   },
   "hide": [
     "gun_finish_base_topaz",
     "tank_finish_base_topaz",
-    "gauge_finish_base_topaz"
+    "gauge_finish_base_topaz",
+    "tier_damage"
   ]
 }

@@ -145,12 +145,32 @@
     "damage": {
       "accepts": [
         "wfntm:bigmt_damage"
-      ]
+      ],
+      "placement": {
+        "wfntm:bigmt_damage": {
+          "hide": [],
+          "show": [
+            "tier_damage"
+          ]
+        }
+      }
     },
     "durability": {
       "accepts": [
         "wfntm:bigmt_durability"
-      ]
+      ],
+      "placement": {
+        "wfntm:bigmt_durability": {
+          "hide": [],
+          "show": [
+            "tier_durability_0"
+          ]
+        }
+      }
     }
-  }
+  },
+  "hide": [
+    "tier_damage",
+    "tier_durability_0"
+  ]
 }

@@ -281,12 +281,34 @@
     "damage": {
       "accepts": [
         "wfntm:bronze_damage"
-      ]
+      ],
+      "placement": {
+        "wfntm:bronze_damage": {
+          "hide": [],
+          "show": [
+            "tier_damage"
+          ]
+        }
+      }
     },
     "durability": {
       "accepts": [
         "wfntm:bronze_durability"
-      ]
+      ],
+      "placement": {
+        "wfntm:bronze_durability": {
+          "hide": [],
+          "show": [
+            "tier_durability_0",
+            "tier_durability_1"
+          ]
+        }
+      }
     }
-  }
+  },
+  "hide": [
+    "tier_damage",
+    "tier_durability_0",
+    "tier_durability_1"
+  ]
 }

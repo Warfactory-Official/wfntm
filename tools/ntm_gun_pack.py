@@ -31,6 +31,8 @@ from pathlib import Path
 
 import numpy as np
 
+import tier_looks
+
 WFNTM = Path(__file__).resolve().parents[1]
 GUNS_DIR = WFNTM / 'tools/ntm_guns'
 PACK = 'wfntm_guns'
@@ -1790,7 +1792,7 @@ def same_model_skins(target: Path, resources: Path, tmp: Path, gun_id: str, vari
                           'extras': {'mineassaultRole': 'mount_socket', 'mineassaultInterface': 'skin'}})
     marker = '_finish_base'
     for node in list(glb.nodes):
-        if 'mesh' in node and marker not in node.get('name', '') and '_finish_' not in node.get('name', ''):
+        if 'mesh' in node and '_finish_' not in node.get('name', '') and not node.get('name', '').startswith('tier_'):
             mesh = node.pop('mesh')
             node.setdefault('children', []).append(len(glb.nodes))
             glb.nodes.append({'name': node['name'] + marker, 'mesh': mesh})
@@ -3244,6 +3246,10 @@ def tiers(target: Path, tmp: Path, guns, resources: Path):
                 if not gun['feed'].keys() & {'fluid', 'energy'} and 'wfntm:capacitor' not in str(gun['feed']):
                     gun.setdefault('features', {})['wfntm:blast_damage'] = {}
                 path.write_text(json.dumps(gun, indent=2) + '\n')
+    for gun_id in sorted(tier_looks.LOOKS.keys() & guns & TIERS.keys()):
+        t = TIERS[gun_id]
+        tier_looks.Look(target, NS, gun_id, t['material']).apply(
+            {slot: f"{NS}:{t['material']}_{slot}" for slot in TIER_PARTS if slot in t})
     slot_names(target, damage='Damage', durability='Durability')
 
 

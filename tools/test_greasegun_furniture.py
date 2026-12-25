@@ -16,6 +16,7 @@ resources = ROOT.parent / 'NTM-Continuum/versions/1.21.1-neoforge/build/resource
 with tempfile.TemporaryDirectory() as work:
     target = Path(work) / 'pack'
     for name in ('CREDITS.md', 'assets/wfntm/lang/en_us.json', 'assets/wfntm/sounds.json',
+                 *(str(p.relative_to(pack)) for p in pack.glob('assets/wfntm/textures/sketchfab/tier_*.png')),
                  'assets/wfntm/models/gun_greasegun.glb', 'assets/wfntm/textures/sketchfab/gun_greasegun_0.png',
                  'assets/wfntm/textures/sketchfab/greasegun_clean.png', 'mineassault/wfntm/guns/gun_greasegun.json'):
         dest = target / name
@@ -29,7 +30,8 @@ with tempfile.TemporaryDirectory() as work:
     scene = Scene(target / 'assets/wfntm/models/gun_greasegun.glb')
     for name in ('stock', 'charging handle'):
         node = next(n for n in scene.nodes if n.get('name') == name)
-        assert {scene.nodes[i]['name'] for i in node['children']} == {name + '_base', name + '_clean'}
+        assert {n for i in node['children'] if not (n := scene.nodes[i]['name']).startswith('tier_')} \
+            == {name + '_base', name + '_clean'}
     item = json.loads((target / 'mineassault/wfntm/attachments/greasegun_furniture.json').read_text())
     assert {k: v['multiplier'] for k, v in item['modifiers'].items()} == {
         'damage': 5 / 3, 'durability': 3, 'rpm': 2, 'spread': 0.625}
