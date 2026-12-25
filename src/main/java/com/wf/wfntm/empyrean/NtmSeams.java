@@ -64,6 +64,24 @@ public final class NtmSeams {
         return new Vec3(east.x * motion.x + south.x * motion.z, motion.y, east.z * motion.x + south.z * motion.z);
     }
 
+    /** Where {@code viewer} sees {@code target}: the point to aim at or go to. */
+    public static Vec3 seen(Entity viewer, Entity target) {
+        return seen(viewer.level(), viewer.position(), target.position());
+    }
+
+    /** What a search of {@code box} round {@code at} found on its own face, with what is as near over the edges. */
+    @SuppressWarnings("unchecked")
+    public static <T extends Entity> List<T> withBeyond(ServerLevel level, Vec3 at, AABB box, List<T> found,
+                                                        Predicate<? super Entity> test) {
+        List<Entity> beyond = beyond(level, at, box.getXsize() / 2, test);
+        if (beyond.isEmpty()) {
+            return found;
+        }
+        List<T> all = new ArrayList<>(found);
+        all.addAll((List<T>) beyond);
+        return all;
+    }
+
     /** Entities within {@code range} of {@code at} on the faces over the edges; those on its own face are not in it. */
     public static List<Entity> beyond(ServerLevel level, Vec3 at, double range, Predicate<? super Entity> test) {
         return NtmCoverage.EMPYREAN ? Cube.beyond(level, at, range, test) : List.of();

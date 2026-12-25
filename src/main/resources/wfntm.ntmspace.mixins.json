@@ -3,6 +3,9 @@
   "package": "com.wf.wfntm.mixin.ntmspace",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "SpaceAngelSeamMixin",
+    "SpaceBehemothGunSeamMixin",
+    "SpaceBehemothSeamMixin",
     "SpaceBiomesMixin",
     "SpaceBodyMixin",
     "SpaceCracksMixin",
@@ -16,6 +19,9 @@
     "SpacePlateauMixin",
     "SpacePlatesMixin",
     "SpaceRadiationMixin",
+    "SpaceSiegeSeamMixin",
+    "SpaceStepSeamMixin",
+    "SpaceTankshellSeamMixin",
     "SpaceRoomChangeMixin",
     "SpaceRoomMixin",
     "SpaceRocketMixin",
@@ -25,7 +31,10 @@
     "SpaceTerrainMixin"
   ],
   "client": [
-    "SpaceRainMixin"
+    "GolemSkyInvoker",
+    "SpaceDysonInvoker",
+    "SpaceRainMixin",
+    "SpaceWarSkyMixin"
   ],
   "injectors": {
     "defaultRequire": 1

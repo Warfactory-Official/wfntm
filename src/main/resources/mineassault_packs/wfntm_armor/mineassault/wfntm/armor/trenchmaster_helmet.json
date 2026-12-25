@@ -57,6 +57,9 @@
    },
    {
     "kind": "wfntm:extra"
+   },
+   {
+    "kind": "wfntm:plate_only"
    }
   ]
  }

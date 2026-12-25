@@ -39,7 +39,7 @@ public final class WeakPointGameTests {
         return new Vec3(abs.getX() + 0.5, y, abs.getZ() + 0.5);
     }
 
-    private static AbstractVehicle spawn(GameTestHelper helper, String id) {
+    public static AbstractVehicle spawn(GameTestHelper helper, String id) {
         BaseVehicleData data = CommonAssetsManager.vehicleDataManager()
                 .getVehicleData(ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, id)).orElseThrow();
         AbstractVehicle v = data.construct(helper.getLevel(), ground(helper, AT), 0, 0);
@@ -63,7 +63,7 @@ public final class WeakPointGameTests {
     }
 
     /** {@link #arm} + 100 x .50 ball. */
-    private static AbstractVehicleWeapon<?> armBmg(AbstractVehicle v) {
+    public static AbstractVehicleWeapon<?> armBmg(AbstractVehicle v) {
         AbstractVehicleWeapon<?> gun = arm(v);
         gun.setRemainAmmo(100);
         gun.setLoadedRound(AmmoItems.stack(ResourceLocation.fromNamespaceAndPath("wflib", "12.7x99/ball"), 1));

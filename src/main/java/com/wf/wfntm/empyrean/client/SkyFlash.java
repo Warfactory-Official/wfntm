@@ -4,6 +4,7 @@ import com.golem.spacemod.api.sky.client.SkyRenderEvent;
 import com.golem.spacemod.client.sky.Climb;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.ntmspace.client.WarSky;
 import com.ntmspace.world.SkyMath;
 import com.ntmspace.world.SpaceSkyColors;
 import com.wf.wfntm.empyrean.NtmEnvironment;
@@ -15,17 +16,17 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
- * NTM: Space's lightning over Eve, whose sky is Empyrean's: it adds to the sky, the fog the ground fades into and the
- * daylight. Vanilla's option to hide lightning flashes hides it; the rumble stays.
+ * NTM: Space's lightning over Eve and its war's impacts, under Empyrean's sky: they add to the sky, the fog the ground
+ * fades into and the daylight. Vanilla's option to hide lightning flashes hides them; the rumble stays.
  */
-public final class EveFlash {
-    private EveFlash() {
+public final class SkyFlash {
+    private SkyFlash() {
     }
 
     public static void init() {
-        NeoForge.EVENT_BUS.addListener(SkyRenderEvent.Post.class, EveFlash::sky);
+        NeoForge.EVENT_BUS.addListener(SkyRenderEvent.Post.class, SkyFlash::sky);
         // after Empyrean and SpaceFog have set the colour
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ViewportEvent.ComputeFogColor.class, EveFlash::fog);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ViewportEvent.ComputeFogColor.class, SkyFlash::fog);
         Skies.MODIFIERS.register(new Skies.Modifier() {
             @Override
             public boolean active(Level level) {
@@ -39,9 +40,10 @@ public final class EveFlash {
         });
     }
 
-    /** 0 to 1, less with the camera's height as the air thins; 0 anywhere but on Empyrean's Eve. */
+    /** 0 to 1, less with the camera's height as the air thins; 0 away from Empyrean's planets. */
     private static float strength(Level level, float partialTick) {
-        float flash = SpaceSkyColors.eveFlash(level, partialTick);
+        // Space's own war flash is 50 times white until its last moment; here it fades out with the shock wave
+        float flash = Math.max(SpaceSkyColors.eveFlash(level, partialTick), Math.min(1, WarSky.skyFlash(level) / 50) / 2);
         Minecraft mc = Minecraft.getInstance();
         if (flash <= 0 || !NtmEnvironment.owns(level) || mc.options.hideLightningFlash().get()) {
             return 0;

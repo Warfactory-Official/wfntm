@@ -1,5 +1,6 @@
 package com.wf.wfntm.empyrean;
 
+import com.golem.spacemod.api.space.Air;
 import com.golem.spacemod.space.SpaceGravity;
 import com.golem.spacemod.space.SpaceLevels;
 import com.golem.spacemod.space.Universe;
@@ -77,6 +78,6 @@ public final class NtmEnvironment {
             return true;
         }
         Universe.Entry body = body(level);
-        return body != null && body.body().atmosphere().isEmpty();
+        return body != null && Air.of(body).isEmpty();
     }
 }

@@ -77,6 +77,9 @@ PIECE_FEATURES = {"bj_helmet": ["bj_lunar"]}
 MODULE_SLOTS = {"helmet": ["helmet_only"], "chestplate": ["plate_only", "kevlar"], "leggings": ["legs_only"],
                 "boots": ["boots_only"]}
 SHARED_SLOTS = ["servos", "cladding", "extra"]
+# helmets that also take NTM: Space's oxygen tank, a plate_only mod: data/ntmspace/tags/item/sealed_armor.json. Last, so that
+# modules already installed keep their slots
+SEALED = {"t51", "ajr", "ajro", "rpa", "ncrpa", "envsuit", "hev", "fau", "dns", "taurun", "trenchmaster"}
 # NTM euphemium: x15M durability as "unbreakable"; MA condition = durability x100 must fit an int
 UNBREAKABLE_DURABILITY = 10000
 
@@ -422,7 +425,8 @@ def main():
                     if "maxPower" in items[chest]["fields"] and items[chest]["fields"]["maxPower"] not in (None, "None"):
                         s.setdefault("features", {})[f"{NS}:hud"] = f"{NS}:{'hev' if fam == 'hev' else 'suit'}"
                 d["set"] = s
-        d["modules"] = {"slots": [{"kind": f"{NS}:{k}"} for k in MODULE_SLOTS[slot] + SHARED_SLOTS]}
+        d["modules"] = {"slots": [{"kind": f"{NS}:{k}"} for k in MODULE_SLOTS[slot] + SHARED_SLOTS
+                                   + (["plate_only"] if path.removesuffix("_helmet") in SEALED else [])]}
         if path in PIECE_FEATURES:
             d["features"] = {f"{NS}:{x}": {} for x in PIECE_FEATURES[path]}
         (defs / f"{path}.json").write_text(json.dumps(d, indent=1) + "\n")

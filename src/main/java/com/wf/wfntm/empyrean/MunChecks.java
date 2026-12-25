@@ -373,6 +373,9 @@ final class MunChecks {
         BlockPos home = new BlockPos(300, 0, 300);
         loadAt(forced, earth, new BlockPos(8, 0, 8));
         loadAt(forced, earth, home);
+        // a level without a player or a forced chunk falls asleep, and this crew are not players
+        loadAt(forced, orbit, new BlockPos(square * OrbitalStation.STATION_SIZE + OrbitalStation.STATION_SIZE / 2, 0,
+                square * OrbitalStation.STATION_SIZE + OrbitalStation.STATION_SIZE / 2));
         EntityRideableRocket rocket = rocket(earth, 8.5, 8.5);
         java.util.UUID id = rocket.getUUID();
         int[] leg = {0};
@@ -635,12 +638,12 @@ final class MunChecks {
         }
     }
 
-    private static BlockPos real(FaceLayout layout, BlockPos at) {
+    static BlockPos real(FaceLayout layout, BlockPos at) {
         FaceLayout.Location place = layout.locate(at.getX(), at.getZ());
         return new BlockPos(layout.worldX(place.source(), place.si()), at.getY(), layout.worldZ(place.source(), place.sj()));
     }
 
-    private static void force(ServerLevel level, FaceLayout layout, BlockPos root, boolean on) {
+    static void force(ServerLevel level, FaceLayout layout, BlockPos root, boolean on) {
         for (int x = -16; x <= 16; x += 16) {
             for (int z = -16; z <= 16; z += 16) {
                 BlockPos at = root.offset(x, 0, z);

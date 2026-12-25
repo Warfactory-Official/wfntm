@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.wf.wfntm.mixin.ntmspace",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "SpaceBreathingMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

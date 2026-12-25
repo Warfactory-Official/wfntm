@@ -225,6 +225,45 @@ public final class SpaceGameTests {
         MunChecks.munRoomOverEdges(helper, mun);
     }
 
+    @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 100)
+    public static void changingAir(GameTestHelper helper) {
+        ServerLevel mun = moon(helper);
+        if (mun == null) {
+            helper.succeed();
+            return;
+        }
+        WarChecks.changingAir(helper, mun.getServer().getLevel(SpaceDimensions.DUNA));
+    }
+
+    @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 100)
+    public static void spaceSuits(GameTestHelper helper) {
+        ServerLevel mun = moon(helper);
+        if (mun == null) {
+            helper.succeed();
+            return;
+        }
+        WarChecks.suits(helper, mun);
+    }
+
+    @GameTest(template = "empty_80", batch = "space_combat", timeoutTicks = 1000)
+    public static void spaceCombat(GameTestHelper helper) {
+        if (ModList.get().isLoaded("ntmspace")) {
+            WarChecks.combat(helper);
+        } else {
+            helper.succeed();
+        }
+    }
+
+    @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 500)
+    public static void warOverEdges(GameTestHelper helper) {
+        ServerLevel mun = moon(helper);
+        if (mun == null) {
+            helper.succeed();
+            return;
+        }
+        WarChecks.overEdges(helper, mun);
+    }
+
     @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 600)
     public static void planetIke(GameTestHelper helper) {
         planet(helper, "ike");

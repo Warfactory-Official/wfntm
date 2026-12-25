@@ -1,12 +1,18 @@
 package com.wf.wfntm.empyrean;
 
+import com.golem.spacemod.api.planet.PlanetEvent;
+import com.ntmspace.entity.mob.EntityBFAngel;
+import net.minecraft.util.Mth;
+import net.neoforged.neoforge.common.NeoForge;
 import com.golem.spacemod.api.terrain.SphereDensity;
 import com.golem.spacemod.client.sky.PlanetEffects;
 import com.golem.spacemod.planet.world.FaceLayout;
 import com.golem.spacemod.planet.world.PlanetGeometry;
 import com.golem.spacemod.planet.world.PlanetLevels;
 import com.wf.wfntm.WfNtm;
-import com.wf.wfntm.empyrean.client.EveFlash;
+import com.wf.wfntm.empyrean.client.DysonSwarm;
+import com.wf.wfntm.empyrean.client.SkyEffects;
+import com.wf.wfntm.empyrean.client.SkyFlash;
 import com.wf.wfntm.empyrean.client.SpaceFog;
 import com.wf.wfntm.empyrean.client.TripSky;
 import net.minecraft.core.registries.Registries;
@@ -52,6 +58,14 @@ public final class PlanetCompat {
             event.register(Registries.DENSITY_FUNCTION_TYPE, id("column_cache"), ColumnCache.CODEC::codec);
         });
         modBus.addListener(PlanetCompat::addPack);
+        NeoForge.EVENT_BUS.addListener((PlanetEvent.EntityCrossed event) -> {
+            if (event.entity() instanceof EntityBFAngel angel) {
+                double[] to = event.map().apply(angel.getWaypointX(), angel.getWaypointZ());
+                angel.setWaypoint(Mth.floor(to[0]), angel.getWaypointY(), Mth.floor(to[1]));
+            }
+        });
+        SpaceAir.init(client);
+        SpaceSuits.init();
         SpaceStations.init(modBus);
         RocketCrew.init();
         if (client) {
@@ -100,8 +114,10 @@ public final class PlanetCompat {
     private static final class Client {
         private static void init(IEventBus modBus) {
             SpaceFog.init();
-            EveFlash.init();
+            SkyFlash.init();
             TripSky.init();
+            SkyEffects.init();
+            DysonSwarm.init();
             // Empyrean's sky; the name also gives a planet Empyrean's clock (SpaceTime). Clouds only where it can rain.
             modBus.addListener((RegisterDimensionSpecialEffectsEvent event) -> {
                 for (String body : PlanetGenerator.bodies()) {
