@@ -33,7 +33,7 @@ def shot(path, width):
     t.call('screenshot', {'file': str(path), 'max_width': width})
 
 
-ROUNDS = {'wflib:12ga': 'wflib:12ga/slug', 'wfntm:10ga': 'wfntm:10ga/g10', 'wfntm:22lr': 'wfntm:22lr/sp'}  # calibres without a ball round
+ROUNDS = {'wflib:12ga': 'wflib:12ga/slug', 'wfntm:10ga': 'wfntm:10ga/g10', 'wfntm:22lr': 'wfntm:22lr/sp', 'wflib:40x46': 'wflib:40x46/he'}  # calibres without a ball round
 
 
 def take(gun, load):
