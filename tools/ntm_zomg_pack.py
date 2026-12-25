@@ -27,7 +27,7 @@ LENGTH_M = 1.1  # its pistol grip comes to 12 cm
 LENGTH = 8.9
 CHARGE_S = 2.0  # both modes; imfe.charge (tools/imfe_sounds.py) is as long
 PARTS = ('body', 'gas tank', 'muzzle brake', 'screen', 'screen hinge', 'trigger')  # `ref ammo` floats beside it: a reference
-CREDIT = 'ZOMG cannon model and texture supplied for wfntm; author to be named'
+CREDIT = 'ZOMG cannon model and texture by Glowker, supplied for wfntm'
 # pack frame: +X gun right, +Y up, -Z muzzle (Blender's x, z, -y)
 BORE_Y, SIGHT_Y = 0.9, 1.62  # over the bare receiver: with the scope on, its own eyepiece is used
 SCOPE_AT, HINGE = [0.0, 1.49, 2.87], [0.0, -0.25, 0.15]

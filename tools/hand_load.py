@@ -320,7 +320,7 @@ GUNS.update({
 
 HINGE = [0, -0.4375, 0.875]  # NTM's, under the breech
 DOUBLE = {  # the barrels drop on their hinge, shells go in one by one, the left hand shuts it
-    'end': 2.05, 'each': [0.75, 1.45], 'round': ['shells'], 'rounds': {'shell1': 0, 'shell2': 1},
+    'end': 2.05, 'action': 'open', 'each': [0.75, 1.45], 'round': ['shells'], 'rounds': {'shell1': 0, 'shell2': 1},
     'turning': [([-0.6, -0.3, 0], [0, 0.3, 2]), ([0, -0.3, 0], [0.6, 0.3, 2])],
     'mount': 'chamber', 'seat': [0, 0, 1.125], 'opening': [0, 0.75, 1.06], 'spring': 4.5,
     'poses': [[0.26, [8, 10, -8], [0.07, -0.15, -0.42]], [0.5, [20, 24, -14], [0.05, -0.11, -0.40]],
@@ -1703,6 +1703,7 @@ def definition(file, spec, moved):
         d['feed']['internal']['perRound'] = True
     if spec.get('round'):
         d['roundNodes'] = spec.get('rounds') or {n: 0 for n in spec['round']}
+        d['action'] = spec.get('action', d['action'])
     if 'turning' in spec:
         parts = [('', i) for i in range(len(spec['turning']))] + [('held', 0)]
         for shown in [d, *(p for one in d.get('slots', {}).values() for p in one.get('placement', {}).values())]:

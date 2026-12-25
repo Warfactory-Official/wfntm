@@ -8,7 +8,7 @@
       "perRound": true
     }
   },
-  "action": "closed",
+  "action": "open",
   "fireModes": [
     {
       "mode": "semi",
