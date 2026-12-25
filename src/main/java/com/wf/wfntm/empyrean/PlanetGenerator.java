@@ -47,7 +47,6 @@ import java.util.function.Function;
 /**
  * One of NTM: Space's planets as a cube planet: shape and biomes from noise on the sphere, and everything on and in that
  * ground (surface, caves, craters, ores, plants) from Space's own generator for the planet.
- * shortcut: Space's caves go by flat coordinates, so one stops at a cube edge; carve on the sphere if it shows.
  */
 public final class PlanetGenerator extends CubePlanetChunkGenerator {
     private static final Map<String, Function<BiomeSource, CompatChunkGenerator>> BODIES = Map.of(
@@ -66,10 +65,11 @@ public final class PlanetGenerator extends CubePlanetChunkGenerator {
         return BODIES.keySet();
     }
 
+    private static final LevelHeightAccessor HEIGHTS = LevelHeightAccessor.create(0, 256);
     private final String body;
     private Space space;
 
-    private record Space(long seed, CompatChunkGenerator generator, CelestialTerrain17 terrain, CubeGround ground) {
+    record Space(long seed, CompatChunkGenerator generator, CelestialTerrain17 terrain, CubeGround ground) {
     }
 
     public PlanetGenerator(BiomeSource biomes, Holder<NoiseGeneratorSettings> settings, PlanetSettings planet, String body) {
@@ -87,7 +87,7 @@ public final class PlanetGenerator extends CubePlanetChunkGenerator {
         return new PlanetGenerator(biomeSource, originalSettings, planet, body);
     }
 
-    private synchronized Space space(long seed, RandomState random) {
+    synchronized Space space(long seed, RandomState random) {
         if (space == null || space.seed != seed) {
             CompatChunkGenerator generator = BODIES.get(body).apply(biomeSource).useSeed(seed);
             CelestialTerrain17 terrain = switch (generator) {
@@ -97,7 +97,8 @@ public final class PlanetGenerator extends CubePlanetChunkGenerator {
                 case IkeChunkGenerator ike -> ike.terrain();
                 default -> throw new IllegalStateException(body);
             };
-            CubeGround ground = new CubeGround(geometry, biomeSource, random, generatorSettings().value(), body, seed);
+            CubeGround ground = new CubeGround(geometry, biomeSource, random, generatorSettings().value(), body, seed,
+                    (x, z) -> super.getBaseColumn(x, z, HEIGHTS, random));
             ((CubeTerrain) terrain).wfntm$setGround(ground);
             space = new Space(seed, generator, terrain, ground);
         }
@@ -120,7 +121,7 @@ public final class PlanetGenerator extends CubePlanetChunkGenerator {
         Block17[] before = new Block17[65536];
         synchronized (on.terrain) {
             on.ground.chunk = chunk;
-            on.ground.blocks(on.terrain, before);
+            on.ground.blocks(on.terrain, chunk.getPos().x, chunk.getPos().z, before);
             primer = on.terrain.provide(chunk.getPos().x, chunk.getPos().z);
             on.ground.chunk = null;
         }

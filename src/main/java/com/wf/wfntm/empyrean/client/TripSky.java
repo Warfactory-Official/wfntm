@@ -46,7 +46,7 @@ public final class TripSky {
         });
     }
 
-    private static Satellite station(net.minecraft.world.phys.Vec3 camera) {
+    static Satellite station(net.minecraft.world.phys.Vec3 camera) {
         for (Satellite satellite : Satellites.client().all()) {
             if (SpaceStations.shows(satellite, (int) Math.floor(camera.x), (int) Math.floor(camera.z))) {
                 return satellite;

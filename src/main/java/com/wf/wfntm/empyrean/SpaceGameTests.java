@@ -19,6 +19,7 @@ import com.wf.wfntm.WfNtm;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -205,6 +206,16 @@ public final class SpaceGameTests {
         MunChecks.stationMove(helper, mun.getServer().overworld());
     }
 
+    @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 9000)
+    public static void stationSail(GameTestHelper helper) {
+        ServerLevel mun = moon(helper);
+        if (mun == null) {
+            helper.succeed();
+            return;
+        }
+        MunChecks.stationSail(helper, mun.getServer().overworld());
+    }
+
     @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 12000)
     public static void crewTrip(GameTestHelper helper) {
         ServerLevel mun = moon(helper);
@@ -271,6 +282,21 @@ public final class SpaceGameTests {
             return;
         }
         WarChecks.missiles(helper);
+    }
+
+    @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 200)
+    public static void planetRounds(GameTestHelper helper) {
+        if (moon(helper) != null) {
+            MinecraftServer server = helper.getLevel().getServer();
+            RoundChecks.flight(helper, helper.getLevel(), 1, 1);
+            RoundChecks.flight(helper, server.getLevel(SpaceLevels.SPACE), 0, 0);
+            RoundChecks.flight(helper, moon(helper), 0.166, 0);
+            RoundChecks.flight(helper, PlanetChecks.level(helper, "minmus"), 0.05, 0);
+            RoundChecks.flight(helper, PlanetChecks.level(helper, "duna"), 0.3, 0.1);
+            RoundChecks.flight(helper, PlanetChecks.level(helper, "eve"), 1.7, 5);
+            LogUtils.getLogger().info("empyrean: PASS planet rounds");
+        }
+        helper.succeed();
     }
 
     @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 600)

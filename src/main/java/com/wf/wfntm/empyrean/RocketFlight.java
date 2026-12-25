@@ -77,7 +77,7 @@ public final class RocketFlight {
     public static void depart(EntityRideableRocket rocket, SolarSystem.Body from, int x, int z) {
         MinecraftServer server = rocket.level().getServer();
         TransferOrbit.End start = Orbit.inOrbit(rocket.level())
-                ? SpaceStations.end(OrbitalStation.getStationFromPosition(server, rocket.getBlockX(), rocket.getBlockZ()))
+                ? SpaceStations.end(OrbitalStation.getStationFromPosition(server, rocket.getBlockX(), rocket.getBlockZ()), Satellites.server(server).tick())
                 : ground(body(from), rocket.position());
         CompoundTag data = new CompoundTag();
         data.putInt("x", x);
@@ -151,9 +151,10 @@ public final class RocketFlight {
         CompoundTag data = new CompoundTag();
         data.putUUID(ROCKET, rocket.getUUID());
         Entity pilot = rocket.getFirstPassenger();
+        long departed = orbits.tick() - timer.stateTimer;
+        int duration = Math.max(1, (int) (timer.maxStateTimer * END));
         return orbits.launch(new SatelliteManager.Launch(SatelliteRegistries.SATELLITE_TYPE_REGISTRY.get(TYPE), from.key(),
-                new TransferOrbit(start, target(rocket, body(timer.target)), orbits.tick() - timer.stateTimer,
-                        Math.max(1, (int) (timer.maxStateTimer * END))))
+                new TransferOrbit(start, target(rocket, body(timer.target), departed + duration), departed, duration))
                 .name("Rocket" + (pilot == null ? "" : " of " + pilot.getName().getString())).data(data));
     }
 
@@ -163,10 +164,14 @@ public final class RocketFlight {
      */
     static void keep(MinecraftServer server, Satellite trip, int elapsed) {
         long tick = Satellites.server(server).tick();
-        int slack = server.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT) ? 2 : 0;
-        if (trip.orbit() instanceof TransferOrbit orbit && Math.abs(tick - orbit.start() - elapsed) > slack) {
+        if (trip.orbit() instanceof TransferOrbit orbit && Math.abs(tick - orbit.start() - elapsed) > slack(server)) {
             trip.setOrbit(orbit.at(tick, elapsed));
         }
+    }
+
+    /** Ticks a trip may be off its timer. */
+    static int slack(MinecraftServer server) {
+        return server.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT) ? 2 : 0;
     }
 
     private static void end(MinecraftServer server, UUID rocket) {
@@ -193,12 +198,12 @@ public final class RocketFlight {
         }
     }
 
-    private static TransferOrbit.End target(EntityRideableRocket rocket, Universe.Entry body) {
+    private static TransferOrbit.End target(EntityRideableRocket rocket, Universe.Entry body, long arrival) {
         Destination to = rocket.getDestination();
         if (to != null && to.body != DriveBody.ORBIT) {
             return ground(body, new Vec3(to.x + 0.5, ARRIVE, to.z + 0.5));
         }
-        TransferOrbit.End station = to == null ? null : SpaceStations.end(OrbitalStation.getStation(rocket.level().getServer(), to.x, to.z));
+        TransferOrbit.End station = to == null ? null : SpaceStations.end(OrbitalStation.getStation(rocket.level().getServer(), to.x, to.z), arrival);
         return station != null && station.body().equals(body.key()) ? station : above(body);
     }
 

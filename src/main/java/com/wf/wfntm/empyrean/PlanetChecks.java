@@ -111,14 +111,22 @@ final class PlanetChecks {
         double[] built = new double[3];
         StringBuilder cliffs = new StringBuilder();
         double[] builtInside = new double[3];
+        int[] caves = new int[2];
+        int[] cavesInside = new int[2];
         long start = System.nanoTime();
-        for (int along = 0; along < 6; along++) {
+        for (int along = 0; along < 24; along++) {
             int x = layout.worldX(CubeFace.POS_Y, n - 1);
-            int z = layout.worldZ(CubeFace.POS_Y, n / 8 + along * (n / 8));
+            int z = layout.worldZ(CubeFace.POS_Y, n / 8 + along * (n / 32));
             LevelChunk here = level.getChunk(x >> 4, z >> 4);
             for (int i = 0; i < 16; i++) {
                 int at = (z & ~15) + i;
                 FaceLayout.Location there = layout.locate(x + 1, at);
+                for (int y = 8; y < 40; y++) {
+                    BlockPos in = new BlockPos(x, y, at), past = new BlockPos(layout.worldX(there.source(), there.si()), y, layout.worldZ(there.source(), there.sj()));
+                    cave(caves, level, in, past);
+                    // across a chunk border too, as Space carves each chunk by itself
+                    cave(cavesInside, level, in.west(15), in.west(16));
+                }
                 int tx = layout.worldX(there.source(), there.si());
                 int tz = layout.worldZ(there.source(), there.sj());
                 int step = top(level, x, at) - top(level, tx, tz);
@@ -136,10 +144,24 @@ final class PlanetChecks {
         }
         long built12 = (System.nanoTime() - start) / 1_000_000;
         LogUtils.getLogger().info("planet {}: of " + samples + " edge step mean {} worst {} cliffs {}, inside {} worst {} cliffs {}; built edge {} worst {}, inside {} worst {}; {} ms{}\n  {}\n  cliffs{}", planet,
-                String.format("%.2f", edgeMean), over[1], over[2], String.format("%.2f", insideMean), inside[1], inside[2], String.format("%.2f", built[0] / 96), built[1],
-                String.format("%.2f", builtInside[0] / 96), builtInside[1], built12, report, blocks, cliffs);
+                String.format("%.2f", edgeMean), over[1], over[2], String.format("%.2f", insideMean), inside[1], inside[2], String.format("%.2f", built[0] / 384), built[1],
+                String.format("%.2f", builtInside[0] / 384), builtInside[1], built12, report, blocks, cliffs);
+        // a ruin asks Space's generator for ground nobody is building: it is the ground that is there
+        PlanetGenerator.Space space = ((PlanetGenerator) generator).space(level.getSeed(), level.getChunkSource().randomState());
+        int same = 0;
+        int ruinX = layout.worldX(CubeFace.POS_Y, 5000), ruinZ = layout.worldZ(CubeFace.POS_Y, 7000);
+        for (int i = 0; i < 256; i++) {
+            BlockPos at = new BlockPos(ruinX + (i & 15), 30, ruinZ + (i >> 4));
+            same += space.generator().getBaseColumn(at.getX(), at.getZ(), level, level.getChunkSource().randomState()).getBlock(30).isAir()
+                    == level.getBlockState(at).isAir() ? 1 : 0;
+        }
+        helper.assertTrue(same > 230, planet + " ruins see other ground: " + same + " of 256 alike");
+        helper.assertTrue(space.generator().getBaseColumn(layout.worldX(CubeFace.POS_Y, 0) - 20, ruinZ, level, level.getChunkSource().randomState()) != null, "past a face");
         helper.assertTrue(off.isEmpty(), planet + " unlike Space's: " + off + report);
         helper.assertTrue(edgeMean <= insideMean * 1.5 + .1 && over[2] <= inside[2] * 1.5 + 10, planet + " edge steps " + edgeMean + ", inside " + insideMean);
+        LogUtils.getLogger().info("planet {}: caves over the edge go on {} of {} times, inside {} of {}", planet, caves[1], caves[0], cavesInside[1], cavesInside[0]);
+        helper.assertTrue(caves[0] < 50 || cavesInside[0] < 50 || (double) caves[1] / caves[0] > (double) cavesInside[1] / cavesInside[0] - .25,
+                planet + " caves stop at the edge: " + caves[1] + " of " + caves[0] + " go on, inside " + cavesInside[1] + " of " + cavesInside[0]);
         helper.assertTrue(blocks.keySet().stream().anyMatch(id -> id.contains("ore")), planet + " ores: " + blocks.keySet());
 
         for (int i = 0; i < 500; i++) {
@@ -150,6 +172,16 @@ final class PlanetChecks {
         }
         helper.assertTrue(level.getTimeOfDay(0) == level.dimensionType().timeOfDay(level.getDayTime())
                 && SpaceTime.dayTime(level.dimension().location(), 50_000) != 50_000, planet + " has a day of its own");
+    }
+
+    /** Of two neighbours with a cave in either: how many, and how many have it in both. Space keeps water out by the chunk. */
+    private static void cave(int[] tally, ServerLevel level, BlockPos a, BlockPos b) {
+        if (!level.getFluidState(a).isEmpty() || !level.getFluidState(b).isEmpty()) {
+            return;
+        }
+        boolean one = level.getBlockState(a).isAir(), other = level.getBlockState(b).isAir();
+        tally[0] += one || other ? 1 : 0;
+        tally[1] += one && other ? 1 : 0;
     }
 
     private static void tally(double[] steps, int step) {

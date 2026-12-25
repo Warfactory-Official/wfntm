@@ -270,6 +270,44 @@ final class MunChecks {
         }
     }
 
+    /** An engine out of fuel, which notes what it was asked for, m/s. */
+    private record DryEngine(net.minecraft.world.level.block.entity.BlockEntity getBlockEntity, double[] asked) implements com.ntmspace.orbit.Propulsion {
+        @Override
+        public boolean canPerformBurn(int shipMass, double deltaV) {
+            asked[0] = deltaV;
+            return false;
+        }
+
+        @Override
+        public void addErrors(java.util.List<net.minecraft.network.chat.Component> errors) {
+        }
+
+        @Override
+        public float getThrust() {
+            return 1;
+        }
+
+        @Override
+        public int startBurn() {
+            return 0;
+        }
+
+        @Override
+        public int endBurn() {
+            return 0;
+        }
+    }
+
+    /** Runs {@code go} once the station has its engine and core: their chunks may take a while. */
+    private static void whenPowered(GameTestHelper helper, OrbitalStation station, boolean[] started, Runnable go) {
+        helper.onEachTick(() -> {
+            if (!started[0] && helper.getTick() > 40 && !station.engines().isEmpty() && station.getPort() != null) {
+                go.run();
+                started[0] = true;
+            }
+        });
+    }
+
     /**
      * A station with an engine from Earth to Duna: its satellite makes the trip without a jump, somebody who leaves it on
      * the way can come back in, one who stays out arrives as well, and it ends up over Duna.
@@ -294,19 +332,21 @@ final class MunChecks {
         int[] step = {0};
         int[] longest = {0};
         int[] rest = {0};
+        boolean[] started = {false};
         helper.runAfterDelay(20, () -> {
             OrbitalStation.spawn(orbit, middle, middle);
             orbit.setBlockAndUpdate(engine, com.ntmspace.registry.StationBlocks.PROPULSION_CREATIVE.get().defaultBlockState());
         });
-        helper.runAfterDelay(40, () -> {
+        whenPowered(helper, station, started, () -> {
             // one that failed may have left it anywhere
             station.setState(OrbitalStation.StationState.ORBIT, 0);
             OrbitalStation.addStation(server, square, square, SolarSystem.body("kerbin"));
+            SpaceStations.sync(server);
             station.travelTo(orbit, SolarSystem.body("duna"));
             helper.assertTrue(station.state == OrbitalStation.StationState.LEAVING, "under way with one engine, not " + station.state);
         });
         helper.onEachTick(() -> {
-            if (helper.getTick() < 41) {
+            if (!started[0]) {
                 return;
             }
             for (ServerPlayer player : List.of(walker, stray)) {
@@ -353,6 +393,142 @@ final class MunChecks {
                 forced.forEach(at -> server.getLevel(at.dimension()).setChunkForced(at.pos().getX(), at.pos().getZ(), false));
                 LogUtils.getLogger().info("empyrean: PASS station move, {} ticks under way", longest[0]);
                 helper.succeed();
+            }
+        });
+    }
+
+    /**
+     * A station moves 15 degrees round Earth without a jump, and a rocket sent off meanwhile docks at it where it is by then.
+     * Nobody floats into it on the way. It stays at its new place when it is saved, without engines and over another body.
+     */
+    static void stationSail(GameTestHelper helper, ServerLevel earth) {
+        var server = earth.getServer();
+        ServerLevel orbit = server.getLevel(Orbit.ORBIT);
+        ServerLevel space = server.getLevel(SpaceLevels.SPACE);
+        int square = 13;
+        OrbitalStation.addStation(server, square, square, SolarSystem.body("kerbin"));
+        OrbitalStation station = OrbitalStation.getStation(server, square, square);
+        int middle = square * OrbitalStation.STATION_SIZE + OrbitalStation.STATION_SIZE / 2;
+        BlockPos engine = new BlockPos(middle + 8, 128, middle);
+        java.util.Set<net.minecraft.core.GlobalPos> forced = new java.util.HashSet<>();
+        loadAt(forced, orbit, new BlockPos(middle, 0, middle));
+        loadAt(forced, orbit, engine);
+        loadAt(forced, space, BlockPos.ZERO);
+        loadAt(forced, earth, new BlockPos(8, 0, 8));
+        SpaceStations.sync(server);
+        ServerPlayer walker = join(earth, "sailor" + earth.random.nextInt(1_000_000));
+        EntityRideableRocket rocket = rocket(earth, 8.5, 8.5);
+        java.util.UUID id = rocket.getUUID();
+        EntityRideableRocket[] last = {rocket};
+        double turn = Math.toRadians(15);
+        double[] goal = {0};
+        double[] missed = {Double.MAX_VALUE};
+        double[] before = {Double.NaN, 0};
+        boolean[] arrived = {false};
+        int[] step = {0};
+        boolean[] started = {false};
+        helper.runAfterDelay(20, () -> {
+            OrbitalStation.spawn(orbit, middle, middle);
+            orbit.setBlockAndUpdate(engine, com.ntmspace.registry.StationBlocks.PROPULSION_CREATIVE.get().defaultBlockState());
+        });
+        whenPowered(helper, station, started, () -> {
+            station.setState(OrbitalStation.StationState.ORBIT, 0);
+            SpaceStations.sync(server);
+            StationOrbit held = (StationOrbit) SpaceStations.shown(station).orbit();
+            goal[0] = held.longitude() + turn;
+            helper.assertTrue(!SpaceStations.move(orbit, station, Double.NaN) && !SpaceStations.move(orbit, station, held.longitude()), "nowhere to go");
+            helper.assertTrue(SpaceStations.move(orbit, station, goal[0]), "under way");
+            helper.assertTrue(!SpaceStations.move(orbit, station, 0), "one move at a time");
+            // it keeps going with nobody there
+            forced.removeIf(p -> {
+                if (p.dimension() == Orbit.ORBIT) {
+                    orbit.setChunkForced(p.pos().getX(), p.pos().getZ(), false);
+                }
+                return p.dimension() == Orbit.ORBIT;
+            });
+            earth.addFreshEntity(rocket);
+            LivingEntity rider = EntityType.ARMOR_STAND.create(earth);
+            rider.setPos(8.5, 890, 8.5);
+            earth.addFreshEntity(rider);
+            helper.assertTrue(rider.startRiding(rocket), "aboard");
+            launch(rocket, DriveBody.ORBIT, new BlockPos(square, 0, square));
+        });
+        helper.onEachTick(() -> {
+            if (!started[0] || step[0] == 9) {
+                return;
+            }
+            walker.hasChangedDimension();
+            walker.serverLevel().getChunkSource().move(walker);
+            var satellites = com.golem.spacemod.api.satellite.Satellites.server(server);
+            var shown = SpaceStations.shown(station);
+            StationOrbit now = (StationOrbit) shown.orbit();
+            double at = now.longitude(satellites.tick());
+            double fastest = 1.5 * turn / StationOrbit.ticks(turn);
+            // the clock may be put right by some ticks
+            helper.assertTrue(Double.isNaN(before[0]) || Math.abs(StationOrbit.turn(before[0], at)) < fastest * 25, "jumps from " + before[0] + " to " + at);
+            before[0] = at;
+            EntityRideableRocket flying = flying(server, id, last);
+            if (flying != null) {
+                loadAt(forced, (ServerLevel) flying.level(), flying.blockPosition());
+                if (flying.level() == space) {
+                    for (var trip : satellites.all()) {
+                        if (trip.typeId().equals(RocketFlight.TYPE) && trip.name().equals("Rocket of " + flying.getFirstPassenger().getName().getString())) {
+                            missed[0] = Math.min(missed[0], satellites.fix(trip).distanceTo(satellites.fix(shown)));
+                        }
+                    }
+                } else if (flying.level() == orbit && now.moving() && !arrived[0]) {
+                    arrived[0] = true;
+                } else if (flying.level() == orbit && flying.getState() == EntityRideableRocket.RocketState.LANDED && step[0] > 0) {
+                    before[1] = 1;
+                }
+            }
+            if (now.moving() && step[0] == 0 && station.stateTimer > station.maxStateTimer / 3) {
+                var fix = satellites.fix(shown);
+                double speed = fix.groundSpeed();
+                double tick = satellites.tick();
+                double path = StationOrbit.turn(now.longitude(tick - 1), now.longitude(tick + 1)) / 2 * now.periapsis(fix.context());
+                helper.assertTrue(path > 1 && Math.abs(speed - path) < 0.01 * path, "its speed is that of its path, " + path + ", not " + speed);
+                helper.assertTrue(SpaceStations.leave(walker, station), "out beside it");
+                step[0] = 1;
+            } else if (step[0] == 1 && walker.level() == space) {
+                walker.setPos(SpaceStations.place(station));
+                step[0] = 2;
+            } else if (step[0] == 2) {
+                helper.assertTrue(walker.level() == space, "it takes in nobody on the way");
+                if (station.state == OrbitalStation.StationState.ORBIT && before[1] == 1) {
+                    helper.assertTrue(arrived[0], "the rocket got there while it moved");
+                    helper.assertTrue(missed[0] < 100, "the rocket docks where the station is, not " + missed[0] + " off");
+                    SpaceStations.sync(server);
+                    now = (StationOrbit) shown.orbit();
+                    helper.assertTrue(!now.moving() && Math.abs(StationOrbit.turn(now.longitude(), goal[0])) < 1e-6, "at its goal, not " + now);
+                    var saved = com.golem.spacemod.api.satellite.Satellite.load(shown.save(false));
+                    helper.assertTrue(saved != null && saved.orbit().equals(now) && saved.data().equals(shown.data()), "saved as it is");
+                    DryEngine dry = new DryEngine(orbit.getBlockEntity(engine), new double[1]);
+                    OrbitalStation.addPropulsion(dry);
+                    helper.assertTrue(!SpaceStations.move(orbit, station, 0) && !station.errorsAt.isEmpty(), "too little fuel, no move");
+                    double asked = now.deltaV(StationOrbit.turn(now.longitude(), 0), RocketFlight.body(station.orbiting).radius());
+                    helper.assertTrue(asked > 10 && Math.abs(dry.asked()[0] - asked) < 0.01 * asked, "asked for " + dry.asked()[0] + " m/s, not " + asked);
+                    OrbitalStation.removePropulsion(dry);
+                    orbit.removeBlock(engine, false);
+                    helper.assertTrue(!SpaceStations.move(orbit, station, 0), "no engine, no move");
+                    SpaceStations.sync(server);
+                    helper.assertTrue(shown.orbit().equals(now), "refused, it stays where it is");
+                    OrbitalStation.addStation(server, square, square, SolarSystem.body("duna"));
+                    SpaceStations.sync(server);
+                    var there = SpaceStations.shown(station);
+                    helper.assertTrue(there.body().equals(RocketFlight.body(SolarSystem.body("duna")).key())
+                            && Math.abs(StationOrbit.turn(((StationOrbit) there.orbit()).longitude(), goal[0])) < 1e-6, "the same place over Duna");
+                    step[0] = 9;
+                    last[0].getPassengers().forEach(net.minecraft.world.entity.Entity::discard);
+                    last[0].discard();
+                    server.getPlayerList().remove(walker);
+                    station.hasStation = false;
+                    StationData.get(server).removeStation(station);
+                    SpaceStations.sync(server);
+                    forced.forEach(p -> server.getLevel(p.dimension()).setChunkForced(p.pos().getX(), p.pos().getZ(), false));
+                    LogUtils.getLogger().info("empyrean: PASS station sail, {} ticks under way, rocket {} off", StationOrbit.ticks(turn), missed[0]);
+                    helper.succeed();
+                }
             }
         });
     }

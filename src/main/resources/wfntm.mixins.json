@@ -47,6 +47,12 @@
     "UfoSeamMixin",
     "VehicleLaserSeamMixin",
     "ShellChargeMixin",
+    "RoundPullMixin",
+    "RoundArcPullMixin",
+    "RocketPullMixin",
+    "ZeroPullMixin",
+    "ServerFirePullMixin",
+    "ShellLifeMixin",
     "ShellLayingMixin",
     "ShellTraverseMixin",
     "MedicineHealMixin",
@@ -73,7 +79,8 @@
     "CoordinateInputSeamMixin",
     "DroneLineSeamMixin",
     "FireMissionSeamMixin",
-    "ShellArcToggleMixin"
+    "ShellArcToggleMixin",
+    "ClientRoundPullMixin"
   ],
   "injectors": {
     "defaultRequire": 1

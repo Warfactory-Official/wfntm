@@ -18,7 +18,7 @@ public abstract class ShellLayingMixin {
     @ModifyReturnValue(method = "specOf", at = @At("RETURN"))
     private static RoundSpec wfntm$laid(RoundSpec stock, WeaponUnit unit) {
         return stock == null ? null
-                : NtmShells.laid(stock, unit.currentWeapon().solutionRound(), NtmShells.lobbed(unit));
+                : NtmShells.laid(unit.getVehicle().level(), stock, unit.currentWeapon().solutionRound(), NtmShells.lobbed(unit));
     }
 
     /** A new solution goes by the arc asked for, not by where the barrel is. */
@@ -26,7 +26,7 @@ public abstract class ShellLayingMixin {
             target = "Lcom/wf/combinedassault/indirect/IndirectFire;specOf(Lcom/wf/combinedassault/weapon/part/WeaponUnit;)Lcom/wf/combinedassault/indirect/RoundSpec;"))
     private static RoundSpec wfntm$solve(WeaponUnit unit, Operation<RoundSpec> original) {
         RoundSpec spec = original.call(unit);
-        return spec == null ? null : NtmShells.laid(Munitions.spec(unit.currentWeapon().solutionRound()),
+        return spec == null ? null : NtmShells.laid(unit.getVehicle().level(), Munitions.spec(unit.currentWeapon().solutionRound()),
                 unit.currentWeapon().solutionRound(), unit.indirectFire().arc() == FireArc.HIGH);
     }
 }

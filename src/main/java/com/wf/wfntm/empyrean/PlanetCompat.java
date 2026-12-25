@@ -14,6 +14,7 @@ import com.wf.wfntm.empyrean.client.DysonSwarm;
 import com.wf.wfntm.empyrean.client.SkyEffects;
 import com.wf.wfntm.empyrean.client.SkyFlash;
 import com.wf.wfntm.empyrean.client.SpaceFog;
+import com.wf.wfntm.empyrean.client.StationScreen;
 import com.wf.wfntm.empyrean.client.TripSky;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -116,6 +117,7 @@ public final class PlanetCompat {
             SpaceFog.init();
             SkyFlash.init();
             TripSky.init();
+            StationScreen.init();
             SkyEffects.init();
             DysonSwarm.init();
             // Empyrean's sky; the name also gives a planet Empyrean's clock (SpaceTime). Clouds only where it can rain.

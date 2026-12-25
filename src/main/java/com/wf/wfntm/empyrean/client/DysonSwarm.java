@@ -8,6 +8,7 @@ import com.golem.spacemod.api.map.client.StarMapLayer;
 import com.golem.spacemod.api.sky.client.BodySight;
 import com.golem.spacemod.api.sky.client.SkyDraw;
 import com.golem.spacemod.space.Universe;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.ntmspace.trait.CBT_Dyson;
 import com.ntmspace.trait.CelestialTraits;
 import com.wf.wfntm.WfNtm;
@@ -16,10 +17,15 @@ import dev.golem.core.render.Sky;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+
+import org.joml.Vector4f;
+import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -32,6 +38,10 @@ public final class DysonSwarm {
     private static final float TILT = 80 * Mth.DEG_TO_RAD;
     private static final int ON_MAP = 1200;
     private static final int COLOR = 0xFFFFD27F;
+    private static final ResourceLocation GLOW_AT = ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "dyson_glow");
+    private static final Sky.Texture GLOW = Sky.Texture.of(WfNtm.MOD_ID, "dyson_glow");
+    /** The one point of sky the members are drawn in. */
+    private static AbstractTexture glow;
 
     private DysonSwarm() {
     }
@@ -101,7 +111,7 @@ public final class DysonSwarm {
         Vec3 right = star.direction().cross(Math.abs(star.direction().y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize().scale(half);
         Vec3 up = right.cross(star.direction());
         float time = time(draw.sky().tick(), draw.sky().partialTick());
-        float[] quads = new float[size * 12];
+        float[] quads = new float[size * 20];
         int n = 0;
         for (int i = 0; i < size; i++) {
             Vec3 member = draw.sky().toSky(member(i, time)).scale(REACH);
@@ -115,8 +125,36 @@ public final class DysonSwarm {
                 quads[n++] = (float) corner.x;
                 quads[n++] = (float) corner.y;
                 quads[n++] = (float) corner.z;
+                n += 2;
             }
         }
-        sky.quads(Sky.Blend.ALPHA, 0, 0, 0, 1 - draw.level().getRainLevel(draw.partialTick()), Arrays.copyOf(quads, n));
+        copyGlow(draw, star.direction().add(up.normalize().scale(near * REACH * 1.4)));
+        float lit = 1 - (float) draw.sky().starVisibility();
+        sky.texturedQuads(GLOW, Sky.Blend.ALPHA, lit, lit, lit, 1 - draw.level().getRainLevel(draw.partialTick()), Arrays.copyOf(quads, n));
+    }
+
+    /**
+     * A member hides the star, not the air before it: it is drawn in the light of the sky beside the star. In black it
+     * would show through clouds, which are laid over the sky as if that light were in front of them.
+     */
+    private static void copyGlow(SkyDraw draw, Vec3 beside) {
+        if (glow == null) {
+            glow = new AbstractTexture() {
+                @Override
+                public void load(ResourceManager resources) {
+                }
+            };
+            Minecraft.getInstance().getTextureManager().register(GLOW_AT, glow);
+        }
+        Vector4f at = new Vector4f((float) beside.x, (float) beside.y, (float) beside.z, 0).mul(draw.view()).mul(draw.projection());
+        if (at.w <= 0) {
+            return;
+        }
+        int width = GlStateManager.Viewport.width(), height = GlStateManager.Viewport.height();
+        int x = Mth.clamp((int) ((at.x / at.w + 1) / 2 * width), 0, width - 1), y = Mth.clamp((int) ((at.y / at.w + 1) / 2 * height), 0, height - 1);
+        glow.bind();
+        // without alpha, which the sky leaves at anything
+        GL11.glCopyTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGB, x, y, 1, 1, 0);
+        glow.setFilter(false, false);
     }
 }

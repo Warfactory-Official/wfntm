@@ -29,7 +29,7 @@ public abstract class SpaceTerrainMixin implements CubeTerrain {
     @Inject(method = "generateBlocks", at = @At("HEAD"), cancellable = true)
     private void wfntm$cubeGround(int x, int z, Block17[] blocks, CallbackInfo ci) {
         if (wfntm$ground != null) {
-            wfntm$ground.blocks((CelestialTerrain17) (Object) this, blocks);
+            wfntm$ground.blocks((CelestialTerrain17) (Object) this, x, z, blocks);
             ci.cancel();
         }
     }

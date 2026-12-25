@@ -77,9 +77,14 @@ public final class EmpyreanTurretGameTests {
         return new Vec3(middle.getX() + 0.5, DECK + 1, middle.getZ() + 0.5);
     }
 
+    /** A lob is up for 2200 ticks in the Moon's gravity. */
+    private static final int MOON_LOB = 3600;
+
     private static AbstractVehicle turret(ServerLevel moon, String id, Vec3 at) {
         BaseVehicleData data = CommonAssetsManager.vehicleDataManager()
                 .getVehicleData(ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, id)).orElseThrow();
+        // a failed run leaves its own there, which would jam this one
+        moon.getEntitiesOfClass(AbstractVehicle.class, AABB.ofSize(at, 16, 16, 16)).forEach(Entity::discard);
         AbstractVehicle v = data.construct(moon, at, 0, 0);
         v.setDisplayId(data.getVehicleId());
         moon.addFreshEntity(v);
@@ -202,13 +207,13 @@ public final class EmpyreanTurretGameTests {
     }
 
     /** Greg's lob, turned to its bearing, comes down over an edge and a cliff at either end. */
-    @GameTest(template = "empty_80", batch = "empyrean", timeoutTicks = 2400)
+    @GameTest(template = "empty_80", batch = "empyrean", timeoutTicks = MOON_LOB)
     public static void ntmArtilleryLobsOverCubeEdgeAndMountains(GameTestHelper helper) {
         mission(helper, "arty", "wfntm:406mm/normal", 1500, -300, true);
     }
 
     /** Near full range, where the arc is lowest. */
-    @GameTest(template = "empty_80", batch = "empyrean", timeoutTicks = 2400)
+    @GameTest(template = "empty_80", batch = "empyrean", timeoutTicks = MOON_LOB)
     public static void ntmArtilleryLobsFarOverCubeEdgeAndMountains(GameTestHelper helper) {
         mission(helper, "arty", "wfntm:406mm/normal", 2900, -600, true);
     }
@@ -451,12 +456,12 @@ public final class EmpyreanTurretGameTests {
         });
     }
 
-    @GameTest(template = "empty_80", batch = "empyrean", timeoutTicks = 2400)
+    @GameTest(template = "empty_80", batch = "empyrean", timeoutTicks = MOON_LOB)
     public static void ntmArtilleryFindsItsOwnTargetOverCubeEdge(GameTestHelper helper) {
         gregHunts(helper, 500, -900);
     }
 
-    @GameTest(template = "empty_80", batch = "empyrean", timeoutTicks = 2400)
+    @GameTest(template = "empty_80", batch = "empyrean", timeoutTicks = MOON_LOB)
     public static void ntmArtilleryFindsItsOwnFarTargetOverCubeEdge(GameTestHelper helper) {
         gregHunts(helper, 2500, -1100);
     }

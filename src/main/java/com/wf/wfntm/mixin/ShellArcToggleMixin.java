@@ -26,7 +26,7 @@ public abstract class ShellArcToggleMixin {
                                         @Local WeaponUnit unit) {
         FireArc wanted = laying.arc().other();
         ItemStack round = unit.currentWeapon().solutionRound();
-        RoundSpec spec = NtmShells.laid(Munitions.spec(round), round, wanted == FireArc.HIGH);
+        RoundSpec spec = NtmShells.laid(unit.getVehicle().level(), Munitions.spec(round), round, wanted == FireArc.HIGH);
         if (laying.target() != null || spec.equals(had)) {
             return original.call(laying, spec, muzzle);
         }
