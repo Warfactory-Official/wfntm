@@ -1,15 +1,9 @@
 #!/usr/bin/env python3
 """Radioactive green of the WF NTM dog tag, regenerated for the Warfactory 2 title logo.
 
-title_goo.py <wfcore assets dir> <media kit dir> <out dir>
-    -> goo_tag/goo_factory/goo_ring.png (canvas size), sign/goo_sign.png (cropped), preview.png
-title_goo.py    -> self-check
+Used by title_intro.py. Run on its own: self-check.
 """
-import json
 import math
-import sys
-from concurrent.futures import ProcessPoolExecutor
-from pathlib import Path
 
 import numpy as np
 from PIL import Image
@@ -39,8 +33,6 @@ SIGN_FONT = "/usr/share/fonts/OTF/OverpassNerdFont-Heavy.otf"      # Overpass = 
 SIGN = (540, 1160, 322, 11)
 # From the sign's centre in sign widths, along the picture's axes: x, y; radius; strength.
 SIGN_PATCHES = [(-.36, -.06, .15, 1.1), (.24, .24, .16, 1.1), (.04, -.36, .11, 1.0), (-.12, .34, .09, .85)]
-# Chain beads right of this x lie under the sign.
-LOOP = 890
 
 
 def noise(shape, cell, seed, octaves=5, gain=.5):
@@ -78,18 +70,24 @@ def cracks(shape, cell, seed):
     return 1 - step(width * .45, width * 1.35, edge)
 
 
-def goo(shape, patches, seed, cell=62):
-    """RGBA float 0..1, not yet cut to a surface."""
-    y, x = np.mgrid[:shape[0], :shape[1]].astype(float)
-    field = np.full(shape, -1.)
+def fields(shape, seed, cell=62):
+    """Everything random in a surface's green, so that every growth stage of a patch lines up with the last."""
+    edge = .30 * noise(shape, 75, seed + 11, 4) + .55 * np.abs(noise(shape, 40, seed + 10, 4, .5)) - .26
+    return edge, .60 * noise(shape, 48, seed + 12, 4), cracks(shape, cell, seed + 20)
+
+
+def goo(random, patches, grow=1.):
+    """RGBA float 0..1, not yet cut to a surface. grow: 0..1, how far the patches have spread."""
+    edge, cloud, crack = random
+    y, x = np.mgrid[:edge.shape[0], :edge.shape[1]].astype(float)
+    field = np.full(edge.shape, -1.)
     for px, py, radius, strength in patches:
         d = np.hypot(x - px, y - py) / radius
         field = np.maximum(field, strength * 1.15 - d ** 1.5)
-    puff = np.abs(noise(shape, 40, seed + 10, 4, .5))          # round lobes with creases between them
-    field += .30 * noise(shape, 75, seed + 11, 4) + .55 * puff - .26
+    field += edge - (1 - grow) * 1.1
     body = step(-.02, .17, field)
-    core = step(.10, 1.12, field + .60 * noise(shape, 48, seed + 12, 4))
-    crack = cracks(shape, cell, seed + 20) * step(.08, .30, field)
+    core = step(.10, 1.12, field + cloud)
+    crack = crack * step(.08, .30, field)
     rgb = THIN + (CORE - THIN) * core[..., None]
     rgb += (CRACK - rgb) * (crack * .8)[..., None]
     alpha = body * (.46 + .48 * core)
@@ -140,106 +138,32 @@ def image(a):
     return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype("uint8"), "RGBA")
 
 
-def preview(assets, layers, front=()):
-    """Port of WFCore's TitleLogo.render at the last frame, with the goo layers in place."""
-    title, tex = assets / "title", assets / "textures/gui/title"
-    logo, chain = (json.loads((title / n).read_text()) for n in ("intro.json", "intro_chain.json"))
-    size = tuple(logo["canvas"])
-    out = Image.new("RGBA", size, GROUND + (255,))
-    beads = chain["beads"][-1]
-    cx, cy = chain["center"]
-    zooms = [1 + max(0, b[2]) / chain["zoom_z"] for b in beads]
-    view = [(cx + (b[0] - cx) * k, cy + (b[1] - cy) * k) for b, k in zip(beads, zooms)]
-    under = set(chain["under"])
-    if front:
-        # the game draws the rest of the chain over every layer: the loop has to go with the part under the tag
-        under |= {i for i, v in enumerate(view) if v[0] > LOOP}
-    sprites = {n: Image.open(tex / "intro" / f"{n}.png").convert("RGBA") for n in ("bead", "link", "shadow")}
-
-    def sprite(name, x, y, w, h, angle=0., tint=1., alpha=1.):
-        im = sprites[name].resize((max(1, round(w)), max(1, round(h))), Image.LANCZOS)
-        if tint != 1 or alpha != 1:
-            im = image(np.asarray(im) / 255. * [tint, tint, tint, alpha])
-        im = im.rotate(-math.degrees(angle), expand=True, resample=Image.BICUBIC)
-        out.alpha_composite(im, (round(x - im.width / 2), round(y - im.height / 2)))
-
-    def draw_chain(below):
-        n = len(beads)
-        for i, b in enumerate(beads):
-            if (i in under) == below and i != chain["hole"]:
-                z = max(0, b[2])
-                radius = 13 + .12 * z
-                sprite("shadow", b[0] + 7 + .35 * z, b[1] + 7 + .35 * z, 4 * radius, 4 * radius, 0, 1, (13 / radius) ** 1.5)
-        for i in sorted(range(n), key=lambda i: int(max(0, beads[i][2]) / 20)):
-            j = (i + 1) % n
-            if (i in under or j in under) == below:
-                dx, dy = view[i][0] - view[j][0], view[i][1] - view[j][1]
-                sprite("link", (view[i][0] + view[j][0]) / 2, (view[i][1] + view[j][1]) / 2,
-                       57.5 * math.hypot(dx, dy) / 34.5, 57.5 * zooms[i], math.atan2(dy, dx))
-            if (i in under) == below:
-                sprite("bead", *view[i], 57.5 * zooms[i], 57.5 * zooms[i], 0, chain["hole_tint"] if i == chain["hole"] else 1)
-
-    def draw(im, layer):
-        (ax, ay), (px, py), t = layer["anchor"], layer["pos"][-1], math.radians(layer["rot"][-1])
-        c, s = math.cos(t), math.sin(t)
-        out.alpha_composite(im.transform(size, Image.AFFINE, (c, s, ax - c * px - s * py, -s, c, ay + s * px - c * py),
-                                         Image.BICUBIC))
-
-    after = {"gear_ring": "goo_ring", "war": "goo_tag", "factory": "goo_factory"}
-    for layer in logo["layers"]:
-        name = layer["texture"]
-        if name == "tag":
-            draw_chain(True)
-        draw(Image.open(tex / ("logo" if name.startswith("gear") else "intro") / f"{name}.png").convert("RGBA"), layer)
-        if name in after and layers:
-            draw(layers[after[name]], layer)
-    for im, at in front:
-        out.alpha_composite(im, (max(at[0], 0), max(at[1], 0)), (max(-at[0], 0), max(-at[1], 0)))
-    draw_chain(False)
-    return out.convert("RGB")
-
-
 def ntm_sign(kit):
+    """Sign image, its surface, the word's mask, the patches in it, and where its top left goes on the canvas."""
     width, x, y, angle = SIGN
-    plate, front, word, c = sign("NTM", SIGN_FONT,
-                                 kit / "5 Backgrounds/Brushed steel texture (tiles).png", width, angle, noise)
+    plate, front, word, c = sign("NTM", SIGN_FONT, kit / "5 Backgrounds/Brushed steel texture (tiles).png", width, angle,
+                                 noise)
     patches = [(c + u * width, c + v * width, r * width, s) for u, v, r, s in SIGN_PATCHES]
-    surface = np.dstack([plate[..., :3], front])
-    film = on_surface(goo(front.shape, patches, 340, 52), surface)
-    film[..., 3] *= 1 - .85 * word          # the word stays black
-    return image(plate), image(with_glow(film, surface)), (round(x - c), round(y - c))
+    return image(plate), np.dstack([plate[..., :3], front]), word, patches, (round(x - c), round(y - c))
 
 
-def green(name, seed, surface):
-    return image(with_glow(on_surface(goo(surface.shape[:2], PATCHES[name], seed), surface), surface))
-
-
-def build(assets, kit, out):
+def surfaces(assets):
+    """What the green of each layer may cover."""
     tex = assets / "textures/gui/title"
     tag, war = load(tex / "intro/tag.png"), load(tex / "intro/war.png")
     a = war[..., 3:]
     tag_war = np.dstack([war[..., :3] * a + tag[..., :3] * (1 - a), np.maximum(tag[..., 3:], a)])
     y, x = np.mgrid[:tag.shape[0], :tag.shape[1]]
     tag_war[..., 3] *= step(HOLE[2] - 1, HOLE[2] + 1, np.hypot(x - HOLE[0], y - HOLE[1]))
-    surfaces = {"goo_tag": tag_war, "goo_factory": faces(load(tex / "intro/factory.png")), "goo_ring": load(tex / "logo/gear_ring.png")}
-    out.mkdir(parents=True, exist_ok=True)
-    with ProcessPoolExecutor() as pool:
-        clean = pool.submit(preview, assets, None)
-        text = pool.submit(ntm_sign, kit)
-        jobs = {name: pool.submit(green, name, 40 + 100 * i, s) for i, (name, s) in enumerate(surfaces.items())}
-        layers = {name: job.result() for name, job in jobs.items()}
-        layers["sign"], layers["goo_sign"], at = text.result()
-        for name, layer in layers.items():
-            layer.save(out / f"{name}.png")
-        clean.result().save(out / "preview_clean.png")
-    preview(assets, layers, [(layers["sign"], at), (layers["goo_sign"], at)]).save(out / "preview.png")
+    return {"goo_tag": tag_war, "goo_factory": faces(load(tex / "intro/factory.png")),
+            "goo_ring": load(tex / "logo/gear_ring.png")}
 
 
 def check():
-    g = goo((200, 200), [(100, 100, 60, 1.)], 1)
+    g = goo(fields((200, 200), 1), [(100, 100, 60, 1.)])
     assert g.min() >= 0 and g.max() <= 1
     assert g[80:120, 80:120, 3].mean() > .6 and g[:12, :12, 3].max() < .1, "patch is not where it was put"
-    assert np.array_equal(g, goo((200, 200), [(100, 100, 60, 1.)], 1)), "not repeatable"
+    assert np.array_equal(g, goo(fields((200, 200), 1), [(100, 100, 60, 1.)])), "not repeatable"
     metal = np.ones((200, 200, 4)) * .5
     metal[:, :100, 3], metal[:, 100:, 3] = 1, .5            # right half: drop shadow only
     assert with_glow(on_surface(g, metal), metal)[:, 100:, 3].max() == 0, "green spills off the metal"
@@ -247,7 +171,4 @@ def check():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 4:
-        build(*map(Path, sys.argv[1:]))
-    else:
-        check()
+    check()
