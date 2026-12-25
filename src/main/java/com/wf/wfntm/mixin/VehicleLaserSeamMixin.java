@@ -2,6 +2,8 @@ package com.wf.wfntm.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.wf.combinedassault.vehicle.entity.AbstractVehicle;
+import com.wf.combinedassault.weapon.AbstractVehicleWeapon;
 import com.wf.combinedassault.weapon.VehicleLaser;
 import com.wf.wfntm.empyrean.NtmSeams;
 import java.util.function.Predicate;
@@ -20,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.At;
 /** Laser beams, the Tauon's and Maxwell's among them, reach over a cube planet's edges. */
 @Mixin(value = VehicleLaser.class, remap = false)
 public abstract class VehicleLaserSeamMixin {
-    @WrapOperation(method = "shoot", at = @At(value = "INVOKE",
+    @WrapOperation(method = {"shoot", "burn"}, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/server/level/ServerLevel;clip(Lnet/minecraft/world/level/ClipContext;)Lnet/minecraft/world/phys/BlockHitResult;"))
     private BlockHitResult wfntm$block(ServerLevel level, ClipContext beam, Operation<BlockHitResult> original) {
         return NtmSeams.clip(level, beam.getFrom(), beam.getTo(), (from, to) -> original.call(level,
@@ -43,5 +45,13 @@ public abstract class VehicleLaserSeamMixin {
         // the beam is drawn from the muzzle: its end stays in the muzzle's frame
         return far == null ? null : new EntityHitResult(far.getEntity(),
                 edge.add(to.subtract(from).normalize().scale(far.getLocation().distanceTo(start))));
+    }
+
+    /** An unmanned air defence laser's aim point. */
+    @WrapOperation(method = "burn", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/phys/AABB;getCenter()Lnet/minecraft/world/phys/Vec3;"))
+    private Vec3 wfntm$target(AABB box, Operation<Vec3> original) {
+        AbstractVehicle vehicle = ((AbstractVehicleWeapon<?>) (Object) this).getVehicle();
+        return NtmSeams.seen(vehicle.level(), vehicle.position(), original.call(box));
     }
 }

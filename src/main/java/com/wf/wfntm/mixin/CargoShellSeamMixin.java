@@ -11,7 +11,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** NTM's own shell entity (cargo rounds) keeps its target over a cube planet's edges. */
+/**
+ * NTM's own shell entity (cargo rounds) keeps its target over a cube planet's edges, and its arc over the top of an
+ * Empyrean sky: a lob peaks above where Empyrean, after each tick, stops what is not bound for space.
+ */
 @Mixin(value = EntityArtilleryShell.class, remap = false)
 public abstract class CargoShellSeamMixin {
     @Shadow
@@ -23,12 +26,20 @@ public abstract class CargoShellSeamMixin {
     private double wfntm$lastX = Double.NaN;
     @Unique
     private double wfntm$lastZ;
+    @Unique
+    private double wfntm$lastY;
+    @Unique
+    private double wfntm$climb;
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void wfntm$carry(CallbackInfo ci) {
         Entity self = (Entity) (Object) this;
         if (!(self.level() instanceof ServerLevel level)) {
             return;
+        }
+        if (!Double.isNaN(wfntm$lastX) && NtmSeams.stoppedAtSky(self.getY(), wfntm$lastY)) {
+            self.setPos(self.getX(), wfntm$lastY, self.getZ());
+            self.setDeltaMovement(self.getDeltaMovement().x, wfntm$climb, self.getDeltaMovement().z);
         }
         NtmSeams.load(level, self.getX(), self.getZ(), self.getDeltaMovement().x, self.getDeltaMovement().z);
         double[] target = Double.isNaN(wfntm$lastX) ? null : NtmSeams.carried(level, wfntm$lastX, wfntm$lastZ,
@@ -39,5 +50,12 @@ public abstract class CargoShellSeamMixin {
         }
         wfntm$lastX = self.getX();
         wfntm$lastZ = self.getZ();
+    }
+
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void wfntm$height(CallbackInfo ci) {
+        Entity self = (Entity) (Object) this;
+        wfntm$lastY = self.getY();
+        wfntm$climb = self.getDeltaMovement().y;
     }
 }
