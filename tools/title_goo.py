@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Radioactive green of the WF NTM dog tag, regenerated for the Warfactory 2 title logo.
 
-title_goo.py <wfcore assets dir> <out dir>   -> goo_tag/goo_factory/goo_ring.png (canvas size), preview.png
-title_goo.py                                 -> self-check
+title_goo.py <wfcore assets dir> <media kit dir> <out dir> [below|top]
+    -> goo_tag/goo_factory/goo_ring.png (canvas size), ntm/goo_ntm.png (cropped), preview.png
+title_goo.py    -> self-check
 """
 import json
 import math
@@ -14,6 +15,8 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import binary_closing, binary_opening, gaussian_filter, label, map_coordinates
 from scipy.spatial import cKDTree
+
+from title_text import FONT, lettering
 
 # Measured on WF NTM.png.
 CORE = np.array([200, 246, 108.])
@@ -30,6 +33,11 @@ PATCHES = {
                     (1130, 750, 55, .85), (1345, 760, 100, 1.0), (1275, 625, 48, .8), (850, 600, 36, .65)],
     "goo_ring": [(150, 690, 90, 1.0), (240, 800, 55, .8), (690, 95, 60, .8), (110, 330, 45, .7)],
 }
+
+# "NTM": font px, left and top of the letters, face brightness, canvas height it needs.
+NTM = {"below": (265, 800, 888, .74, 1160), "top": (262, 1130, 150, .85, 978)}
+# Share of the word's box: x, y; radius at FONT px; strength.
+NTM_PATCHES = [(.08, .84, 125, 1.15), (.30, .30, 80, .95), (.50, .74, 105, 1.1), (.72, .20, 80, .95), (.90, .74, 140, 1.15)]
 
 
 def noise(shape, cell, seed, octaves=5, gain=.5):
@@ -129,11 +137,12 @@ def image(a):
     return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype("uint8"), "RGBA")
 
 
-def preview(assets, layers):
+def preview(assets, layers, words=(), height=None):
     """Port of WFCore's TitleLogo.render at the last frame, with the goo layers in place."""
     title, tex = assets / "title", assets / "textures/gui/title"
     logo, chain = (json.loads((title / n).read_text()) for n in ("intro.json", "intro_chain.json"))
     size = tuple(logo["canvas"])
+    size = (size[0], height or size[1])
     out = Image.new("RGBA", size, GROUND + (255,))
     beads = chain["beads"][-1]
     cx, cy = chain["center"]
@@ -182,10 +191,24 @@ def preview(assets, layers):
         if name in after and layers:
             draw(layers[after[name]], layer)
     draw_chain(False)
+    for im, at in words:
+        out.alpha_composite(im, at)
     return out.convert("RGB")
 
 
-def build(assets, out):
+def ntm(kit, place):
+    size, x, y, light, _ = NTM[place]
+    word, face, pad = lettering("NTM", kit / "4 Fonts/PirataOne-Regular.ttf",
+                                kit / "5 Backgrounds/Brushed steel texture (tiles).png", size, noise, light)
+    h, w = face.shape
+    k = size / FONT
+    patches = [(pad + u * (w - 2 * pad), pad + v * (h - 2 * pad), r * k, s) for u, v, r, s in NTM_PATCHES]
+    surface = np.dstack([word[..., :3], face])
+    green = with_glow(on_surface(goo(face.shape, patches, 340, 62 * max(k, .75)), surface), surface)
+    return image(word), image(green), (round(x - pad), round(y - pad))
+
+
+def build(assets, kit, out, place="below"):
     tex = assets / "textures/gui/title"
     tag, war = load(tex / "intro/tag.png"), load(tex / "intro/war.png")
     a = war[..., 3:]
@@ -203,8 +226,12 @@ def build(assets, out):
 
     with ThreadPoolExecutor() as pool:
         clean = pool.submit(preview, assets, None)
+        text = pool.submit(ntm, kit, place)
         layers = dict(pool.map(make, enumerate(surfaces.items())))
-        preview(assets, layers).save(out / "preview.png")
+        word, green, at = text.result()
+        word.save(out / "ntm.png")
+        green.save(out / "goo_ntm.png")
+        preview(assets, layers, [(word, at), (green, at)], NTM[place][4]).save(out / "preview.png")
         clean.result().save(out / "preview_clean.png")
 
 
@@ -220,7 +247,7 @@ def check():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 3:
-        build(Path(sys.argv[1]), Path(sys.argv[2]))
+    if len(sys.argv) >= 4:
+        build(*map(Path, sys.argv[1:4]), *sys.argv[4:])
     else:
         check()
