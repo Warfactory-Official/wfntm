@@ -76,3 +76,11 @@ type = "optional"
 versionRange = "*"
 ordering = "AFTER"
 side = "BOTH"
+
+# optional: with it, assets/wfcore here replaces its title intro (the later mod's files win)
+[[dependencies.${mod_id}]]
+modId = "wfcore"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"

@@ -47,8 +47,7 @@
       4.0
     ],
     "pip": true,
-    "reticle": "mineassault:textures/reticle/fine_cross.png",
-    "reticleSize": 412.5,
+    "reticle": "wfntm:textures/reticle/lasrifle_screen.png",
     "channels": [
       {
         "id": "main",
@@ -59,7 +58,8 @@
     ],
     "sensors": [
       "thermal"
-    ]
+    ],
+    "mask": "wfntm:textures/reticle/lasrifle_charge.png"
   },
-  "rear": 149.2
+  "rear": 144.0
 }

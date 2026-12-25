@@ -1713,8 +1713,13 @@ def ntm_scope(target: Path, resources: Path, tmp: Path, gun_id: str, obj: str, t
     entry = {'local': str(local), 'keep': 'scope', 'kind': 'sight', 'slot': 'sight', 'name': title,
              'scale': scale, 'lens': {'disc': True}, 'eyeMm': EYE_RELIEF_MM,
              'frames': {'mount': (at * scale * 1000).tolist()}, 'def': {'massKg': .5, 'sight': sight}}
-    built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
-                                            'attachments': {key: entry}}, tmp / 'built')
+    ring = sketchfab_attachments.EYEPIECE_RING
+    sketchfab_attachments.EYEPIECE_RING = 0.35  # the charge thrower's eyepiece is narrow beside its mounting plate
+    try:
+        built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
+                                                'attachments': {key: entry}}, tmp / 'built')
+    finally:
+        sketchfab_attachments.EYEPIECE_RING = ring
     merge_optics(built, target)
     slot = gun.setdefault('slots', {}).setdefault('sight', {})
     accepts = slot.setdefault('accepts', [])
