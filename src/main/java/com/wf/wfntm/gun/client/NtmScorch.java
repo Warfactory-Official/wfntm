@@ -64,7 +64,7 @@ final class NtmScorch {
     @Nullable
     private static ShaderInstance mark, paint;
     @Nullable
-    private static TextureTarget marks;
+    private static TextureTarget marks, feedMarks;
 
     private NtmScorch() {
     }
@@ -137,7 +137,7 @@ final class NtmScorch {
     }
 
     private static void render(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS || MARKS.isEmpty() && SPOTS.isEmpty() || FeedPass.active()
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS || MARKS.isEmpty() && SPOTS.isEmpty()
                 || mark == null || paint == null) {
             return;
         }
@@ -161,7 +161,12 @@ final class NtmScorch {
             return;
         }
         RenderTarget main = mc.getMainRenderTarget();
-        marks = NtmScanner.sized(marks, main);
+        TextureTarget marks;
+        if (FeedPass.active()) {
+            marks = feedMarks = NtmScanner.sized(feedMarks, main);
+        } else {
+            marks = NtmScorch.marks = NtmScanner.sized(NtmScorch.marks, main);
+        }
         marks.clear(Minecraft.ON_OSX);
         NtmScanner.copy(main, marks, GL11.GL_DEPTH_BUFFER_BIT);
         Matrix4f back = new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix()).invert();

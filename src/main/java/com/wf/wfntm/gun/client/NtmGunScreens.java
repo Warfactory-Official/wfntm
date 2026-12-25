@@ -217,7 +217,17 @@ public final class NtmGunScreens implements GunDrawObservers {
         }
         shader.safeGetUniform("Centre").set(held((eye.x - WINDOW.x) / WINDOW_X), held((eye.y - WINDOW.y) / WINDOW_Y));
         shader.safeGetUniform("Span").set(WINDOW_X / away, WINDOW_Y / away);
-        quad(SIGHT, inHand && NtmScanner.feed(shader) ? 1 : 0, at.transformPosition(new Vector3f(WINDOW).add(-WINDOW_X, -WINDOW_Y, 0)),
+        boolean world = inHand && NtmScanner.feed(shader);
+        pane(at, world ? 1 : 0);
+        if (world) {  // the picture was taken before the gun was drawn: only where no gun shows through, the depth there still clear
+            GL11.glDepthRange(1, 1);
+            pane(at, 2);
+            GL11.glDepthRange(0, 1);
+        }
+    }
+
+    private static void pane(Matrix4f at, float power) {
+        quad(SIGHT, power, at.transformPosition(new Vector3f(WINDOW).add(-WINDOW_X, -WINDOW_Y, 0)),
                 at.transformDirection(new Vector3f(2 * WINDOW_X, 0, 0)), at.transformDirection(new Vector3f(0, 2 * WINDOW_Y, 0)));
     }
 

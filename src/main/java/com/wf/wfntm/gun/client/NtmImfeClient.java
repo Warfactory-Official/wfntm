@@ -34,6 +34,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
@@ -76,8 +77,13 @@ public final class NtmImfeClient {
     private static float settle, push, shake, recoiled, scorched, lastCharge;
     @Nullable
     private static ShaderInstance warp, glow;
+    /** The world behind the beams: the screen's, a scope's or camera feed's. */
     @Nullable
-    private static TextureTarget scene;
+    private static TextureTarget scene, feedScene;
+    /** Camera of the pass being drawn. */
+    private static Camera view;
+    /** How far that pass zooms in over a plain view; 1 on the screen itself. */
+    private static float zoom = 1;
 
     private NtmImfeClient() {
     }
@@ -311,22 +317,17 @@ public final class NtmImfeClient {
 
     private static void render(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || mc.level == null || FeedPass.active()) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || mc.level == null) {
             return;
         }
         float pt = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         Vec3 cam = event.getCamera().getPosition();
         float now = GunFx.now(pt);
         List<Beam> beams = beams(mc, pt), shots = shots(mc, pt);
-        float dt = Math.clamp(now - scorched, 0, 0.1F);
-        scorched = now;
-        for (Player p : mc.level.players()) {
-            BlockHitResult hit = firing(p) ? struck(mc, p, pt) : null;
-            if (hit == null || hit.getType() != HitResult.Type.BLOCK) {
-                NtmScorch.lifted(p.getId());
-            } else {
-                NtmScorch.beam(mc.level, p.getId(), hit, hit.getLocation().distanceTo(p.getEyePosition(pt)), now, dt);
-            }
+        view = event.getCamera();
+        zoom = FeedPass.active() ? Math.max(1, event.getProjectionMatrix().m11() * (float) Math.tan(Math.toRadians(35))) : 1;
+        if (!FeedPass.active()) {
+            scorch(mc, pt, now);
         }
         List<NtmDissolve.Gust> gusts = new ArrayList<>();
         beams.forEach(s -> gusts.add(new NtmDissolve.Gust(s.from, s.to, 1)));
@@ -336,9 +337,7 @@ public final class NtmImfeClient {
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
         boolean lines = warp != null && glow != null && !(beams.isEmpty() && shots.isEmpty());
-        if (lines) {
-            warp(mc, cam, beams, shots, now);
-        }
+        TextureTarget behind = lines ? warp(mc, cam, beams, shots, now) : null;
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         for (Beam s : beams) {
             beam(b, cam, s.from, s.to, WIDE * (1 + 0.10F * (float) Math.sin(now * 47) + 0.06F * (float) Math.sin(now * 29)), 1, now);
@@ -356,7 +355,7 @@ public final class NtmImfeClient {
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();  // additive would wash the pink out against the sky
             if (lines) {
-                glow.setSampler("SceneDepth", scene.getDepthTextureId());
+                glow.setSampler("SceneDepth", behind.getDepthTextureId());
             }
             RenderSystem.setShader(lines ? () -> glow : GameRenderer::getPositionColorShader);
             BufferUploader.drawWithShader(mesh);
@@ -364,6 +363,20 @@ public final class NtmImfeClient {
         }
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
+    }
+
+    /** Once a frame: every beam's mark on what it burns. */
+    private static void scorch(Minecraft mc, float pt, float now) {
+        float dt = Math.clamp(now - scorched, 0, 0.1F);
+        scorched = now;
+        for (Player p : mc.level.players()) {
+            BlockHitResult hit = firing(p) ? struck(mc, p, pt) : null;
+            if (hit == null || hit.getType() != HitResult.Type.BLOCK) {
+                NtmScorch.lifted(p.getId());
+            } else {
+                NtmScorch.beam(mc.level, p.getId(), hit, hit.getLocation().distanceTo(p.getEyePosition(pt)), now, dt);
+            }
+        }
     }
 
     /** {@code age} 0..1 and {@code seed}: a shot's. */
@@ -409,10 +422,16 @@ public final class NtmImfeClient {
         return p.level().clip(new ClipContext(eye, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
     }
 
-    /** The world behind the beams drawn again, bent (beam_warp.fsh). */
-    private static void warp(Minecraft mc, Vec3 cam, List<Beam> beams, List<Beam> shots, float now) {
+    /** The world behind the beams drawn again, bent (beam_warp.fsh); returns the copy it was drawn from. */
+    private static TextureTarget warp(Minecraft mc, Vec3 cam, List<Beam> beams, List<Beam> shots, float now) {
         RenderTarget main = mc.getMainRenderTarget();
-        NtmScanner.copy(main, scene = NtmScanner.sized(scene, main), GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
+        TextureTarget copy;
+        if (FeedPass.active()) {
+            copy = feedScene = NtmScanner.sized(feedScene, main);
+        } else {
+            copy = scene = NtmScanner.sized(scene, main);
+        }
+        NtmScanner.copy(main, copy, GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         for (Beam s : beams) {
             bend(b, cam, s, 0.75F * WIDE, 1);
@@ -425,8 +444,8 @@ public final class NtmImfeClient {
         }
         MeshData mesh = b.build();
         if (mesh != null) {
-            warp.setSampler("Scene", scene.getColorTextureId());
-            warp.setSampler("SceneDepth", scene.getDepthTextureId());
+            warp.setSampler("Scene", copy.getColorTextureId());
+            warp.setSampler("SceneDepth", copy.getDepthTextureId());
             warp.safeGetUniform("Seconds").set(now % 3600);
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
@@ -434,6 +453,7 @@ public final class NtmImfeClient {
             BufferUploader.drawWithShader(mesh);
             RenderSystem.disableBlend();
         }
+        return copy;
     }
 
     private static void bend(BufferBuilder b, Vec3 cam, Beam s, float half, float strength) {
@@ -447,8 +467,9 @@ public final class NtmImfeClient {
         float before = 0, wide = 0;
         for (int i = 0; i <= 32; i++) {
             double at = length * i * i / (32 * 32);
-            float reach = (float) (half * opened(at));
-            Vec3 m = s.from.add(dir.scale(at)).subtract(cam), n = across(dir, m, reach);
+            Vec3 m = s.from.add(dir.scale(at)).subtract(cam);
+            float reach = (float) (half * opened(at) * slim(m));
+            Vec3 n = across(dir, m, reach);
             float here = Math.min(1, strength) * (float) Math.min(1, Math.min(at, length - at) / Math.min(1.5, length / 2));  // tapers at both ends
             if (mid != null) {
                 bent(b, mid.subtract(side), was, -wide, before);
@@ -465,8 +486,7 @@ public final class NtmImfeClient {
     }
 
     private static void bubble(BufferBuilder b, Vec3 cam, Vec3 at, float radius, float strength) {
-        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-        Vec3 c = at.subtract(cam), right = new Vec3(camera.getLeftVector()).scale(radius), up = new Vec3(camera.getUpVector()).scale(radius);
+        Vec3 c = at.subtract(cam), right = new Vec3(view.getLeftVector()).scale(radius), up = new Vec3(view.getUpVector()).scale(radius);
         for (int i = 0; i < SIDES; i++) {
             double a = Math.PI * 2 * i / SIDES, z = Math.PI * 2 * (i + 1) / SIDES;
             bent(b, c, -1, 0, strength);
@@ -610,6 +630,11 @@ public final class NtmImfeClient {
         return Math.min(1, 0.18 + at / 5) * (1 + at * 0.025);  // and wider far off, where it would thin to a thread
     }
 
+    /** A beam's width at {@code m} off the eye in a zoomed picture, where the piece just past the muzzle would fill the lens. */
+    private static double slim(Vec3 m) {
+        return zoom <= 1 ? 1 : Math.clamp(m.length() / (5 * zoom), 0.02, Math.min(1, 2 / zoom));  // and end on, its whole length piles up there
+    }
+
     /** A strip facing the eye, {@code rgb} down its middle and nothing at its edges; {@code u}, {@code v}: wound round the axis. */
     private static void ribbon(BufferBuilder b, Vec3 cam, Vec3 from, Vec3 dir, double length, float half, int rgb, float alpha,
                                @Nullable Vec3 u, @Nullable Vec3 v, float phase, float now) {
@@ -620,12 +645,13 @@ public final class NtmImfeClient {
             double at = u == null ? length * i * i / (steps * steps) : length * i / steps;  // short pieces near the muzzle
             Vec3 m = from.add(dir.scale(at)).subtract(cam);
             if (u != null) {
-                double turn = at * 4 - now * 22 + phase, spread = Math.min(1, at / 4);
+                double turn = at * 4 - now * 22 + phase, spread = Math.min(1, at / 4) * slim(m);
                 m = m.add(u.scale(Math.cos(turn) * spread)).add(v.scale(Math.sin(turn) * spread));
             }
-            Vec3 s = across(dir, m, half * opened(at));
+            double slim = slim(m);
+            Vec3 s = across(dir, m, half * opened(at) * slim);
             // the strands thin out before they pile up into a disc; a wide glow starts faint, close to the eye
-            float here = alpha * (float) (u != null ? Math.pow(1 - at / length, 1.5) : half > 0.5F ? Math.min(1, 0.15 + at / 6) : 1);
+            float here = alpha * (float) (u != null ? Math.pow(1 - at / length, 1.5) : half > 0.5F ? Math.min(1, 0.15 + at / 6) * slim : 1);
             if (mid != null) {
                 for (int k = -1; k < 2; k += 2) {
                     put(b, mid, rgb, was);
@@ -641,8 +667,7 @@ public final class NtmImfeClient {
     }
 
     private static void flare(BufferBuilder b, Vec3 cam, Vec3 at, float radius, float alpha) {
-        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-        Vec3 c = at.subtract(cam), right = new Vec3(camera.getLeftVector()).scale(radius), up = new Vec3(camera.getUpVector()).scale(radius);
+        Vec3 c = at.subtract(cam), right = new Vec3(view.getLeftVector()).scale(radius), up = new Vec3(view.getUpVector()).scale(radius);
         for (int layer = 0; layer < 2; layer++) {
             double size = layer == 0 ? 1 : 0.45;
             for (int i = 0; i < SIDES; i++) {

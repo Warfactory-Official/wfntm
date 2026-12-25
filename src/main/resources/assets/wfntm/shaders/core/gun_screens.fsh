@@ -14,7 +14,7 @@ uniform vec2 Pulse;            // its speed m/s, s between two
 uniform float Aim;             // 0 bare glass .. 1 sight up; side screen: what is left in the canisters
 uniform vec2 Pixels;
 uniform vec2 Depth;            // projection z terms
-uniform float Power;  // egon beam, 0..1; side screen: also 1 at a shot, dying away; scanner: 1 => world taken
+uniform float Power;  // egon beam, 0..1; side screen: also 1 at a shot, dying away; scanner: 1 => sight up, 2 => with the world in the glass
 uniform vec2 Centre;  // bore line on the glass, -1..1; side screen: 0 charged shot .. 1 beam, trigger's charge
 uniform vec2 Span;    // tangent of the glass's half angle
 
@@ -166,8 +166,10 @@ vec4 sight(vec2 uv) {
         vec2 step_ = vec2(dFdx(c.x), dFdy(c.y));
         vec2 at = gl_FragCoord.xy / Pixels;
         at -= (c - Centre) * dot(c - Centre, c - Centre) * 0.012 / step_ / Pixels;  // curved, true at the crosshair
-        glass = mix(glass, display(scanned(at), uv, c, at), Aim);
-        solid = mix(solid, 1.0, Aim);
+        if (Power > 1.5) {
+            glass = mix(glass, display(scanned(at), uv, c, at), Aim);
+            solid = mix(solid, 1.0, Aim);
+        }
         // range under the crosshair, lower right; pulse countdown, lower left
         float m = metres(depthAt((gl_FragCoord.xy + (Centre - c) / step_) / Pixels));
         vec2 cell = vec2(uv.x - 0.87, 0.115 - uv.y) * vec2(128.0, 100.0);
@@ -180,6 +182,7 @@ vec4 sight(vec2 uv) {
         float ready = Since < 0.0 ? 1.0 : Since / Pulse.y;
         ink = max(ink, step(0.0, bar.x) * step(bar.x, 0.10 * ready) * step(abs(bar.y), 0.012) * step(0.3, fract(bar.x * 70.0)));
         glass = mix(glass, vec3(0.95, 0.16, 0.20), ink * 0.55 * Aim);
+        solid = max(solid, ink * 0.55 * Aim);
     }
     vec3 rgb = mix(glass, vec3(1.0, 0.10, 0.20), glow);
     rgb = mix(rgb, vec3(1.0, 0.72, 0.74), mark.x);
