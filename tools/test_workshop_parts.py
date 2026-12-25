@@ -14,6 +14,7 @@ from malib.rig import metres_per_unit
 from malib.sketchfab_attachments import gather
 from ntm_gun_pack import DRIVE_FACE, DRIVES, MATERIALS, STACKED, TIER_PARTS, TIERS, VARIANTS, workshop_parts
 from sketchfab_prepare import Scene
+from tier_looks import LOOKS
 
 RESOURCES = ROOT.parent / 'NTM-Continuum/versions/1.21.1-neoforge/build/resources/main'
 pack = ROOT / 'src/main/resources/mineassault_packs/wfntm_guns'
@@ -88,6 +89,15 @@ with tempfile.TemporaryDirectory() as work:
                 continue
             assert gun[g]['slots'][slot]['accepts'] == [f"wfntm:{tier['material']}_{slot}"], g
             at = world[slot]
+            if g in LOOKS:
+                # its own pieces, drawn only with the part on, and the flat picture shrunk inside the first of them
+                shown = gun[g]['slots'][slot]['placement'][f"wfntm:{tier['material']}_{slot}"]['show']
+                pieces = [q for q in parts if q.path.split(' / ')[-1] in shown]
+                assert len({q.path for q in pieces}) == len(shown) and set(shown) <= set(gun[g]['hide']), (g, slot)
+                first = np.concatenate([q.p for q in pieces if q.path.endswith(' / ' + shown[0])])
+                assert (first.min(0) <= at[:3, 3]).all() and (at[:3, 3] <= first.max(0)).all(), (g, slot)
+                assert np.linalg.norm(at[:3, 0]) < .02, (g, slot)
+                continue
             side = np.sign(tier[slot][0])
             assert np.allclose(at[:3, 3], tier[slot], atol=1e-3) and np.allclose(at[:3, 0], [side, 0, 0]), (g, slot)
             # the plate stands on the gun: some of its surface within the plate's sunk base, none far above it

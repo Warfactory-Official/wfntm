@@ -277,19 +277,37 @@
     "damage": {
       "accepts": [
         "wfntm:desh_damage"
-      ]
+      ],
+      "placement": {
+        "wfntm:desh_damage": {
+          "hide": [],
+          "show": [
+            "tier_damage"
+          ]
+        }
+      }
     },
     "durability": {
       "accepts": [
         "wfntm:desh_durability"
-      ]
+      ],
+      "placement": {
+        "wfntm:desh_durability": {
+          "hide": [],
+          "show": [
+            "tier_durability_0"
+          ]
+        }
+      }
     }
   },
   "hide": [
     "gun_saturnite",
     "stockfront_saturnite",
     "stockback_saturnite",
-    "charging handle_saturnite"
+    "charging handle_saturnite",
+    "tier_damage",
+    "tier_durability_0"
   ],
   "features": {
     "wfntm:blast_damage": {}

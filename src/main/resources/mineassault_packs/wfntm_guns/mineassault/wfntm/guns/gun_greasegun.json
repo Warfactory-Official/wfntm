@@ -267,19 +267,39 @@
     "damage": {
       "accepts": [
         "wfntm:steel_damage"
-      ]
+      ],
+      "placement": {
+        "wfntm:steel_damage": {
+          "hide": [],
+          "show": [
+            "tier_damage"
+          ]
+        }
+      }
     },
     "durability": {
       "accepts": [
         "wfntm:steel_durability"
-      ]
+      ],
+      "placement": {
+        "wfntm:steel_durability": {
+          "hide": [],
+          "show": [
+            "tier_durability_0",
+            "tier_durability_1"
+          ]
+        }
+      }
     }
   },
   "hide": [
     "gun_clean",
     "stock_clean",
     "charging handle_clean",
-    "flap_clean"
+    "flap_clean",
+    "tier_damage",
+    "tier_durability_0",
+    "tier_durability_1"
   ],
   "features": {
     "wfntm:blast_damage": {}

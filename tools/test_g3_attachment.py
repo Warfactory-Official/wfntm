@@ -16,6 +16,7 @@ pack = ROOT / 'src/main/resources/mineassault_packs/wfntm_guns'
 with tempfile.TemporaryDirectory() as work:
     target = Path(work) / 'pack'
     for name in ('CREDITS.md', 'assets/wfntm/lang/en_us.json', 'assets/wfntm/sounds.json', 'assets/wfntm/models/gun_g3.glb',
+                 *(str(p.relative_to(pack)) for p in pack.glob('assets/wfntm/textures/sketchfab/tier_*.png')),
                  'assets/wfntm/textures/sketchfab/gun_g3_0.png',
                  'assets/wfntm/textures/sketchfab/g3_polymer_green.png',
                  'assets/wfntm/textures/sketchfab/g3_polymer_black.png',
