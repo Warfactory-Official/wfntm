@@ -1,0 +1,246 @@
+{
+  "zones": {
+    "ntm_uranium": {
+      "type": "cells",
+      "size": 2500,
+      "max": 0.2,
+      "falloff": 300
+    },
+    "ntm_thorium": {
+      "type": "cells",
+      "size": 2500,
+      "max": 0.2,
+      "falloff": 300
+    },
+    "ntm_beryllium": {
+      "type": "cells",
+      "size": 2500,
+      "max": 0.2,
+      "falloff": 300
+    },
+    "ntm_rare": {
+      "type": "cells",
+      "size": 2500,
+      "max": 0.2,
+      "falloff": 300
+    },
+    "ntm_cobalt": {
+      "type": "cells",
+      "size": 2500,
+      "max": 0.2,
+      "falloff": 300
+    },
+    "ntm_titanium": {
+      "type": "cells",
+      "size": 2500,
+      "max": 0.2,
+      "falloff": 300
+    },
+    "ntm_tungsten": {
+      "type": "cells",
+      "size": 2500,
+      "max": 0.2,
+      "falloff": 300
+    },
+    "ntm_aluminium": {
+      "type": "cells",
+      "size": 2500,
+      "max": 0.2,
+      "falloff": 300
+    },
+    "ntm_lead": {
+      "type": "cells",
+      "size": 2500,
+      "max": 0.2,
+      "falloff": 300
+    },
+    "ntm_fluorite": {
+      "type": "cells",
+      "size": 2500,
+      "max": 0.2,
+      "falloff": 300
+    },
+    "ntm_sulfur": {
+      "type": "cells",
+      "size": 2500,
+      "max": 0.2,
+      "falloff": 300
+    },
+    "ntm_niter": {
+      "type": "cells",
+      "size": 2500,
+      "max": 0.2,
+      "falloff": 300
+    }
+  },
+  "rules": [
+    {
+      "system": "minecraft:placed_feature",
+      "targets": [
+        "hbm:ore_uranium",
+        "hbm:ore_uranium_deepslate"
+      ],
+      "base": 0.25,
+      "layers": [
+        {
+          "zone": "ntm_uranium",
+          "weight": 4.0
+        }
+      ]
+    },
+    {
+      "system": "minecraft:placed_feature",
+      "targets": [
+        "hbm:ore_thorium",
+        "hbm:ore_thorium_deepslate"
+      ],
+      "base": 0.25,
+      "layers": [
+        {
+          "zone": "ntm_thorium",
+          "weight": 4.0
+        }
+      ]
+    },
+    {
+      "system": "minecraft:placed_feature",
+      "targets": [
+        "hbm:ore_beryllium",
+        "hbm:ore_beryllium_deepslate"
+      ],
+      "base": 0.25,
+      "layers": [
+        {
+          "zone": "ntm_beryllium",
+          "weight": 4.0
+        }
+      ]
+    },
+    {
+      "system": "minecraft:placed_feature",
+      "targets": [
+        "hbm:ore_rare",
+        "hbm:ore_rare_deepslate"
+      ],
+      "base": 0.25,
+      "layers": [
+        {
+          "zone": "ntm_rare",
+          "weight": 4.0
+        }
+      ]
+    },
+    {
+      "system": "minecraft:placed_feature",
+      "targets": [
+        "hbm:ore_cobalt",
+        "hbm:ore_cobalt_deepslate"
+      ],
+      "base": 0.25,
+      "layers": [
+        {
+          "zone": "ntm_cobalt",
+          "weight": 4.0
+        }
+      ]
+    },
+    {
+      "system": "minecraft:placed_feature",
+      "targets": [
+        "hbm:ore_titanium",
+        "hbm:ore_titanium_deepslate"
+      ],
+      "base": 0.6,
+      "layers": [
+        {
+          "zone": "ntm_titanium",
+          "weight": 2.6
+        }
+      ]
+    },
+    {
+      "system": "minecraft:placed_feature",
+      "targets": [
+        "hbm:ore_tungsten",
+        "hbm:ore_tungsten_deepslate"
+      ],
+      "base": 0.6,
+      "layers": [
+        {
+          "zone": "ntm_tungsten",
+          "weight": 2.6
+        }
+      ]
+    },
+    {
+      "system": "minecraft:placed_feature",
+      "targets": [
+        "hbm:ore_aluminium",
+        "hbm:ore_aluminium_deepslate"
+      ],
+      "base": 0.6,
+      "layers": [
+        {
+          "zone": "ntm_aluminium",
+          "weight": 2.6
+        }
+      ]
+    },
+    {
+      "system": "minecraft:placed_feature",
+      "targets": [
+        "hbm:ore_lead",
+        "hbm:ore_lead_deepslate"
+      ],
+      "base": 0.6,
+      "layers": [
+        {
+          "zone": "ntm_lead",
+          "weight": 2.6
+        }
+      ]
+    },
+    {
+      "system": "minecraft:placed_feature",
+      "targets": [
+        "hbm:ore_fluorite",
+        "hbm:ore_fluorite_deepslate"
+      ],
+      "base": 0.6,
+      "layers": [
+        {
+          "zone": "ntm_fluorite",
+          "weight": 2.6
+        }
+      ]
+    },
+    {
+      "system": "minecraft:placed_feature",
+      "targets": [
+        "hbm:ore_sulfur",
+        "hbm:ore_sulfur_deepslate"
+      ],
+      "base": 0.6,
+      "layers": [
+        {
+          "zone": "ntm_sulfur",
+          "weight": 2.6
+        }
+      ]
+    },
+    {
+      "system": "minecraft:placed_feature",
+      "targets": [
+        "hbm:ore_niter",
+        "hbm:ore_niter_deepslate"
+      ],
+      "base": 0.6,
+      "layers": [
+        {
+          "zone": "ntm_niter",
+          "weight": 2.6
+        }
+      ]
+    }
+  ]
+}

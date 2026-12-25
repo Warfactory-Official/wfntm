@@ -50,7 +50,16 @@
     "MedicineUseMixin",
     "ArmorBandaidMixin",
     "ArmorInjectorMixin",
-    "ChopperBlastMixin"
+    "ChopperBlastMixin",
+    "OreHeightMixin",
+    "SchistHeightMixin",
+    "OreCaveHeightMixin",
+    "OreLayerHeightMixin",
+    "OilBubbleHeightMixin",
+    "DeepDepositHostMixin",
+    "ColtanDepositMixin",
+    "AustraliumHeightMixin",
+    "ColtanCompassMixin"
   ],
   "client": [
     "DroneSmokeMixin",
