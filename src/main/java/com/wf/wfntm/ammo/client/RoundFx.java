@@ -72,6 +72,8 @@ public final class RoundFx implements RoundObserver {
     private static final double SMEAR = 0.012, MAX_STREAK = 9;
     /** Half-width of anything thin, x distance: about a pixel at 1080p and 70 degrees. */
     private static final double MIN_ANGLE = 0.0011, MAX_ANGLE = 0.0028;
+    /** Cosine: a gun turned further than this (25 degrees) from its beam lets go of it. */
+    private static final double MAX_TURN = 0.9;
     private static final int PLASMA_RGB = 0x4CFF5A, TESLA_RGB = 0x7FB8FF;
     private static final float TINT_S = 0.7F;
 
@@ -81,14 +83,18 @@ public final class RoundFx implements RoundObserver {
     }
 
     private static final class Beam {
-        Vec3 from, to;
+        Vec3 from;
+        /** Null until the shot has flown. */
+        @Nullable
+        Vec3 to;
         final int look, rgb;
         final float half, life;
         final double born;
-        /** The local player's: its start stays on the gun, which the shot itself shoves back. */
-        boolean own;
+        /** Whose gun its start stays on while it glows; null = stays put. */
+        @Nullable
+        LivingEntity holder;
 
-        Beam(Vec3 from, Vec3 to, int look, int rgb, float half, float life) {
+        Beam(Vec3 from, @Nullable Vec3 to, int look, int rgb, float half, float life) {
             this.from = from;
             this.to = to;
             this.look = look;
@@ -108,6 +114,8 @@ public final class RoundFx implements RoundObserver {
     /** By round identity: its key changes when the server adopts a prediction. */
     private static final Map<ClientRounds.Round, Beam> ROUND_BEAMS = new WeakHashMap<>();
     private static final Map<ClientRounds.Round, String> GUNS = new WeakHashMap<>();
+    /** Beams the local player's shots drew at once, by shot. */
+    private static final Map<Integer, Beam> PREDICTED = new HashMap<>();
     private static final Map<Integer, Beam> NTM_BEAMS = new HashMap<>();
     private static final List<Beam> BEAMS = new ArrayList<>();
     private static final List<Spot> SPOTS = new ArrayList<>();
@@ -146,6 +154,7 @@ public final class RoundFx implements RoundObserver {
             BEAMS.clear();
             SPOTS.clear();
             NTM_BEAMS.clear();
+            PREDICTED.clear();
         });
     }
 
@@ -211,8 +220,26 @@ public final class RoundFx implements RoundObserver {
                 && !g.def().mechanics().features().containsKey(NtmAmmo.rl("tesla"))) {
             return from;
         }
-        Vec3 drawn = MuzzleFx.drawnMuzzle(p, g.def(), pt, 0);
+        return onGun(p, from, pt);
+    }
+
+    /** {@code holder}'s drawn muzzle, unless none is drawn or it is over a block from {@code from}: then {@code from}. */
+    private static Vec3 onGun(LivingEntity holder, Vec3 from, float pt) {
+        Vec3 drawn = holder.getMainHandItem().getItem() instanceof GunItem g ? MuzzleFx.drawnMuzzle(holder, g.def(), pt, 0) : null;
         return drawn != null && drawn.distanceToSqr(from) <= 1 ? drawn : from;
+    }
+
+    /** Keeps a glowing beam on the gun that moves on, until the gun is dropped or turns away from the line. */
+    private static void follow(Beam b, float pt) {
+        if (b.holder == null) {
+            return;
+        }
+        Vec3 from = onGun(b.holder, b.from, pt), line = b.to == null ? Vec3.ZERO : b.to.subtract(from);
+        if (from == b.from || line.lengthSqr() > 1 && line.normalize().dot(b.holder.getViewVector(pt)) < MAX_TURN) {
+            b.holder = null;
+        } else {
+            b.from = from;
+        }
     }
 
     private static void ntmBeam(BeamProjectileRenderer.State state, PoseStack pose, int look, int rgb, float half,
@@ -228,7 +255,7 @@ public final class RoundFx implements RoundObserver {
             return;
         }
         Beam beam = new Beam(drawn, to, look, rgb, half, life);
-        beam.own = drawn != from;
+        beam.holder = drawn != from ? Minecraft.getInstance().player : null;
         NTM_BEAMS.put(state.entityId, beam);
         BEAMS.add(beam);
         boolean heavy = half > 0.4F;
@@ -240,8 +267,20 @@ public final class RoundFx implements RoundObserver {
 
     // ---- flight
 
+    /**
+     * The server's own version of a shot whose prediction has already hit something: WFLib flies it as a new round when
+     * its line is another (its spread differs), but the shot has been drawn.
+     */
+    private static boolean drawn(ClientRounds.Round r) {
+        LocalPlayer p = Minecraft.getInstance().player;
+        return !r.local() && p != null && r.shooterId() == p.getId() && PREDICTED.containsKey(r.seq());
+    }
+
     private static Beam beam(ClientRounds.Round r, Style s) {
         return ROUND_BEAMS.computeIfAbsent(r, k -> {
+            if (drawn(r)) {
+                return PREDICTED.get(r.seq());
+            }
             String variant = r.preset().id().getPath();
             int rgb = switch (gun(r)) {
                 case "gun_laser_pistol_morning_glory" -> 0x30FF40;
@@ -249,8 +288,14 @@ public final class RoundFx implements RoundObserver {
                 default -> s.rgb;
             };
             Vec3 from = r.age() <= 1 ? r.renderPosition(0) : r.origin();
-            Beam b = new Beam(from, from, LASER, rgb, variant.endsWith("overcharge") ? 0.22F : 0.16F, 0.35F);
+            Beam b = new Beam(from, null, LASER, rgb, variant.endsWith("overcharge") ? 0.22F : 0.16F, 0.35F);
+            ClientLevel level = Minecraft.getInstance().level;
+            b.holder = level != null && level.getEntity(r.shooterId()) instanceof LivingEntity e
+                    && onGun(e, from, 1) != from ? e : null;
             BEAMS.add(b);
+            if (r.local()) {
+                PREDICTED.put(r.seq(), b);
+            }
             muzzle(b, 0.4F);
             return b;
         });
@@ -263,7 +308,10 @@ public final class RoundFx implements RoundObserver {
             return;
         }
         if (s.kind == Kind.ENERGY) {
-            beam(r, s).to = r.position();
+            Beam b = beam(r, s);
+            if (!drawn(r) && r.age() > 0) {
+                b.to = r.position();
+            }
         } else if (s.kind == Kind.ROCKET) {
             Vec3 step = r.position().subtract(r.previous());
             double length = step.length(), born = now(1);
@@ -283,6 +331,9 @@ public final class RoundFx implements RoundObserver {
             return;
         }
         Beam b = beam(r, s);
+        if (drawn(r) && reason != RoundEnd.ENTITY) {
+            return;
+        }
         b.to = at;
         if (reason != RoundEnd.BLOCK && reason != RoundEnd.ENTITY) {
             return;
@@ -396,12 +447,14 @@ public final class RoundFx implements RoundObserver {
         // a clock that jumped back (replay, new world) leaves "future" effects: drop them too
         BEAMS.removeIf(b -> now - b.born > b.life || b.born - now > 1);
         SPOTS.removeIf(s -> now - s.born > s.life || s.born - now > 2);
-        if (BEAMS.isEmpty()) {
-            NTM_BEAMS.clear();
-        }
+        PREDICTED.values().removeIf(b -> Math.abs(now - b.born) > 5);
+        // not before NTM drops the entity: it asks for its beam every frame, and would get a new one
+        ClientLevel world = Minecraft.getInstance().level;
+        NTM_BEAMS.keySet().removeIf(id -> world.getEntity(id) == null);
         for (Beam b : BEAMS) {
-            if (b.own) {
-                b.from = drawnStart(b.from, pt);
+            follow(b, pt);
+            if (b.to == null) {
+                continue;
             }
             Vec3 a = b.from.subtract(cam), z = b.to.subtract(cam);
             ribbon(b.look, a, z, b.half, b.half, 0, (float) a.distanceTo(z), age(now, b.born, b.life),
