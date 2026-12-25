@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.wf.wfntm.mixin.universalmodcore",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "EventListsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -21,6 +21,10 @@ requiredMods = ["ntmspace", "spacemod"]
 config = "wfntm.ntmspace_armor.mixins.json"
 requiredMods = ["ntmspace"]
 
+[[mixins]]
+config = "wfntm.universalmodcore.mixins.json"
+requiredMods = ["universalmodcore"]
+
 [[dependencies.${mod_id}]]
 modId = "neoforge"
 type = "required"
