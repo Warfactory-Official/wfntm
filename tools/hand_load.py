@@ -308,7 +308,7 @@ GUNS.update({
         'hits': [[0.62, [-1, 0, 2.5], 4, 9], [1.62, [1, -0.8, -3], 4.5, 9], [1.9, [0, 1, -2], 5, 10]],
         'hand': [[0.03, 'rest'], [0.34, 'old'], [1.05, 'old'], [1.14, 'round'], [1.94, 'round'], [2.35, 'rest']],
         'sounds': [('screw', 0.36), ('insertcanister', 1.42), ('pressurevalve', 1.92)]},
-    'congolake': {'grips': {'right': [0.03, 0.83, 0.76], 'left': [-0.42, 1.03, -3.07]}, 'holding': '../ma_motions_pump/motions/pump/draw',
+    'congolake': {'grips': {'right': [0.03, 1.2, 1.8], 'left': [-0.42, 1.03, -3.07]}, 'holding': '../ma_motions_pump/motions/pump/draw',
                   'carried': 'pump', 'end': 1, 'seat': [0, 1.2, -1], 'opening': [0, 1.8, -0.4], 'poses': [],
                   'parts': {'pump': {'node': 'pomp', 'role': 'pump', 'about': [0, 0, 0]}, 'bolt': {'node': 'bolt', 'role': 'bolt', 'about': [0, 0, 0]}}},
     **{gun: {'grips': {'right': [0, 0.01, 3.8], 'left': [0, 0.45, -1.3]}, 'holding': f'{gun}/draw', 'lever': 'charging_handle', 'end': 1,
@@ -409,7 +409,7 @@ GUNS.update({
     **{gun: {'grips': {'right': right, 'left': left}, 'holding': f'{gun}/draw', 'lever': 'charging_handle', 'end': 1,
              'seat': [0, 0.3, 0.75], 'opening': [0, 1.0, 1.5], 'poses': [],
              'parts': {'charging_handle': {'node': 'charging handle', 'role': 'charging_handle', 'about': [0, 0.13, 2.87]}}}
-       for gun, right, left in (('maresleg', [0, 0.04, 3.76], [0, 0.56, -1.31]), ('maresleg_broken', [0, 0.21, 3.11], [0, -0.45, -0.9]))},
+       for gun, right, left in (('maresleg', [0, -0.23, 4.75], [-0.4, 0.0, -1.31]), ('maresleg_broken', [0, 0.21, 3.11], [0, -0.45, -0.9]))},
 })
 GUNS['zomg'] = {  # ntm_zomg_pack.py's: the two canisters on the left screwed out and full ones in, the rear one first
     'grips': {'right': [0, -0.45, 3.15], 'left': [-0.45, 0.0, 0.5]}, 'holding': 'missile_launcher/draw', 'hip': [0.02, 0.012, -0.1],
@@ -433,7 +433,7 @@ MAGS = [('magremove', 0.42), ('maginsert', 1.42)]
 GUNS.update({
     'g3_zebra': pistol([-0.4, 0.73, -5.6], 3.25, along=['bolt'], turns=LONG, clear=[-4, 0, -2], seen=([0.03, -0.12, -0.5], [0.02, -0.09, -0.5]),
                        worked=([5, 10, -12], [9, 13, -18], [1, 7, -5]), working=([0.1, -0.21, -0.28], [0.09, -0.19, -0.27], [0.11, -0.22, -0.28]),
-                       grips={'right': [0, -1.94, 4.33], 'left': [0, -2.78, -4.27]}, holding='g3_zebra/draw', seat=[0, -0.0625, 0.59], opening=[0, -0.9, 0.59], axis=[0, -1, 0],
+                       grips={'right': [0, -1.94, 4.33], 'left': [-0.5, -1.0, -4.27]}, holding='g3_zebra/draw', seat=[0, -0.0625, 0.59], opening=[0, -0.9, 0.59], axis=[0, -1, 0],
                        old={'pull': [[0.42, 0], [0.48, 0.4], [0.64, 5]], 'gone': 0.94}, slide=[[1.14, 5.4], [1.3, 3.2], [1.42, 2.6], [1.52, 0]],
                        grab=[[0, 0]], hold=[-0.5, -2.9], sounds=MAGS),
     'uzi': pistol([-0.1, 2.0, -2.3], 2.0, turns=[[t[0], t[1] + 6, t[2] - 16] for t in LONG], clear=[-5, 0, -2], seen=([0.0, -0.15, -0.35], [-0.01, -0.135, -0.345]),

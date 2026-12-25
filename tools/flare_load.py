@@ -29,7 +29,7 @@ SHELL = [0.0, 4.081, 0.134]  # seated shell centre: on the bore
 HALF = 2.33  # shell half length
 UNDER = [0.0, 0.3, -6.0]  # under the barrel, where the hand pushes it shut
 # player frame (+x right, +y up, -z away)
-MOVE = [-0.12, 0.14, 0.05]  # m: added to the M79's gun path, a pistol sits far lower than a launcher
+MOVE = [-0.098, 0.113, 0.076]  # m: added to the M79's gun path, a pistol sits far lower than a launcher
 TURN = [0.0, 30.0, 8.0]  # deg: muzzle left, so the breech shows its side
 FOREARM = [0.22, 0.92, -0.32]
 POUCH = [-0.1, -0.3, 0.06]
