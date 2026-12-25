@@ -4,6 +4,18 @@
   "model": "wfntm:models/motions/m2/reload_tactical.glb",
   "clip": "reloadTactical",
   "start": 0.0,
-  "end": 2.0,
-  "speed": 1.0
+  "end": 6.5,
+  "speed": 1.0,
+  "commit": 5.4,
+  "swap": 2.7,
+  "belt": {
+    "held": [
+      4.15,
+      5.35
+    ],
+    "drawn": [
+      1.1,
+      1.5
+    ]
+  }
 }

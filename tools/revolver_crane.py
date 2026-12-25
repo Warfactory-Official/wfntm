@@ -9,9 +9,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import glb_pivot
+from checkouts import checkout
 
 PACK = Path(__file__).resolve().parents[1] / 'src/main/resources/mineassault_packs/wfntm_guns'
-RHINO = Path.home() / 'Codebases/MineAssault/content/packs/ma_defaults_revolvers/mineassault/ma_revolvers/guns/rhino.json'
+RHINO = checkout('MineAssault') / 'content/packs/ma_defaults_revolvers/mineassault/ma_revolvers/guns/rhino.json'
 GUNS = ('heavy_revolver', 'heavy_revolver_lilmac', 'heavy_revolver_protege')
 FAMILY = 'wfntm:ma_motions_revolver/revolver'
 # model units (12.8 mm): cylinder axis, crane hinge (MA's `hinge` -0.29, -1.58 cylinder radii off it), one chamber

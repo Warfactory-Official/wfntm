@@ -1,9 +1,9 @@
 {
   "family": "wfntm:lag",
   "action": "idleEmpty",
-  "model": "wfntm:models/motions/lag/idle_empty.glb",
+  "model": "wfntm:models/ma_motions_pistol/motions/pistol/idle_empty.glb",
   "clip": "idleEmpty",
   "start": 0.0,
-  "end": 0.05,
+  "end": 0.033333,
   "speed": 1.0
 }

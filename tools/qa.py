@@ -9,9 +9,10 @@ import hashlib, json, math, shutil, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import anim_capture as ac, anim_test as t
+from checkouts import checkout
 
 ROOT = Path(__file__).resolve().parents[1]
-MA = Path.home() / 'Codebases/MineAssault'
+MA = checkout('MineAssault')
 MC = Path.home() / '.local/share/PrismLauncher/instances/WFLib Continuum Test/minecraft'
 JAR = ROOT / 'build/libs/wfntm-0.1.0.jar'
 GRADLE = ['./gradlew', '--no-daemon', '-q', 'build', '-x', 'test', '-Pwflib_version=1.8.49', '--init-script', str(Path.home() / '.gradle/wfntm-local-ca.gradle')]

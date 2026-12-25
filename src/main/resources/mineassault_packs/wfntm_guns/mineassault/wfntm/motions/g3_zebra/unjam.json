@@ -4,6 +4,6 @@
   "model": "wfntm:models/motions/g3_zebra/unjam.glb",
   "clip": "unjam",
   "start": 0.0,
-  "end": 2.35,
+  "end": 2.0,
   "speed": 1.0
 }

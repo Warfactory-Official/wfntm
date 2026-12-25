@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:g3",
+  "action": "modeSwitch",
+  "model": "wfntm:models/ma_motions_g3/motions/g3/mode_switch.glb",
+  "clip": "modeSwitch",
+  "start": 0.0,
+  "end": 0.5,
+  "speed": 1.0
+}

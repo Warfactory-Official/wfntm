@@ -15,8 +15,9 @@ from pathlib import Path
 import numpy as np
 
 from apply_hold import read, write
+from checkouts import checkout
 
-sys.path.insert(0, str(Path.home() / 'Codebases/MineAssault/tools'))
+sys.path.insert(0, str(checkout('MineAssault') / 'tools'))
 from malib import keyed  # noqa: E402
 from malib.gltf import Gltf  # noqa: E402
 

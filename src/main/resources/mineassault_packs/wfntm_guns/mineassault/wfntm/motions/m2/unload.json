@@ -1,0 +1,15 @@
+{
+  "family": "wfntm:m2",
+  "action": "unload",
+  "model": "wfntm:models/motions/m2/unload.glb",
+  "clip": "unload",
+  "start": 0.0,
+  "end": 4.05,
+  "speed": 1.0,
+  "belt": {
+    "held": [
+      1.1,
+      1.5
+    ]
+  }
+}
