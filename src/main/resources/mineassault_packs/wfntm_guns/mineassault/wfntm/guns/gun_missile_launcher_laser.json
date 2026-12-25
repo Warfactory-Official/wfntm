@@ -211,5 +211,14 @@
   },
   "thirdPerson": {
     "animation": "rpg"
+  },
+  "pose": {
+    "hip": {
+      "offset": [
+        0.02,
+        0.07,
+        0
+      ]
+    }
   }
 }

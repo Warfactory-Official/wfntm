@@ -40,7 +40,8 @@
   },
   "pose": {
    "hold": "hip"
-  }
+  },
+  "flash": "none"
  },
  "grip_right": [
   0,
@@ -68,5 +69,10 @@
  },
  "calibre": "wfntm:capacitor",
  "capacity": 200,
- "perRound": false
+ "perRound": false,
+ "recoil": {
+  "mechanism": "recoilless",
+  "device": "bare",
+  "character": "ma_recoil:battle"
+ }
 }

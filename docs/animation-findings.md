@@ -87,11 +87,9 @@ What was learned:
 ## Comically Long Pistol (`lag`), 2026-12-13
 Done (built files only; regenerating the pack would overwrite these, `tools/ntm_guns/gun_lag.json` records `motions: ma`,
 `soundsFrom: ma_defaults_pistols/g17` and `tools/glb_nodes.py` edits GLB nodes):
-- animations/sounds: `animationFamily ma_motions_pistol:pistol` (MA's Glock set, vendored under `ma_motions_pistol`), non-fire sounds
-  from the G17; fire / casing / dry fire / mode switch stay NTM's.
+- animations: `wfntm:lag`, from `hand_load.py`; fire, idleEmpty = MA's Glock (`ma_motions_pistol`). Holster, draw sounds from the G17.
 - model `gun_lag.glb`: moving part renamed `slide` with `mineassaultRole: slide` (operations `slide`, `trigger`),
-  `ma_charging_grab` disabled, `ma_grip_right` -> (0.3, -2.7, 2.4), `ma_grip_left` -> (-1.2, -2.9, 2.0) so the hands sit lower
-  on the handle and apart (they were both on x = 0); original in the scratchpad `gun_lag.orig.glb`.
+  `ma_charging_grab` disabled, grips from `hand_load.py` (hand behind the trigger, not at the handle's foot: user 2026-12-24); original in the scratchpad `gun_lag.orig.glb`.
 - size: `display.thirdPerson.scale` x1.8 (0.2737).
 Still different from the Glock: its slide runs flat along the forearms, the long pistol's points more upward.
 

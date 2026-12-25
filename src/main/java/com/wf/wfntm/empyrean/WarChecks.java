@@ -21,25 +21,37 @@ import com.ntmspace.world.Atmospheres;
 import com.ntmspace.world.SpaceDimensions;
 import com.wf.combinedassault.vehicle.entity.AbstractVehicle;
 import com.wf.wflib.armor.ArmorProjection;
+import com.wf.wflib.missile.api.MissileEntity;
+import com.wf.wflib.missile.api.SimMissile;
+import com.wf.wflib.missile.api.SimMissileManager;
 import com.wf.wfntm.gametest.WeakPointGameTests;
+import com.wf.wfntm.mixin.MissileFlightAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.ToIntFunction;
 
 /** Tests of {@link SpaceGameTests} on air, suits and NTM: Space's war, apart from it like {@link MunChecks}. */
 final class WarChecks {
@@ -225,6 +237,86 @@ final class WarChecks {
     private static void floor(ServerLevel level, FaceLayout layout, BlockPos root, boolean clear) {
         for (BlockPos at : BlockPos.betweenClosed(root.offset(-22, 0, -22), root.offset(22, 0, 22))) {
             level.setBlockAndUpdate(MunChecks.real(layout, at), (clear ? Blocks.AIR : Blocks.IRON_BLOCK).defaultBlockState());
+        }
+    }
+
+    /** A launch pad's missile on each planet, over an edge and ground nobody has seen: the generator tells it how high to fly. */
+    static void missiles(GameTestHelper helper) {
+        Map<String, Shot> shots = new TreeMap<>();
+        for (String planet : PlanetGenerator.bodies()) {
+            ServerLevel level = PlanetChecks.level(helper, planet);
+            FaceLayout layout = PlanetLevels.geometry(level).layout();
+            int x = layout.worldX(CubeFace.values()[0], 400);
+            int z = layout.worldZ(CubeFace.values()[0], layout.faceSize() / 2);
+            level.setChunkForced(x >> 4, z >> 4, true);
+            Vec3 start = new Vec3(x + 0.5, level.getChunk(x >> 4, z >> 4).getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) + 1, z + 0.5);
+            List<int[]> way = new ArrayList<>();
+            for (int d = 0; d <= 800; d += 16) {
+                double[] at = NtmSeams.walked(level, start.x, start.z, start.x - d, start.z);
+                way.add(new int[] {Mth.floor(at[0]), Mth.floor(at[1])});
+            }
+            int[] target = way.getLast();
+            helper.assertTrue(layout.regionOf(target[0], target[1]) != layout.regionOf(x, z), planet + ": over an edge");
+            var random = level.getChunkSource().randomState();
+            ToIntFunction<int[]> height = at -> level.getChunkSource().getGenerator()
+                    .getBaseHeight(at[0], at[1], Heightmap.Types.MOTION_BLOCKING, level, random);
+            int[] alone = way.stream().mapToInt(height).toArray();
+            for (int i = 0; i < 5; i++) {
+                helper.assertTrue(Arrays.equals(alone, way.parallelStream().mapToInt(height).toArray()),
+                        planet + ": many threads find the same ground as one");
+            }
+            MissileEntity missile = EmpyreanTurretGameTests.pad(level, start, target[0], target[1]);
+            // from nothing, so that what it flies at is the generator's answer
+            ((MissileFlightAccessor) (Object) missile.flight()).wfntm$cruiseAltitude(0);
+            level.addFreshEntity(missile);
+            shots.put(planet, new Shot(level, missile, new Vec3(target[0], 0, target[1]), Arrays.stream(alone).max().orElseThrow()));
+        }
+        helper.succeedWhen(() -> {
+            shots.values().forEach(Shot::follow);
+            shots.forEach((planet, shot) -> helper.assertTrue(shot.over && shot.closest < 12, planet + ": " + shot));
+            shots.forEach((planet, shot) -> {
+                LogUtils.getLogger().info("empyrean: missile on {}: {}", planet, shot);
+                helper.assertTrue(shot.cruise >= shot.ground + 20, planet + ": " + shot);
+                shot.level.setChunkForced(shot.pad.x, shot.pad.z, false);
+            });
+            LogUtils.getLogger().info("empyrean: PASS planet missiles");
+        });
+    }
+
+    private static final class Shot {
+        final ServerLevel level;
+        final MissileEntity missile;
+        final Vec3 target;
+        final int ground;
+        final ChunkPos pad;
+        Vec3 last;
+        double cruise;
+        double closest = Double.MAX_VALUE;
+        boolean over;
+
+        Shot(ServerLevel level, MissileEntity missile, Vec3 target, int ground) {
+            this.level = level;
+            this.missile = missile;
+            this.target = target;
+            this.ground = ground;
+            pad = missile.chunkPosition();
+        }
+
+        void follow() {
+            Entity entity = level.getEntity(missile.getUUID());
+            SimMissile sim = SimMissileManager.find(level, missile.getUUID());
+            // also in neither for a moment, on its way from the one to the other
+            over = entity == null && sim == null && last != null;
+            if (entity != null || sim != null) {
+                last = entity != null ? entity.position() : sim.pos;
+                cruise = Math.max(cruise, entity instanceof MissileEntity flying ? flying.flight().getCruiseAltitude() : sim == null ? 0 : sim.cruiseAltitude);
+                closest = Math.min(closest, NtmSeams.distance(level, target.x, target.z, last.x, last.z));
+            }
+        }
+
+        @Override
+        public String toString() {
+            return "at " + last + " for " + target + ", closest " + closest + ", cruise " + cruise + " over ground up to " + ground;
         }
     }
 }

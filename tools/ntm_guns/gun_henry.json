@@ -1,5 +1,10 @@
 {
  "family": "rifle",
  "lengthM": 1.14,
- "massKg": 4.2
+ "massKg": 4.2,
+ "recoil": {
+  "mechanism": "manual",
+  "device": "bare",
+  "character": "ma_recoil:battle"
+ }
 }

@@ -1,6 +1,6 @@
 #version 150
 
-// Look: 0 folly millimeter scanner, 1 egon scope screen, 2 egon lamp
+// Look: 0 folly millimeter scanner, 1 egon scope screen, 2 egon lamp, 3 ZOMG cannon's side screen
 uniform float Seconds;
 uniform int Look;
 uniform sampler2D Scene;       // the world behind the glass
@@ -8,13 +8,14 @@ uniform sampler2D SceneDepth;
 uniform sampler2D Clear;       // that world without smoke and other see-through things
 uniform sampler2D Targets;     // enemies in range, walls or not: r how bright
 uniform sampler2D TargetsDepth;
+uniform sampler2D Canister;    // side screen: the canister from the side
 uniform float Since;           // s since the last pulse, < 0 none
 uniform vec2 Pulse;            // its speed m/s, s between two
-uniform float Aim;             // 0 bare glass .. 1 sight up
+uniform float Aim;             // 0 bare glass .. 1 sight up; side screen: what is left in the canisters
 uniform vec2 Pixels;
 uniform vec2 Depth;            // projection z terms
-uniform float Power;  // egon beam, 0..1; scanner: 1 => world taken
-uniform vec2 Centre;  // bore line on the glass, -1..1
+uniform float Power;  // egon beam, 0..1; side screen: also 1 at a shot, dying away; scanner: 1 => world taken
+uniform vec2 Centre;  // bore line on the glass, -1..1; side screen: 0 charged shot .. 1 beam, trigger's charge
 uniform vec2 Span;    // tangent of the glass's half angle
 
 in vec2 texCoord0;
@@ -186,8 +187,8 @@ vec4 sight(vec2 uv) {
 }
 
 float wave(float x) {
-    float t = Seconds * mix(1.2, 5.0, Power);
-    float calm = sin((x * 2.0 + t) * 6.2832) * 0.55;
+    float t = Seconds * 5.0;  // never scaled by Power: a changing factor on a running clock races the trace
+    float calm = sin((x * 2.0 + Seconds * 0.5) * 6.2832) * 0.55;
     float wild = sin((x * 3.0 + t) * 6.2832) * 0.6 + sin((x * 7.3 - t * 1.7) * 6.2832) * 0.3
             + (hash(vec2(floor(x * 32.0), floor(Seconds * 24.0))) - 0.5) * 0.5;
     return mix(calm, wild, Power);
@@ -218,6 +219,84 @@ vec4 scope(vec2 uv) {
     return vec4(rgb, 1.0);
 }
 
+// a 13x13 button: a ball in a broken ring for the charged shot, a wave through a line for the beam; lit up when `on`
+float button(vec2 p, bool shot, float on) {
+    if (p.x < 0.0 || p.y < 0.0 || p.x > 12.0 || p.y > 12.0) {
+        return 0.0;
+    }
+    vec2 c = p - 6.0, q = abs(c);
+    float r = length(c);
+    float ink = shot ? max(step(r, 2.3), step(3.6, r) * step(r, 5.0) * step(1.0, min(q.x, q.y)))
+                     : step(q.x, 5.0) * max(step(q.y, 0.5), step(abs(c.y + 3.6 * sin(c.x * 0.63)), 1.0));
+    float face = 1.0 - step(5.5, q.x) * step(5.5, q.y);  // its corners cut
+    float rim = step(5.5, max(q.x, q.y));
+    return face * mix(max(ink * 0.45, rim * 0.22), 1.0 - 0.92 * ink, on);
+}
+
+// the charged shot: rings drawn in on a core that grows with the trigger's charge, gauges either side; a ring thrown out by the shot
+float capacitor(vec2 cell) {
+    vec2 c = cell - vec2(33.0, 28.0);
+    float frame = floor(Seconds * 24.0), charge = Centre.y;
+    float d = length(c), core = 1.8 + 7.0 * charge + (hash(vec2(frame, 3.0)) - 0.5) * 3.0 * charge;
+    float lit = step(d, core);
+    for (int k = 0; k < 3; k++) {
+        float in_ = fract(Seconds * 0.7 + float(k) / 3.0);
+        float gap = step(0.25, fract(atan(c.y, c.x) / 6.2832 * 4.0 + in_));
+        lit = max(lit, step(abs(d - core - 1.5 - (1.0 - in_) * 17.0), 0.6) * gap * in_ * mix(0.35, 1.0, charge));
+    }
+    float side = abs(c.x);
+    if (side > 26.0 && side < 31.0 && cell.y < 37.0 && mod(cell.y, 3.0) > 0.5) {  // the hotbar covers what is lower
+        lit = max(lit, 37.0 - cell.y <= charge * 18.0 ? 1.0 : 0.14);
+    }
+    if (charge <= 0.0 && Power > 0.03) {
+        lit = max(lit, max(step(abs(d - (1.0 - Power) * 44.0), 2.0), 0.6 * Power * step(0.5, hash(cell + frame))) * min(1.0, Power * 2.0));
+    }
+    return lit;
+}
+
+// the beam: two strands running round a line, thrown wide by firing
+float strands(vec2 cell) {
+    float y = 28.0 - cell.y, frame = floor(Seconds * 24.0), charge = max(Power, 0.5 * Centre.y);
+    float turn = cell.x * 0.21 - Seconds * 7.0, wide = 3.5 + 4.5 * charge + (hash(vec2(cell.x, frame)) - 0.5) * 6.0 * Power;
+    float lit = step(abs(y), 0.5 + 2.0 * Power) * max(charge, step(0.4, fract(cell.x * 0.1 - Seconds * 1.4)));
+    lit = max(lit, step(abs(y - floor(wide * sin(turn) + 0.5)), 0.6 + Power));
+    return max(lit, 0.5 * step(abs(y + floor(wide * sin(turn) + 0.5)), 0.6));
+}
+
+// the IMFE-15's side screen, all in one ink: which way it fires, its two canisters, and that way's own picture
+vec4 imfe(vec2 uv) {
+    const vec2 CELLS = vec2(66.0, 44.0);
+    const vec3 INK = vec3(0.0, 0.937, 1.0);
+    vec2 at = vec2(uv.x, 1.0 - uv.y) * CELLS, cell = floor(at);  // from the top left
+    float lit = 0.0;
+    if (cell.y < 17.0) {
+        lit = max(button(cell - vec2(2.0), true, 1.0 - Centre.x), button(cell - vec2(17.0, 2.0), false, Centre.x));
+        for (int k = 0; k < 2; k++) {
+            vec2 q = (at - vec2(37.0, 1.5 + 7.5 * float(k))) / vec2(27.0, 7.0);
+            if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) {
+                vec4 can = textureLod(Canister, q, 0.0);
+                float full = clamp(Aim * 2.0 - float(1 - k), 0.0, 1.0);  // the upper one is used first
+                float shown = q.x > 1.0 - full ? 1.0 : 0.2;
+                if (Aim < 0.2) {
+                    shown *= 0.35 + 0.65 * step(0.4, fract(Seconds * 2.0));
+                }
+                lit = pow(can.r, 0.55) * can.a * shown;
+            }
+        }
+    } else if (cell.y < 18.0) {
+        lit = 0.4;
+    } else {
+        lit = 0.09 * max(step(mod(cell.x, 11.0), 0.5), step(mod(cell.y - 28.0, 7.0), 0.5));
+        float edge_ = Centre.x * 68.0 - 1.0;  // the new picture wiped over the old
+        lit = max(lit, cell.x < edge_ ? strands(cell) : capacitor(cell));
+        lit = max(lit, step(abs(cell.x - edge_), 1.0) * step(0.02, Centre.x) * step(Centre.x, 0.98));
+    }
+    vec3 rgb = INK * (0.05 + lit);
+    rgb *= 0.88 + 0.12 * sin(uv.y * CELLS.y * 6.2832);
+    rgb += INK * (0.07 * exp(-pow((uv.y - 1.3 + fract(Seconds * 0.3) * 1.6) * 8.0, 2.0)) + 0.12 * Power * Power);
+    return vec4(rgb, 1.0);
+}
+
 vec4 lamp(vec2 uv) {
     float r = length(uv * 2.0 - 1.0);
     float idle = 0.25 + 0.75 * smoothstep(0.55, 0.95, 0.5 + 0.5 * sin(Seconds * 4.0));
@@ -228,7 +307,7 @@ vec4 lamp(vec2 uv) {
 }
 
 void main() {
-    fragColor = Look == 0 ? sight(texCoord0) : Look == 1 ? scope(texCoord0) : lamp(texCoord0);
+    fragColor = Look == 0 ? sight(texCoord0) : Look == 1 ? scope(texCoord0) : Look == 2 ? lamp(texCoord0) : imfe(texCoord0);
     if (fragColor.a < 0.004) {
         discard;
     }

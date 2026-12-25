@@ -15,8 +15,9 @@ from pathlib import Path
 import numpy as np
 
 from apply_hold import read, write
+from checkouts import checkout
 
-sys.path.insert(0, str(Path.home() / 'Codebases/MineAssault/tools'))
+sys.path.insert(0, str(checkout('MineAssault') / 'tools'))
 from malib import keyed  # noqa: E402
 from malib.gltf import Gltf  # noqa: E402
 
@@ -155,19 +156,20 @@ def track(times, values, t):
     return np.array([np.interp(t, times, column) for column in np.asarray(values, float).T]).T
 
 
-def spring(times, values, hz, damping):
+def spring(times, values, hz, damping, end=END):
     """Damped spring chasing the keys (lead = its lag): momentum and follow-through; damping 1 => no wobble."""
     w, sub = 2 * np.pi * hz, 8
     dt, lead = 1 / (keyed.RATE * sub), 2 * damping / w
     x = track(times, values, 0.0)
+    frames = np.round(np.arange(int(round(end * keyed.RATE)) + 1) / keyed.RATE, 6)
     v, out = np.zeros_like(x), []
-    for i in range((len(TIMES) - 1) * sub + 1):
+    for i in range((len(frames) - 1) * sub + 1):
         if i % sub == 0:
             out.append(x.copy())
         v += dt * (w * w * (track(times, values, i * dt + lead) - x) - 2 * damping * w * v)
         x += dt * v
     out = np.array(out)
-    settle = np.clip((np.array(TIMES) - (END - 0.25)) / 0.25, 0, 1)[:, None]  # end exactly on the last key
+    settle = np.clip((frames - (end - 0.25)) / 0.25, 0, 1)[:, None]  # end exactly on the last key
     return out + (np.asarray(values[-1], float) - out) * (settle * settle * (3 - 2 * settle))
 
 

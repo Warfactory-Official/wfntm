@@ -8,18 +8,20 @@ Also seats the Henry's left grip on its forend. Rerun after ntm_gun_pack.py.
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 import numpy as np
 
 from apply_hold import read, write
+from checkouts import checkout
 from ntm_gun_pack import euler, expmap, rotvec
 from pepperbox_reload import keyed, Gltf, fluid_ball, scale_round, vec  # also puts MineAssault's tools on sys.path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / 'src/main/resources/mineassault_packs/wfntm_guns'
-MA = Path.home() / 'Codebases/MineAssault/content/packs/ma_motions_pump/assets/ma_motions_pump/models/motions/pump'
+MA = checkout('MineAssault') / 'content/packs/ma_motions_pump/assets/ma_motions_pump/models/motions/pump'
 GUNS = ('henry', 'henry_counter', 'henry_lincoln', 'maresleg', 'maresleg_broken')
 ROUND = 0.045  # m, cartridge length
 REACH = 0.06  # m, hand centre -> fingertips
@@ -29,13 +31,17 @@ GIVE = {'turn': [1.4, 0.7, 0.0], 'move': [0.0, -0.007, -0.004]}  # the gun yield
 
 # turn / move: held load pose, about the right grip, player frame (+x right, +y up, -z away)
 # path: NTM's loading spot, gun model units (x right, y up, -z muzzle): approach, mouth, seated (hidden)
+# push / let_go: hand vs shell while it goes in and once it is home, player frame m: below the port, or the hand hides or cuts it
 # pouch: player frame m from the approach point; size: drawn round vs the calibre's model
-HENRY = {'turn': [20.0, 36.0, 55.0], 'move': [0.09, 0.09, -0.12], 'size': 1.5, 'left_grip_y': 0.45,
+HENRY = {'turn': [20.0, 36.0, 55.0], 'move': [0.07, 0.07, 0.0], 'size': 1.5, 'left_grip_y': 0.45,
          'path': [[0.4, -0.1, -6.9], [0.05, 0.6, -6.1], [0.0, 0.69, -4.4]], 'pouch': [-0.12, -0.22, 0.06]}
 MARESLEG = {'nudge': [0.014, -0.016, -0.038],  # hand vs shell, player frame: the shell shows at the fingers
             'reach': 0.01, 'loop': 0.85,  # s per shell, and so the real loading time (NTM's clip: 0.3)
             'turn': [16.0, 34.0, 48.0], 'move': [-0.05, 0.08, -0.18], 'size': 0.4,
             'path': [[0.3, 1.7, 3.1], [0.0, 1.1, 2.6], [0.0, 0.6, 1.8]], 'pouch': [-0.11, -0.19, 0.0]}
+
+BROKEN = {**MARESLEG, 'move': [-0.08, 0.09, 0.11], 'reach': 0.03, 'nudge': [0.026, -0.011, -0.012],
+          'push': [0.0, -0.044, -0.014], 'let_go': [0.003, -0.108, 0.0], 'path': [[-1.0, 1.25, 2.9], [-0.2, 0.95, 2.6], [0.0, 0.6, 1.8]]}  # held out like a pistol: brought in to where the whole gun loads
 
 
 def add_nodes(model, gun, socket, metres, cfg):
@@ -135,6 +141,10 @@ def clips(gun, ends, open_lever, lever, cfg, socket, metres, ma):
     ball = [[round(t * loop, 4), key] for t, key in ball]
     frames = [round(float(t), 6) for t in np.linspace(0, loop, int(loop * 60) + 1)]
     smooth = fluid_ball(ball, frames) if loop > 0.4 else ball  # the filter would eat a 0.3 s loop
+    feeding = [[0.0, loading]]
+    if 'push' in cfg:  # the fingers stay below the port as the shell goes in, or they hide it
+        pushing, clear = {**loading, 'at': 'push'}, {**loading, 'at': 'let_go'}
+        feeding += [[round(loop * f, 4), hand] for f, hand in ((0.44, loading), (0.54, pushing), (0.64, pushing), (0.74, clear), (0.82, clear), (1.0, loading))]
     held = open_lever[-1][1]  # lever as load_start leaves it
     start_keys = weapon_keys(cfg, ma['load_start'], start)
     end_keys = weapon_keys(cfg, ma['load_end'], end)
@@ -158,7 +168,7 @@ def clips(gun, ends, open_lever, lever, cfg, socket, metres, ma):
         'load_start': {'end': start, 'weapon': start_keys, 'round': [[0.0, pouch], [start, pouch]],
                        'charging_handle': open_lever,
                        'hand_left': [[0.0, grip], [round(start * 0.5, 3), grip], [start, loading]]},
-        'load_loop': {'end': loop, 'weapon': loop_keys, 'round': smooth, 'hand_left': [[0.0, loading]],
+        'load_loop': {'end': loop, 'weapon': loop_keys, 'round': smooth, 'hand_left': feeding,
                       'charging_handle': [[0.0, held], [loop, held]]},
         'load_end': {'end': end, 'weapon': end_keys, 'round': [[0.0, pouch], [end, pouch]], 'charging_handle': lever,
                      'hand_left': [[0.0, loading], [round(end * 0.5, 3), grip]]},
@@ -175,7 +185,7 @@ def clips(gun, ends, open_lever, lever, cfg, socket, metres, ma):
 def build(gun):
     model, definition = PACK / f'assets/wfntm/models/gun_{gun}.glb', PACK / f'mineassault/wfntm/guns/gun_{gun}.json'
     out = PACK / f'assets/wfntm/models/motions/{gun}'
-    cfg = HENRY if gun.startswith('henry') else MARESLEG
+    cfg = HENRY if gun.startswith('henry') else BROKEN if gun == 'maresleg_broken' else MARESLEG
     config = {'gun': {'model': str(model), 'def': str(definition)}}
     metres = keyed.metres_per_unit(keyed.load_def(definition))
     socket = keyed.Keyed({'keyed': config}).roles['load_socket'][:3, 3]
@@ -190,6 +200,9 @@ def build(gun):
     forearm = back @ FOREARM / np.linalg.norm(FOREARM)
     parts = {'round': {'role': 'load_socket'}, 'charging_handle': {'role': 'charging_handle'}}
     points = {'pinch': {'role': 'load_socket', 'offset': vec(-cfg.get('reach', REACH) * forearm + back @ cfg.get('nudge', [0, 0, 0]))}}
+    if 'push' in cfg:
+        for name in ('push', 'let_go'):
+            points[name] = {'role': 'load_socket', 'offset': vec(-cfg['reach'] * forearm + back @ cfg[name])}
     if gun.startswith('henry'):
         parts['cover'] = {'role': 'feed_cover'}
         points['bore'] = {'role': 'feed_cover', 'offset': [0.0, round(metres, 6), 0.0]}
@@ -224,5 +237,5 @@ def build(gun):
 
 
 if __name__ == '__main__':
-    for gun in GUNS:
+    for gun in sys.argv[1:] or GUNS:
         build(gun)

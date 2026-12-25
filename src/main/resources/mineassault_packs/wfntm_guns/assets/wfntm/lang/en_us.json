@@ -64,6 +64,7 @@
  "item.wfntm.gun_egon": "Gluon Gun",
  "item.wfntm.gun_tesla_cannon": "Tesla Cannon",
  "item.wfntm.gun_uzi": "Uzi",
+ "item.wfntm.gun_zomg": "\"ZOMG\" Ionised Matrix Fusion Emission Rifle (IMFE-15)",
  "item.wfntm.mag.aberrator_5": "Aberrator magazine (5)",
  "item.wfntm.mag.am180_177": ".22 Submachine Gun magazine (177)",
  "item.wfntm.mag.amat_7": "Anti-Materiel Rifle magazine (7)",
@@ -132,5 +133,7 @@
  "item.wfntm.carbine_bayonet": "Carbine bayonet",
  "item.wfntm.liberator_choke": "Liberator choke",
  "item.wfntm.pepperbox_choke": "Pepperbox choke",
- "item.wfntm.stinger_scope": "Stinger scope"
+ "item.wfntm.stinger_scope": "Stinger scope",
+ "item.wfntm.zomg_scope": "IMFE-15 scope",
+ "item.wfntm.bipod_gun_zomg": "IMFE-15 bipod"
 }

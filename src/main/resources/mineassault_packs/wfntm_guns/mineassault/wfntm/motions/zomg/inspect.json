@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:zomg",
+  "action": "inspect",
+  "model": "wfntm:models/motions/zomg/inspect.glb",
+  "clip": "inspect",
+  "start": 0.0,
+  "end": 4.2,
+  "speed": 1.0
+}

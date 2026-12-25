@@ -264,6 +264,15 @@ public final class SpaceGameTests {
         WarChecks.overEdges(helper, mun);
     }
 
+    @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 2400)
+    public static void planetMissiles(GameTestHelper helper) {
+        if (moon(helper) == null) {
+            helper.succeed();
+            return;
+        }
+        WarChecks.missiles(helper);
+    }
+
     @GameTest(template = "empty_80", batch = "empyrean_space", timeoutTicks = 600)
     public static void planetIke(GameTestHelper helper) {
         planet(helper, "ike");

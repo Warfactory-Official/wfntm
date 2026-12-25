@@ -210,14 +210,14 @@ final class NtmScanner {
         RenderSystem.enableCull();
     }
 
-    private static void copy(RenderTarget from, TextureTarget to, int what) {
+    static void copy(RenderTarget from, TextureTarget to, int what) {
         GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, from.frameBufferId);
         GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, to.frameBufferId);
         GlStateManager._glBlitFrameBuffer(0, 0, from.width, from.height, 0, 0, from.width, from.height, what, GL11.GL_NEAREST);
         from.bindWrite(false);
     }
 
-    private static TextureTarget sized(@Nullable TextureTarget t, RenderTarget main) {
+    static TextureTarget sized(@Nullable TextureTarget t, RenderTarget main) {
         if (t == null) {
             t = new TextureTarget(main.width, main.height, true, Minecraft.ON_OSX);
             t.setClearColor(0, 0, 0, 0);

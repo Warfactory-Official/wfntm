@@ -4,6 +4,7 @@ Prism), muted, on Hyprland workspace 15, breathing sway off so frame captures ar
 
   gun_client.py start   boot, open the range world (copied from run/world once), build a platform in the sky
   gun_client.py stop    stop the client this tool started
+  GUN_HEADLESS=1 gun_client.py start    in its own headless gamescope: no window on any desktop
   GUN_WAV=out.wav gun_client.py start   unmuted, but OpenAL writes to that file instead of any sound device
   then: WFNTM_INSTANCE=<printed path> for anim_test / anim_capture-based scripts
 """
@@ -18,6 +19,8 @@ import sys
 import time
 from pathlib import Path
 
+from checkouts import checkout
+
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / 'run/guns'
 GAME = BASE / 'minecraft'  # ma_mcp's --instance takes this parent as an absolute path
@@ -27,7 +30,7 @@ WORLD = 'wf_showcase_guns'
 PORT = 25592  # not the Prism harness port, nor another worktree's gun client (25591)
 PLAYER = 'SilentYeti69'
 
-sys.path.insert(0, str(Path.home() / 'Codebases/MineAssault/tools'))
+sys.path.insert(0, str(checkout('MineAssault') / 'tools'))
 import ma_mcp  # noqa: E402
 
 
@@ -44,6 +47,8 @@ def patch(path, key, value, sep):
 
 
 WAV = os.environ.get('GUN_WAV')
+HEADLESS = ['gamescope', '--backend', 'headless', '-W', '1920', '-H', '1080', '-w', '1920', '-h', '1080', '-r', '60',
+            '--force-windows-fullscreen', '--'] if os.environ.get('GUN_HEADLESS') else []
 
 
 def audio_env():
@@ -57,9 +62,11 @@ def audio_env():
 
 def prepare():
     options = GAME / 'options.txt'
+    # vsync off: the compositor shows a hidden window about one frame a second
     for key, value in (('soundCategory_master', '1.0' if WAV else '0.0'), ('soundCategory_music', '0.0'),
                        ('soundCategory_ambient', '0.0'), ('soundCategory_weather', '0.0'), ('pauseOnLostFocus', 'false'), ('onboardAccessibility', 'false'),
-                       ('tutorialStep', 'none'), ('skipMultiplayerWarning', 'true'), ('renderDistance', '6')):
+                       ('tutorialStep', 'none'), ('skipMultiplayerWarning', 'true'), ('renderDistance', '6'),
+                       ('enableVsync', 'false'), ('maxFps', '60')):
         patch(options, key, value, ':')
     neo = GAME / 'config/neoforge-client.toml'  # a load warning screen would stall the harness before the title
     if not neo.exists():
@@ -113,15 +120,17 @@ def start():
         if probe.connect_ex(('127.0.0.1', PORT)) == 0:
             sys.exit(f'port {PORT} is in use: another client is running')
     prepare()
-    ma_mcp.harness_rule(True)  # open on workspace 15 without focus
+    if not HEADLESS:
+        ma_mcp.harness_rule(True)  # open on workspace 15 without focus
     try:
         with LOG.open('w') as log:
-            p = subprocess.Popen(['./gradlew', '--offline', '-PlocalAhf', 'runGunClient'], cwd=ROOT, stdout=log, stderr=log,
+            p = subprocess.Popen([*HEADLESS, './gradlew', '--offline', '-PlocalAhf', 'runGunClient'], cwd=ROOT, stdout=log, stderr=log,
                                  env={**os.environ, **audio_env(), 'JAVA_HOME': '/usr/lib/jvm/java-21-openjdk'}, start_new_session=True)
         PID.write_text(str(p.pid))
-        deadline = time.time() + 600
+        deadline, reports = time.time() + 600, ROOT / 'run/guns/minecraft/crash-reports'
+        crashed = set(reports.glob('*'))
         while True:
-            if p.poll() is not None or time.time() > deadline:
+            if p.poll() is not None or time.time() > deadline or set(reports.glob('*')) - crashed:
                 stop()
                 sys.exit(f'the client did not start, see {LOG}')
             try:
@@ -140,7 +149,8 @@ def start():
             for dispatch in (f'float({{ action = "on", {at} }})', f'resize({{ x = 1920, y = 1036, {at} }})'):
                 subprocess.run(['hyprctl', 'dispatch', f'hl.dsp.window.{dispatch}'], capture_output=True)
     finally:
-        ma_mcp.harness_rule(False)
+        if not HEADLESS:
+            ma_mcp.harness_rule(False)
     ma_mcp.tool(PORT, 'open_stage_world', {'name': WORLD})
     for _ in range(120):
         time.sleep(3)

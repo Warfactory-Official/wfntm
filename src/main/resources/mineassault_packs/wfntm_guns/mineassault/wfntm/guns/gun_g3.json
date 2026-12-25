@@ -82,7 +82,7 @@
     }
   },
   "flash": "rifle",
-  "animationFamily": "wfntm:ma_motions_g3/g3",
+  "animationFamily": "wfntm:g3",
   "sounds": {
     "dryFire": {
       "event": "wfntm:ntm.weapon.reload.dryfireclick",
@@ -319,25 +319,25 @@
       "range": 16,
       "delay": 0.19
     },
-    "loadStart.1.0": {
+    "loadStart.0.0": {
       "event": "wfntm:ma_stalker/h/g3/reload_empty/magin.a0",
       "range": 16,
-      "delay": 0.0
+      "delay": 0.65
     },
-    "loadStart.1.1": {
+    "loadStart.0.1": {
       "event": "wfntm:ma_stalker/h/g3/reload_empty/magin.a1",
       "range": 16,
-      "delay": 0.2319
+      "delay": 0.88
     },
-    "loadStart.2.0": {
+    "loadStart.0.2": {
       "event": "wfntm:ma_stalker/h/g3/reload_empty/magin.a2",
       "range": 16,
-      "delay": 0.0479
+      "delay": 1.05
     },
-    "loadStart.2.1": {
+    "loadStart.0.3": {
       "event": "wfntm:ma_stalker/h/g3/reload_empty/magin.a3",
       "range": 16,
-      "delay": 0.1479
+      "delay": 1.15
     }
   },
   "barrel": {

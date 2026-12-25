@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """One group of an NTM weapon OBJ -> a GLB round model for WFLib's ProjectileLook (metres, base at the origin, nose +Z).
 
-    obj_ammo_glb.py <name> <obj> <group> <texture.png> <scale> [--nose auto|+x|-x|+y|-y|+z|-z]
+    obj_ammo_glb.py <name> <obj> <group> <texture.png> <scale> [--nose auto|+x|-x|+y|-y|+z|-z] [--bore]
 
 scale = NTM's render scale of that model (1 OBJ unit = scale blocks = scale metres). Writes
   assets/wfntm/models/ammo/<name>.glb        (texture by URI, like the gun models)
   assets/wfntm/textures/ammo/<name>.png
 and prints the length / diameter in mm for ProjectileLook.Override.withModel.
+--bore: the OBJ's own axis is the round's (a grapple's prongs are not even about its rod).
 The long axis becomes +Z; `auto` puts the nose at the end whose cross-section is smaller (a missile's tail has the fins).
 """
 import json, shutil, struct, sys
@@ -14,8 +15,10 @@ from pathlib import Path
 
 import numpy as np
 
+from checkouts import checkout
+
 PACK = Path(__file__).resolve().parents[1] / 'src/main/resources/mineassault_packs/wfntm_guns/assets/wfntm'
-HBM = Path.home() / 'Codebases/NTM-Continuum/src/main/resources/assets/hbm'
+HBM = checkout('NTM-Continuum') / 'src/main/resources/assets/hbm'
 
 
 def read_group(path, group):
@@ -39,7 +42,7 @@ def read_group(path, group):
     return np.array(pos), np.array(uv), np.array(nrm), faces
 
 
-def build(name, obj, group, texture, scale, nose):
+def build(name, obj, group, texture, scale, nose, bore=False):
     pos, uv, nrm, faces = read_group(HBM / obj, group)
     verts, tris, index = [], [], {}
     for f in faces:
@@ -58,7 +61,7 @@ def build(name, obj, group, texture, scale, nose):
     ext = P.max(0) - P.min(0)
     axis = int(np.argmax(ext))
     others = [i for i in range(3) if i != axis]
-    centre = (P.max(0) + P.min(0)) / 2
+    centre = np.zeros(3) if bore else (P.max(0) + P.min(0)) / 2
     lo, hi = P[:, axis].min(), P[:, axis].max()
     L = hi - lo
     end_lo = P[:, axis] < lo + 0.15 * L
@@ -113,7 +116,8 @@ def build(name, obj, group, texture, scale, nose):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    nose = 'auto'
+    nose, bore = 'auto', '--bore' in a
+    a = [x for x in a if x != '--bore']
     if '--nose' in a:
         i = a.index('--nose'); nose = a[i + 1]; del a[i:i + 2]
-    build(a[0], a[1], a[2], a[3], float(a[4]), nose)
+    build(a[0], a[1], a[2], a[3], float(a[4]), nose, bore)

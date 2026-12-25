@@ -2,6 +2,7 @@ package com.wf.wfntm.empyrean;
 
 import com.hbm.blocks.machine.ModMachineBlocks;
 import com.hbm.entity.item.EntityDeliveryDrone;
+import com.hbm.entity.projectile.EntityArtilleryShell;
 import com.hbm.items.ModAmmoItems;
 import com.hbm.items.ModMissileItems;
 import com.hbm.tileentity.bomb.TileEntityLaunchPad;
@@ -28,6 +29,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -37,7 +39,6 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -52,13 +53,13 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public final class EmpyreanTurretGameTests {
     /** Clear of the terrain. */
-    private static final int DECK = 220;
+    static final int DECK = 220;
 
     private EmpyreanTurretGameTests() {
     }
 
     /** {@link EmpyreanGameTests#edge}, {@code along} blocks along the edge from its middle: {from, unfolded, real}. */
-    private static Vec3[] spots(ServerLevel moon, int in, int over, int along, double y) {
+    static Vec3[] spots(ServerLevel moon, int in, int over, int along, double y) {
         double[][] e = EmpyreanGameTests.edge(moon, in, over);
         Vec3 from = new Vec3(e[0][0], y, e[0][1] + along);
         Vec3 unfolded = new Vec3(e[1][0], y, e[1][1] + along);
@@ -67,7 +68,7 @@ public final class EmpyreanTurretGameTests {
     }
 
     /** A 5x5 stone deck, its chunks kept loaded and ticking. @return the place on top of it */
-    private static Vec3 deck(ServerLevel moon, Vec3 at) {
+    static Vec3 deck(ServerLevel moon, Vec3 at) {
         BlockPos middle = BlockPos.containing(at.x, DECK, at.z);
         for (BlockPos p : BlockPos.betweenClosed(middle.offset(-2, 0, -2), middle.offset(2, 0, 2))) {
             moon.setChunkForced(p.getX() >> 4, p.getZ() >> 4, true);
@@ -213,7 +214,7 @@ public final class EmpyreanTurretGameTests {
     }
 
     /** A 100 block cliff to the top of the world, 50 blocks from {@code end} on the way to {@code other}. */
-    private static void cliff(ServerLevel moon, Vec3 end, Vec3 other) {
+    static void cliff(ServerLevel moon, Vec3 end, Vec3 other) {
         Vec3 way = NtmSeams.seen(moon, end, other).subtract(end).multiply(1, 0, 1).normalize();
         BlockPos foot = BlockPos.containing(end.x + way.x * 50, DECK, end.z + way.z * 50);
         int wx = Math.abs(way.x) > 0.5 ? 0 : 20;
@@ -270,7 +271,7 @@ public final class EmpyreanTurretGameTests {
         });
     }
 
-    private static MissileEntity pad(ServerLevel moon, Vec3 at, int x, int z) {
+    static MissileEntity pad(ServerLevel moon, Vec3 at, int x, int z) {
         TileEntityLaunchPadBase.registerLaunchables();
         TileEntityLaunchPad pad = new TileEntityLaunchPad(BlockPos.containing(at),
                 ModMachineBlocks.launch_pad.get().defaultBlockState());
@@ -309,13 +310,7 @@ public final class EmpyreanTurretGameTests {
                 }
             }
             helper.assertTrue(p == null, "pad missile at " + p + " closest " + closest[0]);
-            // WFLib's low flight can meet a hill on any face: then it must have been on its line, past the edge
-            Vec3 ahead = last[0].add(at[2].subtract(last[0]).multiply(1, 0, 1).normalize().scale(16));
-            int hill = moon.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(ahead.x), (int) Math.floor(ahead.z));
-            boolean onLine = last[0].distanceTo(at[2]) < 1700 && Math.min(Math.abs(last[0].x - at[2].x),
-                    Math.abs(last[0].z - at[2].z)) < 2;
-            helper.assertTrue(closest[0] < 12 || onLine && last[0].y - hill < 8,
-                    "pad missile ended at " + last[0] + " closest " + closest[0] + " ground " + hill);
+            helper.assertTrue(closest[0] < 12, "pad missile ended at " + last[0] + " closest " + closest[0]);
             LogUtils.getLogger().info("empyrean: PASS pad missile ended {} from its target at {}, simulated {}", closest[0], last[0], simulated[0]);
         });
     }
@@ -405,5 +400,115 @@ public final class EmpyreanTurretGameTests {
                 "map cell " + radar.map[index] + " range " + range);
         LogUtils.getLogger().info("empyrean: PASS radar map cell {} at range {}", radar.map[index], range);
         helper.succeed();
+    }
+
+    /** Greg finds and hits a target of his own choosing, {@code over} beyond the edge. */
+    private static void gregHunts(GameTestHelper helper, int over, int along) {
+        ServerLevel moon = EmpyreanGameTests.moon(helper);
+        if (moon == null) {
+            helper.succeed();
+            return;
+        }
+        Vec3[] at = spots(moon, 60, over, along, DECK);
+        Vec3 there = deck(moon, at[2]);
+        Zombie z = EntityType.ZOMBIE.create(moon);
+        z.moveTo(there.x, there.y, there.z, 0, 0);
+        z.setNoAi(true);
+        z.setPersistenceRequired();
+        z.setInvulnerable(true);
+        z.setCustomName(net.minecraft.network.chat.Component.literal("prey" + over));
+        moon.addFreshEntity(z);
+        AbstractVehicle v = turret(moon, "arty", deck(moon, at[0]));
+        VehicleAI fc = station(v).vehicleAI();
+        // only this one: other tests' targets are in his 3 km too
+        fc.classes().clear();
+        fc.toggle(TargetClasses.HOSTILE);
+        fc.toggle(TargetClasses.HOSTILE);
+        fc.always("prey" + over);
+        load(v, "wfntm:406mm/normal", 1);
+        double[] closest = {Double.MAX_VALUE};
+        long[] fired = {0};
+        helper.onEachTick(() -> {
+            z.setAirSupply(300);
+            if (fired[0] == 0) {
+                long[] near = Rounds.within(moon, AABB.ofSize(v.position(), 90, 200, 90));
+                fired[0] = near.length > 0 ? near[0] : 0;
+            }
+            Vec3 p = fired[0] == 0 ? null : Rounds.position(moon, fired[0]);
+            if (p != null) {
+                Vec3 q = Rounds.velocity(moon, fired[0]);
+                double t = Math.max(0, Math.min(1, there.subtract(p).dot(q) / q.lengthSqr()));
+                closest[0] = Math.min(closest[0], p.add(q.scale(t)).distanceTo(there));
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(closest[0] < 10, "greg at " + over + ": target " + fc.target() + " shots "
+                    + station(v).currentWeapon().shotCount() + " closest " + closest[0] + " prey " + z.position()
+                    + " alive " + z.isAlive());
+            LogUtils.getLogger().info("empyrean: PASS greg's own target {} over the edge, closest {}", over, closest[0]);
+            v.discard();
+            z.discard();
+        });
+    }
+
+    @GameTest(template = "empty_80", batch = "empyrean", timeoutTicks = 2400)
+    public static void ntmArtilleryFindsItsOwnTargetOverCubeEdge(GameTestHelper helper) {
+        gregHunts(helper, 500, -900);
+    }
+
+    @GameTest(template = "empty_80", batch = "empyrean", timeoutTicks = 2400)
+    public static void ntmArtilleryFindsItsOwnFarTargetOverCubeEdge(GameTestHelper helper) {
+        gregHunts(helper, 2500, -1100);
+    }
+
+    /** A cargo shell, NTM's own entity, lands by the point it was sent to with what it carries. */
+    private static void cargo(GameTestHelper helper, int over, int along) {
+        ServerLevel moon = EmpyreanGameTests.moon(helper);
+        if (moon == null) {
+            helper.succeed();
+            return;
+        }
+        Vec3[] at = spots(moon, 60, over, along, DECK);
+        Vec3 target = deck(moon, at[2]);
+        AbstractVehicle v = turret(moon, "arty", deck(moon, at[0]));
+        VehicleAI fc = station(v).vehicleAI();
+        fc.setMode(VehicleAI.Mode.QUEUE);
+        load(v, "wfntm:406mm/cargo", 1);
+        com.hbm.items.ModDataComponents.ARTY_CARGO.set(((AbstractVehicleWeapon<?>) station(v).currentWeapon())
+                .getLoadedRound(), new ItemStack(Items.DIAMOND, 7));
+        helper.assertTrue(fc.enqueue(target), "in range over the edge");
+        EntityArtilleryShell[] shell = {null};
+        double[] closest = {Double.MAX_VALUE};
+        Vec3[] last = {null};
+        helper.onEachTick(() -> {
+            if (shell[0] == null) {
+                shell[0] = moon.getEntitiesOfClass(EntityArtilleryShell.class, AABB.ofSize(v.position(), 200, 400, 200))
+                        .stream().findFirst().orElse(null);
+            } else if (!shell[0].isRemoved()) {
+                last[0] = shell[0].position();
+                closest[0] = Math.min(closest[0], last[0].distanceTo(target));
+            }
+        });
+        helper.succeedWhen(() -> {
+            String state = "cargo shell " + over + " over: last " + last[0] + " closest " + closest[0] + " for " + target
+                    + " shots " + station(v).currentWeapon().shotCount();
+            helper.assertTrue(last[0] != null && !shell[0].isRemoved() && last[0].distanceTo(target) < 12
+                    && shell[0].getDeltaMovement().horizontalDistance() < 0.1, state);
+            CompoundTag saved = shell[0].saveWithoutId(new CompoundTag());
+            helper.assertTrue(saved.toString().contains("diamond"), "lost its cargo: " + saved);
+            LogUtils.getLogger().info("empyrean: PASS {}", state);
+            shell[0].discard();
+            v.discard();
+        });
+    }
+
+    @GameTest(template = "empty_80", batch = "empyrean", timeoutTicks = 2400)
+    public static void ntmCargoShellCrossesCubeEdge(GameTestHelper helper) {
+        cargo(helper, 500, -1300);
+    }
+
+    @GameTest(template = "empty_80", batch = "empyrean", timeoutTicks = 2400)
+    public static void ntmCargoShellCrossesCubeEdgeFar(GameTestHelper helper) {
+        cargo(helper, 2700, -1500);
     }
 }

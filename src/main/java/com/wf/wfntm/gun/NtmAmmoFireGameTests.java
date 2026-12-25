@@ -6,6 +6,14 @@ import java.util.function.Consumer;
 import com.hbm.entity.logic.EntityC130;
 import com.hbm.capability.HbmLivingProps;
 import com.mojang.authlib.GameProfile;
+import com.wf.ahf.stance.AhfStance;
+import com.wf.wflib.round.api.KineticPreset;
+import com.wf.wflib.round.api.KineticPresets;
+import com.wf.wflib.round.api.Rounds;
+import net.minecraft.gametest.framework.GameTest;
+import com.wf.ahf.stance.StanceRequest;
+import com.wf.ahf.stance.Posture;
+import com.wf.ahf.stance.Rest;
 import com.wf.mineassault.fire.ServerFire;
 import com.wf.mineassault.gun.Bolt;
 import com.wf.mineassault.gun.CellRef;
@@ -203,6 +211,33 @@ public final class NtmAmmoFireGameTests {
             h.assertTrue(bad.isEmpty(), id + ": " + bad);
             h.succeed();
         });
+    }
+
+    /** Quad launcher: aiming, its rocket turns to the crosshair in the air; from the hip, or out of another launcher, it flies on. */
+    @GameTest(template = "empty_80", timeoutTicks = 60)
+    public static void quadroSteersWhileAiming(GameTestHelper h) {
+        boolean aiming = steered(h, "gun_quadro", true), hip = steered(h, "gun_quadro", false),
+                other = steered(h, "gun_panzerschreck", true);
+        h.assertTrue(aiming && !hip && !other, "turned: aiming " + aiming + ", hip " + hip + ", panzerschreck aiming " + other);
+        h.succeed();
+    }
+
+    /** A rocket flying along +Z while its shooter looks along +X: does it come round within six ticks? */
+    private static boolean steered(GameTestHelper h, String gun, boolean ads) {
+        ServerPlayer p = player(h, new ArrayList<>());
+        p.setItemInHand(InteractionHand.MAIN_HAND, item(WfNtm.MOD_ID + ":" + gun));
+        AhfStance.request(p, new StanceRequest(Posture.STAND, 0, 0, 0, Rest.NONE, ads, 0, 0));
+        p.setYRot(-90);
+        p.setYHeadRot(-90);
+        KineticPreset rocket = KineticPresets.get(ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "ntm_rocket/he"));
+        long key = Rounds.launch(h.getLevel(), rocket, h.absoluteVec(new Vec3(20, 40, 12)), new Vec3(0, 0, 4), p, null);
+        for (int i = 0; i < 6; i++) {
+            Rounds.step(h.getLevel(), key);
+        }
+        Vec3 v = Rounds.velocity(h.getLevel(), key);
+        Rounds.destroy(h.getLevel(), key);
+        p.discard();
+        return v.normalize().x > 0.7;
     }
 
     /** Three rounds of {@code round} loaded and one chambered, null = the gun does not take it. */

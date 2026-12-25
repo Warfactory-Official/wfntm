@@ -1941,5 +1941,89 @@
         "name": "wfntm:ma_motions_pump/m870/m870_inspect_end"
       }
     ]
+  },
+  "imfe.charge": {
+    "sounds": [
+      {
+        "name": "wfntm:imfe/charge"
+      }
+    ]
+  },
+  "imfe.ready": {
+    "sounds": [
+      {
+        "name": "wfntm:imfe/ready"
+      }
+    ]
+  },
+  "imfe.start": {
+    "sounds": [
+      {
+        "name": "wfntm:imfe/start"
+      }
+    ]
+  },
+  "imfe.beam": {
+    "sounds": [
+      {
+        "name": "wfntm:imfe/beam"
+      }
+    ]
+  },
+  "imfe.end": {
+    "sounds": [
+      {
+        "name": "wfntm:imfe/end"
+      }
+    ]
+  },
+  "imfe.carrier": {
+    "sounds": [
+      {
+        "name": "wfntm:imfe/carrier"
+      }
+    ]
+  },
+  "imfe.blast": {
+    "sounds": [
+      {
+        "name": "wfntm:imfe/blast"
+      }
+    ]
+  },
+  "imfe.unscrew": {
+    "sounds": [
+      {
+        "name": "wfntm:imfe/unscrew"
+      }
+    ]
+  },
+  "imfe.seat": {
+    "sounds": [
+      {
+        "name": "wfntm:imfe/seat"
+      }
+    ]
+  },
+  "imfe.screw": {
+    "sounds": [
+      {
+        "name": "wfntm:imfe/screw"
+      }
+    ]
+  },
+  "imfe.valve": {
+    "sounds": [
+      {
+        "name": "wfntm:imfe/valve"
+      }
+    ]
+  },
+  "imfe.mode": {
+    "sounds": [
+      {
+        "name": "wfntm:imfe/mode"
+      }
+    ]
   }
 }

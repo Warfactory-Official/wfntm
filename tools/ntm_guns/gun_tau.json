@@ -23,9 +23,10 @@
    "feel": 2.2,
    "visual": {
     "kick": {
-     "attack": 0.05,
-     "gain": 0.06,
-     "max": 0.16
+     "attack": 0.02,
+     "decay": 0.12,
+     "gain": 0.09,
+     "max": 0.22
     }
    }
   },

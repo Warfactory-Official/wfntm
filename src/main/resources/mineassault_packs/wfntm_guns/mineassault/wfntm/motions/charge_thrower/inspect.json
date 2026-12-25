@@ -4,6 +4,6 @@
   "model": "wfntm:models/motions/charge_thrower/inspect.glb",
   "clip": "inspect",
   "start": 0.0,
-  "end": 2.75,
+  "end": 5.0,
   "speed": 1.0
 }

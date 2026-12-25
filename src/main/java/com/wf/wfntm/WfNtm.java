@@ -49,7 +49,9 @@ public final class WfNtm {
         com.wf.wfntm.gun.NtmGrapple.init(modBus);
         com.wf.wfntm.player.NtmFlight.init();
         com.wf.wfntm.gun.NtmGluon.init();
-        com.wf.wfntm.gun.NtmTau.init();
+        com.wf.wfntm.gun.NtmTau.init(modBus);
+        com.wf.wfntm.gun.NtmImfe.init(modBus);
+        com.wf.wfntm.gun.NtmTesla.init();
         com.wf.wfntm.gun.NtmBayonet.init();
         com.wf.wfntm.gun.NtmVehicleHits.init();
         NtmConversions.init();
@@ -81,6 +83,7 @@ public final class WfNtm {
             com.wf.wfntm.ammo.client.NtmAmmoClient.init(modBus);
             com.wf.wfntm.gun.client.NtmGunDump.init();
             com.wf.wfntm.gun.client.NtmGluonClient.init();
+            com.wf.wfntm.gun.client.NtmImfeClient.init();
             NtmPlayerClientHooks.init();
             com.wf.wfntm.armor.client.NtmSuitHud.init(modBus);
             com.wf.wfntm.spray.client.NtmSprayLooks.init();

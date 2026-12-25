@@ -1,10 +1,10 @@
 {
   "family": "wfntm:ma_motions_awp/awp",
   "action": "takedown",
-  "model": "wfntm:models/ma_motions_awp/motions/awp/draw.glb",
+  "model": "wfntm:models/motions/ma_motions_awp/awp/draw.glb",
   "clip": "draw",
   "start": 0.0,
-  "end": 0.6,
+  "end": 0.8,
   "speed": 1.0,
   "reverse": true
 }

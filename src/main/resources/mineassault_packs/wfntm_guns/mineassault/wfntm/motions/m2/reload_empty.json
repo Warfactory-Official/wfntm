@@ -4,6 +4,14 @@
   "model": "wfntm:models/motions/m2/reload_empty.glb",
   "clip": "reloadEmpty",
   "start": 0.0,
-  "end": 2.5,
-  "speed": 1.0
+  "end": 7.0,
+  "speed": 1.0,
+  "commit": 4.8,
+  "swap": 2.1,
+  "belt": {
+    "held": [
+      3.55,
+      4.75
+    ]
+  }
 }

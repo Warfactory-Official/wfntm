@@ -1,0 +1,200 @@
+# Gun animation guide
+
+Start here to check, fix or make a gun animation in the `wfntm_guns` pack. It holds the standard, the workflow, the traps
+already paid for, and what is left. Written 2026-12-24 from the work on `integrate-20261223`.
+
+| Doc | What it is for |
+|---|---|
+| this page | how to do the work |
+| [animation-research.md](animation-research.md) | why motion looks right or wrong; techniques and studies |
+| [animation-scan-results.md](animation-scan-results.md) | every fault found on all 65 guns, before the rework, ranked |
+| [animation-crack-detection.md](animation-crack-detection.md) | design (not built) for finding parts that come off the gun |
+| [animation-rework-plan.md](animation-rework-plan.md) | the original plan behind the batches |
+| [animation-maresleg.md](animation-maresleg.md) | the broken Mare's Leg: open issues and what was tried |
+| [animation-issues.md](animation-issues.md), [animation-findings.md](animation-findings.md), [animation-audit.md](animation-audit.md) | older lists; some entries are out of date |
+| [ntm-ammo-models.md](ntm-ammo-models.md) | the round models and their scales |
+
+## The standard
+
+These come from review of real clips. Each one has been sent back at least once.
+
+**Holding**
+- Hands are on the handles, and the trigger hand is by the trigger. No hand floats beside the gun or holds it by thin air.
+- The back or cut end of an arm is never on screen. No arm bends oddly.
+- No hand or arm passes through the gun, the other arm, or a moving part. Look at the hammer, the slide and the open breech.
+- The gun is not so close that it fills the screen, nor so small or far that the hands cover it.
+- The aimed view shows the sights, with nothing in front of them.
+
+**Loading**
+- The round is held in the fingers until it is home. It never floats, lags behind the hand, or pops in after it.
+- It goes in the way the real one does: right end first, along the bore, centred on the hole, at a size that fits the hole.
+- The gun opens where the model opens (hinge side, tube, breech), and parts stay on their hinges.
+- Working a slide or bolt means taking the part that moves, from where a hand could: a pistol's from behind and over the
+  top, not from the side.
+- An empty gun does not show rounds in it. The old magazine leaves before the new one comes.
+- Loading has its own pace: a shell every 0.85 s or so reads as natural, 0.3 s does not.
+
+**Motion**
+- MineAssault's own clips are the reference. Compare with the nearest one before keying (M79 for break actions, Kar98k for bolt
+  and clip, the pump family for shell by shell) and copy its gun path if it fits.
+- The gun leads and the hands follow. It moves in all three axes, overshoots a little and settles. It gives when something is
+  pushed in.
+- No shaking hands, no jitter on contact, no dead stops at passing poses, no long freezes.
+- An inspect turns the gun to show both sides and does something with the hands. A half-second wobble is not an inspect.
+
+**Coverage.** A gun is done when all of these were looked at: idle, aim, sprint, **draw**, takedown, fire, every reload
+(empty, tactical, start / loop / end, unload), charge, inspect (loaded, empty, unloaded), unjam. Draws were skipped once and were broken.
+
+## Workflow
+
+Work in batches: several guns, checked together, then one video for approval. Do not re-bake clips that were approved unless
+the scan flags them or you are asked to.
+
+1. **Back up** the gun's GLB, definition and both motion folders somewhere outside the repo.
+2. **Look first.** Scan it and photograph it before changing anything.
+3. **Edit the spec, not the clip.** Clips are generated; change the script and rebuild.
+4. **Scan** the rebuilt guns.
+5. **Photograph** the moments that matter: contact, seating, the hand leaving, the first 0.3 s of the draw.
+6. **Real reload** with the key, not only the preview: the preview cannot show whether the round stays or the gun loads.
+7. **Film** at 30 fps, look at a contact sheet of the frames yourself, then send the video.
+
+```bash
+# 65 guns take a while; name the ones you changed
+python3 tools/anim_scan.py star_f aberrator --out run/anim_scan/batch
+python3 tools/gun_client.py start         # hidden, muted, its own world; reboot after every rebuild
+python3 tools/gun_shots.py pose /tmp/shots star_f aberrator
+python3 tools/gun_shots.py clip /tmp/shots star_f:draw:0.1,0.2,0.3,0.5
+python3 tools/gun_shots.py reload /tmp/shots star_f
+python3 tools/gun_shots.py film /tmp/film star_f:draw:0.55 star_f:reloadEmpty:3.0
+ffmpeg -framerate 30 -i /tmp/film/%04d.png -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -crf 16 -pix_fmt yuv420p out.mp4
+python3 tools/gun_client.py stop
+```
+
+Setup: `MineAssault` and `WFLib` checked out beside this repo (in a `wfntm-merge` worktree the tools look for `MineAssault-merge`
+first), with `PYTHONPATH=tools:../MineAssault/tools`, and the mod versions in `gradle.properties` in the local Maven repository.
+Extra Gradle arguments for the scan go in `GRADLE_ARGS`.
+Checkouts elsewhere: `WFNTM_CHECKOUTS=<folder>`. `GUN_HEADLESS=1`: client in a headless gamescope. `anim_scan.py` needs scipy.
+
+The client uses port 25592. Other worktrees have their own clients on other ports; never stop or drive one you did not start.
+Filming runs at about 2 to 3 frames a second, so run it in the background.
+
+## Which script owns which gun
+
+Run `ntm_gun_pack.py` first if you regenerate the pack; it overwrites what the others made, so rerun them after it.
+
+| Script | Guns |
+|---|---|
+| `hand_load.py` | most: launchers, miniguns, coilgun, MK108, bolter, folly, pistols, laser pistols, Fat Man, extinguisher, Congo Lake, charge thrower, double barrels, submachine guns, AM180, auto shotguns, Hangman, M2; also inspects, unjams, draws and sprints (`LOOKS`) |
+| `congolake_model.py`, `m2_model.py` | meshes + sheets in NTM's style (kit: `ntm_mesh.py`); then `hand_load.py <gun>` |
+| `mag_shapes.py` | ammo counter's magazine outline (`hudShape`); written for `lag`, Star F, Aberrator |
+| `lever_reload.py` | loading of the three Henrys and two Mare's Legs. Rerun it for a gun after `hand_load.py` rebuilds that gun |
+| `mas36_load.py`, `flare_break.py` + `flare_load.py`, `revolver_break.py`, `pepperbox_reload.py` | MAS-36, flare gun, light revolvers, pepperbox |
+| `reload_dip.py`, `damp_motion.py` | stand-in dip for guns with no NTM reload; toning down NTM's wild ones. Run once, not idempotent by nature |
+| `obj_ammo_glb.py` | round models from NTM's OBJ files |
+
+Always name the guns. With no names a script rebuilds all of its guns, approved ones included.
+
+### `hand_load.py` in short
+
+`GUNS[gun]` is the hold and reload, `LOOKS[gun]` the other clips. Copy the nearest gun and change numbers.
+
+- Positions are model units in the gun's frame: x right, y up, +z back. `poses` are `[time, [pitch, yaw, roll], [x, y, z]]`, metres
+  from the hold. +pitch lifts the muzzle, +yaw swings it left, +roll tips the top left.
+- `grips`: where each hand sits. The drawn arm runs 4.8 cm past its target and is about 8 cm thick, so a grip on the surface
+  looks sunk in; use `reach`.
+  Imported grips and `trigger` = guesses from proportions, often off the handle: check against the mesh before building clips.
+  Rear handle at the gun's end: `butt` further back, or the hand is behind the eye.
+- `carried_by`: gun mesh that belongs to the magazine (`autoshotgun` shells).
+- `slide`: the round's distance from its seat over time. `grab`: where on the round the hand is. `hold`: across it.
+- `hand`: what the left hand is on (`rest`, `pouch`, `round`, `old`, or a point on the gun).
+- `right` + `pipe` + `pulls`: right hand leaves its grip for `pipe` and travels with the part `pulls` names.
+- `whip` / `spring` (look), `damping` (reload) = Hz, damping: under 1 overshoots. Evenly spaced keys look linear even sprung: wind-up, fast middle,
+  held pauses (user 2026-12-24). `whip` springs about the opening: far muzzle near the eye.
+- `pistol(...)`: magazine pistols whose slide is worked by hand after an empty reload.
+- `drawn(end, hand)`: a draw. `takedown` is the draw backwards.
+- `scale`, `hip`: size, and offset of the hold (at most 0.1 m).
+
+## Traps
+
+**Engine**
+- MineAssault lowers the gun off screen itself for the first half of a draw and takedown (`DrawLead`). A draw clip that lowers it too
+  shows only its last frames. Key only the turn and the settle.
+- An empty round node draws the calibre's model in metres, tail at the origin, nose +z. A round loaded backwards or off centre
+  is usually the model: rebuild it with `obj_ammo_glb.py --nose +z --bore`.
+- The GLB is a half-turn about y from NTM's OBJ: x and z change sign.
+- `hold: pistol` puts the grip 0.42 m out, so small guns look tiny. Fix with `scale` and `hip`, not by moving the camera.
+- Guns with `hold: hip` (flamers, miniguns, charge thrower) never aim. That is by design.
+- `path()` in `mas36_load.py` eases to a stop at every key. Use `spline()` or a spring for new motion. Filter the gun first and
+  work the hands out from it, or contacts drift.
+- The scan lists a double barrel's top lever as "clear of the gun": it rides the open barrels. Not a fault
+- Look for the same gun in MineAssault first and use its clips. The StG 77's reloads, load, unload, charge and unjam are its AUG's
+  (`ma_motions_bullpup`, `bullpup_tactical`), copied over. The magazine is mostly off screen there, and that is wanted: the sounds tell it
+- Two rounds carried at once leave one floating. Load them one at a time: `each`, `rounds` (double barrels). Do not
+  throw out spent shells in the same clip: it reads as two sets of shells
+- A magazine must be drawn at its gun's scale: compare `display.thirdPerson.scale` in both files.
+- When a gun moves to another animation family, drop its sounds for clips the new family lacks: the pack is refused at boot
+- The scan needs `GRADLE_OPTS`/`GRADLE_ARGS` where the build does; without them every clip reads "missing or not playable"
+- New image in a gun GLB: `extras.resourceLocation` required, else plain white in game
+- `hand_load.py fireext` splits the bottle's mesh and cannot run on its own output. Put the unsplit GLB back first
+  (`git show aa39681:src/main/resources/mineassault_packs/wfntm_guns/assets/wfntm/models/gun_fireext.glb`).
+
+- Breech or well over about 0.35 m from the eye: the arm stretches and the sleeve shows (cyan on the default skin). The scan misses it.
+- A carried round drawn off its seat until the hand lets go, though the clip is right: MineAssault pins it where the hand comes nearest
+  within one run of moves (gaps up to 0.25 s merged). Keep the breech still for longer than that after the round is home. Compare
+  `ma_held_round` with the barrel in the scan's `traces/`.
+
+**Checking**
+- The scan lists the double barrels' open barrels as a loose part. They turn about NTM's hinge and touch the stock.
+- A clean scan is not a good clip. It misses hands covering the action, wrong direction, wrong hinge side and bad pacing. Look.
+- Limits come from MineAssault's own guns, so they are loose. A finding at 1.0 x the limit is a hint, not a fault.
+- Stills miss clipping between them. Take photos every 0.05 s around a contact.
+- The preview (`ma hold play`) of a gun that was never loaded shows no magazine. Reload it once first; `gun_shots.py` does.
+- The game reads the pack at boot. If a photo looks the same after a change, check that you rebooted.
+- After a preview (`ma hold`), real clips can stay frozen until the client restarts: the rounds count up and the gun does not move.
+  Run `gun_shots.py reload` on a fresh boot, before `clip` or `film`.
+- Photos of a live reload come at 4 to 5 a second, which is choppy as a video. Send `tick rate 2` first, take them, and play them back
+  ten times faster (about 50 a second); then `tick rate 20`. Rounds loaded one by one need this, as `film` cannot show the count change
+- Aiming is a toggle on a quick click. Holding the button only zooms. The key hints at the lower left go away while aiming.
+- Photos sort by name: pad the times, or 0.2 lands after 0.26.
+- Sound can be captured to a file (`GUN_WAV=out.wav gun_client.py start`), but check timing against the contacts by number.
+
+## State, 2026-12-24
+
+**Approved:** pepperbox, Henrys and Liberator (reload, inspect), MAS-36, flare gun reload and inspect, light revolver reload and
+inspect, launchers, coilgun, miniguns, MK108, bolter reload, egon, folly, laser pistol reload.
+
+**Approved with batch 2:** Star F and Aberrator (draw, reload), charge thrower (draw, reload), and the draws of the bolter, laser
+pistols, Mare's Leg, Fat Man, extinguisher and Henrys.
+
+**Redone and shown, no complaint but no clear yes:** batch 1's Fat Man side panel, extinguisher bottle, Congo Lake and sprints;
+batch 2's bolter and laser pistol inspects and unjams.
+
+**Batch 3, approved:** draws of the flare gun, light revolvers, N.I.4.N.I. and AMATs; both double barrels (reload,
+inspect, grips, one shell at a time); the StG 77 on MineAssault's AUG reloads (upstream keyed its own versions of these two; ours were
+kept in the merge of 2026-12-24); the missile launcher's reload and shoulder position after Fallout 3 (the front falls open, the launcher sinks to the lower
+right, the missile drops in upright, a flick up shuts it).
+
+**Started:** the ZOMG (IMFE-15) (`ntm_zomg_pack.py`, then `hand_load.py zomg`; always both, in that order): draw, put away, fire, sprint,
+inspect, and a reload that unscrews the two left canisters and screws in new ones (`Cans`). Waiting for approval. It runs on NTM
+batteries; `NtmImfe` is its charged shot and charged beam, `NtmImfeClient` draws and sounds them and throws the view about (`recoil.bipod` in the pack is what gets through on the bipod), `NtmDissolve` turns what they kill to dust, `imfe_sounds.py` mixes the sounds from
+NTM's own. The side screen is `imfe()` in `gun_screens.fsh` (one ink, a picture per fire mode, the canister drawn from its own
+model by `ntm_zomg_pack.py`); it flips at `NtmGunScreens.CLICK`, which must match the `modeSwitch` clip's jolt and sound. Block damage: `NtmImfe.burn` and `burst` (claims checked in both,
+tested in `ClaimGameTests`); `NtmScorch` paints the marks from the terrain's depth, `NtmDissolve.blocks` takes the blocks away. The three canisters on the right never move.
+
+**Parked:** the broken Mare's Leg, not approved. All its issues: [animation-maresleg.md](animation-maresleg.md).
+
+**Next:**
+1. The rest of ranks 2 and 3 in the scan results.
+2. The checks in the crack-detection design.
+3. M2 approved 2026-12-24. Congo Lake model approved 2026-12-24 (ladder sight stays); open: left sleeve shows in its reload.
+4. `lag` (upstream's kept over ours, user 2026-12-24) approved 2026-12-24: own pistol reload; inspect = NTM's look down the barrel, left hand on the barrel (user 2026-12-24).
+5. Batch 4 approved 2026-12-24: `uzi` (front hand on the ribbed handguard, not the muzzle: user), `g3_zebra`, `greasegun`, `carbine`.
+   `uzi`: right arm hides most of the magazine; muzzle right shows little more and swings 50 deg to the handle.
+   Moving parts keep the travel of the clip they replace: compare channels old vs new, the scan does not (zebra's bolt was lost).
+6. Batch 5 approved 2026-12-24: `am180`, `autoshotgun`, `autoshotgun_heretic`, `autoshotgun_sexy`, `hangman`.
+7. `g3` loadStart approved 2026-12-24 (own family, `only`; every other action = MineAssault's clip).
+8. Next: grips of all other imported guns against the mesh; list to the user before any approved gun changes.
+
+**Known and left alone:** both Mare's Legs hold the gun still for about 0.65 of each shell loaded (just over the scan's limit). Unjams were
+only previewed, no real jam was played. Quake Pro FOV needs MineAssault's fixed hip FOV (`WeaponPose.HIP_FOV`), which is a separate change
+in that repo. Some reload paths follow existing MineAssault clips; check their licences before reusing them elsewhere.

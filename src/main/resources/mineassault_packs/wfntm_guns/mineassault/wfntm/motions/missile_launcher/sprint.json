@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:missile_launcher",
+  "action": "sprint",
+  "model": "wfntm:models/motions/missile_launcher/sprint.glb",
+  "clip": "sprint",
+  "start": 0.0,
+  "end": 0.8,
+  "speed": 1.0
+}

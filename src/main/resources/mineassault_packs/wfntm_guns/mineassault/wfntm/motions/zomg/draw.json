@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:zomg",
+  "action": "draw",
+  "model": "wfntm:models/motions/zomg/draw.glb",
+  "clip": "draw",
+  "start": 0.0,
+  "end": 0.9,
+  "speed": 1.0
+}
