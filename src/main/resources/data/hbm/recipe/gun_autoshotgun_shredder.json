@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "wfntm:guns/gun_autoshotgun"
+    },
+    "M": {
+      "tag": "c:mechanisms/saturnite"
+    }
+  },
+  "pattern": [
+    " M ",
+    "MAM",
+    " M "
+  ],
+  "result": {
+    "id": "hbm:gun_autoshotgun_shredder"
+  }
+}

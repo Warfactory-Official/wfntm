@@ -1,0 +1,23 @@
+{
+  "type": "hbm:anvil_construction",
+  "inputs": [
+    {
+      "ingredient": "#c:ingots/any_plastic",
+      "count": 2
+    },
+    {
+      "ingredient": "#c:dyes/purple",
+      "count": 1
+    },
+    {
+      "ingredient": "#c:dyes/green",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "id": "wfntm:laser_pistol_finish_morning_glory"
+    }
+  ],
+  "tier": 1
+}

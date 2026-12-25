@@ -1,0 +1,15 @@
+{
+  "type": "hbm:anvil_construction",
+  "inputs": [
+    {
+      "ingredient": "hbm:weapon_mod_special_choke",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "id": "wfntm:liberator_choke"
+    }
+  ],
+  "tier": 1
+}

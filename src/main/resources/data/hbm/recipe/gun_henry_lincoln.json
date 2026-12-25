@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": {
+      "tag": "c:mechanisms/weaponsteel"
+    },
+    "P": {
+      "tag": "c:plates_cast/gold"
+    },
+    "G": {
+      "tag": "wfntm:guns/gun_henry"
+    }
+  },
+  "pattern": [
+    " M ",
+    "PGP",
+    " M "
+  ],
+  "result": {
+    "id": "hbm:gun_henry_lincoln"
+  }
+}

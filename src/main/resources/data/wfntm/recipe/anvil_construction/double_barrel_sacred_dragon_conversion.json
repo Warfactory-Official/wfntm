@@ -1,0 +1,15 @@
+{
+  "type": "hbm:anvil_construction",
+  "inputs": [
+    {
+      "ingredient": "hbm:item_secret_selenium_steel",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "id": "wfntm:double_barrel_sacred_dragon_conversion"
+    }
+  ],
+  "tier": 1
+}

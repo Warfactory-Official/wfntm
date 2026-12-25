@@ -1,0 +1,31 @@
+{
+  "type": "hbm:pedestal",
+  "output": "hbm:gun_autoshotgun_sexy",
+  "grid": [
+    {
+      "id": "hbm:bolt_spike",
+      "count": 16
+    },
+    "hbm:wild_p",
+    {
+      "id": "hbm:bolt_spike",
+      "count": 16
+    },
+    "hbm:card_qos",
+    "#wfntm:guns/gun_autoshotgun",
+    "hbm:card_aos",
+    {
+      "id": "hbm:bolt_spike",
+      "count": 16
+    },
+    {
+      "id": "#c:ingots/starmetal",
+      "count": 16
+    },
+    {
+      "id": "hbm:bolt_spike",
+      "count": 16
+    }
+  ],
+  "order": 8
+}

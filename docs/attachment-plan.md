@@ -20,8 +20,8 @@ Three gaps matter beyond missing parts:
 
 1. **Special variants have no damage of their own.** No wfntm gun sets `ballistics.damageFactor`, so a variant firing the
    same round as its base gun hits equally hard. NTM's differ by up to 3x.
-2. **No survival route.** Neither wfntm nor MineAssault converts or crafts guns or attachments: NTM's own guns and mod
-   items stay NTM's. The tracker never said this.
+2. **No survival route** (since built, step 4). NTM guns did turn into ours, but only because the armour converter matches
+   any item by name: they lost their mods and rounds, and NTM's upgrade recipes no longer took them.
 3. **Attachments cannot change how a gun feeds or fires.** MineAssault attachments only change nine stats, looks, sights,
    lights and suppression. Caliber, capacity, fire mode, pellet count and reload style need a MineAssault change.
 
@@ -67,9 +67,19 @@ so they are a small motor of ours on the receiver. Moved out of this step:
 Nine materials, a damage part (+15%) and a durability part (x2) each, for 38 guns: 18 items, two new slots, no new
 per-gun models. `damage` only scales direct hits, so launchers need their blast handled or the part refused.
 
-### 4. Survival route
-Convert NTM guns and mod items, or add recipes. NTM's one silencer fits seven guns while ours are per-gun parts, so a mod
-item has to become the right part for a chosen gun. Installed mods and loaded ammo must survive a gun's conversion.
+### 4. Survival route: done
+NTM's recipes and loot are the source; wfntm turns the result into the pack gun (`NtmGuns`, `tools/ntm_recipes.py`).
+- **Guns** convert in the inventory or when dropped, with their mods, loaded rounds and wear. Magazine-fed guns come with
+  an empty magazine. What ours cannot hold (material and caliber parts, laser rifle parts, a second barrel part) goes back
+  to the player. Mobs keep NTM's gun, which NTM's AI can fire; it converts when dropped.
+- **Upgrades**: NTM's 12 crafting recipes and 10 pedestal rituals that use up a gun take ours too.
+- **Parts**: NTM's weapon mods become one gun's part on any NTM anvil (search "silencer": five suppressors). This is one way:
+  ours wear out, so changing back would repair them for free. Looks without stats cost plastic and dye; plain magazines
+  and bipods cost steel. These last costs are ours, not NTM's.
+- **Rounds**: the ammo press makes the Stinger's 9M32M; NTM's ammo container counts our guns.
+
+Not obtainable, as in NTM itself: Heretic, Bolter, coilgun, Counter, Hell, laser missile launcher. The ZOMG has no NTM
+twin and no recipe. Left out: the fuel in an NTM chemthrower's tank, and five of the six mini nukes (no cartridge yet).
 
 ### 5. MineAssault: attachments that change the gun
 Let an attachment override feed (capacity, calibres, single or whole reload), fire modes, pellets and sounds. The

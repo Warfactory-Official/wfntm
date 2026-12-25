@@ -1,0 +1,25 @@
+{
+  "type": "hbm:pedestal",
+  "output": "hbm:gun_laser_pistol_morning_glory",
+  "grid": [
+    "",
+    "hbm:morning_glory",
+    "",
+    {
+      "id": "hbm:item_secret_selenium_steel",
+      "count": 2
+    },
+    "#wfntm:guns/gun_laser_pistol",
+    {
+      "id": "hbm:item_secret_selenium_steel",
+      "count": 2
+    },
+    "",
+    {
+      "id": "#c:gems/emerald",
+      "count": 16
+    },
+    ""
+  ],
+  "order": 10
+}

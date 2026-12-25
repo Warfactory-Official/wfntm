@@ -1,0 +1,28 @@
+{
+  "type": "hbm:pedestal",
+  "output": "hbm:gun_heavy_revolver_protege",
+  "grid": [
+    {
+      "id": "hbm:dungeon_chain",
+      "count": 16
+    },
+    "#c:gems/cinnabar",
+    {
+      "id": "hbm:dungeon_chain",
+      "count": 16
+    },
+    "hbm:scrap_nuclear",
+    "#wfntm:guns/gun_heavy_revolver",
+    "hbm:scrap_nuclear",
+    {
+      "id": "hbm:dungeon_chain",
+      "count": 16
+    },
+    "#c:gems/cinnabar",
+    {
+      "id": "hbm:dungeon_chain",
+      "count": 16
+    }
+  ],
+  "order": 4
+}

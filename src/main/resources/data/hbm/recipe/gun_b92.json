@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "hbm:plate_dineutronium"
+    },
+    "S": {
+      "tag": "c:ingots/starmetal"
+    },
+    "C": {
+      "item": "hbm:circuit_bismoid"
+    },
+    "R": {
+      "tag": "wfntm:guns/gun_lasrifle"
+    }
+  },
+  "pattern": [
+    "DDD",
+    "SSC",
+    "  R"
+  ],
+  "result": {
+    "id": "hbm:gun_b92"
+  }
+}

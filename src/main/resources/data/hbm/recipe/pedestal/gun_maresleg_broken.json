@@ -1,0 +1,16 @@
+{
+  "type": "hbm:pedestal",
+  "output": "hbm:gun_maresleg_broken",
+  "grid": [
+    "hbm:barbed_wire",
+    "#c:plates/weaponsteel",
+    "hbm:barbed_wire",
+    "#c:plates/weaponsteel",
+    "#wfntm:guns/gun_maresleg",
+    "#c:plates/weaponsteel",
+    "hbm:barbed_wire",
+    "#c:plates/weaponsteel",
+    "hbm:barbed_wire"
+  ],
+  "order": 2
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "wfntm:guns/gun_double_barrel"
+    },
+    {
+      "item": "hbm:item_secret_selenium_steel"
+    }
+  ],
+  "result": {
+    "id": "hbm:gun_double_barrel_sacred_dragon"
+  }
+}

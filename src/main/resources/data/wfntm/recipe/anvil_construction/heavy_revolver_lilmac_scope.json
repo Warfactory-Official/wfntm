@@ -1,0 +1,15 @@
+{
+  "type": "hbm:anvil_construction",
+  "inputs": [
+    {
+      "ingredient": "hbm:weapon_mod_special_scope",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "id": "wfntm:heavy_revolver_lilmac_scope"
+    }
+  ],
+  "tier": 1
+}

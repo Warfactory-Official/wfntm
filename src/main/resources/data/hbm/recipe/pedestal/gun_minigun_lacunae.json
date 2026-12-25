@@ -1,0 +1,29 @@
+{
+  "type": "hbm:pedestal",
+  "output": "hbm:gun_minigun_lacunae",
+  "grid": [
+    "",
+    {
+      "id": "hbm:powder_magic",
+      "count": 4
+    },
+    "",
+    {
+      "id": "hbm:item_secret_selenium_steel",
+      "count": 4
+    },
+    "#wfntm:guns/gun_minigun",
+    {
+      "id": "hbm:item_secret_selenium_steel",
+      "count": 4
+    },
+    "",
+    {
+      "id": "hbm:powder_magic",
+      "count": 4
+    },
+    ""
+  ],
+  "extra": "full_moon",
+  "order": 9
+}

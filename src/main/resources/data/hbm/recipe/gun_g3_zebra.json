@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": {
+      "tag": "c:mechanisms/saturnite"
+    },
+    "P": {
+      "tag": "wfntm:guns/gun_g3"
+    }
+  },
+  "pattern": [
+    " M ",
+    "MPM",
+    " M "
+  ],
+  "result": {
+    "id": "hbm:gun_g3_zebra"
+  }
+}

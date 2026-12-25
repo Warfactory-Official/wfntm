@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": {
+      "tag": "c:mechanisms/weaponsteel"
+    },
+    "S": {
+      "tag": "wfntm:guns/gun_maresleg"
+    }
+  },
+  "pattern": [
+    "SMS"
+  ],
+  "result": {
+    "id": "hbm:gun_maresleg_akimbo"
+  }
+}

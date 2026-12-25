@@ -1,0 +1,23 @@
+{
+  "type": "hbm:anvil_construction",
+  "inputs": [
+    {
+      "ingredient": "#c:ingots/any_plastic",
+      "count": 2
+    },
+    {
+      "ingredient": "#c:dyes/yellow",
+      "count": 1
+    },
+    {
+      "ingredient": "#c:dyes/brown",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "id": "wfntm:henry_skin_lincoln"
+    }
+  ],
+  "tier": 1
+}

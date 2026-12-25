@@ -1,0 +1,23 @@
+{
+  "type": "hbm:anvil_construction",
+  "inputs": [
+    {
+      "ingredient": "#c:ingots/any_plastic",
+      "count": 2
+    },
+    {
+      "ingredient": "#c:dyes/orange",
+      "count": 1
+    },
+    {
+      "ingredient": "#c:dyes/yellow",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "id": "wfntm:flamer_finish_topaz"
+    }
+  ],
+  "tier": 1
+}

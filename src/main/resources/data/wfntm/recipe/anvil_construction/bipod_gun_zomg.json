@@ -1,0 +1,19 @@
+{
+  "type": "hbm:anvil_construction",
+  "inputs": [
+    {
+      "ingredient": "#c:plates/steel",
+      "count": 2
+    },
+    {
+      "ingredient": "#c:bolts/steel",
+      "count": 4
+    }
+  ],
+  "outputs": [
+    {
+      "id": "wfntm:bipod_gun_zomg"
+    }
+  ],
+  "tier": 1
+}

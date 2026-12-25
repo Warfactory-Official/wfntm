@@ -1,0 +1,16 @@
+{
+  "type": "hbm:pedestal",
+  "output": "hbm:gun_amat_penance",
+  "grid": [
+    "#c:ingots/starmetal",
+    "#c:plates_cast/dura_steel",
+    "#c:ingots/starmetal",
+    "hbm:weapon_mod_special_silencer",
+    "#wfntm:guns/gun_amat",
+    "hbm:weapon_mod_special_furniture_black",
+    "#c:ingots/starmetal",
+    "#c:plates_cast/dura_steel",
+    "#c:ingots/starmetal"
+  ],
+  "order": 6
+}

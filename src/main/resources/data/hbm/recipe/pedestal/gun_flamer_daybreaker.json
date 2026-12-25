@@ -1,0 +1,17 @@
+{
+  "type": "hbm:pedestal",
+  "output": "hbm:gun_flamer_daybreaker",
+  "grid": [
+    "#c:plates_cast/gold",
+    "hbm:canned_conserve_slime",
+    "#c:plates_cast/gold",
+    "#c:ingots/phosphorus",
+    "#wfntm:guns/gun_flamer",
+    "#c:ingots/phosphorus",
+    "#c:plates_cast/gold",
+    "hbm:stick_dynamite",
+    "#c:plates_cast/gold"
+  ],
+  "extra": "sun",
+  "order": 7
+}

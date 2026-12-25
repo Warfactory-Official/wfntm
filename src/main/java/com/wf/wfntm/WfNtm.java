@@ -56,6 +56,7 @@ public final class WfNtm {
         com.wf.wfntm.gun.NtmVehicleHits.init();
         NtmConversions.init();
         com.wf.wfntm.grenade.NtmGrenades.init();
+        NtmConversions.register(com.wf.wfntm.gun.NtmGuns::convert); // before the armour: that one matches any item by name
         NtmArmour.init(modBus);
         NtmAmmo.init(modBus);
         NtmSuitFeatures.init();

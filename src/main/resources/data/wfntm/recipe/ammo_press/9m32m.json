@@ -1,0 +1,12 @@
+{
+  "type": "hbm:ammo_press",
+  "output": {
+    "id": "wflib:cartridge_9m32m",
+    "count": 1
+  },
+  "grid": [
+    "", {"ingredient": "hbm:circuit_basic"}, "",
+    "", {"ingredient": "hbm:casing_large"}, "",
+    {"ingredient": "hbm:ball_dynamite"}, {"ingredient": "#c:dusts/any_smokeless", "count": 3}, ""
+  ]
+}

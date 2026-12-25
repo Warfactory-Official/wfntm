@@ -545,7 +545,7 @@ public final class NtmAmmo {
     }
 
     /** hbm ammo item -> variant. */
-    static Map<Item, ResourceLocation> itemVariants() {
+    public static Map<Item, ResourceLocation> itemVariants() {
         Map<Item, ResourceLocation> m = byItem;
         if (m == null) {
             m = new HashMap<>();

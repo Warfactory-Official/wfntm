@@ -1,0 +1,23 @@
+{
+  "type": "hbm:anvil_construction",
+  "inputs": [
+    {
+      "ingredient": "#c:ingots/any_plastic",
+      "count": 2
+    },
+    {
+      "ingredient": "#c:dyes/purple",
+      "count": 1
+    },
+    {
+      "ingredient": "#c:dyes/black",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "id": "wfntm:minigun_finish_lacunae"
+    }
+  ],
+  "tier": 1
+}

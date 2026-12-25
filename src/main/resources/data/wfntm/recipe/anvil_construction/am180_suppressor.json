@@ -1,0 +1,15 @@
+{
+  "type": "hbm:anvil_construction",
+  "inputs": [
+    {
+      "ingredient": "hbm:weapon_mod_special_silencer",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "id": "wfntm:am180_suppressor"
+    }
+  ],
+  "tier": 1
+}

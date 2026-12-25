@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": {
+      "tag": "c:mechanisms/weaponsteel"
+    },
+    "A": {
+      "tag": "wfntm:guns/gun_light_revolver"
+    }
+  },
+  "pattern": [
+    " M ",
+    "MAM",
+    " M "
+  ],
+  "result": {
+    "id": "hbm:gun_light_revolver_atlas"
+  }
+}

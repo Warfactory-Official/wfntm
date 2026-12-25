@@ -1,0 +1,19 @@
+{
+  "type": "hbm:pedestal",
+  "output": "hbm:gun_heavy_revolver_lilmac",
+  "grid": [
+    "",
+    "hbm:weapon_mod_special_scope",
+    "",
+    "hbm:powder_magic",
+    "#wfntm:guns/gun_heavy_revolver",
+    "#c:plates/weaponsteel",
+    "",
+    "#c:grips/bone",
+    {
+      "id": "minecraft:apple",
+      "count": 3
+    }
+  ],
+  "order": 3
+}

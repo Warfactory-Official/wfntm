@@ -1,0 +1,15 @@
+{
+  "type": "hbm:anvil_construction",
+  "inputs": [
+    {
+      "ingredient": "hbm:weapon_mod_special_bayonet",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "id": "wfntm:mas36_bayonet"
+    }
+  ],
+  "tier": 1
+}

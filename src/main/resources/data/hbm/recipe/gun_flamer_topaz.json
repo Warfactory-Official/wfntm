@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "tag": "wfntm:guns/gun_flamer"
+    },
+    "M": {
+      "tag": "c:mechanisms/weaponsteel"
+    }
+  },
+  "pattern": [
+    " M ",
+    "MFM",
+    " M "
+  ],
+  "result": {
+    "id": "hbm:gun_flamer_topaz"
+  }
+}

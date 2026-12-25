@@ -1,0 +1,23 @@
+{
+  "type": "hbm:anvil_construction",
+  "inputs": [
+    {
+      "ingredient": "#c:ingots/any_plastic",
+      "count": 2
+    },
+    {
+      "ingredient": "#c:dyes/white",
+      "count": 1
+    },
+    {
+      "ingredient": "#c:dyes/gray",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "id": "wfntm:amat_skin_subtlety"
+    }
+  ],
+  "tier": 1
+}

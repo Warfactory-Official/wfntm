@@ -1,0 +1,15 @@
+{
+  "type": "hbm:anvil_construction",
+  "inputs": [
+    {
+      "ingredient": "hbm:weapon_mod_special_slowdown",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "id": "wfntm:minigun_slowdown"
+    }
+  ],
+  "tier": 1
+}

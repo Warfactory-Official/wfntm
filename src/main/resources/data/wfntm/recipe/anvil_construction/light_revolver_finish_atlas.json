@@ -1,0 +1,23 @@
+{
+  "type": "hbm:anvil_construction",
+  "inputs": [
+    {
+      "ingredient": "#c:ingots/any_plastic",
+      "count": 2
+    },
+    {
+      "ingredient": "#c:dyes/white",
+      "count": 1
+    },
+    {
+      "ingredient": "#c:dyes/yellow",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "id": "wfntm:light_revolver_finish_atlas"
+    }
+  ],
+  "tier": 1
+}

@@ -1,0 +1,15 @@
+{
+  "type": "hbm:anvil_construction",
+  "inputs": [
+    {
+      "ingredient": "hbm:weapon_mod_special_speedup",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "id": "wfntm:minigun_speedup"
+    }
+  ],
+  "tier": 1
+}

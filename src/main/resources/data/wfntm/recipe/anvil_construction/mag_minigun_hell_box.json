@@ -1,0 +1,19 @@
+{
+  "type": "hbm:anvil_construction",
+  "inputs": [
+    {
+      "ingredient": "#c:plates/steel",
+      "count": 8
+    },
+    {
+      "ingredient": "#c:bolts/steel",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "id": "wfntm:mag/minigun_hell_box"
+    }
+  ],
+  "tier": 1
+}

@@ -1,0 +1,16 @@
+{
+  "type": "hbm:pedestal",
+  "output": "hbm:gun_amat_subtlety",
+  "grid": [
+    "#c:ingots/starmetal",
+    "#c:plates_cast/aluminium",
+    "#c:ingots/starmetal",
+    "#c:plates_cast/aluminium",
+    "#wfntm:guns/gun_amat",
+    "#c:plates_cast/aluminium",
+    "#c:ingots/starmetal",
+    "#c:plates_cast/aluminium",
+    "#c:ingots/starmetal"
+  ],
+  "order": 5
+}

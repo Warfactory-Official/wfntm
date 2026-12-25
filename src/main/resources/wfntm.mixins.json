@@ -3,6 +3,7 @@
   "package": "com.wf.wfntm.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AmmoContainerMixin",
     "DroneBaseMixin",
     "LivingJumpAccessor",
     "SatelliteCoordCoverageMixin",

@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": {
+      "item": "hbm:spotlight_halogen"
+    },
+    "P": {
+      "tag": "c:plates/steel"
+    },
+    "S": {
+      "tag": "wfntm:guns/gun_double_barrel"
+    },
+    "W": {
+      "tag": "c:mechanisms/weaponsteel"
+    },
+    "D": {
+      "tag": "c:dyes/green"
+    }
+  },
+  "pattern": [
+    "LPP",
+    "SSW",
+    "PPD"
+  ],
+  "result": {
+    "id": "hbm:gun_jshotgun"
+  }
+}
