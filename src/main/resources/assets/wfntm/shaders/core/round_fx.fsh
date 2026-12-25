@@ -145,6 +145,51 @@ void main() {
         }
         c *= s * (1.0 - age);
         a = clamp(a, 0.0, 1.0) * s * (1.0 - age);
+    } else if (Look == 10) {
+        // tau: a hot thread that thrashes about, two torn strands lashing round it, arcs snapping off
+        float life = 1.0 - age;
+        float frame = floor(t * 30.0);
+        float open = mix(0.22, 1.0, 1.0 - exp(-p.x * 0.8)); // narrow out of the barrel, no glare in the shooter's face
+        float raw = p.y / open;
+        float loose = 0.3 + 0.9 * age; // it loses its grip as it dies
+        float y = raw - (jag(p.x * 0.9, frame * 7.3) * 0.34 + jag(p.x * 3.3, frame * 7.3 + 1.0) * 0.16) * loose;
+        float d = abs(y);
+        float fine = smoothstep(0.30, 0.06, fwidth(p.x)); // far off a turn is less than a pixel: melt into the sheath
+        float flare = 0.65 + 0.75 * hash(vec2(frame, 3.0));
+        float gas = fbm(vec2(p.x * 2.6 - t * 20.0, raw * 2.0 + age * 3.0));
+        float swell = 0.55 + 0.9 * noise(vec2(p.x * 1.1 - t * 24.0, 9.0)); // surges racing down the beam
+        float core = smoothstep((0.10 * life + 0.015) * swell, 0.0, d) * smoothstep(0.85, 0.15, age);
+        float sheath = exp(-d * d * mix(44.0, 13.0, age) / swell) * mix(1.0, smoothstep(0.3, 0.7, gas) * 1.7, 0.5 + 0.5 * age);
+        float halo = exp(-raw * raw * 4.5) * 0.26 * life;
+        c = tint * (sheath * life * 1.15 + halo) * flare + white * core * (0.9 + flare * 0.7);
+        a = core + sheath * life * 0.45;
+        for (int i = 0; i < 2; i++) {
+            float n = float(i);
+            float turn = p.x * 4.6 - t * 38.0 + 3.14159265 * n + jag(p.x * 1.6 + n * 23.0, frame + n) * 1.6;
+            float reach = (0.22 + 0.45 * age) * (0.5 + noise(vec2(p.x * 1.3 - t * 11.0, n * 7.0)));
+            float e = abs(y - sin(turn) * reach - jag(p.x * 6.0 + n * 11.0, frame * 3.1 + n) * 0.16);
+            float whole = smoothstep(0.22, 0.42, noise(vec2(p.x * 1.7 + n * 17.0, t * 13.0)) + 0.3 * life); // torn gaps
+            float strand = (smoothstep(0.035, 0.0, e) * 1.3 + exp(-e * 20.0) * 0.5) * (0.65 + 0.35 * cos(turn)) * whole
+                    * fine * life * flare;
+            c += mix(tint, white, smoothstep(0.045, 0.0, e) * life) * strand;
+            a += strand * 0.4;
+        }
+        for (int i = 0; i < 3; i++) {
+            // an arc leaves the thread, bows out and dies or falls back, somewhere else every frame
+            float n = float(i);
+            float cell = p.x * 0.55 + hash(vec2(frame, n)) * 7.0;
+            float along = fract(cell);
+            float pick = hash(vec2(floor(cell) + n * 13.0, frame + 5.0));
+            float bow = sin(along * 3.14159265) * (pick - 0.5) * 1.7;
+            float e = abs(y - bow - jag(p.x * 5.0 + n * 9.0, frame * 1.7 + n) * 0.22 * sin(along * 3.14159265));
+            float arc = (smoothstep(0.022, 0.0, e) * 1.6 + exp(-e * 26.0) * 0.4) * step(0.45, abs(pick - 0.5) * 2.0)
+                    * fine * smoothstep(0.95, 0.4, age);
+            c += mix(tint, white, 0.6) * arc;
+            a += arc * 0.4;
+        }
+        float mask = smoothstep(1.0, 0.75, abs(raw)) * smoothstep(0.0, 0.1, p.x) * s;
+        c *= mask;
+        a = clamp(a, 0.0, 1.0) * mask;
     } else {
         // shock ring hugging the ground
         float r = length(p);

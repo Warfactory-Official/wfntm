@@ -52,6 +52,9 @@ public final class EnergyBeamGameTests {
         helper.assertTrue(NtmTau.chargeUnits(10F / 130) == 2, "second unit");
         helper.assertTrue(NtmTau.chargeUnits(120F / 130) == 13, "maximum charge");
         helper.assertTrue(NtmTau.chargeUnits(1) == 13, "charge cap");
+        Vec3 east = new Vec3(1, 0, 0);
+        double shot = NtmTau.push(east, 0, false).x, full = NtmTau.push(east, 1, true).x;
+        helper.assertTrue(shot < 0 && full < 4 * shot && full > -0.6, "push: against the shot, a full charge far harder");
         helper.succeed();
     }
 

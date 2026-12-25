@@ -65,9 +65,9 @@ import org.joml.Vector3f;
 public final class RoundFx implements RoundObserver {
     /** {@code Look} of the shader. */
     private static final int STREAK = 0, LASER = 1, BOLT = 2, FLASH = 3, BURN = 4, MOTOR = 5, SMOKE = 6, PLASMA = 7,
-            DROPS = 8, RING = 9;
+            DROPS = 8, RING = 9, GAUSS = 10;
     /** Surfaces first, light last. */
-    private static final int[] ORDER = {BURN, RING, SMOKE, MOTOR, STREAK, LASER, BOLT, PLASMA, DROPS, FLASH};
+    private static final int[] ORDER = {BURN, RING, SMOKE, MOTOR, STREAK, LASER, BOLT, GAUSS, PLASMA, DROPS, FLASH};
     /** Tracer: seconds of flight a glowing round smears over, and its cap in metres. */
     private static final double SMEAR = 0.012, MAX_STREAK = 9;
     /** Half-width of anything thin, x distance: about a pixel at 1080p and 70 degrees. */
@@ -85,6 +85,8 @@ public final class RoundFx implements RoundObserver {
         final int look, rgb;
         final float half, life;
         final double born;
+        /** The local player's: its start stays on the gun, which the shot itself shoves back. */
+        boolean own;
 
         Beam(Vec3 from, Vec3 to, int look, int rgb, float half, float life) {
             this.from = from;
@@ -97,8 +99,8 @@ public final class RoundFx implements RoundObserver {
         }
     }
 
-    /** {@code normal} null = faces the camera. Radius eases from {@code r0} to {@code r1}. */
-    private record Spot(int look, Vec3 at, @Nullable Vec3 normal, int rgb, float r0, float r1, float strength,
+    /** {@code normal} null = faces the camera. Radius eases from {@code r0} to {@code r1}. {@code on}: at that beam's start. */
+    private record Spot(int look, @Nullable Beam on, Vec3 at, @Nullable Vec3 normal, int rgb, float r0, float r1, float strength,
                         double born, float life, double rise) {
     }
 
@@ -147,7 +149,7 @@ public final class RoundFx implements RoundObserver {
         });
     }
 
-    /** After NTM filled its table: its own beam entities (tesla cannon, turrets, jetpack, laser grenade) draw the same way. */
+    /** After NTM filled its table: its own beam entities (tesla and tau cannon, turrets, jetpack, laser grenade) draw the same way. */
     @SubscribeEvent
     static void ntmBeams(FMLLoadCompleteEvent event) {
         event.enqueueWork(() -> {
@@ -161,8 +163,8 @@ public final class RoundFx implements RoundObserver {
                 ntmBeam("energy_lacunae" + s, LASER, 0xB840FF, 0.13F, 0.3F);
             }
             ntmBeam("grenade_laser", LASER, 0xFF2A18, 0.16F, 0.35F);
-            fromDrawnGun("tau_uranium");
-            fromDrawnGun("tau_uranium_charge");
+            ntmBeam("tau_uranium", GAUSS, 0xFF9A14, 0.36F, 0.4F);
+            ntmBeam("tau_uranium_charge", GAUSS, 0xFFBE48, 0.58F, 0.7F);
         });
     }
 
@@ -193,24 +195,6 @@ public final class RoundFx implements RoundObserver {
                 ntmBeam(state, pose, look, rgb, half, life));
     }
 
-    /** NTM's own look of a beam, but leaving the gun where it is drawn ({@link #drawnStart}). */
-    private static void fromDrawnGun(String config) {
-        var id = dev.golem.core.Ids.of("hbm", config);
-        TracerRegistry.BeamTracer ntm = TracerRegistry.beam(id);
-        TracerRegistry.setBeamRenderer(id, (state, pose, sink) -> {
-            Vec3 from = start(pose), drawn = drawnStart(from, state.partialTicks);
-            Vec3 move = drawn.subtract(from);
-            Vec3 line = Vec3.directionFromRotation(state.pitch, state.yaw).scale(state.length).subtract(move);
-            state.length = line.length();
-            state.yaw = (float) Math.toDegrees(Math.atan2(-line.x, line.z));
-            state.pitch = (float) Math.toDegrees(-Math.atan2(line.y, line.horizontalDistance()));
-            pose.pushPose();
-            pose.translate(move.x, move.y, move.z);
-            ntm.draw(state, pose, sink);
-            pose.popPose();
-        });
-    }
-
     private static Vec3 start(PoseStack pose) {
         Vector3f o = pose.last().pose().getTranslation(new Vector3f());
         return Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().add(o.x, o.y, o.z);
@@ -239,16 +223,18 @@ public final class RoundFx implements RoundObserver {
         }
         Vec3 from = start(pose);
         Vec3 to = from.add(Vec3.directionFromRotation(state.pitch, state.yaw).scale(state.length));
-        from = drawnStart(from, state.partialTicks);
+        Vec3 drawn = drawnStart(from, state.partialTicks);
         if (NTM_BEAMS.containsKey(state.entityId)) {
             return;
         }
-        Beam beam = new Beam(from, to, look, rgb, half, life);
+        Beam beam = new Beam(drawn, to, look, rgb, half, life);
+        beam.own = drawn != from;
         NTM_BEAMS.put(state.entityId, beam);
         BEAMS.add(beam);
-        muzzle(from, rgb, look == BOLT ? 0.9F : 0.4F);
+        boolean heavy = half > 0.4F;
+        muzzle(beam, heavy ? 0.9F : 0.4F);
         if (state.length < 249) {
-            impact(to, null, rgb, look == BOLT ? 2 : 1);
+            impact(to, null, rgb, heavy ? 2 : 1);
         }
     }
 
@@ -265,7 +251,7 @@ public final class RoundFx implements RoundObserver {
             Vec3 from = r.age() <= 1 ? r.renderPosition(0) : r.origin();
             Beam b = new Beam(from, from, LASER, rgb, variant.endsWith("overcharge") ? 0.22F : 0.16F, 0.35F);
             BEAMS.add(b);
-            muzzle(from, rgb, 0.4F);
+            muzzle(b, 0.4F);
             return b;
         });
     }
@@ -315,9 +301,9 @@ public final class RoundFx implements RoundObserver {
         impact(at, normal, b.rgb, 1);
     }
 
-    private static void muzzle(Vec3 at, int rgb, float size) {
-        spot(FLASH, at, null, rgb, size * 0.7F, size, 1, now(1), 0.16F, 0);
-        WFLights.flash(at.x, at.y, at.z, 12, rgb, 18, 2.5F);
+    private static void muzzle(Beam b, float size) {
+        SPOTS.add(new Spot(FLASH, b, b.from, null, b.rgb, size * 0.7F, size, 1, now(1), 0.16F, 0));
+        WFLights.flash(b.from.x, b.from.y, b.from.z, 12, b.rgb, 18, 2.5F);
     }
 
     private static void impact(Vec3 at, @Nullable Vec3 normal, int rgb, float size) {
@@ -334,7 +320,7 @@ public final class RoundFx implements RoundObserver {
 
     private static void spot(int look, Vec3 at, @Nullable Vec3 normal, int rgb, float r0, float r1, float strength,
                              double born, float life, double rise) {
-        SPOTS.add(new Spot(look, at, normal, rgb, r0, r1, strength, born, life, rise));
+        SPOTS.add(new Spot(look, null, at, normal, rgb, r0, r1, strength, born, life, rise));
     }
 
     // ---- plasma grenade
@@ -414,6 +400,9 @@ public final class RoundFx implements RoundObserver {
             NTM_BEAMS.clear();
         }
         for (Beam b : BEAMS) {
+            if (b.own) {
+                b.from = drawnStart(b.from, pt);
+            }
             Vec3 a = b.from.subtract(cam), z = b.to.subtract(cam);
             ribbon(b.look, a, z, b.half, b.half, 0, (float) a.distanceTo(z), age(now, b.born, b.life),
                     0xFF000000 | b.rgb);
@@ -498,7 +487,7 @@ public final class RoundFx implements RoundObserver {
             turn.transform(x);
             turn.transform(y);
         }
-        quad(s.look, s.at.subtract(cam).add(0, s.rise * (now - s.born), 0), x, y, age,
+        quad(s.look, (s.on == null ? s.at : s.on.from).subtract(cam).add(0, s.rise * (now - s.born), 0), x, y, age,
                 Math.round(s.strength * 255) << 24 | s.rgb);
     }
 
