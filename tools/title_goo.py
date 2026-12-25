@@ -7,11 +7,12 @@ title_goo.py                                 -> self-check
 import json
 import math
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.ndimage import binary_closing, binary_opening, gaussian_filter, label, map_coordinates
 from scipy.spatial import cKDTree
 
 # Measured on WF NTM.png.
@@ -25,8 +26,8 @@ HOLE = (224, 312, 26)       # of the tag: x, y, radius
 PATCHES = {
     "goo_tag": [(285, 345, 105, 1.0), (215, 385, 60, .8), (790, 150, 85, 1.0), (840, 245, 75, .95), (520, 150, 42, .75),
                 (560, 385, 55, .7), (345, 130, 34, .55)],
-    "goo_factory": [(395, 800, 95, 1.0), (560, 850, 70, .85), (985, 800, 110, 1.0), (1110, 835, 65, .85),
-                    (1385, 835, 85, 1.0), (760, 640, 48, .7), (1270, 640, 42, .65)],
+    "goo_factory": [(330, 740, 85, 1.0), (520, 755, 75, 1.0), (415, 530, 45, .8), (735, 625, 55, .85), (975, 745, 100, 1.0),
+                    (1130, 750, 55, .85), (1345, 760, 100, 1.0), (1275, 625, 48, .8), (850, 600, 36, .65)],
     "goo_ring": [(150, 690, 90, 1.0), (240, 800, 55, .8), (690, 95, 60, .8), (110, 330, 45, .7)],
 }
 
@@ -85,12 +86,25 @@ def goo(shape, patches, seed, cell=62):
     return np.dstack([rgb / 255, alpha])
 
 
+def faces(surface):
+    """The silver letter faces alone, without their black outline and red sides."""
+    r, g, b, a = np.moveaxis(surface, -1, 0)
+    silver = (a > .8) & (surface[..., :3].max(-1) > .2) & (b > .6 * r)          # warm reflections count, red does not
+    silver = binary_opening(binary_closing(silver, iterations=3), iterations=2)
+    parts, count = label(silver)
+    sizes = np.bincount(parts.ravel())
+    sizes[0] = 0
+    out = surface.copy()
+    out[..., 3] = np.clip(gaussian_filter((sizes > 2000)[parts].astype(float), .8), 0, 1)
+    return out
+
+
 def on_surface(layer, surface):
     """Cut to the surface and shade by its relief, so letters and rims stay readable under the green."""
     rgb = surface[..., :3]
     cover = step(.80, 1, surface[..., 3])       # the layers' soft drop shadows are not surface
     light = gaussian_filter(rgb.max(-1) * cover, 1.2)
-    shade = .62 + .38 * step(.06, .42, light)
+    shade = .60 + .40 * step(.06, .62, light)
     bright = step(.62, .92, light)          # polished faces: thinner film
     out = layer.copy()
     out[..., :3] *= shade[..., None]
@@ -178,14 +192,20 @@ def build(assets, out):
     tag_war = np.dstack([war[..., :3] * a + tag[..., :3] * (1 - a), np.maximum(tag[..., 3:], a)])
     y, x = np.mgrid[:tag.shape[0], :tag.shape[1]]
     tag_war[..., 3] *= step(HOLE[2] - 1, HOLE[2] + 1, np.hypot(x - HOLE[0], y - HOLE[1]))
-    surfaces = {"goo_tag": tag_war, "goo_factory": load(tex / "intro/factory.png"), "goo_ring": load(tex / "logo/gear_ring.png")}
+    surfaces = {"goo_tag": tag_war, "goo_factory": faces(load(tex / "intro/factory.png")), "goo_ring": load(tex / "logo/gear_ring.png")}
     out.mkdir(parents=True, exist_ok=True)
-    layers = {}
-    for i, (name, surface) in enumerate(surfaces.items()):
-        layers[name] = image(with_glow(on_surface(goo(surface.shape[:2], PATCHES[name], 40 + 100 * i), surface), surface))
-        layers[name].save(out / f"{name}.png")
-    preview(assets, layers).save(out / "preview.png")
-    preview(assets, None).save(out / "preview_clean.png")
+
+    def make(item):
+        i, (name, surface) = item
+        layer = image(with_glow(on_surface(goo(surface.shape[:2], PATCHES[name], 40 + 100 * i), surface), surface))
+        layer.save(out / f"{name}.png")
+        return name, layer
+
+    with ThreadPoolExecutor() as pool:
+        clean = pool.submit(preview, assets, None)
+        layers = dict(pool.map(make, enumerate(surfaces.items())))
+        preview(assets, layers).save(out / "preview.png")
+        clean.result().save(out / "preview_clean.png")
 
 
 def check():
