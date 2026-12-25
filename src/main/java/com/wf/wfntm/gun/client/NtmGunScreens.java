@@ -8,16 +8,22 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.wf.gemrender.direct.HandLayer;
 import com.wf.mineassault.fx.client.GunFx;
+import com.wf.mineassault.gun.Cells;
+import com.wf.mineassault.gun.GunItem;
+import com.wf.mineassault.gun.Guns;
+import com.wf.mineassault.gun.client.LocalGun;
 import com.wf.mineassault.pack.RigRole;
 import com.wf.mineassault.pack.def.GunAction;
 import com.wf.mineassault.pack.def.GunDef;
 import com.wf.mineassault.view.GunDrawObservers;
 import com.wf.wflib.cam.api.client.FeedPass;
 import com.wf.wfntm.WfNtm;
+import com.wf.wfntm.gun.NtmImfe;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -39,21 +45,28 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-/** Live displays: the folly's millimeter scanner, the egon's scope screen and warning lamp. */
+/** Live displays: the folly's millimeter scanner, the egon's scope screen and warning lamp, the ZOMG cannon's side screen. */
 @EventBusSubscriber(modid = WfNtm.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class NtmGunScreens implements GunDrawObservers {
     private static final ResourceLocation FOLLY = ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "gun_folly");
     private static final ResourceLocation EGON = ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "gun_egon");
-    private static final int SIGHT = 0, SCOPE = 1, LAMP = 2;
+    private static final ResourceLocation ZOMG = NtmImfe.GUN;
+    private static final int SIGHT = 0, SCOPE = 1, LAMP = 2, IMFE = 3;
+    private static final ResourceLocation CANISTER = ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "textures/gui/imfe_canister.png");
     /** The folly's window, model units: centre (on its sight line, tools/hand_load.py) and half size. */
     private static final Vector3f WINDOW = new Vector3f(-2, 1, 2.75F);
     private static final float WINDOW_X = 0.56F, WINDOW_Y = 0.44F;
 
-    private record Gun(Matrix4f at, boolean folly, float power) {
+    /** The ZOMG's: {@code left} of its canisters, {@code mode} 0 charged shot .. 1 beam, {@code winding} the trigger's charge. */
+    private record Gun(Matrix4f at, ResourceLocation id, float power, float left, float mode, float winding) {
     }
 
-    /** Beam ramp per egon holder: {level 0..1, last seen s}. */
+    /** The switch goes over this far into the ZOMG's mode clip, s; the gun's own state follows as the clip ends. */
+    private static final float CLICK = 0.13F;
+    /** Beam ramp per egon / ZOMG holder: {level 0..1, last seen s, the ZOMG's mode 0..1, the mode switched to, until s}. */
     private static final Map<Integer, float[]> POWER = new HashMap<>();
+    /** Last shot per ZOMG holder, s. */
+    private static final Map<Integer, Float> SHOTS = new HashMap<>();
     private static final List<Gun> WORLD = new ArrayList<>();
     @Nullable
     private static Gun hand;
@@ -77,16 +90,28 @@ public final class NtmGunScreens implements GunDrawObservers {
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
                 ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "scan_body"), DefaultVertexFormat.NEW_ENTITY),
                 s -> scanBody = s);
+        NtmDissolve.shaders(event);
+        NtmImfeClient.shaders(event);
     }
 
     @Override
     public void drawn(Entity holder, GunDef def, boolean inHand, Matrix4fc at, Function<RigRole, Matrix4fc> node,
                       @Nullable GunAction action, float actionS) {
-        boolean folly = def.id().equals(FOLLY);
-        if (!folly && !def.id().equals(EGON)) {
+        ResourceLocation id = def.id();
+        boolean zomg = id.equals(ZOMG);
+        if (!zomg && !id.equals(FOLLY) && !id.equals(EGON)) {
             return;
         }
-        Gun gun = new Gun(new Matrix4f(at).mul(node.apply(RigRole.ROOT)), folly, folly ? 0 : power(holder));
+        float power = zomg ? Math.max(kick(holder), power(holder)) : id.equals(EGON) ? power(holder) : 0;
+        if (zomg && action == GunAction.MODE_SWITCH && actionS >= CLICK) {
+            float[] p = POWER.get(holder.getId());
+            if (now() >= p[4]) {
+                p[3] = 1 - beamMode(holder);
+            }
+            p[4] = now() + 0.3F;
+        }
+        Gun gun = new Gun(new Matrix4f(at).mul(node.apply(RigRole.ROOT)), id, power, zomg ? left(holder, def) : 0,
+                zomg ? POWER.get(holder.getId())[2] : 0, zomg ? NtmImfeClient.charge(holder) : 0);
         if (inHand) {
             hand = gun;
             HandLayer.supersample(1);  // its depth reaches the screen only then
@@ -95,11 +120,38 @@ public final class NtmGunScreens implements GunDrawObservers {
         }
     }
 
+    @Override
+    public void shot(Entity shooter, GunDef def) {
+        if (def.id().equals(ZOMG)) {
+            SHOTS.put(shooter.getId(), now());
+            NtmImfeClient.shot(shooter, def);
+        }
+    }
+
+    /** 1 at a shot, gone within a second. */
+    private static float kick(Entity holder) {
+        Float at = SHOTS.get(holder.getId());
+        return at == null ? 0 : (float) Math.exp(-4 * Math.max(0, now() - at));
+    }
+
+    private static float left(Entity holder, GunDef def) {
+        return holds(holder, def.id()) ? Cells.fill(def, Guns.state(((LivingEntity) holder).getMainHandItem())) : 0;
+    }
+
+    private static boolean holds(Entity holder, ResourceLocation gun) {
+        return holder instanceof LivingEntity e && e.getMainHandItem().getItem() instanceof GunItem g && g.def().id().equals(gun);
+    }
+
+    private static float beamMode(Entity holder) {
+        return holds(holder, ZOMG) && Guns.state(((LivingEntity) holder).getMainHandItem()).mode() == GunDef.FireMode.AUTO ? 1 : 0;
+    }
+
     private static float power(Entity holder) {
         float now = now();
-        float[] p = POWER.computeIfAbsent(holder.getId(), id -> new float[]{0, now});
+        float[] p = POWER.computeIfAbsent(holder.getId(), id -> new float[]{0, now, beamMode(holder), 0, 0});
         float step = Math.clamp((now - p[1]) * 5, 0, 1);
         p[0] += ((GunFx.isHeldFiring(holder) ? 1 : 0) - p[0]) * step;
+        p[2] += ((now < p[4] ? p[3] : beamMode(holder)) - p[2]) * Math.clamp((now - p[1]) * 9, 0, 1);
         p[1] = now;
         return p[0];
     }
@@ -126,6 +178,7 @@ public final class NtmGunScreens implements GunDrawObservers {
         WORLD.clear();
         float now = now();
         POWER.values().removeIf(p -> Math.abs(now - p[1]) > 2);
+        SHOTS.values().removeIf(at -> Math.abs(now - at) > 2);
     }
 
     private static void draw(List<Gun> guns, boolean inHand, Quaternionf camera) {
@@ -137,8 +190,15 @@ public final class NtmGunScreens implements GunDrawObservers {
         RenderSystem.defaultBlendFunc();
         shader.safeGetUniform("Seconds").set(now());
         for (Gun gun : guns) {
-            if (gun.folly) {
+            if (gun.id.equals(FOLLY)) {
                 sight(gun.at, inHand);
+            } else if (gun.id.equals(ZOMG)) {
+                shader.safeGetUniform("Aim").set(gun.left);
+                shader.safeGetUniform("Centre").set(gun.mode, gun.winding);
+                shader.setSampler("Canister", Minecraft.getInstance().getTextureManager().getTexture(CANISTER));
+                // the model's black screen face, just proud of it
+                quad(IMFE, gun.power, gun.at.transformPosition(new Vector3f(-1.4813F, 0.7657F, 0.0049F + 3.0297F)),
+                        gun.at.transformDirection(new Vector3f(0.6604F, 0, 0)), gun.at.transformDirection(new Vector3f(0, 0.4386F, -0.0773F)));
             } else {
                 egon(gun, camera);
             }
@@ -188,8 +248,11 @@ public final class NtmGunScreens implements GunDrawObservers {
         BufferUploader.drawWithShader(b.buildOrThrow());
     }
 
-    /** Game seconds: pauses and slows with it. */
+    /** Game seconds: pauses and slows with it, and stands still with a held clip. */
     private static float now() {
+        if (LocalGun.previewHeld()) {
+            return LocalGun.now(0);
+        }
         return GunFx.now(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true));
     }
 }

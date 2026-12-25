@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:zomg",
+  "action": "sprint",
+  "model": "wfntm:models/motions/zomg/sprint.glb",
+  "clip": "sprint",
+  "start": 0.0,
+  "end": 0.8,
+  "speed": 1.0
+}

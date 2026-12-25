@@ -159,6 +159,13 @@ inspect, grips, one shell at a time); the StG 77 on MineAssault's AUG reloads; t
 as its inspect; the missile launcher's reload and shoulder position after Fallout 3 (the front falls open, the launcher sinks to the lower
 right, the missile drops in upright, a flick up shuts it).
 
+**Started:** the ZOMG (IMFE-15) (`ntm_zomg_pack.py`, then `hand_load.py zomg`; always both, in that order): draw, put away, fire, sprint,
+inspect, and a reload that unscrews the two left canisters and screws in new ones (`Cans`). Waiting for approval. It runs on NTM
+batteries; `NtmImfe` is its charged shot and charged beam, `NtmImfeClient` draws and sounds them and throws the view about (`recoil.bipod` in the pack is what gets through on the bipod), `NtmDissolve` turns what they kill to dust, `imfe_sounds.py` mixes the sounds from
+NTM's own. The side screen is `imfe()` in `gun_screens.fsh` (one ink, a picture per fire mode, the canister drawn from its own
+model by `ntm_zomg_pack.py`); it flips at `NtmGunScreens.CLICK`, which must match the `modeSwitch` clip's jolt and sound. Block damage: `NtmImfe.burn` and `burst` (claims checked in both,
+tested in `ClaimGameTests`); `NtmScorch` paints the marks from the terrain's depth, `NtmDissolve.blocks` takes the blocks away. The three canisters on the right never move.
+
 **Parked:** the broken Mare's Leg, not approved. All its issues: [animation-maresleg.md](animation-maresleg.md).
 
 **Next:**

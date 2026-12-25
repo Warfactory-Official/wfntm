@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:zomg",
+  "action": "reloadTactical",
+  "model": "wfntm:models/motions/zomg/reload_tactical.glb",
+  "clip": "reloadTactical",
+  "start": 0.0,
+  "end": 6.8,
+  "speed": 1.0
+}

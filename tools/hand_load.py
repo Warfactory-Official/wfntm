@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from scipy.interpolate import PchipInterpolator
+from scipy.spatial.transform import Rotation
 
 import glb_pivot
 import ntm_gun_pack as ntm
@@ -382,6 +383,22 @@ GUNS.update({
              'parts': {'charging_handle': {'node': 'charging handle', 'role': 'charging_handle', 'about': [0, 0.13, 2.87]}}}
        for gun, right, left in (('maresleg', [0, 0.04, 3.76], [0, 0.56, -1.31]), ('maresleg_broken', [0, 0.21, 3.11], [0, -0.45, -0.9]))},
 })
+GUNS['zomg'] = {  # ntm_zomg_pack.py's: the two canisters on the left screwed out and full ones in, the rear one first
+    'grips': {'right': [0, -0.45, 3.15], 'left': [-0.45, 0.0, 0.5]}, 'holding': 'missile_launcher/draw', 'hip': [0.02, 0.012, -0.1],
+    'run': [10, 12, 6], 'low': [0, -0.08, 0], 'end': 6.8, 'spring': 4.5, 'reach': 0.03, 'bow': 0.05,
+    'axis': [-0.7071, 0.7071, 0], 'seat': [-0.85, 1.7, 1.1], 'opening': [-0.85, 1.7, 1.1],
+    # rolled left: a canister comes out sideways, its body clear of the arm that holds its cap
+    'poses': [[0.5, [10, 12, 24], [-0.05, -0.12, -0.45]], [1.4, [18, 15, 31], [-0.03, -0.095, -0.45]], [2.3, [11, 11, 24], [-0.05, -0.125, -0.46]],
+              [3.2, [14, 13, 27], [-0.04, -0.11, -0.45]], [4.25, [20, 15, 32], [-0.03, -0.095, -0.45]], [5.2, [11, 11, 24], [-0.05, -0.125, -0.46]],
+              [6.05, [13, 13, 25], [-0.04, -0.11, -0.45]], [6.4, [-2, -2, 4], 'past']],
+    'cans': {'cover': 0.5, 'hammer': 3.35},
+    'parts': {'cover': {'node': 'canister_rear', 'role': 'feed_cover', 'about': [-0.44, 1.28, 1.4]},
+              'hammer': {'node': 'canister_front', 'role': 'hammer', 'about': [-0.44, 1.28, 0.8]}},
+    'hits': [[t + at, knock, 4.5, 9] for t in (0.5, 3.35) for at, knock in
+             ((0.05, [0, 1, -1.5]), (0.72, [-1.2, 0.5, 2]), (2.0, [1, -0.8, -2.5]), (2.67, [0, 1, -1.8]))],
+    'hand': [[0.05, 'rest'], [0.45, 'cover'], [3.22, 'cover'], [3.35, 'hammer'], [6.08, 'hammer'], [6.6, 'rest']],
+    'sounds': [(event, round(t + at, 2)) for t in (0.5, 3.35) for event, at in (('imfe.unscrew', 0.0), ('imfe.seat', 1.8), ('imfe.screw', 2.05))]
+    + [('imfe.valve', 6.02)]}  # imfe_sounds.py's
 GUNS['maresleg_broken'].update(scale=0.67, hip=[-0.02, 0.03, 0.09])  # small, and all hands at arm's length
 for skin in ('laser_pistol_morning_glory', 'laser_pistol_pew_pew'):
     GUNS[skin] = GUNS['laser_pistol']
@@ -999,6 +1016,15 @@ for gun, end in (('star_f', 0.55), ('aberrator', 0.55), ('lag', 0.55), ('laser_p
                  ('henry', 0.6), ('henry_lincoln', 0.6), ('henry_counter', 0.6),
                  ('flaregun', 0.55), ('light_revolver', 0.55), ('n_i_4_n_i', 0.55), ('amat', 0.8), ('hangman', 0.8)):
     LOOKS.setdefault(gun, {})['draw'] = drawn(end, () if end == 0.55 else [[end * 0.15, 'pouch']])
+LOOKS['zomg'] = {
+    'draw': drawn(0.9, [[0.14, 'pouch']]),
+    'fire': {'end': 0.7, 'sounds': [], 'poses': [[0.07, [5, -0.6, 1.5], [0, 0.012, 0.05]], [0.3, [-0.8, 0.2, -0.3], [0, -0.004, -0.004]]]},
+    # canted, then knocked back the other way as the switch goes over; the click is the definition's `modeSwitch` sound
+    'modeSwitch': {'end': 0.6, 'sounds': [], 'poses': [[0.12, [1.5, 3, -6], [0, -0.006, 0.006]], [0.19, [-3.5, -1.2, 5], [0, 0.010, 0.026]],
+                                                      [0.36, [0.9, 0.4, -1.2], [0, -0.003, -0.003]]]},
+    'inspect': {'end': 4.2, 'sounds': [], 'poses': [  # the tank's side, then the screen's
+        [0.7, [10, -27, 20], [0.0, -0.01, -0.06]], [1.7, [12, -30, 23], [0.0, -0.005, -0.06]],
+        [2.5, [12, 38, -20], [-0.02, -0.01, -0.06]], [3.4, [10, 41, -22], [-0.02, -0.01, -0.06]]]}}
 LOOKS['missile_launcher_laser'] = LOOKS['missile_launcher']
 GUNS['missile_launcher_laser'] = {k: GUNS['missile_launcher'][k] for k in  # fed from the inventory: no reload to load by hand
                                   ('grips', 'butt', 'hip', 'run', 'low', 'end', 'seat', 'opening', 'poses', 'mount', 'parts', 'pipe', 'lift')}
@@ -1317,6 +1343,41 @@ class Load:
 
 
 
+class Cans(Load):
+    """Canisters swapped one after another, each on its own part. Times from where the hand closes on a cap: two turns of the
+    wrist bring it off its thread, it is drawn out and dropped in the pouch, a full one comes back and goes in the same way."""
+    LIFT = [[0, 0], [0.3, 0.1], [0.42, 0.1], [0.7, 0.2], [1.05, 1.45]]  # t, units out along the axis
+    SEAT = [[1.65, 1.45], [2.0, 0.2], [2.3, 0.1], [2.42, 0.1], [2.7, 0]]
+    TURN = [[0, 0], [0.3, 100], [0.42, 100], [0.7, 200], [2.0, 200], [2.3, 100], [2.42, 100], [2.7, 0]]
+    WRIST = [[-0.15, 0], [0, -25], [0.3, 25], [0.42, -25], [0.7, 25], [1.05, 0], [1.68, 0], [2.0, 25], [2.3, -25], [2.42, 25], [2.7, -25], [2.85, 0]]
+    DROP, FULL, CAP = 0.98, 1.33, 0.6  # leaves for the pouch, is a full one; its cap above its middle (units)
+
+    def about(self, keys, x):
+        return Rotation.from_rotvec(self.axis * np.radians(float(spline(keys, x)))).as_matrix()
+
+    def can(self, name, t):
+        """(centre, rotation) of a canister, gun frame."""
+        x, seat = t - self.s['cans'][name], np.multiply(self.s['parts'][name]['about'], self.m)
+        out = seat + self.along(self.LIFT if x < self.FULL else self.SEAT, x)
+        f = smooth((x - self.DROP) / (self.FULL - self.DROP)) if x < self.FULL else 1 - smooth((x - self.FULL) / (self.SEAT[0][0] + 0.06 - self.FULL))
+        return out + (self.pouch(t) - out) * f, self.about(self.TURN, x) @ keyed.rotation(f * np.array(POUCH_TURN))
+
+    def part(self, name, t):
+        centre, r = self.can(name, t)
+        return euler(r), centre - np.multiply(self.s['parts'][name]['about'], self.m)
+
+    def on(self, what, t):
+        if what not in self.s['cans']:
+            return super().on(what, t)
+        centre, r = self.can(what, t)
+        out = self.reach(t, centre + r @ self.axis * self.CAP * self.m, reach=self.s['reach'])
+        wrist = self.about(self.WRIST, t - self.s['cans'][what])
+        cap = out[:3, 3] + self.s['reach'] * out[:3, 1]
+        out[:3, :3] = wrist @ out[:3, :3]
+        out[:3, 3] = cap - self.s['reach'] * out[:3, 1]
+        return out
+
+
 class Look(Load):
     """An inspect or a jam cleared: the gun turned about in both hands."""
 
@@ -1434,7 +1495,7 @@ def definition(file, spec, moved):
                 if start <= at < stop:
                     i = count[name] = count.get(name, -1) + 1
                     d['sounds'][f'{name}.0.{i}'] = {
-                        'event': f"wfntm:ntm.weapon.{event if event == 'coilgunreload' else f'reload.{event}'}",
+                        'event': f'wfntm:{event}' if '.' in event else f"wfntm:ntm.weapon.{event if event == 'coilgunreload' else f'reload.{event}'}",
                         'range': 16, 'delay': round(at - start, 3)}
     if 'mag' in spec:
         d['sounds'] = {k: v for k, v in d['sounds'].items() if not k.startswith('unload.')}
@@ -1531,7 +1592,7 @@ def build(gun):
             (json.loads(gun_def.read_text()).get('pose') or {}).get('hold'))
     if held[2] is None and 'butt' not in held[0].roles:
         held = (*held[:2], 'pistol')  # as MineAssault takes it
-    load, looks = Load({**spec, 'hand': spec.get('hand', [[0, 'rest']]), 'kick': spec.get('kick', [99, 0])}, *held), []
+    load, looks = (Cans if 'cans' in spec else Load)({**spec, 'hand': spec.get('hand', [[0, 'rest']]), 'kick': spec.get('kick', [99, 0])}, *held), []
     # shipped seated and settled, or the round and gun jump as the clip ends
     last = spec.get('each', [0, spec['end']])[1]
     assert 'slide' not in spec or np.allclose(load.round(last)[0], load.mounted(last, load.seat)[0], atol=1e-3) and np.allclose(load.weapon(spec['end']), 0, atol=1e-3)
@@ -1563,7 +1624,7 @@ def build(gun):
         if 'round' in parts:  # the loaded ones stay on their own nodes
             clips[name]['round'] = [[0.0, {'hidden': True}], [look['end'], {'hidden': True}]]
         for action in actions(name, spec, LOOKS[gun]):
-            file = {'idleEmpty': 'idle_empty', 'inspectEmpty': 'inspect_empty', 'inspectUnloaded': 'inspect_unloaded'}.get(action, name)
+            file = {'modeSwitch': 'mode_switch', 'idleEmpty': 'idle_empty', 'inspectEmpty': 'inspect_empty', 'inspectUnloaded': 'inspect_unloaded'}.get(action, name)
             clips[file], each[action] = clips[name], (file,)
     contacts = {'round': 'load_socket', 'magazine': 'mag_socket'}
     with tempfile.TemporaryDirectory() as tmp:
