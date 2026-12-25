@@ -15,13 +15,12 @@ from pathlib import Path
 import numpy as np
 
 from apply_hold import read, write
-from checkouts import checkout
 from ntm_gun_pack import euler, expmap, rotvec
 from pepperbox_reload import keyed, Gltf, fluid_ball, scale_round, vec  # also puts MineAssault's tools on sys.path
+from malib.gltf import quaternion_matrix
 
 ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / 'src/main/resources/mineassault_packs/wfntm_guns'
-MA = checkout('MineAssault') / 'content/packs/ma_motions_pump/assets/ma_motions_pump/models/motions/pump'
 GUNS = ('henry', 'henry_counter', 'henry_lincoln', 'maresleg', 'maresleg_broken')
 ROUND = 0.045  # m, cartridge length
 REACH = 0.06  # m, hand centre -> fingertips
@@ -37,7 +36,7 @@ HENRY = {'turn': [20.0, 36.0, 55.0], 'move': [0.07, 0.07, 0.0], 'size': 1.5, 'le
          'path': [[0.4, -0.1, -6.9], [0.05, 0.6, -6.1], [0.0, 0.69, -4.4]], 'pouch': [-0.12, -0.22, 0.06]}
 MARESLEG = {'nudge': [0.014, -0.016, -0.038],  # hand vs shell, player frame: the shell shows at the fingers
             'reach': 0.01, 'loop': 0.85,  # s per shell, and so the real loading time (NTM's clip: 0.3)
-            'turn': [16.0, 34.0, 48.0], 'move': [-0.05, 0.08, -0.18], 'size': 0.4,
+            'turn': [16.0, 34.0, 48.0], 'move': [-0.019, 0.076, -0.196], 'size': 0.4,
             'path': [[0.3, 1.7, 3.1], [0.0, 1.1, 2.6], [0.0, 0.6, 1.8]], 'pouch': [-0.11, -0.19, 0.0]}
 
 BROKEN = {**MARESLEG, 'move': [-0.08, 0.09, 0.11], 'reach': 0.03, 'nudge': [0.026, -0.011, -0.012],
@@ -66,8 +65,8 @@ def add_nodes(model, gun, socket, metres, cfg):
     write(model, magic, ver, jtype, doc, rest)
 
 
-def committed_lever(path, node='charging_handle'):
-    """The committed clip's lever (or other x-hinged part) track as keyed part keys."""
+def committed(path, node):
+    """The committed clip's track of `node`: times, quaternions, moves (m)."""
     shipped = subprocess.check_output(['git', 'show', f'HEAD:{path.relative_to(ROOT).as_posix()}'], cwd=ROOT)
     with tempfile.NamedTemporaryFile(suffix='.glb') as f:
         f.write(shipped)
@@ -81,9 +80,13 @@ def committed_lever(path, node='charging_handle'):
                 tracks[c['target']['path']] = times, np.reshape(g.accessor(s['output']), (len(times), -1))
     times, quats = tracks['rotation']
     mt, moves = tracks['translation']
-    return [[round(float(t), 6), {'turn': [round(float(np.degrees(2 * np.arctan2(q[0], q[3]))), 3), 0, 0],
-                                  'move': vec([np.interp(t, mt, moves[:, i]) for i in range(3)])}, 'linear']
-            for t, q in zip(times, quats)]
+    return times, quats, np.column_stack([np.interp(times, mt, moves[:, i]) for i in range(3)])
+
+
+def committed_lever(path, node='charging_handle'):
+    """The committed clip's lever (or other x-hinged part) track as keyed part keys."""
+    return [[round(float(t), 6), {'turn': [round(float(np.degrees(2 * np.arctan2(q[0], q[3]))), 3), 0, 0], 'move': vec(m)}, 'linear']
+            for t, q, m in zip(*committed(path, node))]
 
 
 def length(path):
@@ -91,24 +94,16 @@ def length(path):
     return float(max(np.max(g.accessor(s['input'])) for s in g.doc['animations'][0]['samplers']))
 
 
-def ma_motion(name):
-    """MA pump clip: [(fraction, roll progress 0..1 toward its load pose, residual rot, residual move)]."""
-    def weapon(g, action, t):
-        m = g.world(action, float(t))[g.slot('motion_weapon')].copy()
-        m[:3, :3] /= np.linalg.norm(m[:3, :3], axis=0)
-        return m
-
-    loop = Gltf(MA / 'load_loop.glb')
-    loop_name = loop.doc['animations'][0]['name']
-    held = weapon(loop, loop_name, 0)
-    rv, p = rotvec(held[:3, :3]), held[:3, 3]
-    g = Gltf(MA / f'{name}.glb')
-    action, end = g.doc['animations'][0]['name'], length(MA / f'{name}.glb')
+def roll(path, held):
+    """Committed roll into (`held` = -1) or out of (0) the load pose, MineAssault's pump timing: [(fraction, progress 0..1
+    toward that pose, residual rot, residual move)]."""
+    times, quats, moves = committed(path, 'weapon')
+    turns = [quaternion_matrix(q)[:3, :3] for q in quats]
+    rv, p = rotvec(turns[held]), moves[held]
     out = []
-    for t in np.linspace(0, end, int(end * 60) + 1):
-        m = weapon(g, action, t)
-        u = float(rotvec(m[:3, :3]) @ rv / (rv @ rv))
-        out.append((t / end, u, expmap(u * rv).T @ m[:3, :3], m[:3, 3] - u * p))
+    for t, turn, move in zip(times, turns, moves):
+        u = float(rotvec(turn) @ rv / (rv @ rv))
+        out.append((t / times[-1], u, expmap(u * rv).T @ turn, move - u * p))
     return out
 
 
@@ -148,17 +143,7 @@ def clips(gun, ends, open_lever, lever, cfg, socket, metres, ma):
     held = open_lever[-1][1]  # lever as load_start leaves it
     start_keys = weapon_keys(cfg, ma['load_start'], start)
     end_keys = weapon_keys(cfg, ma['load_end'], end)
-    # one pose at the joins, and rest at both ends
     pose = {'turn': vec(cfg['turn']), 'move': vec(cfg['move'])}
-    rest = {'turn': [0, 0, 0], 'move': [0, 0, 0]}
-    for keys, first, last in ((start_keys, rest, pose), (end_keys, pose, rest)):
-        total = keys[-1][0]
-        for t, key, _ in keys:
-            for target, w in ((first, 1 - t / (total * 0.2)), (last, (t / total - 0.8) / 0.2)):
-                w = float(np.clip(w, 0, 1))
-                w = w * w * (3 - 2 * w)
-                for k in ('turn', 'move'):
-                    key[k] = vec(np.asarray(key[k]) * (1 - w) + np.asarray(target[k]) * w)
     loop_keys = []
     for t in frames:  # one bump, out and back, peaking as the round seats
         w = float(np.sin(np.pi * np.clip((t / loop - 0.6) / 0.4, 0, 1)) ** 2)
@@ -192,7 +177,7 @@ def build(gun):
     add_nodes(model, gun, socket, metres, cfg)
     ends = {n: length(out / f'{n}.glb') for n in ('load_start', 'load_loop', 'load_end')}
     ends['load_loop'] = cfg.get('loop', ends['load_loop'])
-    ma = {name: ma_motion(name) for name in ('load_start', 'load_end')}
+    ma = {name: roll(out / f'{name}.glb', held) for name, held in (('load_start', -1), ('load_end', 0))}
     open_lever, lever = committed_lever(out / 'load_start.glb'), committed_lever(out / 'load_end.glb')
     shipped = Gltf(out / 'inspect.glb')
     hold = {s: shipped.nodes[shipped.slot(f'contact_grip_{s}')].get('rotation', [0, 0, 0, 1]) for s in ('right', 'left')}

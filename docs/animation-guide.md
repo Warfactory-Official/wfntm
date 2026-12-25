@@ -176,7 +176,8 @@ batch 2's bolter and laser pistol inspects and unjams.
    Moving parts keep the travel of the clip they replace: compare channels old vs new, the scan does not (zebra's bolt was lost).
 6. Batch 5 approved 2026-12-24: `am180`, `autoshotgun`, `autoshotgun_heretic`, `autoshotgun_sexy`, `hangman`.
 7. `g3` loadStart approved 2026-12-24 (own family, `only`; every other action = MineAssault's clip).
-8. Next: grips of all other imported guns against the mesh; list to the user before any approved gun changes.
+8. Grips moved onto the handles, approved 2026-12-25: light revolvers, flare gun, N.I.4.N.I., SPAS-12 (`grip_seat.py`, always name the guns: it would undo `hand_load.py`'s
+   Star F and Aberrator), Mare's Leg, `g3_zebra`, double barrel, Congo Lake (`hand_load.py`). Left as they are, right hand 4-7 cm ahead of the handle: carbine, AMATs, grease gun, Uzi, StG 77, plain G3.
 
 **Known and left alone:** both Mare's Legs hold the gun still for about 0.65 of each shell loaded (just over the scan's limit). Unjams were
 only previewed, no real jam was played. Quake Pro FOV needs MineAssault's fixed hip FOV (`WeaponPose.HIP_FOV`), which is a separate change
