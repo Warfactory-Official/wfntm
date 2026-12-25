@@ -53,9 +53,12 @@ public final class PlanetCompat {
     static void init(IEventBus modBus, boolean client) {
         SphereDensity.register(SphereCraters.class, (craters, planet) ->
                 new SphereCraters(craters.noise(), craters.chance(), craters.least(), craters.most(), planet));
+        SphereDensity.register(GeologyDensity.class, (geology, planet) ->
+                new GeologyDensity(geology.noise(), geology.channel(), geology.style(), planet));
         modBus.addListener((RegisterEvent event) -> {
             event.register(Registries.CHUNK_GENERATOR, id("planet"), () -> PlanetGenerator.CODEC);
             event.register(Registries.DENSITY_FUNCTION_TYPE, id("craters"), SphereCraters.CODEC::codec);
+            event.register(Registries.DENSITY_FUNCTION_TYPE, id("geology"), GeologyDensity.CODEC::codec);
             event.register(Registries.DENSITY_FUNCTION_TYPE, id("column_cache"), ColumnCache.CODEC::codec);
         });
         modBus.addListener(PlanetCompat::addPack);

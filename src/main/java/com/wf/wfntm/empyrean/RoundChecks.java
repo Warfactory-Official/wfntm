@@ -1,5 +1,6 @@
 package com.wf.wfntm.empyrean;
 
+import com.hbm.items.weapon.ItemAmmoArty;
 import com.mojang.logging.LogUtils;
 import com.wf.combinedassault.indirect.BallisticSolver;
 import com.wf.combinedassault.indirect.FireArc;
@@ -65,7 +66,7 @@ final class RoundChecks {
         helper.assertTrue(Math.abs(crossed.y - from.y - 3) < 0.1, name + ": laid 3 up at 80, passes " + (crossed.y - from.y));
 
         // Greg's lob comes down before the shell's life is over
-        ItemStack shell = AmmoItems.stack(NtmShells.variant(com.hbm.items.weapon.ItemAmmoArty.ArtilleryShellType.CLASSIC), 1);
+        ItemStack shell = AmmoItems.stack(NtmShells.variant(ItemAmmoArty.ArtilleryShellType.CLASSIC), 1);
         RoundSpec lob = NtmShells.laid(level, Munitions.spec(shell), shell, true);
         if (gravity > 0) {
             for (int range : new int[]{250, 1000, 3000}) {

@@ -18,6 +18,9 @@
   "noon": 6000
  },
  "gravity": 0.3,
+ "look": {
+  "craters": 0.3
+ },
  "atmosphere": {
   "breathable": false,
   "height": 1400,

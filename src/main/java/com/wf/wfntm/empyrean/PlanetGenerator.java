@@ -42,6 +42,7 @@ import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
@@ -61,7 +62,7 @@ public final class PlanetGenerator extends CubePlanetChunkGenerator {
             Codec.stringResolver(name -> name, name -> BODIES.containsKey(name) ? name : null).fieldOf("body").forGetter(g -> g.body)
     ).apply(i, PlanetGenerator::new));
 
-    static java.util.Set<String> bodies() {
+    static Set<String> bodies() {
         return BODIES.keySet();
     }
 

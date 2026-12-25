@@ -30,6 +30,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -421,7 +422,7 @@ public final class EmpyreanTurretGameTests {
         z.setNoAi(true);
         z.setPersistenceRequired();
         z.setInvulnerable(true);
-        z.setCustomName(net.minecraft.network.chat.Component.literal("prey" + over));
+        z.setCustomName(Component.literal("prey" + over));
         moon.addFreshEntity(z);
         AbstractVehicle v = turret(moon, "arty", deck(moon, at[0]));
         VehicleAI fc = station(v).vehicleAI();

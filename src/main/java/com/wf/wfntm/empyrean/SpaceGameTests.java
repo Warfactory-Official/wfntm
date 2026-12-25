@@ -29,6 +29,8 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.List;
+
 /**
  * Empyrean and NTM: Space together: who answers for air, gravity and sky where. Like {@link EmpyreanGameTests} they need
  * a cube planet world ({@code runServer -PwithEmpyrean -PwithNtmSpace}); elsewhere they pass doing nothing.
@@ -345,7 +347,7 @@ public final class SpaceGameTests {
             helper.succeed();
             return;
         }
-        MunChecks.planetFlights(helper, java.util.List.of("ike", "minmus", "dres", "moho", "duna", "eve", "laythe", "tekto"));
+        MunChecks.planetFlights(helper, List.of("ike", "minmus", "dres", "moho", "duna", "eve", "laythe", "tekto"));
     }
 
     private static void planet(GameTestHelper helper, String planet) {

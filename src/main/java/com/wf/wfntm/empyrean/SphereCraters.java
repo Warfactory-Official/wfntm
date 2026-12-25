@@ -49,13 +49,18 @@ public record SphereCraters(NoiseHolder noise, int chance, int least, int most, 
     /** The craters that reach within {@code reach} of a point: one in each cell of the grid the sphere passes through. */
     static List<Crater> near(PlanetGeometry planet, long world, int chance, int least, int most, Vec3 here, double reach) {
         int cell = chance * 16;
-        double far = most + reach;
+        // a crater is rolled up to half a cell over or under the ground it is then moved to
+        double far = most + reach + cell / 2.0;
         // the large ones must not sit on the small ones' rolls
         long salt = most > 64 ? ~world : world;
         List<Crater> near = new ArrayList<>();
         for (int x = Mth.floor((here.x - far) / cell); x <= Mth.floor((here.x + far) / cell); x++) {
             for (int y = Mth.floor((here.y - far) / cell); y <= Mth.floor((here.y + far) / cell); y++) {
                 for (int z = Mth.floor((here.z - far) / cell); z <= Mth.floor((here.z + far) / cell); z++) {
+                    // too far from the ground whatever is rolled: a cell reaches less than 0.87 of its size from its middle
+                    if (Math.abs(new Vec3(x + 0.5, y + 0.5, z + 0.5).length() * cell - planet.radius()) > 1.37 * cell) {
+                        continue;
+                    }
                     RandomSource random = RandomSource.create(salt ^ Mth.getSeed(x, y, z));
                     Vec3 centre = new Vec3(x + random.nextDouble(), y + random.nextDouble(), z + random.nextDouble()).scale(cell);
                     if (Math.abs(centre.length() - planet.radius()) > cell / 2.0) {

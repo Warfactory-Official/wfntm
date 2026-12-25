@@ -38,17 +38,19 @@
   "fluid_level_spread": 0,
   "lava": 0,
   "temperature": {
-   "type": "minecraft:noise",
-   "noise": "wfntm:planet_biomes",
-   "xz_scale": 2.2,
-   "y_scale": 0.0
+   "type": "wfntm:column_cache",
+   "argument": {
+    "type": "wfntm:geology",
+    "noise": "minecraft:continentalness",
+    "channel": "land",
+    "plates": 8,
+    "land": 0.6,
+    "rough": 1.3,
+    "basins": 14,
+    "basin_size": 0.55
+   }
   },
-  "vegetation": {
-   "type": "minecraft:noise",
-   "noise": "wfntm:planet_places",
-   "xz_scale": 2.2,
-   "y_scale": 0.0
-  },
+  "vegetation": 0,
   "continents": 0,
   "erosion": 0,
   "depth": {
@@ -61,38 +63,69 @@
      "argument": {
       "type": "minecraft:add",
       "argument1": {
-       "type": "wfntm:column_cache",
-       "argument": {
-        "type": "minecraft:spline",
-        "spline": {
-         "coordinate": {
-          "type": "minecraft:noise",
-          "noise": "wfntm:planet_biomes",
-          "xz_scale": 2.2,
-          "y_scale": 0.0
-         },
-         "points": [
-          {
-           "location": -1.944,
-           "derivative": 0,
-           "value": 46.75
-          },
-          {
-           "location": -0.0402,
-           "derivative": 0,
-           "value": 46.75
-          },
-          {
-           "location": 0.0718,
-           "derivative": 0,
-           "value": 69.275
-          },
-          {
-           "location": 1.944,
-           "derivative": 0,
-           "value": 69.275
+       "type": "minecraft:max",
+       "argument1": 26,
+       "argument2": {
+        "type": "minecraft:add",
+        "argument1": {
+         "type": "wfntm:column_cache",
+         "argument": {
+          "type": "minecraft:spline",
+          "spline": {
+           "coordinate": {
+            "type": "wfntm:column_cache",
+            "argument": {
+             "type": "wfntm:geology",
+             "noise": "minecraft:continentalness",
+             "channel": "land",
+             "plates": 8,
+             "land": 0.6,
+             "rough": 1.3,
+             "basins": 14,
+             "basin_size": 0.55
+            }
+           },
+           "points": [
+            {
+             "location": -1,
+             "derivative": 0,
+             "value": 46.75
+            },
+            {
+             "location": 0.455,
+             "derivative": 0,
+             "value": 46.75
+            },
+            {
+             "location": 0.485,
+             "derivative": 0,
+             "value": 67.15
+            },
+            {
+             "location": 0.985,
+             "derivative": 0,
+             "value": 90.95
+            }
+           ]
           }
-         ]
+         }
+        },
+        "argument2": {
+         "type": "minecraft:mul",
+         "argument1": 22,
+         "argument2": {
+          "type": "wfntm:column_cache",
+          "argument": {
+           "type": "wfntm:geology",
+           "noise": "minecraft:continentalness",
+           "channel": "belt",
+           "plates": 8,
+           "land": 0.6,
+           "rough": 1.3,
+           "basins": 14,
+           "basin_size": 0.55
+          }
+         }
         }
        }
       },
@@ -137,38 +170,69 @@
       "argument": {
        "type": "minecraft:add",
        "argument1": {
-        "type": "wfntm:column_cache",
-        "argument": {
-         "type": "minecraft:spline",
-         "spline": {
-          "coordinate": {
-           "type": "minecraft:noise",
-           "noise": "wfntm:planet_biomes",
-           "xz_scale": 2.2,
-           "y_scale": 0.0
-          },
-          "points": [
-           {
-            "location": -1.944,
-            "derivative": 0,
-            "value": 46.75
-           },
-           {
-            "location": -0.0402,
-            "derivative": 0,
-            "value": 46.75
-           },
-           {
-            "location": 0.0718,
-            "derivative": 0,
-            "value": 69.275
-           },
-           {
-            "location": 1.944,
-            "derivative": 0,
-            "value": 69.275
+        "type": "minecraft:max",
+        "argument1": 26,
+        "argument2": {
+         "type": "minecraft:add",
+         "argument1": {
+          "type": "wfntm:column_cache",
+          "argument": {
+           "type": "minecraft:spline",
+           "spline": {
+            "coordinate": {
+             "type": "wfntm:column_cache",
+             "argument": {
+              "type": "wfntm:geology",
+              "noise": "minecraft:continentalness",
+              "channel": "land",
+              "plates": 8,
+              "land": 0.6,
+              "rough": 1.3,
+              "basins": 14,
+              "basin_size": 0.55
+             }
+            },
+            "points": [
+             {
+              "location": -1,
+              "derivative": 0,
+              "value": 46.75
+             },
+             {
+              "location": 0.455,
+              "derivative": 0,
+              "value": 46.75
+             },
+             {
+              "location": 0.485,
+              "derivative": 0,
+              "value": 67.15
+             },
+             {
+              "location": 0.985,
+              "derivative": 0,
+              "value": 90.95
+             }
+            ]
            }
-          ]
+          }
+         },
+         "argument2": {
+          "type": "minecraft:mul",
+          "argument1": 22,
+          "argument2": {
+           "type": "wfntm:column_cache",
+           "argument": {
+            "type": "wfntm:geology",
+            "noise": "minecraft:continentalness",
+            "channel": "belt",
+            "plates": 8,
+            "land": 0.6,
+            "rough": 1.3,
+            "basins": 14,
+            "basin_size": 0.55
+           }
+          }
          }
         }
        },
@@ -245,36 +309,86 @@
      "argument": {
       "type": "minecraft:mul",
       "argument1": {
-       "type": "wfntm:column_cache",
-       "argument": {
+       "type": "minecraft:mul",
+       "argument1": {
+        "type": "wfntm:column_cache",
+        "argument": {
+         "type": "minecraft:spline",
+         "spline": {
+          "coordinate": {
+           "type": "wfntm:column_cache",
+           "argument": {
+            "type": "wfntm:geology",
+            "noise": "minecraft:continentalness",
+            "channel": "land",
+            "plates": 8,
+            "land": 0.6,
+            "rough": 1.3,
+            "basins": 14,
+            "basin_size": 0.55
+           }
+          },
+          "points": [
+           {
+            "location": -1,
+            "derivative": 0,
+            "value": 6.3559
+           },
+           {
+            "location": 0.455,
+            "derivative": 0,
+            "value": 6.3559
+           },
+           {
+            "location": 0.485,
+            "derivative": 0,
+            "value": 4.3605
+           },
+           {
+            "location": 0.985,
+            "derivative": 0,
+            "value": 4.3605
+           }
+          ]
+         }
+        }
+       },
+       "argument2": {
         "type": "minecraft:spline",
         "spline": {
          "coordinate": {
-          "type": "minecraft:noise",
-          "noise": "wfntm:planet_biomes",
-          "xz_scale": 2.2,
-          "y_scale": 0.0
+          "type": "wfntm:column_cache",
+          "argument": {
+           "type": "wfntm:geology",
+           "noise": "minecraft:continentalness",
+           "channel": "belt",
+           "plates": 8,
+           "land": 0.6,
+           "rough": 1.3,
+           "basins": 14,
+           "basin_size": 0.55
+          }
          },
          "points": [
           {
-           "location": -1.944,
+           "location": 0,
            "derivative": 0,
-           "value": 6.3559
+           "value": 1
           },
           {
-           "location": -0.0402,
+           "location": 0.05,
            "derivative": 0,
-           "value": 6.3559
+           "value": 1
           },
           {
-           "location": 0.0718,
+           "location": 0.6,
            "derivative": 0,
-           "value": 4.3605
+           "value": 0.3
           },
           {
-           "location": 1.944,
+           "location": 1.2,
            "derivative": 0,
-           "value": 4.3605
+           "value": 0.3
           }
          ]
         }
@@ -287,38 +401,69 @@
         "argument": {
          "type": "minecraft:add",
          "argument1": {
-          "type": "wfntm:column_cache",
-          "argument": {
-           "type": "minecraft:spline",
-           "spline": {
-            "coordinate": {
-             "type": "minecraft:noise",
-             "noise": "wfntm:planet_biomes",
-             "xz_scale": 2.2,
-             "y_scale": 0.0
-            },
-            "points": [
-             {
-              "location": -1.944,
-              "derivative": 0,
-              "value": 46.75
-             },
-             {
-              "location": -0.0402,
-              "derivative": 0,
-              "value": 46.75
-             },
-             {
-              "location": 0.0718,
-              "derivative": 0,
-              "value": 69.275
-             },
-             {
-              "location": 1.944,
-              "derivative": 0,
-              "value": 69.275
+          "type": "minecraft:max",
+          "argument1": 26,
+          "argument2": {
+           "type": "minecraft:add",
+           "argument1": {
+            "type": "wfntm:column_cache",
+            "argument": {
+             "type": "minecraft:spline",
+             "spline": {
+              "coordinate": {
+               "type": "wfntm:column_cache",
+               "argument": {
+                "type": "wfntm:geology",
+                "noise": "minecraft:continentalness",
+                "channel": "land",
+                "plates": 8,
+                "land": 0.6,
+                "rough": 1.3,
+                "basins": 14,
+                "basin_size": 0.55
+               }
+              },
+              "points": [
+               {
+                "location": -1,
+                "derivative": 0,
+                "value": 46.75
+               },
+               {
+                "location": 0.455,
+                "derivative": 0,
+                "value": 46.75
+               },
+               {
+                "location": 0.485,
+                "derivative": 0,
+                "value": 67.15
+               },
+               {
+                "location": 0.985,
+                "derivative": 0,
+                "value": 90.95
+               }
+              ]
              }
-            ]
+            }
+           },
+           "argument2": {
+            "type": "minecraft:mul",
+            "argument1": 22,
+            "argument2": {
+             "type": "wfntm:column_cache",
+             "argument": {
+              "type": "wfntm:geology",
+              "noise": "minecraft:continentalness",
+              "channel": "belt",
+              "plates": 8,
+              "land": 0.6,
+              "rough": 1.3,
+              "basins": 14,
+              "basin_size": 0.55
+             }
+            }
            }
           }
          },
