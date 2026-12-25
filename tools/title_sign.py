@@ -49,15 +49,14 @@ def sign(text, font_file, steel_file, width, angle, noise):
     ImageDraw.Draw(im).polygon([turn(0, -r), turn(r, 0), turn(0, r), turn(-r, 0)], fill=255)
     plate = distance_transform_edt(np.asarray(im) < 128) <= corner
 
-    font = ImageFont.truetype(str(font_file), round(w * .345))
-    gap = w * .018
+    # word: as large as the diamond takes, so its width and height together are fixed
+    x0, y0, x1, y1 = ImageFont.truetype(str(font_file), 1000).getbbox(text)
+    size = 1000 * w * .815 / (x1 - x0 + y1 - y0)
+    font = ImageFont.truetype(str(font_file), round(size))
     x0, y0, x1, y1 = font.getbbox(text)
-    x1 += gap * (len(text) - 1)
     flat = Image.new("L", (n, n))
     draw = ImageDraw.Draw(flat)
-    for i, letter in enumerate(text):
-        draw.text((c - (x0 + x1) / 2 + font.getlength(text[:i]) + gap * i, c - (y0 + y1) / 2), letter, font=font,
-                  fill=255, stroke_width=round(w * .0035), stroke_fill=255)
+    draw.text((c - (x0 + x1) / 2, c - (y0 + y1) / 2), text, font=font, fill=255)
     word = np.asarray(flat.rotate(-angle, Image.BICUBIC, center=(c, c))) > 127
 
     yy, xx = np.mgrid[:n, :n]

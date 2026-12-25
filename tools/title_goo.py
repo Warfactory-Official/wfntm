@@ -35,6 +35,7 @@ PATCHES = {
 }
 
 # Hazard sign: corner to corner, centre x and y, degrees clockwise.
+SIGN_FONT = "/usr/share/fonts/OTF/OverpassNerdFont-Heavy.otf"      # Overpass = the open Highway Gothic of road signs
 SIGN = (540, 1160, 322, 11)
 # From the sign's centre in sign widths, along the picture's axes: x, y; radius; strength.
 SIGN_PATCHES = [(-.36, -.06, .15, 1.1), (.24, .24, .16, 1.1), (.04, -.36, .11, 1.0), (-.12, .34, .09, .85)]
@@ -200,7 +201,7 @@ def preview(assets, layers, front=()):
 
 def ntm_sign(kit):
     width, x, y, angle = SIGN
-    plate, front, word, c = sign("NTM", kit / "4 Fonts/PirataOne-Regular.ttf",
+    plate, front, word, c = sign("NTM", SIGN_FONT,
                                  kit / "5 Backgrounds/Brushed steel texture (tiles).png", width, angle, noise)
     patches = [(c + u * width, c + v * width, r * width, s) for u, v, r, s in SIGN_PATCHES]
     surface = np.dstack([plate[..., :3], front])
