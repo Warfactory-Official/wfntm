@@ -15,6 +15,7 @@ import com.wf.wfntm.empyrean.RocketFlight;
 import com.wf.wfntm.empyrean.SpaceStations;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 /** Empyrean's sky aboard a station, at rest and under way; and what does not show in the sky of those aboard. */
 public final class TripSky {
@@ -36,7 +37,7 @@ public final class TripSky {
         });
         SatelliteSightings.register((satellite, fix, distance) -> {
             Level level = Minecraft.getInstance().level;
-            net.minecraft.world.phys.Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
             if (SpaceStations.TYPE.equals(satellite.typeId())) {
                 return Orbit.inOrbit(level) && satellite == station(camera) ? 0 : 1;
             }
@@ -46,7 +47,7 @@ public final class TripSky {
         });
     }
 
-    private static Satellite station(net.minecraft.world.phys.Vec3 camera) {
+    static Satellite station(Vec3 camera) {
         for (Satellite satellite : Satellites.client().all()) {
             if (SpaceStations.shows(satellite, (int) Math.floor(camera.x), (int) Math.floor(camera.z))) {
                 return satellite;

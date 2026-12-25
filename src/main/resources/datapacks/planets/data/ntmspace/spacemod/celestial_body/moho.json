@@ -17,5 +17,8 @@
   "length": 257763,
   "noon": 6000
  },
- "gravity": 0.275
+ "gravity": 0.275,
+ "look": {
+  "lava": 1
+ }
 }

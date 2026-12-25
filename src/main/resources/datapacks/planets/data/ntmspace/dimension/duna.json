@@ -7,11 +7,11 @@
    "type": "minecraft:multi_noise",
    "biomes": [
     {
-     "biome": "ntmspace:duna_lowlands",
+     "biome": "ntmspace:duna_polar",
      "parameters": {
       "temperature": [
        -2,
-       -0.5977
+       0.32
       ],
       "humidity": [
        -2,
@@ -21,18 +21,24 @@
        -2,
        2
       ],
-      "continentalness": 0,
-      "erosion": 0,
+      "continentalness": [
+       -2,
+       2
+      ],
+      "erosion": [
+       0.8,
+       2
+      ],
       "depth": 0,
       "offset": 0
      }
     },
     {
-     "biome": "ntmspace:duna_plains",
+     "biome": "ntmspace:duna_lowlands",
      "parameters": {
       "temperature": [
-       -0.5977,
-       -0.3072
+       -2,
+       0.32
       ],
       "humidity": [
        -2,
@@ -42,8 +48,14 @@
        -2,
        2
       ],
-      "continentalness": 0,
-      "erosion": 0,
+      "continentalness": [
+       -2,
+       2
+      ],
+      "erosion": [
+       -2,
+       0.8
+      ],
       "depth": 0,
       "offset": 0
      }
@@ -52,8 +64,8 @@
      "biome": "ntmspace:duna_polar",
      "parameters": {
       "temperature": [
-       -0.3072,
-       -0.1006
+       0.32,
+       0.6799999999999999
       ],
       "humidity": [
        -2,
@@ -63,8 +75,14 @@
        -2,
        2
       ],
-      "continentalness": 0,
-      "erosion": 0,
+      "continentalness": [
+       -2,
+       2
+      ],
+      "erosion": [
+       0.8,
+       2
+      ],
       "depth": 0,
       "offset": 0
      }
@@ -73,8 +91,8 @@
      "biome": "ntmspace:duna_hills",
      "parameters": {
       "temperature": [
-       -0.1006,
-       0.1062
+       0.32,
+       0.6799999999999999
       ],
       "humidity": [
        -2,
@@ -84,8 +102,41 @@
        -2,
        2
       ],
-      "continentalness": 0,
-      "erosion": 0,
+      "continentalness": [
+       0.3,
+       2
+      ],
+      "erosion": [
+       -2,
+       0.8
+      ],
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:duna_plains",
+     "parameters": {
+      "temperature": [
+       0.32,
+       0.6799999999999999
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": [
+       -2,
+       0.3
+      ],
+      "erosion": [
+       -2,
+       0.8
+      ],
       "depth": 0,
       "offset": 0
      }
@@ -94,7 +145,7 @@
      "biome": "ntmspace:duna_polar_hills",
      "parameters": {
       "temperature": [
-       0.1062,
+       0.6799999999999999,
        2
       ],
       "humidity": [
@@ -105,8 +156,41 @@
        -2,
        2
       ],
-      "continentalness": 0,
-      "erosion": 0,
+      "continentalness": [
+       -2,
+       2
+      ],
+      "erosion": [
+       0.8,
+       2
+      ],
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:duna_hills",
+     "parameters": {
+      "temperature": [
+       0.6799999999999999,
+       2
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": [
+       -2,
+       2
+      ],
+      "erosion": [
+       -2,
+       0.8
+      ],
       "depth": 0,
       "offset": 0
      }

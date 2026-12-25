@@ -35,6 +35,7 @@ import com.hbm.sound.ModSounds;
 import com.hbm.util.Owners;
 import com.wf.wfntm.empyrean.NtmSeams;
 import com.wf.wfntm.convert.NtmConversions;
+import com.wf.wfntm.empyrean.PlanetPull;
 import com.wf.wflib.ammo.api.Ammo;
 import com.wf.wflib.ammo.api.AmmoItems;
 import com.wf.wflib.ammo.api.AmmoVariant;
@@ -80,6 +81,8 @@ import org.jetbrains.annotations.Nullable;
 public final class NtmShells {
 
     public static final double SPLIT_HEIGHT = 300.0;
+    /** Ticks a shell lives: a lob on Minmus, the moon that pulls least, is up for 4000. */
+    public static final int LIFE = 4800;
     /** NTM {@code TileEntityTurretArty}, artillery mode: b/t, b/t^2. */
     private static final double NTM_LOB_SPEED = 50.0;
     private static final double NTM_GRAVITY = 9.81 * 0.05;
@@ -98,26 +101,35 @@ public final class NtmShells {
         return NtmAmmo.rl("406mm/" + key(type));
     }
 
+    public static boolean is(AmmoVariant round) {
+        return round.calibre().equals(NtmAmmo.Cal.A406.id());
+    }
+
     private static String key(ArtilleryShellType type) {
         return type.name().toLowerCase(Locale.ROOT);
     }
 
     /**
-     * What {@code round} is laid with; {@code stock} for anything but a 16" shell. Lobbed, it leaves
+     * What {@code round} is laid with in {@code level}: {@code stock} under the planet's pull. A 16" shell lobbed leaves
      * on a reduced charge: at {@code stock} speed WFLib's gravity takes it 59 km, so Greg's 3 km would be a shot at 88
      * degrees and more, out of time before it lands. The charge has NTM's v^2 / g, hence the arc of NTM's gun (72
      * degrees at full range, steeper nearer), well over any mountain.
      */
     @Nullable
-    public static RoundSpec laid(@Nullable RoundSpec stock, ItemStack round, boolean lobbed) {
+    public static RoundSpec laid(Level level, @Nullable RoundSpec stock, ItemStack round, boolean lobbed) {
+        if (stock == null) {
+            return null;
+        }
         AmmoVariant v = AmmoItems.variantOf(round);
-        if (stock == null || v == null || !v.calibre().equals(NtmAmmo.Cal.A406.id())) {
-            return stock;
+        RoundSpec here = PlanetPull.of(level).on(stock);
+        if (v == null || !is(v)) {
+            return here;
         }
         // cargo is NTM's own entity, under its own gravity
-        double gravity = v.id().equals(variant(ArtilleryShellType.CARGO)) ? NTM_GRAVITY : stock.gravity();
-        return new RoundSpec(lobbed ? NTM_LOB_SPEED * Math.sqrt(gravity / NTM_GRAVITY) : stock.muzzleSpeed(),
-                stock.drag(), gravity, stock.lifeTicks(), stock.quadraticDrag());
+        double gravity = v.id().equals(variant(ArtilleryShellType.CARGO)) ? NTM_GRAVITY : here.gravity();
+        // nothing comes down again in orbit
+        return new RoundSpec(lobbed && gravity > 0 ? NTM_LOB_SPEED * Math.sqrt(gravity / NTM_GRAVITY) : here.muzzleSpeed(),
+                here.drag(), gravity, here.lifeTicks(), here.quadraticDrag());
     }
 
     /**

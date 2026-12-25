@@ -11,7 +11,7 @@
      "parameters": {
       "temperature": [
        -2,
-       -0.32
+       0.3
       ],
       "humidity": [
        -2,
@@ -21,50 +21,14 @@
        -2,
        2
       ],
-      "continentalness": 0,
-      "erosion": 0,
-      "depth": 0,
-      "offset": 0
-     }
-    },
-    {
-     "biome": "ntmspace:moho_basalt",
-     "parameters": {
-      "temperature": [
-       -0.32,
-       -0.1251
-      ],
-      "humidity": [
+      "continentalness": [
        -2,
        2
       ],
-      "weirdness": [
+      "erosion": [
        -2,
        2
       ],
-      "continentalness": 0,
-      "erosion": 0,
-      "depth": 0,
-      "offset": 0
-     }
-    },
-    {
-     "biome": "ntmspace:moho_plateau",
-     "parameters": {
-      "temperature": [
-       -0.1251,
-       0.2675
-      ],
-      "humidity": [
-       -2,
-       2
-      ],
-      "weirdness": [
-       -2,
-       2
-      ],
-      "continentalness": 0,
-      "erosion": 0,
       "depth": 0,
       "offset": 0
      }
@@ -73,7 +37,115 @@
      "biome": "ntmspace:moho_crag",
      "parameters": {
       "temperature": [
-       0.2675,
+       0.3,
+       0.5
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": [
+       0.3,
+       2
+      ],
+      "erosion": [
+       -2,
+       2
+      ],
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:moho_basalt",
+     "parameters": {
+      "temperature": [
+       0.3,
+       0.5
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": [
+       -2,
+       0.3
+      ],
+      "erosion": [
+       -2,
+       2
+      ],
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:moho_crag",
+     "parameters": {
+      "temperature": [
+       0.5,
+       0.78
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": [
+       0.3,
+       2
+      ],
+      "erosion": [
+       -2,
+       2
+      ],
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:moho_plateau",
+     "parameters": {
+      "temperature": [
+       0.5,
+       0.78
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": [
+       -2,
+       0.3
+      ],
+      "erosion": [
+       -2,
+       2
+      ],
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:moho_crag",
+     "parameters": {
+      "temperature": [
+       0.78,
        2
       ],
       "humidity": [
@@ -84,8 +156,14 @@
        -2,
        2
       ],
-      "continentalness": 0,
-      "erosion": 0,
+      "continentalness": [
+       -2,
+       2
+      ],
+      "erosion": [
+       -2,
+       2
+      ],
       "depth": 0,
       "offset": 0
      }

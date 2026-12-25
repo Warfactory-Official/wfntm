@@ -29,7 +29,7 @@ public abstract class ShellChargeMixin {
 
     @ModifyReturnValue(method = "leadSpec", at = @At("RETURN"))
     private RoundSpec wfntm$lead(RoundSpec stock) {
-        return stock == null ? null : NtmShells.laid(stock, solutionRound(), NtmShells.lobbed(weaponUnit));
+        return stock == null ? null : NtmShells.laid(weaponUnit.getVehicle().level(), stock, solutionRound(), NtmShells.lobbed(weaponUnit));
     }
 
     @WrapOperation(method = "shootLoaded", at = @At(value = "INVOKE",
@@ -39,7 +39,7 @@ public abstract class ShellChargeMixin {
                                  Operation<Boolean> original) {
         RoundSpec stock = Munitions.spec(round);
         double charge = stock == null ? 1
-                : NtmShells.laid(stock, round, NtmShells.lobbed(unit)).muzzleSpeed() / stock.muzzleSpeed();
+                : NtmShells.laid(vehicle.level(), stock, round, NtmShells.lobbed(unit)).muzzleSpeed() / stock.muzzleSpeed();
         return original.call(vehicle, unit, aim, round, inaccuracy, locked, operator, lead, (float) (velocity * charge));
     }
 }

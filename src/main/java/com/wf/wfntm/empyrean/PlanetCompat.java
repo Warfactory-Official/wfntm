@@ -14,6 +14,7 @@ import com.wf.wfntm.empyrean.client.DysonSwarm;
 import com.wf.wfntm.empyrean.client.SkyEffects;
 import com.wf.wfntm.empyrean.client.SkyFlash;
 import com.wf.wfntm.empyrean.client.SpaceFog;
+import com.wf.wfntm.empyrean.client.StationScreen;
 import com.wf.wfntm.empyrean.client.TripSky;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -52,9 +53,12 @@ public final class PlanetCompat {
     static void init(IEventBus modBus, boolean client) {
         SphereDensity.register(SphereCraters.class, (craters, planet) ->
                 new SphereCraters(craters.noise(), craters.chance(), craters.least(), craters.most(), planet));
+        SphereDensity.register(GeologyDensity.class, (geology, planet) ->
+                new GeologyDensity(geology.noise(), geology.channel(), geology.style(), planet));
         modBus.addListener((RegisterEvent event) -> {
             event.register(Registries.CHUNK_GENERATOR, id("planet"), () -> PlanetGenerator.CODEC);
             event.register(Registries.DENSITY_FUNCTION_TYPE, id("craters"), SphereCraters.CODEC::codec);
+            event.register(Registries.DENSITY_FUNCTION_TYPE, id("geology"), GeologyDensity.CODEC::codec);
             event.register(Registries.DENSITY_FUNCTION_TYPE, id("column_cache"), ColumnCache.CODEC::codec);
         });
         modBus.addListener(PlanetCompat::addPack);
@@ -116,6 +120,7 @@ public final class PlanetCompat {
             SpaceFog.init();
             SkyFlash.init();
             TripSky.init();
+            StationScreen.init();
             SkyEffects.init();
             DysonSwarm.init();
             // Empyrean's sky; the name also gives a planet Empyrean's clock (SpaceTime). Clouds only where it can rain.

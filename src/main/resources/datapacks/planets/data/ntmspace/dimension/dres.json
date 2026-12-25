@@ -11,7 +11,7 @@
      "parameters": {
       "temperature": [
        -2,
-       0.0158
+       0.4
       ],
       "humidity": [
        -2,
@@ -21,8 +21,14 @@
        -2,
        2
       ],
-      "continentalness": 0,
-      "erosion": 0,
+      "continentalness": [
+       -2,
+       2
+      ],
+      "erosion": [
+       -2,
+       2
+      ],
       "depth": 0,
       "offset": 0
      }
@@ -31,7 +37,7 @@
      "biome": "ntmspace:dres_plains",
      "parameters": {
       "temperature": [
-       0.0158,
+       0.4,
        2
       ],
       "humidity": [
@@ -42,8 +48,14 @@
        -2,
        2
       ],
-      "continentalness": 0,
-      "erosion": 0,
+      "continentalness": [
+       -2,
+       2
+      ],
+      "erosion": [
+       -2,
+       2
+      ],
       "depth": 0,
       "offset": 0
      }

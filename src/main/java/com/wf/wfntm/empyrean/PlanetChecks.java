@@ -28,19 +28,16 @@ import java.util.TreeMap;
 
 /** The planet tests of {@link SpaceGameTests}, apart from it: their signatures only load with both mods present. */
 final class PlanetChecks {
-    /** What NTM: Space's own planets measure: middle height of every biome, and the share of the ground it covers. */
-    private static final Map<String, Map<String, double[]>> SPACE = Map.of(
-            "ike", Map.of("ike", new double[]{71, 1}),
-            "minmus", Map.of("basins", new double[]{48, .51}, "hills", new double[]{70, .49}),
-            "dres", Map.of("canyon", new double[]{48, .51}, "plains", new double[]{74, .49}),
-            "moho", Map.of("plateau", new double[]{68, .29}, "lava_sea", new double[]{53, .28}, "basalt", new double[]{63, .13}, "crag", new double[]{66, .31}),
-            "duna", Map.of("polar_hills", new double[]{78, .42}, "hills", new double[]{72, .15}, "polar", new double[]{72, .14},
-                    "lowlands", new double[]{55, .13}, "plains", new double[]{68, .15}),
-            "eve", Map.of("river", new double[]{58, .01}, "seismic_plains", new double[]{69, .03}, "ocean", new double[]{56, .35},
-                    "mountains", new double[]{72, .27}, "plains", new double[]{67, .34}),
-            "laythe", Map.of("coast", new double[]{57, .45}, "polar", new double[]{63, .04}, "ocean", new double[]{34, .29}, "islands", new double[]{70, .23}),
-            "tekto", Map.of("vinyl_sands", new double[]{72, .2}, "forest", new double[]{72, .26}, "tetrachloric_river", new double[]{57, .02},
-                    "halogen_hills", new double[]{72, .25}, "polyvinyl_plains", new double[]{68, .27}));
+    /** As tools/planets.py lays them out, over six seeds: middle height of every biome, and the share of the ground it covers. */
+    private static final Map<String, Map<String, double[]>> LAYOUT = Map.of(
+            "ike", Map.of("ike", new double[]{72, 1}),
+            "minmus", Map.of("basins", new double[]{47, .46}, "hills", new double[]{80, .54}),
+            "dres", Map.of("canyon", new double[]{50, .4}, "plains", new double[]{80, .6}),
+            "moho", Map.of("plateau", new double[]{73, .25}, "lava_sea", new double[]{54, .29}, "basalt", new double[]{66, .19}, "crag", new double[]{88, .26}),
+            "duna", Map.of("polar_hills", new double[]{85, .03}, "hills", new double[]{86, .31}, "polar", new double[]{85, .12}, "lowlands", new double[]{56, .26}, "plains", new double[]{69, .27}),
+            "eve", Map.of("river", new double[]{52, .02}, "seismic_plains", new double[]{70, .03}, "ocean", new double[]{55, .38}, "mountains", new double[]{88, .2}, "plains", new double[]{71, .38}),
+            "laythe", Map.of("coast", new double[]{54, .35}, "polar", new double[]{63, .06}, "ocean", new double[]{40, .43}, "islands", new double[]{74, .16}),
+            "tekto", Map.of("vinyl_sands", new double[]{57, .26}, "forest", new double[]{73, .26}, "tetrachloric_river", new double[]{52, .02}, "halogen_hills", new double[]{83, .21}, "polyvinyl_plains", new double[]{68, .26}));
 
     private PlanetChecks() {
     }
@@ -49,7 +46,7 @@ final class PlanetChecks {
         return helper.getLevel().getServer().getLevel(ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath("ntmspace", planet)));
     }
 
-    /** Biomes and heights as NTM: Space's, ground that meets itself over every edge, ores and caves in it, valid landings, one clock. */
+    /** Biomes and heights as tools/planets.py lays them out, ground that meets itself over every edge, ores and caves in it, valid landings, one clock. */
     static void ground(GameTestHelper helper, String planet) {
         ServerLevel level = level(helper, planet);
         FaceLayout layout = PlanetLevels.geometry(level).layout();
@@ -57,7 +54,7 @@ final class PlanetChecks {
         var generator = level.getChunkSource().getGenerator();
         var random = level.getChunkSource().randomState();
 
-        // ground without its sea, as Space's numbers are
+        // ground without its sea
         Map<String, List<Integer>> heights = new TreeMap<>();
         Random dice = new Random(7);
         var stone = ((PlanetGenerator) generator).generatorSettings().value().defaultBlock();
@@ -75,14 +72,14 @@ final class PlanetChecks {
         }
         StringBuilder report = new StringBuilder();
         List<String> off = new ArrayList<>();
-        SPACE.get(planet).forEach((biome, space) -> {
+        LAYOUT.get(planet).forEach((biome, planned) -> {
             List<Integer> all = heights.getOrDefault(biome, List.of(0));
             Collections.sort(all);
             int middle = all.get(all.size() / 2);
             double share = all.size() / 3000.0;
-            report.append(String.format("%n  %s: %.2f of it (Space %.2f), y %d %d %d (Space's middle %.0f)", biome, share, space[1],
-                    all.get(all.size() / 10), middle, all.get(all.size() * 9 / 10), space[0]));
-            if (Math.abs(middle - space[0]) > 6 || Math.abs(share - space[1]) > .12) {
+            report.append(String.format("%n  %s: %.2f of it (planned %.2f), y %d %d %d (planned %.0f)", biome, share, planned[1],
+                    all.get(all.size() / 10), middle, all.get(all.size() * 9 / 10), planned[0]));
+            if (Math.abs(middle - planned[0]) > 6 || Math.abs(share - planned[1]) > .12) {
                 off.add(biome);
             }
         });
@@ -111,14 +108,22 @@ final class PlanetChecks {
         double[] built = new double[3];
         StringBuilder cliffs = new StringBuilder();
         double[] builtInside = new double[3];
+        int[] caves = new int[2];
+        int[] cavesInside = new int[2];
         long start = System.nanoTime();
-        for (int along = 0; along < 6; along++) {
+        for (int along = 0; along < 24; along++) {
             int x = layout.worldX(CubeFace.POS_Y, n - 1);
-            int z = layout.worldZ(CubeFace.POS_Y, n / 8 + along * (n / 8));
+            int z = layout.worldZ(CubeFace.POS_Y, n / 8 + along * (n / 32));
             LevelChunk here = level.getChunk(x >> 4, z >> 4);
             for (int i = 0; i < 16; i++) {
                 int at = (z & ~15) + i;
                 FaceLayout.Location there = layout.locate(x + 1, at);
+                for (int y = 8; y < 40; y++) {
+                    BlockPos in = new BlockPos(x, y, at), past = new BlockPos(layout.worldX(there.source(), there.si()), y, layout.worldZ(there.source(), there.sj()));
+                    cave(caves, level, in, past);
+                    // across a chunk border too, as Space carves each chunk by itself
+                    cave(cavesInside, level, in.west(15), in.west(16));
+                }
                 int tx = layout.worldX(there.source(), there.si());
                 int tz = layout.worldZ(there.source(), there.sj());
                 int step = top(level, x, at) - top(level, tx, tz);
@@ -136,10 +141,24 @@ final class PlanetChecks {
         }
         long built12 = (System.nanoTime() - start) / 1_000_000;
         LogUtils.getLogger().info("planet {}: of " + samples + " edge step mean {} worst {} cliffs {}, inside {} worst {} cliffs {}; built edge {} worst {}, inside {} worst {}; {} ms{}\n  {}\n  cliffs{}", planet,
-                String.format("%.2f", edgeMean), over[1], over[2], String.format("%.2f", insideMean), inside[1], inside[2], String.format("%.2f", built[0] / 96), built[1],
-                String.format("%.2f", builtInside[0] / 96), builtInside[1], built12, report, blocks, cliffs);
-        helper.assertTrue(off.isEmpty(), planet + " unlike Space's: " + off + report);
+                String.format("%.2f", edgeMean), over[1], over[2], String.format("%.2f", insideMean), inside[1], inside[2], String.format("%.2f", built[0] / 384), built[1],
+                String.format("%.2f", builtInside[0] / 384), builtInside[1], built12, report, blocks, cliffs);
+        // a ruin asks Space's generator for ground nobody is building: it is the ground that is there
+        PlanetGenerator.Space space = ((PlanetGenerator) generator).space(level.getSeed(), level.getChunkSource().randomState());
+        int same = 0;
+        int ruinX = layout.worldX(CubeFace.POS_Y, 5000), ruinZ = layout.worldZ(CubeFace.POS_Y, 7000);
+        for (int i = 0; i < 256; i++) {
+            BlockPos at = new BlockPos(ruinX + (i & 15), 30, ruinZ + (i >> 4));
+            same += space.generator().getBaseColumn(at.getX(), at.getZ(), level, level.getChunkSource().randomState()).getBlock(30).isAir()
+                    == level.getBlockState(at).isAir() ? 1 : 0;
+        }
+        helper.assertTrue(same > 230, planet + " ruins see other ground: " + same + " of 256 alike");
+        helper.assertTrue(space.generator().getBaseColumn(layout.worldX(CubeFace.POS_Y, 0) - 20, ruinZ, level, level.getChunkSource().randomState()) != null, "past a face");
+        helper.assertTrue(off.isEmpty(), planet + " not as planned: " + off + report);
         helper.assertTrue(edgeMean <= insideMean * 1.5 + .1 && over[2] <= inside[2] * 1.5 + 10, planet + " edge steps " + edgeMean + ", inside " + insideMean);
+        LogUtils.getLogger().info("planet {}: caves over the edge go on {} of {} times, inside {} of {}", planet, caves[1], caves[0], cavesInside[1], cavesInside[0]);
+        helper.assertTrue(caves[0] < 50 || cavesInside[0] < 50 || (double) caves[1] / caves[0] > (double) cavesInside[1] / cavesInside[0] - .25,
+                planet + " caves stop at the edge: " + caves[1] + " of " + caves[0] + " go on, inside " + cavesInside[1] + " of " + cavesInside[0]);
         helper.assertTrue(blocks.keySet().stream().anyMatch(id -> id.contains("ore")), planet + " ores: " + blocks.keySet());
 
         for (int i = 0; i < 500; i++) {
@@ -150,6 +169,16 @@ final class PlanetChecks {
         }
         helper.assertTrue(level.getTimeOfDay(0) == level.dimensionType().timeOfDay(level.getDayTime())
                 && SpaceTime.dayTime(level.dimension().location(), 50_000) != 50_000, planet + " has a day of its own");
+    }
+
+    /** Of two neighbours with a cave in either: how many, and how many have it in both. Space keeps water out by the chunk. */
+    private static void cave(int[] tally, ServerLevel level, BlockPos a, BlockPos b) {
+        if (!level.getFluidState(a).isEmpty() || !level.getFluidState(b).isEmpty()) {
+            return;
+        }
+        boolean one = level.getBlockState(a).isAir(), other = level.getBlockState(b).isAir();
+        tally[0] += one || other ? 1 : 0;
+        tally[1] += one && other ? 1 : 0;
     }
 
     private static void tally(double[] steps, int step) {

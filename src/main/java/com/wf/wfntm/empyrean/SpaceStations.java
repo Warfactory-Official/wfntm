@@ -21,11 +21,16 @@ import com.ntmspace.orbit.OrbitalStation.StationState;
 import com.ntmspace.orbit.SpaceTeleporter;
 import com.ntmspace.orbit.StationData;
 import com.wf.wfntm.WfNtm;
+import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
@@ -34,6 +39,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,7 +53,13 @@ public final class SpaceStations {
     public static final ResourceLocation TYPE = ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "station");
     /** Which station it shows, for the clients too. */
     private static final String SQUARE = "wfntm_station";
+    /** In its satellite's data: the longitude it rests at or is on its way to. */
+    private static final String LONGITUDE = "longitude";
+    /** What a station's computer is sent to move it: radians east of the prime meridian. */
+    public static final String MOVE = "wfntm_longitude";
+    private static final double LEAST = 1e-4;
     private static final double HULL = 24;
+    private static final TicketType<ChunkPos> UNDER_WAY = TicketType.create("wfntm_station", Comparator.comparingLong(ChunkPos::toLong), 100);
     private static final double BESIDE = 64;
     private static final int PERIOD = 20;
 
@@ -61,7 +73,8 @@ public final class SpaceStations {
                 () -> new SatelliteType(SatelliteType.Properties.of().size(20))));
         modBus.addListener((RegisterEvent event) -> event.register(SatelliteRegistries.ORBIT_TYPES, TYPE, () -> StationOrbit.TYPE));
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, event -> {
-            if (event.getServer().getTickCount() % PERIOD == 0) {
+            // on a clock that stands still a trip only moves when told to
+            if (event.getServer().getTickCount() % PERIOD == 0 || !event.getServer().getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {
                 sync(event.getServer());
                 RocketFlight.sweep(event.getServer());
             }
@@ -87,6 +100,9 @@ public final class SpaceStations {
         for (OrbitalStation station : StationData.get(server).getStations()) {
             if (station.hasStation && RocketFlight.body(station.orbiting) != null) {
                 stations.put(square(station), station);
+                if (station.state != StationState.ORBIT) {
+                    keepLoaded(server, station);
+                }
             }
         }
         SatelliteManager orbits = Satellites.server(server);
@@ -108,10 +124,21 @@ public final class SpaceStations {
             stations.remove(square(station));
             if (travels(station)) {
                 if (shown.orbit() instanceof StationOrbit) {
-                    shown.setOrbit(new TransferOrbit(end(shown), end(RocketFlight.body(station.target), over(orbits, station, station.target)),
+                    shown.setOrbit(new TransferOrbit(end(shown, orbits.tick()),
+                            end(RocketFlight.body(station.target), over(orbits, station, station.target), 0),
                             orbits.tick() - station.stateTimer, station.maxStateTimer));
                 } else {
                     RocketFlight.keep(server, shown, station.stateTimer);
+                }
+            } else if (shown.orbit() instanceof StationOrbit held) {
+                if (moves(station)) {
+                    double turn = held.moving() ? held.turn() : StationOrbit.turn(held.longitude(), longitude(station));
+                    long start = orbits.tick() - station.stateTimer;
+                    if (!held.moving() || Math.abs(start - held.start()) > RocketFlight.slack(server)) {
+                        shown.setOrbit(held.moved(turn, start, Math.max(1, station.maxStateTimer)));
+                    }
+                } else if (held.moving()) {
+                    shown.setOrbit(new StationOrbit(longitude(station), held.altitude()));
                 }
             }
             if (!shown.name().equals(name(station))) {
@@ -126,7 +153,63 @@ public final class SpaceStations {
     }
 
     private static boolean travels(OrbitalStation station) {
-        return station.state == StationState.TRANSFER && station.maxStateTimer > 0 && RocketFlight.body(station.target) != null;
+        return station.state == StationState.TRANSFER && station.maxStateTimer > 0 && station.target != station.orbiting
+                && RocketFlight.body(station.target) != null;
+    }
+
+    /** Its core counts the journey, so one with nobody aboard would stand still half way. The engines near it stop burning in time, too. */
+    private static void keepLoaded(MinecraftServer server, OrbitalStation station) {
+        ServerLevel orbit = server.getLevel(Orbit.ORBIT);
+        if (orbit != null) {
+            ChunkPos core = new ChunkPos(SectionPos.blockToSectionCoord(station.dX * OrbitalStation.STATION_SIZE + OrbitalStation.STATION_SIZE / 2),
+                    SectionPos.blockToSectionCoord(station.dZ * OrbitalStation.STATION_SIZE + OrbitalStation.STATION_SIZE / 2));
+            orbit.getChunkSource().addRegionTicket(UNDER_WAY, core, 5, core);
+            // a level with no player in it soon stops ticking, loaded or not
+            orbit.resetEmptyTime();
+        }
+    }
+
+    /** Whether it is on its way round the body it is over: to Space, a journey from there to there. */
+    private static boolean moves(OrbitalStation station) {
+        return station.state == StationState.TRANSFER && station.target == station.orbiting;
+    }
+
+    /** Where it rests or is going, radians: at first round the equator by its square, each at its own place on it. */
+    private static double longitude(OrbitalStation station) {
+        Satellite shown = shown(station);
+        return shown != null && shown.data().contains(LONGITUDE) ? shown.data().getDouble(LONGITUDE)
+                : square(station).hashCode() * 0.618034 % 1 * 2 * Math.PI;
+    }
+
+    /** Sends a station to another place over the body it is over. False if it cannot go: under way, or no engines or fuel. */
+    public static boolean move(Level orbit, OrbitalStation station, double longitude) {
+        Satellite shown = shown(station);
+        if (!Double.isFinite(longitude) || station.state != StationState.ORBIT || shown == null
+                || !(shown.orbit() instanceof StationOrbit held) || held.moving()
+                || Math.abs(StationOrbit.turn(held.longitude(), longitude)) < LEAST) {
+            return false;
+        }
+        shown.data().putDouble(LONGITUDE, StationOrbit.turn(0, longitude));
+        station.travelTo(orbit, station.orbiting);
+        if (station.state != StationState.LEAVING) {
+            shown.data().putDouble(LONGITUDE, held.longitude());
+        }
+        shown.markDirty();
+        return station.state == StationState.LEAVING;
+    }
+
+    /** What the move it is about to make takes of its engines, m/s. */
+    public static double deltaV(OrbitalStation station) {
+        Satellite shown = shown(station);
+        return shown != null && shown.orbit() instanceof StationOrbit held
+                ? held.deltaV(StationOrbit.turn(held.longitude(), longitude(station)), RocketFlight.body(station.orbiting).radius()) : 0;
+    }
+
+    /** Ticks that move takes. */
+    public static int moveTicks(OrbitalStation station) {
+        Satellite shown = shown(station);
+        return shown != null && shown.orbit() instanceof StationOrbit held
+                ? StationOrbit.ticks(StationOrbit.turn(held.longitude(), longitude(station))) : 1;
     }
 
     /** Where a station stays over a body. */
@@ -134,30 +217,34 @@ public final class SpaceStations {
         Universe.Entry body = RocketFlight.body(about);
         long tick = orbits.tick();
         OrbitContext context = OrbitContext.of(body, orbits.universe().ephemeris().states(tick, 0)[body.index()], tick, 0);
-        // round the equator, each station at its own place on it
-        double along = square(station).hashCode() * 0.618034 % 1 * 2 * Math.PI;
-        return new StationOrbit(along, OrbitClass.LEO.defaultAltitude(OrbitClass.bands(body, context.state())));
+        return new StationOrbit(longitude(station), OrbitClass.LEO.defaultAltitude(OrbitClass.bands(body, context.state())));
     }
 
     private static void launch(SatelliteManager orbits, OrbitalStation station) {
         CompoundTag data = new CompoundTag();
         data.putString(SQUARE, square(station));
+        CompoundTag own = new CompoundTag();
+        own.putDouble(LONGITUDE, longitude(station));
         orbits.launch(new SatelliteManager.Launch(SatelliteRegistries.SATELLITE_TYPE_REGISTRY.get(TYPE),
-                RocketFlight.body(station.orbiting).key(), over(orbits, station, station.orbiting)).name(name(station)).syncData(data));
+                RocketFlight.body(station.orbiting).key(), over(orbits, station, station.orbiting)).name(name(station)).data(own).syncData(data));
     }
 
-    private static TransferOrbit.End end(Universe.Entry body, StationOrbit orbit) {
-        return TransferOrbit.End.space(body, orbit.direction().scale(body.radius() + orbit.altitude()));
+    private static TransferOrbit.End end(Universe.Entry body, StationOrbit orbit, long tick) {
+        return TransferOrbit.End.space(body, orbit.direction(tick).scale(body.radius() + orbit.altitude()));
     }
 
-    private static TransferOrbit.End end(Satellite shown) {
-        return end(Universe.server().entry(shown.body()), (StationOrbit) shown.orbit());
+    private static TransferOrbit.End end(Satellite shown, long tick) {
+        return end(Universe.server().entry(shown.body()), (StationOrbit) shown.orbit(), tick);
     }
 
-    /** Where a station hangs over its body and how it stands there, or null for one that is under way or not shown. */
-    static TransferOrbit.End end(OrbitalStation station) {
+    /**
+     * Where a station will hang over its body at {@code tick} and how it stands there, or null for one that is under way to
+     * another or not shown.
+     * shortcut: by the move it is on now; one that sets out later is somewhere else, and the sky jumps for whoever docks then
+     */
+    static TransferOrbit.End end(OrbitalStation station, long tick) {
         Satellite shown = shown(station);
-        return shown != null && shown.orbit() instanceof StationOrbit ? end(shown) : null;
+        return shown != null && shown.orbit() instanceof StationOrbit ? end(shown, tick) : null;
     }
 
     /** Where a station is in Empyrean's space now, or null if it is not shown there. */
@@ -191,7 +278,8 @@ public final class SpaceStations {
             return;
         }
         for (Satellite shown : Satellites.server(server).all()) {
-            if (!shown.syncData().contains(SQUARE)) {
+            // one that is moving goes past at hundreds of blocks a second
+            if (!shown.syncData().contains(SQUARE) || shown.orbit() instanceof StationOrbit held && held.moving()) {
                 continue;
             }
             Vec3 at = place(server, shown);
@@ -231,7 +319,7 @@ public final class SpaceStations {
         if (at == null) {
             return false;
         }
-        Vec3 out = end(station) == null ? new Vec3(0, 1, 0) : at.subtract(RocketFlight.centre(RocketFlight.body(station.orbiting))).normalize();
+        Vec3 out = end(station, 0) == null ? new Vec3(0, 1, 0) : at.subtract(RocketFlight.centre(RocketFlight.body(station.orbiting))).normalize();
         SpaceTravel.toSpace(player, at.add(out.scale(BESIDE)), Vec3.ZERO);
         return true;
     }

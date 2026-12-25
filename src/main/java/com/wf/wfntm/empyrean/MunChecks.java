@@ -1,5 +1,7 @@
 package com.wf.wfntm.empyrean;
 
+import com.golem.spacemod.api.satellite.Satellite;
+import com.golem.spacemod.api.satellite.Satellites;
 import com.golem.spacemod.planet.math.CubeFace;
 import com.golem.spacemod.planet.world.FaceLayout;
 import com.golem.spacemod.planet.world.PlanetLevels;
@@ -8,6 +10,8 @@ import com.hbm.api.environment.Environment;
 import com.mojang.logging.LogUtils;
 import com.golem.spacemod.space.SpaceLevels;
 import com.golem.spacemod.space.Universe;
+import com.ntmspace.orbit.Propulsion;
+import com.ntmspace.registry.StationBlocks;
 import com.ntmspace.world.SolarSystem;
 import com.ntmspace.entity.rocket.EntityRideableRocket;
 import com.ntmspace.rocket.DriveBody;
@@ -21,17 +25,29 @@ import com.ntmspace.orbit.StationData;
 import com.ntmspace.registry.RocketItems;
 import com.ntmspace.world.SpaceDimensions;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.UUID;
 
 /** The Mun tests of {@link SpaceGameTests}, apart from it: their signatures only load with both mods present. */
 final class MunChecks {
@@ -58,17 +74,26 @@ final class MunChecks {
         }
         helper.assertTrue(worst <= 3, "a step of " + worst + " blocks at an edge");
 
+        long world = SphereCraters.world(mun.getChunkSource().randomState());
+        for (int i = 0; i < 10_000; i++) {
+            var here = SphereCraters.point(PlanetLevels.geometry(mun), layout.worldX(CubeFace.POS_Y, i * 37 % n), layout.worldZ(CubeFace.POS_Y, i * 1009 % n));
+            var seen = SphereCraters.near(PlanetLevels.geometry(mun), world, 15, 8, 64, here, 0);
+            var wide = SphereCraters.near(PlanetLevels.geometry(mun), world, 15, 8, 64, here, 200);
+            wide.removeIf(c -> c.centre().distanceTo(here) >= c.radius());
+            helper.assertTrue(seen.size() == wide.size(), "craters missed: " + seen + " of " + wide);
+        }
+
         int sea = 0;
         int craters = 0;
-        for (int x = -2000; x < 2000; x += 50) {
-            for (int z = -2000; z < 2000; z += 50) {
-                int y = ground(mun, x, z);
+        for (CubeFace face : CubeFace.values()) {
+            for (int i = 0; i < 1024; i++) {
+                int y = ground(mun, layout.worldX(face, (i % 32 * 2 + 1) * n / 64), layout.worldZ(face, (i / 32 * 2 + 1) * n / 64));
                 sea += y == 64 ? 1 : 0;
                 craters += y < 60 ? 1 : 0;
             }
         }
         int air = 0;
-        java.util.Map<String, Integer> blocks = new java.util.TreeMap<>();
+        Map<String, Integer> blocks = new TreeMap<>();
         for (int chunk = 0; chunk < 12; chunk++) {
             // along an edge, where decorating must not fail either
             var at = mun.getChunk(layout.worldX(CubeFace.POS_Y, n - 1) >> 4, chunk);
@@ -78,9 +103,9 @@ final class MunChecks {
                 blocks.merge(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(), 1, Integer::sum);
             }
         }
-        LogUtils.getLogger().info("mun: edge step {}, sea {} and craters {} of 6400 columns, cave air {}, {}", worst, sea,
+        LogUtils.getLogger().info("mun: edge step {}, sea {} and craters {} of 6144 columns, cave air {}, {}", worst, sea,
                 craters, air, blocks);
-        helper.assertTrue(sea > 600 && sea < 4500, "seas: " + sea);
+        helper.assertTrue(sea > 900 && sea < 2800, "seas: " + sea);
         helper.assertTrue(craters > 60, "craters: " + craters);
         helper.assertTrue(air > 0, "no caves");
         helper.assertTrue(blocks.keySet().stream().filter(id -> id.contains("ore")).count() > 5, "ores: " + blocks.keySet());
@@ -124,8 +149,8 @@ final class MunChecks {
         EntityRideableRocket rocket = rocket(earth, 8.5, 8.5);
         LivingEntity pilot = EntityType.ARMOR_STAND.create(earth);
         pilot.setPos(8.5, 890, 8.5);
-        java.util.UUID id = rocket.getUUID();
-        java.util.Set<net.minecraft.core.GlobalPos> forced = new java.util.HashSet<>();
+        UUID id = rocket.getUUID();
+        Set<GlobalPos> forced = new HashSet<>();
         loadAt(forced, earth, new BlockPos(8, 0, 8));
         loadAt(forced, mun, there);
         loadAt(forced, earth, new BlockPos(300, 0, 300));
@@ -163,7 +188,7 @@ final class MunChecks {
                 return;
             }
             helper.assertTrue(level == earth, "home on Earth");
-            now.getPassengers().forEach(net.minecraft.world.entity.Entity::discard);
+            now.getPassengers().forEach(Entity::discard);
             now.discard();
             forced.forEach(at -> mun.getServer().getLevel(at.dimension()).setChunkForced(at.pos().getX(), at.pos().getZ(), false));
             LogUtils.getLogger().info("empyrean: PASS mun round trip");
@@ -174,11 +199,11 @@ final class MunChecks {
     /** One crewed rocket from Earth to every other planet, all at once: each lands on the ground it was sent to. */
     static void planetFlights(GameTestHelper helper, List<String> planets) {
         ServerLevel earth = helper.getLevel().getServer().getLevel(Level.OVERWORLD);
-        java.util.Set<net.minecraft.core.GlobalPos> forced = new java.util.HashSet<>();
-        Map<String, java.util.UUID> flying = new java.util.TreeMap<>();
-        Map<String, BlockPos> targets = new java.util.HashMap<>();
-        List<EntityRideableRocket> rockets = new java.util.ArrayList<>();
-        Map<java.util.UUID, Way> ways = new java.util.HashMap<>();
+        Set<GlobalPos> forced = new HashSet<>();
+        Map<String, UUID> flying = new TreeMap<>();
+        Map<String, BlockPos> targets = new HashMap<>();
+        List<EntityRideableRocket> rockets = new ArrayList<>();
+        Map<UUID, Way> ways = new HashMap<>();
         for (int i = 0; i < planets.size(); i++) {
             String planet = planets.get(i);
             ServerLevel to = PlanetChecks.level(helper, planet);
@@ -230,7 +255,7 @@ final class MunChecks {
                 helper.assertTrue(now.isVehicle() && Math.abs(now.getY() - floor) < 1.01 && now.getBlockX() == there.getX()
                         && now.getBlockZ() == there.getZ(), planet + ": landed at " + now.position() + ", ground " + floor + ", sent to " + there);
                 LogUtils.getLogger().info("planets: landed at {} on {} on tick {}", now.blockPosition(), planet, helper.getTick());
-                now.getPassengers().forEach(net.minecraft.world.entity.Entity::discard);
+                now.getPassengers().forEach(Entity::discard);
                 now.discard();
                 return true;
             });
@@ -252,7 +277,7 @@ final class MunChecks {
             ends = new int[]{RocketFlight.body(SolarSystem.body("kerbin")).index(), RocketFlight.body(SolarSystem.body(planet)).index()};
         }
 
-        void step(GameTestHelper helper, Level now, net.minecraft.world.phys.Vec3 at) {
+        void step(GameTestHelper helper, Level now, Vec3 at) {
             var motion = com.golem.spacemod.api.space.Places.motion(now, at);
             helper.assertTrue(motion != null, "nowhere: " + at + " in " + now.dimension().location());
             step(helper, now, com.golem.spacemod.api.ApiMath.toMod(motion.position()), now == level ? 0.05 : 0.005);
@@ -270,6 +295,44 @@ final class MunChecks {
         }
     }
 
+    /** An engine out of fuel, which notes what it was asked for, m/s. */
+    private record DryEngine(BlockEntity getBlockEntity, double[] asked) implements Propulsion {
+        @Override
+        public boolean canPerformBurn(int shipMass, double deltaV) {
+            asked[0] = deltaV;
+            return false;
+        }
+
+        @Override
+        public void addErrors(List<Component> errors) {
+        }
+
+        @Override
+        public float getThrust() {
+            return 1;
+        }
+
+        @Override
+        public int startBurn() {
+            return 0;
+        }
+
+        @Override
+        public int endBurn() {
+            return 0;
+        }
+    }
+
+    /** Runs {@code go} once the station has its engine and core: their chunks may take a while. */
+    private static void whenPowered(GameTestHelper helper, OrbitalStation station, boolean[] started, Runnable go) {
+        helper.onEachTick(() -> {
+            if (!started[0] && helper.getTick() > 40 && !station.engines().isEmpty() && station.getPort() != null) {
+                go.run();
+                started[0] = true;
+            }
+        });
+    }
+
     /**
      * A station with an engine from Earth to Duna: its satellite makes the trip without a jump, somebody who leaves it on
      * the way can come back in, one who stays out arrives as well, and it ends up over Duna.
@@ -283,7 +346,7 @@ final class MunChecks {
         OrbitalStation station = OrbitalStation.getStation(server, square, square);
         int middle = square * OrbitalStation.STATION_SIZE + OrbitalStation.STATION_SIZE / 2;
         BlockPos engine = new BlockPos(middle + 8, 128, middle);
-        java.util.Set<net.minecraft.core.GlobalPos> forced = new java.util.HashSet<>();
+        Set<GlobalPos> forced = new HashSet<>();
         loadAt(forced, orbit, new BlockPos(middle, 0, middle));
         loadAt(forced, orbit, engine);
         loadAt(forced, space, BlockPos.ZERO);
@@ -294,19 +357,21 @@ final class MunChecks {
         int[] step = {0};
         int[] longest = {0};
         int[] rest = {0};
+        boolean[] started = {false};
         helper.runAfterDelay(20, () -> {
             OrbitalStation.spawn(orbit, middle, middle);
-            orbit.setBlockAndUpdate(engine, com.ntmspace.registry.StationBlocks.PROPULSION_CREATIVE.get().defaultBlockState());
+            orbit.setBlockAndUpdate(engine, StationBlocks.PROPULSION_CREATIVE.get().defaultBlockState());
         });
-        helper.runAfterDelay(40, () -> {
+        whenPowered(helper, station, started, () -> {
             // one that failed may have left it anywhere
             station.setState(OrbitalStation.StationState.ORBIT, 0);
             OrbitalStation.addStation(server, square, square, SolarSystem.body("kerbin"));
+            SpaceStations.sync(server);
             station.travelTo(orbit, SolarSystem.body("duna"));
             helper.assertTrue(station.state == OrbitalStation.StationState.LEAVING, "under way with one engine, not " + station.state);
         });
         helper.onEachTick(() -> {
-            if (helper.getTick() < 41) {
+            if (!started[0]) {
                 return;
             }
             for (ServerPlayer player : List.of(walker, stray)) {
@@ -318,7 +383,7 @@ final class MunChecks {
             }
             var shown = SpaceStations.shown(station);
             helper.assertTrue(shown != null, "always shown");
-            var fix = com.golem.spacemod.api.satellite.Satellites.server(server).fix(shown);
+            var fix = Satellites.server(server).fix(shown);
             way.step(helper, orbit, fix.position(), 50.0 / Math.max(500, station.maxStateTimer));
             if (step[0] == 0 && station.state == OrbitalStation.StationState.TRANSFER && station.stateTimer > station.maxStateTimer / 2) {
                 longest[0] = station.maxStateTimer;
@@ -326,7 +391,7 @@ final class MunChecks {
                 helper.assertTrue(SpaceStations.leave(walker, station) && SpaceStations.leave(stray, station), "out beside it");
                 step[0] = 1;
             } else if (step[0] == 1 && walker.level() == space) {
-                var beside = com.golem.spacemod.api.satellite.Satellites.server(server).context(shown).fix().position();
+                var beside = Satellites.server(server).context(shown).fix().position();
                 double far = com.golem.spacemod.api.ApiMath.toMod(com.golem.spacemod.api.space.Places.motion(space, walker.position()).position())
                         .sub(beside).length();
                 helper.assertTrue(far < 70, "beside it under way, not " + far);
@@ -358,6 +423,142 @@ final class MunChecks {
     }
 
     /**
+     * A station moves 15 degrees round Earth without a jump, and a rocket sent off meanwhile docks at it where it is by then.
+     * Nobody floats into it on the way. It stays at its new place when it is saved, without engines and over another body.
+     */
+    static void stationSail(GameTestHelper helper, ServerLevel earth) {
+        var server = earth.getServer();
+        ServerLevel orbit = server.getLevel(Orbit.ORBIT);
+        ServerLevel space = server.getLevel(SpaceLevels.SPACE);
+        int square = 13;
+        OrbitalStation.addStation(server, square, square, SolarSystem.body("kerbin"));
+        OrbitalStation station = OrbitalStation.getStation(server, square, square);
+        int middle = square * OrbitalStation.STATION_SIZE + OrbitalStation.STATION_SIZE / 2;
+        BlockPos engine = new BlockPos(middle + 8, 128, middle);
+        Set<GlobalPos> forced = new HashSet<>();
+        loadAt(forced, orbit, new BlockPos(middle, 0, middle));
+        loadAt(forced, orbit, engine);
+        loadAt(forced, space, BlockPos.ZERO);
+        loadAt(forced, earth, new BlockPos(8, 0, 8));
+        SpaceStations.sync(server);
+        ServerPlayer walker = join(earth, "sailor" + earth.random.nextInt(1_000_000));
+        EntityRideableRocket rocket = rocket(earth, 8.5, 8.5);
+        UUID id = rocket.getUUID();
+        EntityRideableRocket[] last = {rocket};
+        double turn = Math.toRadians(15);
+        double[] goal = {0};
+        double[] missed = {Double.MAX_VALUE};
+        double[] before = {Double.NaN, 0};
+        boolean[] arrived = {false};
+        int[] step = {0};
+        boolean[] started = {false};
+        helper.runAfterDelay(20, () -> {
+            OrbitalStation.spawn(orbit, middle, middle);
+            orbit.setBlockAndUpdate(engine, StationBlocks.PROPULSION_CREATIVE.get().defaultBlockState());
+        });
+        whenPowered(helper, station, started, () -> {
+            station.setState(OrbitalStation.StationState.ORBIT, 0);
+            SpaceStations.sync(server);
+            StationOrbit held = (StationOrbit) SpaceStations.shown(station).orbit();
+            goal[0] = held.longitude() + turn;
+            helper.assertTrue(!SpaceStations.move(orbit, station, Double.NaN) && !SpaceStations.move(orbit, station, held.longitude()), "nowhere to go");
+            helper.assertTrue(SpaceStations.move(orbit, station, goal[0]), "under way");
+            helper.assertTrue(!SpaceStations.move(orbit, station, 0), "one move at a time");
+            // it keeps going with nobody there
+            forced.removeIf(p -> {
+                if (p.dimension() == Orbit.ORBIT) {
+                    orbit.setChunkForced(p.pos().getX(), p.pos().getZ(), false);
+                }
+                return p.dimension() == Orbit.ORBIT;
+            });
+            earth.addFreshEntity(rocket);
+            LivingEntity rider = EntityType.ARMOR_STAND.create(earth);
+            rider.setPos(8.5, 890, 8.5);
+            earth.addFreshEntity(rider);
+            helper.assertTrue(rider.startRiding(rocket), "aboard");
+            launch(rocket, DriveBody.ORBIT, new BlockPos(square, 0, square));
+        });
+        helper.onEachTick(() -> {
+            if (!started[0] || step[0] == 9) {
+                return;
+            }
+            walker.hasChangedDimension();
+            walker.serverLevel().getChunkSource().move(walker);
+            var satellites = Satellites.server(server);
+            var shown = SpaceStations.shown(station);
+            StationOrbit now = (StationOrbit) shown.orbit();
+            double at = now.longitude(satellites.tick());
+            double fastest = 1.5 * turn / StationOrbit.ticks(turn);
+            // the clock may be put right by some ticks
+            helper.assertTrue(Double.isNaN(before[0]) || Math.abs(StationOrbit.turn(before[0], at)) < fastest * 25, "jumps from " + before[0] + " to " + at);
+            before[0] = at;
+            EntityRideableRocket flying = flying(server, id, last);
+            if (flying != null) {
+                loadAt(forced, (ServerLevel) flying.level(), flying.blockPosition());
+                if (flying.level() == space) {
+                    for (var trip : satellites.all()) {
+                        if (trip.typeId().equals(RocketFlight.TYPE) && trip.name().equals("Rocket of " + flying.getFirstPassenger().getName().getString())) {
+                            missed[0] = Math.min(missed[0], satellites.fix(trip).distanceTo(satellites.fix(shown)));
+                        }
+                    }
+                } else if (flying.level() == orbit && now.moving() && !arrived[0]) {
+                    arrived[0] = true;
+                } else if (flying.level() == orbit && flying.getState() == EntityRideableRocket.RocketState.LANDED && step[0] > 0) {
+                    before[1] = 1;
+                }
+            }
+            if (now.moving() && step[0] == 0 && station.stateTimer > station.maxStateTimer / 3) {
+                var fix = satellites.fix(shown);
+                double speed = fix.groundSpeed();
+                double tick = satellites.tick();
+                double path = StationOrbit.turn(now.longitude(tick - 1), now.longitude(tick + 1)) / 2 * now.periapsis(fix.context());
+                helper.assertTrue(path > 1 && Math.abs(speed - path) < 0.01 * path, "its speed is that of its path, " + path + ", not " + speed);
+                helper.assertTrue(SpaceStations.leave(walker, station), "out beside it");
+                step[0] = 1;
+            } else if (step[0] == 1 && walker.level() == space) {
+                walker.setPos(SpaceStations.place(station));
+                step[0] = 2;
+            } else if (step[0] == 2) {
+                helper.assertTrue(walker.level() == space, "it takes in nobody on the way");
+                if (station.state == OrbitalStation.StationState.ORBIT && before[1] == 1) {
+                    helper.assertTrue(arrived[0], "the rocket got there while it moved");
+                    helper.assertTrue(missed[0] < 100, "the rocket docks where the station is, not " + missed[0] + " off");
+                    SpaceStations.sync(server);
+                    now = (StationOrbit) shown.orbit();
+                    helper.assertTrue(!now.moving() && Math.abs(StationOrbit.turn(now.longitude(), goal[0])) < 1e-6, "at its goal, not " + now);
+                    var saved = Satellite.load(shown.save(false));
+                    helper.assertTrue(saved != null && saved.orbit().equals(now) && saved.data().equals(shown.data()), "saved as it is");
+                    DryEngine dry = new DryEngine(orbit.getBlockEntity(engine), new double[1]);
+                    OrbitalStation.addPropulsion(dry);
+                    helper.assertTrue(!SpaceStations.move(orbit, station, 0) && !station.errorsAt.isEmpty(), "too little fuel, no move");
+                    double asked = now.deltaV(StationOrbit.turn(now.longitude(), 0), RocketFlight.body(station.orbiting).radius());
+                    helper.assertTrue(asked > 10 && Math.abs(dry.asked()[0] - asked) < 0.01 * asked, "asked for " + dry.asked()[0] + " m/s, not " + asked);
+                    OrbitalStation.removePropulsion(dry);
+                    orbit.removeBlock(engine, false);
+                    helper.assertTrue(!SpaceStations.move(orbit, station, 0), "no engine, no move");
+                    SpaceStations.sync(server);
+                    helper.assertTrue(shown.orbit().equals(now), "refused, it stays where it is");
+                    OrbitalStation.addStation(server, square, square, SolarSystem.body("duna"));
+                    SpaceStations.sync(server);
+                    var there = SpaceStations.shown(station);
+                    helper.assertTrue(there.body().equals(RocketFlight.body(SolarSystem.body("duna")).key())
+                            && Math.abs(StationOrbit.turn(((StationOrbit) there.orbit()).longitude(), goal[0])) < 1e-6, "the same place over Duna");
+                    step[0] = 9;
+                    last[0].getPassengers().forEach(Entity::discard);
+                    last[0].discard();
+                    server.getPlayerList().remove(walker);
+                    station.hasStation = false;
+                    StationData.get(server).removeStation(station);
+                    SpaceStations.sync(server);
+                    forced.forEach(p -> server.getLevel(p.dimension()).setChunkForced(p.pos().getX(), p.pos().getZ(), false));
+                    LogUtils.getLogger().info("empyrean: PASS station sail, {} ticks under way, rocket {} off", StationOrbit.ticks(turn), missed[0]);
+                    helper.succeed();
+                }
+            }
+        });
+    }
+
+    /**
      * Two aboard from Earth to a station and down again, through Empyrean's space both ways. On the way up the rocket is
      * saved and loaded again, as by a restart.
      */
@@ -369,7 +570,7 @@ final class MunChecks {
         OrbitalStation.addStation(server, square, square, SolarSystem.body("kerbin"));
         OrbitalStation station = OrbitalStation.getStation(server, square, square);
         int stations = StationData.get(server).getStations().size();
-        java.util.Set<net.minecraft.core.GlobalPos> forced = new java.util.HashSet<>();
+        Set<GlobalPos> forced = new HashSet<>();
         BlockPos home = new BlockPos(300, 0, 300);
         loadAt(forced, earth, new BlockPos(8, 0, 8));
         loadAt(forced, earth, home);
@@ -377,7 +578,7 @@ final class MunChecks {
         loadAt(forced, orbit, new BlockPos(square * OrbitalStation.STATION_SIZE + OrbitalStation.STATION_SIZE / 2, 0,
                 square * OrbitalStation.STATION_SIZE + OrbitalStation.STATION_SIZE / 2));
         EntityRideableRocket rocket = rocket(earth, 8.5, 8.5);
-        java.util.UUID id = rocket.getUUID();
+        UUID id = rocket.getUUID();
         int[] leg = {0};
         EntityRideableRocket[] last = {rocket};
         double[] highest = {0};
@@ -409,7 +610,7 @@ final class MunChecks {
                 if (leg[0] == 0 && now.getStateTimer() == 200) {
                     var saved = new net.minecraft.nbt.CompoundTag();
                     now.save(saved);
-                    now.getPassengers().forEach(net.minecraft.world.entity.Entity::discard);
+                    now.getPassengers().forEach(Entity::discard);
                     now.discard();
                     space.addFreshEntityWithPassengers(EntityType.loadEntityRecursive(saved, space, e -> e));
                     leg[0] = 1;
@@ -425,7 +626,7 @@ final class MunChecks {
                 LogUtils.getLogger().info("station: landed at {} on tick {}, highest {}", now.position(), helper.getTick(), highest[0]);
                 helper.assertTrue(highest[0] > 5000 && now.getBlockX() == home.getX() && now.getBlockZ() == home.getZ(), "home where it was sent");
                 helper.assertTrue(StationData.get(server).getStations().size() == stations, "no timer left over");
-                now.getPassengers().forEach(net.minecraft.world.entity.Entity::discard);
+                now.getPassengers().forEach(Entity::discard);
                 now.discard();
                 station.hasStation = false;
                 StationData.get(server).removeStation(station);
@@ -447,14 +648,14 @@ final class MunChecks {
         ServerLevel space = duna.getServer().getLevel(SpaceLevels.SPACE);
         FaceLayout layout = PlanetLevels.geometry(duna).layout();
         BlockPos there = new BlockPos(layout.worldX(CubeFace.NEG_Z, 5000), 0, layout.worldZ(CubeFace.NEG_Z, 700));
-        java.util.Set<net.minecraft.core.GlobalPos> forced = new java.util.HashSet<>();
+        Set<GlobalPos> forced = new HashSet<>();
         loadAt(forced, earth, new BlockPos(8, 0, 8));
         loadAt(forced, duna, there);
         // new players each run: those of one that failed still have their seat in its rocket
         int run = earth.random.nextInt(1_000_000);
         ServerPlayer[] crew = {join(earth, "pilot" + run), join(earth, "guest" + run)};
         EntityRideableRocket rocket = rocket(earth, 8.5, 8.5);
-        java.util.UUID id = rocket.getUUID();
+        UUID id = rocket.getUUID();
         EntityRideableRocket[] last = {rocket};
         long[] left = {0};
         int[] step = {0};
@@ -535,11 +736,11 @@ final class MunChecks {
     /** Takes away what a run that failed left standing there: Space lands beside another rocket. */
     private static void clear(ServerLevel level, BlockPos at) {
         level.getEntitiesOfClass(EntityRideableRocket.class, new net.minecraft.world.phys.AABB(at).inflate(20, 2000, 20))
-                .forEach(net.minecraft.world.entity.Entity::discard);
+                .forEach(Entity::discard);
     }
 
     /** The rocket, also where it has flown out of the loaded chunks: a player aboard would keep them loaded, a stand does not. */
-    private static EntityRideableRocket flying(net.minecraft.server.MinecraftServer server, java.util.UUID id, EntityRideableRocket[] last) {
+    private static EntityRideableRocket flying(MinecraftServer server, UUID id, EntityRideableRocket[] last) {
         for (ServerLevel level : server.getAllLevels()) {
             if (level.getEntity(id) instanceof EntityRideableRocket found) {
                 last[0] = found;
@@ -566,7 +767,7 @@ final class MunChecks {
         rocket.setState(EntityRideableRocket.RocketState.LAUNCHING);
     }
 
-    private static void loadAt(java.util.Set<net.minecraft.core.GlobalPos> forced, ServerLevel level, BlockPos at) {
+    private static void loadAt(Set<GlobalPos> forced, ServerLevel level, BlockPos at) {
         if (SpaceLevels.isSpace(level)) {
             // as Empyrean does about a vehicle with a player in it
             level.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.PORTAL, new net.minecraft.world.level.ChunkPos(at), 4, at);
@@ -574,7 +775,7 @@ final class MunChecks {
             at = BlockPos.ZERO;
         }
         BlockPos chunk = new BlockPos(at.getX() >> 4, 0, at.getZ() >> 4);
-        if (forced.add(net.minecraft.core.GlobalPos.of(level.dimension(), chunk))) {
+        if (forced.add(GlobalPos.of(level.dimension(), chunk))) {
             level.setChunkForced(chunk.getX(), chunk.getZ(), true);
         }
     }
@@ -585,7 +786,7 @@ final class MunChecks {
         int n = layout.faceSize();
         int[][] roots = {{2, 5000}, {n - 3, 5000}, {5000, 2}, {5000, n - 3}};
         int[][] out = {{-1, 0}, {1, 0}, {0, 1}, {0, -1}};
-        java.util.List<SpaceGameTests.Oxygen> vents = new java.util.ArrayList<>();
+        List<SpaceGameTests.Oxygen> vents = new ArrayList<>();
         for (int[] at : roots) {
             BlockPos root = new BlockPos(layout.worldX(CubeFace.POS_Y, at[0]), 250, layout.worldZ(CubeFace.POS_Y, at[1]));
             vents.add(new SpaceGameTests.Oxygen(mun, root));

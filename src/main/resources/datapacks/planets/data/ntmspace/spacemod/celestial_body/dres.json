@@ -17,5 +17,8 @@
   "length": 38695,
   "noon": 6000
  },
- "gravity": 0.115
+ "gravity": 0.115,
+ "look": {
+  "craters": 1
+ }
 }

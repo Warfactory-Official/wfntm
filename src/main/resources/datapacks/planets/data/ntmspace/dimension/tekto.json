@@ -7,11 +7,119 @@
    "type": "minecraft:multi_noise",
    "biomes": [
     {
+     "biome": "ntmspace:tekto_vinyl_sands",
+     "parameters": {
+      "temperature": [
+       -2,
+       0.17
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": [
+       -2,
+       2
+      ],
+      "erosion": [
+       -2,
+       2
+      ],
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:tekto_halogen_hills",
+     "parameters": {
+      "temperature": [
+       0.17,
+       0.26
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": [
+       0.25,
+       2
+      ],
+      "erosion": [
+       -2,
+       2
+      ],
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:tekto_vinyl_sands",
+     "parameters": {
+      "temperature": [
+       0.17,
+       0.26
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": [
+       -2,
+       0.25
+      ],
+      "erosion": [
+       -2,
+       2
+      ],
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:tekto_halogen_hills",
+     "parameters": {
+      "temperature": [
+       0.26,
+       0.55
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": [
+       0.25,
+       2
+      ],
+      "erosion": [
+       -2,
+       2
+      ],
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
      "biome": "ntmspace:tekto_polyvinyl_plains",
      "parameters": {
       "temperature": [
-       -2,
-       -0.32
+       0.26,
+       0.55
       ],
       "humidity": [
        -2,
@@ -21,134 +129,14 @@
        -2,
        2
       ],
-      "continentalness": 0,
-      "erosion": 0,
-      "depth": 0,
-      "offset": 0
-     }
-    },
-    {
-     "biome": "ntmspace:tekto_vinyl_sands",
-     "parameters": {
-      "temperature": [
-       -0.32,
-       -0.0204
+      "continentalness": [
+       -2,
+       0.25
       ],
-      "humidity": [
+      "erosion": [
        -2,
        2
       ],
-      "weirdness": [
-       -2,
-       -0.0172
-      ],
-      "continentalness": 0,
-      "erosion": 0,
-      "depth": 0,
-      "offset": 0
-     }
-    },
-    {
-     "biome": "ntmspace:tekto_vinyl_sands",
-     "parameters": {
-      "temperature": [
-       -0.32,
-       -0.0204
-      ],
-      "humidity": [
-       -2,
-       2
-      ],
-      "weirdness": [
-       0.0172,
-       2
-      ],
-      "continentalness": 0,
-      "erosion": 0,
-      "depth": 0,
-      "offset": 0
-     }
-    },
-    {
-     "biome": "ntmspace:tekto_tetrachloric_river",
-     "parameters": {
-      "temperature": [
-       -0.32,
-       -0.0204
-      ],
-      "humidity": [
-       -2,
-       2
-      ],
-      "weirdness": [
-       -0.0172,
-       0.0172
-      ],
-      "continentalness": 0,
-      "erosion": 0,
-      "depth": 0,
-      "offset": 0
-     }
-    },
-    {
-     "biome": "ntmspace:tekto_forest",
-     "parameters": {
-      "temperature": [
-       -0.0204,
-       0.3491
-      ],
-      "humidity": [
-       -2,
-       2
-      ],
-      "weirdness": [
-       -2,
-       -0.0172
-      ],
-      "continentalness": 0,
-      "erosion": 0,
-      "depth": 0,
-      "offset": 0
-     }
-    },
-    {
-     "biome": "ntmspace:tekto_forest",
-     "parameters": {
-      "temperature": [
-       -0.0204,
-       0.3491
-      ],
-      "humidity": [
-       -2,
-       2
-      ],
-      "weirdness": [
-       0.0172,
-       2
-      ],
-      "continentalness": 0,
-      "erosion": 0,
-      "depth": 0,
-      "offset": 0
-     }
-    },
-    {
-     "biome": "ntmspace:tekto_tetrachloric_river",
-     "parameters": {
-      "temperature": [
-       -0.0204,
-       0.3491
-      ],
-      "humidity": [
-       -2,
-       2
-      ],
-      "weirdness": [
-       -0.0172,
-       0.0172
-      ],
-      "continentalness": 0,
-      "erosion": 0,
       "depth": 0,
       "offset": 0
      }
@@ -157,7 +145,115 @@
      "biome": "ntmspace:tekto_halogen_hills",
      "parameters": {
       "temperature": [
-       0.3491,
+       0.55,
+       0.8300000000000001
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       2
+      ],
+      "continentalness": [
+       0.25,
+       2
+      ],
+      "erosion": [
+       -2,
+       2
+      ],
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:tekto_forest",
+     "parameters": {
+      "temperature": [
+       0.55,
+       0.8300000000000001
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -2,
+       -0.0172
+      ],
+      "continentalness": [
+       -2,
+       0.25
+      ],
+      "erosion": [
+       -2,
+       2
+      ],
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:tekto_forest",
+     "parameters": {
+      "temperature": [
+       0.55,
+       0.8300000000000001
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       0.0172,
+       2
+      ],
+      "continentalness": [
+       -2,
+       0.25
+      ],
+      "erosion": [
+       -2,
+       2
+      ],
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:tekto_tetrachloric_river",
+     "parameters": {
+      "temperature": [
+       0.55,
+       0.8300000000000001
+      ],
+      "humidity": [
+       -2,
+       2
+      ],
+      "weirdness": [
+       -0.0172,
+       0.0172
+      ],
+      "continentalness": [
+       -2,
+       0.25
+      ],
+      "erosion": [
+       -2,
+       2
+      ],
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "ntmspace:tekto_halogen_hills",
+     "parameters": {
+      "temperature": [
+       0.8300000000000001,
        2
       ],
       "humidity": [
@@ -168,8 +264,14 @@
        -2,
        -0.0172
       ],
-      "continentalness": 0,
-      "erosion": 0,
+      "continentalness": [
+       -2,
+       2
+      ],
+      "erosion": [
+       -2,
+       2
+      ],
       "depth": 0,
       "offset": 0
      }
@@ -178,7 +280,7 @@
      "biome": "ntmspace:tekto_halogen_hills",
      "parameters": {
       "temperature": [
-       0.3491,
+       0.8300000000000001,
        2
       ],
       "humidity": [
@@ -189,8 +291,14 @@
        0.0172,
        2
       ],
-      "continentalness": 0,
-      "erosion": 0,
+      "continentalness": [
+       -2,
+       2
+      ],
+      "erosion": [
+       -2,
+       2
+      ],
       "depth": 0,
       "offset": 0
      }
@@ -199,7 +307,7 @@
      "biome": "ntmspace:tekto_tetrachloric_river",
      "parameters": {
       "temperature": [
-       0.3491,
+       0.8300000000000001,
        2
       ],
       "humidity": [
@@ -210,8 +318,14 @@
        -0.0172,
        0.0172
       ],
-      "continentalness": 0,
-      "erosion": 0,
+      "continentalness": [
+       -2,
+       2
+      ],
+      "erosion": [
+       -2,
+       2
+      ],
       "depth": 0,
       "offset": 0
      }
