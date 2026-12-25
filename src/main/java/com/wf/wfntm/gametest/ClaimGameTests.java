@@ -10,6 +10,7 @@ import com.hbm.items.weapon.sedna.factory.XFactoryWarhead;
 import com.hbm.explosion.vanillant.ExplosionVNT;
 import com.hbm.explosion.vanillant.standard.BlockAllocatorStandard;
 import com.hbm.explosion.vanillant.standard.BlockProcessorStandard;
+import com.wf.wfntm.gun.NtmImfe;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -98,6 +99,12 @@ public final class ClaimGameTests {
         hooks.put("shredder ricochet", (bullet, pos) -> XFactory12ga.LAMBDA_SHREDDER_RICOCHET.accept(bullet, hit(pos)));
         hooks.put("turbine blade", (bullet, pos) -> XFactoryWarhead.warhead_turbine.onImpact.accept(bullet, hit(pos)));
         hooks.put("coilgun slug", (bullet, pos) -> XFactoryAccelerator.breakInPath(bullet, 10F));
+        hooks.put("ZOMG beam", (bullet, pos) -> {
+            for (int i = 0; i < 100; i++) {
+                NtmImfe.burn(level, null, pos, Vec3.atCenterOf(pos), new Vec3(1, 0, 0));
+            }
+        });
+        hooks.put("ZOMG shot", (bullet, pos) -> NtmImfe.burst(level, null, Vec3.atCenterOf(pos).add(-0.5, 0, 0), new Vec3(1, 0, 0), 1));
         List<String> failed = new ArrayList<>();
         hooks.forEach((name, hook) -> {
             for (BlockPos pos : List.of(p.open(), p.claim(), p.safe())) {

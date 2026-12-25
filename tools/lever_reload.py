@@ -15,12 +15,13 @@ from pathlib import Path
 import numpy as np
 
 from apply_hold import read, write
+from checkouts import checkout
 from ntm_gun_pack import euler, expmap, rotvec
 from pepperbox_reload import keyed, Gltf, fluid_ball, scale_round, vec  # also puts MineAssault's tools on sys.path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / 'src/main/resources/mineassault_packs/wfntm_guns'
-MA = Path.home() / 'Codebases/MineAssault/content/packs/ma_motions_pump/assets/ma_motions_pump/models/motions/pump'
+MA = checkout('MineAssault') / 'content/packs/ma_motions_pump/assets/ma_motions_pump/models/motions/pump'
 GUNS = ('henry', 'henry_counter', 'henry_lincoln', 'maresleg', 'maresleg_broken')
 ROUND = 0.045  # m, cartridge length
 REACH = 0.06  # m, hand centre -> fingertips

@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from apply_hold import read, write
+from checkouts import checkout
 from lever_reload import PACK, euler
 from liberator_load import Donor
 from ntm_gun_pack import Glb, canon, obj_groups
@@ -19,8 +20,8 @@ from pepperbox_reload import keyed, Gltf, vec
 from malib.gltf import quaternion_matrix
 
 GUN = 'mas36'
-OBJ = Path.home() / 'Codebases/NTM-Continuum/src/main/resources/assets/hbm/models/weapons/mas36.obj'
-KAR = PACK.parents[5] / 'MineAssault/content/packs/ma_motions_bolt/assets/ma_motions_bolt/models/motions/bolt'
+OBJ = checkout('NTM-Continuum') / 'src/main/resources/assets/hbm/models/weapons/mas36.obj'
+KAR = checkout('MineAssault') / 'content/packs/ma_motions_bolt/assets/ma_motions_bolt/models/motions/bolt'
 END = 2.15  # s, NTM's reload time: unchanged
 FLICK = 1.44  # the empty clip leaves the rifle
 # model units (x right, y up, +z back)

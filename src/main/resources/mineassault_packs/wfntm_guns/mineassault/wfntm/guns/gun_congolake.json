@@ -204,19 +204,19 @@
       "delay": 0.0
     },
     "inspect.0.1": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_twist",
-      "range": 16,
-      "delay": 2.05
-    },
-    "inspect.0.2": {
       "event": "wfntm:ntm.weapon.reload.shotguncockopen",
       "range": 16,
-      "delay": 2.95
+      "delay": 1.35
     },
-    "inspect.0.3": {
+    "inspect.0.2": {
       "event": "wfntm:ntm.weapon.reload.shotguncockclose",
       "range": 16,
-      "delay": 3.62
+      "delay": 2.5
+    },
+    "inspect.0.3": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_twist",
+      "range": 16,
+      "delay": 3.0
     },
     "inspect.0.4": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
@@ -229,19 +229,19 @@
       "delay": 0.0
     },
     "inspectEmpty.0.1": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_twist",
-      "range": 16,
-      "delay": 2.05
-    },
-    "inspectEmpty.0.2": {
       "event": "wfntm:ntm.weapon.reload.shotguncockopen",
       "range": 16,
-      "delay": 2.95
+      "delay": 1.35
     },
-    "inspectEmpty.0.3": {
+    "inspectEmpty.0.2": {
       "event": "wfntm:ntm.weapon.reload.shotguncockclose",
       "range": 16,
-      "delay": 3.62
+      "delay": 2.5
+    },
+    "inspectEmpty.0.3": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_twist",
+      "range": 16,
+      "delay": 3.0
     },
     "inspectEmpty.0.4": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",

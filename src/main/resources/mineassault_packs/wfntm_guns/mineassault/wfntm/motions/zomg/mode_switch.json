@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:zomg",
+  "action": "modeSwitch",
+  "model": "wfntm:models/motions/zomg/mode_switch.glb",
+  "clip": "modeSwitch",
+  "start": 0.0,
+  "end": 0.6,
+  "speed": 1.0
+}

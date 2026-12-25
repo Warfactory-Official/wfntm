@@ -2,5 +2,43 @@
   "calibre": "wflib:12.7x99",
   "capacity": 100,
   "feed": "belt",
-  "massKg": 3.0
+  "massKg": 3.0,
+  "model": "wfntm:models/mag_m2_box.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.625,
+        0.0
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        2.160994057266343,
+        2.160994057266343,
+        2.160994057266343
+      ]
+    },
+    "gui": {
+      "rotate": [
+        -90.0,
+        -45.0,
+        -90.0
+      ],
+      "scale": [
+        0.837,
+        0.837,
+        0.837
+      ]
+    }
+  },
+  "belt": {
+    "link": "wfntm:models/mag_m2_box_link.glb",
+    "empty": "wfntm:models/mag_m2_box_empty.glb",
+    "disintegrating": true,
+    "pitch": 0.02735
+  }
 }

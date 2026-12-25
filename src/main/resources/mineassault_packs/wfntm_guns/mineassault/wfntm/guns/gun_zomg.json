@@ -1,0 +1,232 @@
+{
+  "feed": {
+    "energy": {
+      "accepts": "#wfntm:ntm_batteries",
+      "perShot": 100000,
+      "perSecond": 100000,
+      "round": "wfntm:ntm_energy/tau"
+    }
+  },
+  "action": "open",
+  "fireModes": [
+    {
+      "mode": "semi",
+      "trigger": {
+        "type": "charge",
+        "time": 2.0,
+        "min": 0.25
+      }
+    },
+    {
+      "mode": "auto",
+      "trigger": {
+        "type": "windup",
+        "spinUp": 2.0,
+        "spinDown": 0.4
+      },
+      "delivery": {
+        "type": "beam",
+        "dps": 200,
+        "range": 250,
+        "color": "#ff366a"
+      }
+    }
+  ],
+  "operations": [
+    "trigger"
+  ],
+  "rpm": 60,
+  "ballistics": {
+    "barrelLength": 450
+  },
+  "spread": {
+    "stand": 4.935315,
+    "kneel": 2.714423,
+    "prone": 1.480595,
+    "move": 5.428847,
+    "ads": 0.0987063
+  },
+  "recoil": {
+    "mechanism": "direct_gas",
+    "device": "flash_hider",
+    "character": "wfntm:ma_recoil/ar",
+    "prone": {
+      "pitch": 0.5,
+      "yaw": 0.5
+    },
+    "feel": 2.2,
+    "visual": {
+      "kick": {
+        "attack": 0.05,
+        "gain": 0.06,
+        "max": 0.16
+      }
+    },
+    "bipod": 0.25
+  },
+  "ads": {
+    "time": 0.16,
+    "zoom": 1.33
+  },
+  "massKg": 15.6,
+  "model": "wfntm:models/gun_zomg.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        1.04028,
+        -0.05933
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        1.3183520599250935,
+        1.3183520599250935,
+        1.3183520599250935
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        1.2359550561797752,
+        1.2359550561797752,
+        1.2359550561797752
+      ]
+    },
+    "frame": {
+      "scale": [
+        2.4719101123595504,
+        2.4719101123595504,
+        2.4719101123595504
+      ]
+    }
+  },
+  "flash": "none",
+  "animationFamily": "wfntm:zomg",
+  "sounds": {
+    "dryFire": {
+      "event": "wfntm:ma_motions_ar/dry_fire",
+      "range": 16
+    },
+    "fire": {
+      "event": "wfntm:imfe.blast",
+      "volume": 1.0,
+      "range": 160
+    },
+    "modeSwitch": {
+      "event": "wfntm:imfe.mode",
+      "range": 16,
+      "delay": 0.13
+    },
+    "heldLoop": {
+      "event": "wfntm:imfe.carrier",
+      "volume": 0.1,
+      "range": 96
+    },
+    "reloadEmpty.0.0": {
+      "event": "wfntm:imfe.unscrew",
+      "range": 16,
+      "delay": 0.5
+    },
+    "reloadEmpty.0.1": {
+      "event": "wfntm:imfe.seat",
+      "range": 16,
+      "delay": 2.3
+    },
+    "reloadEmpty.0.2": {
+      "event": "wfntm:imfe.screw",
+      "range": 16,
+      "delay": 2.55
+    },
+    "reloadEmpty.0.3": {
+      "event": "wfntm:imfe.unscrew",
+      "range": 16,
+      "delay": 3.35
+    },
+    "reloadEmpty.0.4": {
+      "event": "wfntm:imfe.seat",
+      "range": 16,
+      "delay": 5.15
+    },
+    "reloadEmpty.0.5": {
+      "event": "wfntm:imfe.screw",
+      "range": 16,
+      "delay": 5.4
+    },
+    "reloadEmpty.0.6": {
+      "event": "wfntm:imfe.valve",
+      "range": 16,
+      "delay": 6.02
+    },
+    "reloadTactical.0.0": {
+      "event": "wfntm:imfe.unscrew",
+      "range": 16,
+      "delay": 0.5
+    },
+    "reloadTactical.0.1": {
+      "event": "wfntm:imfe.seat",
+      "range": 16,
+      "delay": 2.3
+    },
+    "reloadTactical.0.2": {
+      "event": "wfntm:imfe.screw",
+      "range": 16,
+      "delay": 2.55
+    },
+    "reloadTactical.0.3": {
+      "event": "wfntm:imfe.unscrew",
+      "range": 16,
+      "delay": 3.35
+    },
+    "reloadTactical.0.4": {
+      "event": "wfntm:imfe.seat",
+      "range": 16,
+      "delay": 5.15
+    },
+    "reloadTactical.0.5": {
+      "event": "wfntm:imfe.screw",
+      "range": 16,
+      "delay": 5.4
+    },
+    "reloadTactical.0.6": {
+      "event": "wfntm:imfe.valve",
+      "range": 16,
+      "delay": 6.02
+    }
+  },
+  "features": {
+    "wfntm:imfe": {}
+  },
+  "slots": {
+    "sight": {
+      "accepts": [
+        "wfntm:zomg_scope"
+      ],
+      "default": "wfntm:zomg_scope"
+    },
+    "bipod": {
+      "accepts": [
+        "wfntm:bipod_gun_zomg"
+      ],
+      "default": "wfntm:bipod_gun_zomg"
+    }
+  },
+  "pose": {
+    "hip": {
+      "offset": [
+        0.02,
+        0.012,
+        -0.1
+      ]
+    }
+  }
+}

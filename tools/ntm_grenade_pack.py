@@ -14,12 +14,14 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-sys.path.insert(0, str(Path.home() / 'Codebases/MineAssault/tools'))
+from checkouts import checkout
+
+sys.path.insert(0, str(checkout('MineAssault') / 'tools'))
 from grenades import Doc, Mesh, GRIP_ROT, cylinder, display, quat_axis, swatch_png  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'src/main/resources/mineassault_packs/wfntm_grenades'
-HBM = Path.home() / 'Codebases/NTM-Continuum/src/main/resources/assets/hbm'
+HBM = checkout('NTM-Continuum') / 'src/main/resources/assets/hbm'
 NS = 'wfntm'
 
 # shell: obj body, pin part, spoon part, texture stem, label mask, scale (metres per obj unit: real grenade sizes), mass, bounce, stack, grip height (0..1)

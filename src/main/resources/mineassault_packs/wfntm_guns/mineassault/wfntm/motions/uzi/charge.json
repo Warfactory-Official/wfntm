@@ -4,6 +4,6 @@
   "model": "wfntm:models/motions/uzi/charge.glb",
   "clip": "charge",
   "start": 0.0,
-  "end": 1.25,
+  "end": 1.4,
   "speed": 1.0
 }

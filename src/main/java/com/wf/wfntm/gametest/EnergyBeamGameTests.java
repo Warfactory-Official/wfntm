@@ -3,19 +3,25 @@ package com.wf.wfntm.gametest;
 import com.hbm.items.weapon.sedna.impl.ItemGunEgon;
 import com.mojang.authlib.GameProfile;
 import com.wf.wfntm.WfNtm;
+import com.wf.wfntm.gun.NtmImfe;
 import com.wf.wfntm.gun.NtmTau;
 import com.wf.wfntm.gun.NtmTesla;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BiConsumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -86,6 +92,42 @@ public final class EnergyBeamGameTests {
         beside.discard();
         p.discard();
         helper.assertTrue(jumped, "aimed-at mob " + hit.getHealth() + ", mob 8 blocks aside " + beside.getHealth());
+        helper.succeed();
+    }
+
+    /** The ZOMG's beam opens stone after its burn time and no sooner, and never bedrock. */
+    @GameTest(template = "empty_80", batch = "energy_beams")
+    public static void imfeBeamBurnsThrough(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos stone = helper.absolutePos(new BlockPos(40, 16, 40)), bedrock = stone.east(3);
+        level.setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(bedrock, Blocks.BEDROCK.defaultBlockState());
+        float needs = NtmImfe.burnTicks(level, stone, level.getBlockState(stone));
+        int took = 0;
+        while (level.getBlockState(stone).is(Blocks.STONE) && took < 200) {
+            NtmImfe.burn(level, null, stone, Vec3.atCenterOf(stone), new Vec3(0, 0, 1));
+            NtmImfe.burn(level, null, bedrock, Vec3.atCenterOf(bedrock), new Vec3(0, 0, 1));
+            took++;
+        }
+        helper.assertTrue(Math.abs(took - needs) <= 1.5F, "stone took " + took + " ticks, not " + needs);
+        helper.assertTrue(level.getBlockState(bedrock).is(Blocks.BEDROCK), "bedrock burnt");
+        helper.succeed();
+    }
+
+    /** The charged shot's crater grows with the charge, drops nothing and stays small. */
+    @GameTest(template = "empty_80", batch = "energy_beams")
+    public static void imfeShotBlastsACrater(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        int[] gone = new int[2];
+        for (int k = 0; k < 2; k++) {
+            BlockPos wall = helper.absolutePos(new BlockPos(20 + 40 * k, 20, 40));
+            List<BlockPos> blocks = BlockPos.betweenClosedStream(wall.offset(-7, -7, 0), wall.offset(7, 7, 7)).map(BlockPos::immutable).toList();
+            blocks.forEach(p -> level.setBlockAndUpdate(p, Blocks.STONE.defaultBlockState()));
+            NtmImfe.burst(level, null, Vec3.atCenterOf(wall).add(0, 0, -0.5), new Vec3(0, 0, 1), k == 0 ? 0.25F : 1);
+            gone[k] = (int) blocks.stream().filter(p -> level.getBlockState(p).isAir()).count();
+            helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new AABB(wall).inflate(12)).isEmpty(), "the crater dropped items");
+        }
+        helper.assertTrue(gone[1] > gone[0] && gone[1] >= 4 && gone[1] < 80, "blocks gone at a quarter and a full charge: " + gone[0] + ", " + gone[1]);
         helper.succeed();
     }
 

@@ -1,0 +1,63 @@
+{
+  "slot": "sight",
+  "model": "wfntm:models/zomg_scope.glb",
+  "display": {
+    "thirdPerson": {
+      "translate": [
+        -0.0625,
+        0.625,
+        0.0
+      ],
+      "rotate": [
+        -90,
+        0,
+        180
+      ],
+      "scale": [
+        10.666666666666666,
+        10.666666666666666,
+        10.666666666666666
+      ]
+    },
+    "gui": {
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        10,
+        10,
+        10
+      ]
+    },
+    "frame": {
+      "scale": [
+        20,
+        20,
+        20
+      ]
+    }
+  },
+  "massKg": 0.5,
+  "sight": {
+    "zoom": [
+      4.0
+    ],
+    "pip": true,
+    "mask": "wfntm:textures/reticle/zomg_bezel.png",
+    "reticle": "mineassault:textures/reticle/fine_cross.png",
+    "reticleSize": 412.5,
+    "channels": [
+      {
+        "id": "main",
+        "zoom": [
+          4.0
+        ]
+      }
+    ]
+  },
+  "rear": 117.5
+}

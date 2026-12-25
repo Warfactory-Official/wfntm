@@ -1,10 +1,17 @@
 {
   "family": "wfntm:g3",
   "action": "reloadTactical",
-  "model": "wfntm:models/motions/g3/reload_tactical.glb",
+  "model": "wfntm:models/ma_motions_g3/motions/g3/reload_tactical.glb",
   "clip": "reloadTactical",
   "start": 0.0,
-  "end": 2.5,
+  "end": 2.05,
   "speed": 1.0,
-  "commit": 1.54
+  "commit": 1.6,
+  "cuts": [
+    0.1,
+    0.25,
+    1.0,
+    1.35,
+    1.7
+  ]
 }

@@ -4,6 +4,6 @@
   "model": "wfntm:models/motions/autoshotgun_heretic/load_start.glb",
   "clip": "loadStart",
   "start": 0.0,
-  "end": 3.116667,
+  "end": 3.15,
   "speed": 1.0
 }

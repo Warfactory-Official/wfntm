@@ -1,7 +1,7 @@
 {
     "vertex": "minecraft:position_tex",
     "fragment": "wfntm:gun_screens",
-    "samplers": [ { "name": "Scene" }, { "name": "SceneDepth" }, { "name": "Clear" }, { "name": "Targets" }, { "name": "TargetsDepth" } ],
+    "samplers": [ { "name": "Scene" }, { "name": "SceneDepth" }, { "name": "Clear" }, { "name": "Targets" }, { "name": "TargetsDepth" }, { "name": "Canister" } ],
     "uniforms": [
         { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
         { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },

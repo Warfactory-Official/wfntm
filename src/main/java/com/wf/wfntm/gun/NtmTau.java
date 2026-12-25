@@ -34,7 +34,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  */
 public final class NtmTau {
     /** NTM's beam range, blocks. */
-    private static final double RANGE = 250;
+    public static final double RANGE = 250;
     /** Shove against the shot, b/t: every shot; charged, base + per unit (13 at most: a slide of a block, or a hop). */
     private static final double PUSH = 0.07, CHARGE_PUSH = 0.10, UNIT_PUSH = 0.03;
 
@@ -81,6 +81,13 @@ public final class NtmTau {
 
     /** NTM beam from the muzzle to the point under the sight line: parallel to it, it lands a hand's width off. */
     static EntityBulletBeamBase beam(ServerPlayer p, BulletConfig config, float damage, Vec3 origin, Vec3 dir) {
+        EntityBulletBeamBase beam = hit(p, config, damage, origin, dir);
+        p.level().addFreshEntity(beam);
+        return beam;
+    }
+
+    /** {@link #beam}'s hit alone: nothing is added to the level, so nothing is drawn. */
+    static EntityBulletBeamBase hit(ServerPlayer p, BulletConfig config, float damage, Vec3 origin, Vec3 dir) {
         Vec3 eye = p.getEyePosition();
         Vec3 seen = sighted(p, eye, eye.add(dir.normalize().scale(RANGE)));
         Vec3 to = seen.subtract(origin);
@@ -89,7 +96,6 @@ public final class NtmTau {
         // a target nearer than the muzzle is behind it: keep the sight line's direction
         beam.setRotationsFromVector(seen.distanceTo(eye) < 2 || to.dot(dir) <= 0 ? dir : to);
         beam.performHitscanExternal(RANGE);
-        p.level().addFreshEntity(beam);
         return beam;
     }
 
