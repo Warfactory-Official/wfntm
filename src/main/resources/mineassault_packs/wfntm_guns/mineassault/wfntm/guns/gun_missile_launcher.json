@@ -245,12 +245,29 @@
     "damage": {
       "accepts": [
         "wfntm:tcalloy_damage"
-      ]
+      ],
+      "placement": {
+        "wfntm:tcalloy_damage": {
+          "hide": [],
+          "show": [
+            "tier_damage"
+          ]
+        }
+      }
     },
     "durability": {
       "accepts": [
         "wfntm:tcalloy_durability"
-      ]
+      ],
+      "placement": {
+        "wfntm:tcalloy_durability": {
+          "hide": [],
+          "show": [
+            "tier_durability_0",
+            "tier_durability_1"
+          ]
+        }
+      }
     }
   },
   "hide": [
@@ -258,7 +275,10 @@
     "front_finish_base_laser",
     "chamber_finish_base_laser",
     "missile_finish_base_laser",
-    "held_missile_finish_base_laser"
+    "held_missile_finish_base_laser",
+    "tier_damage",
+    "tier_durability_0",
+    "tier_durability_1"
   ],
   "pose": {
     "hip": {

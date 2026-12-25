@@ -58,6 +58,15 @@ final class MunChecks {
         }
         helper.assertTrue(worst <= 3, "a step of " + worst + " blocks at an edge");
 
+        long world = SphereCraters.world(mun.getChunkSource().randomState());
+        for (int i = 0; i < 10_000; i++) {
+            var here = SphereCraters.point(PlanetLevels.geometry(mun), layout.worldX(CubeFace.POS_Y, i * 37 % n), layout.worldZ(CubeFace.POS_Y, i * 1009 % n));
+            var seen = SphereCraters.near(PlanetLevels.geometry(mun), world, 15, 8, 64, here, 0);
+            var wide = SphereCraters.near(PlanetLevels.geometry(mun), world, 15, 8, 64, here, 200);
+            wide.removeIf(c -> c.centre().distanceTo(here) >= c.radius());
+            helper.assertTrue(seen.size() == wide.size(), "craters missed: " + seen + " of " + wide);
+        }
+
         int sea = 0;
         int craters = 0;
         for (int x = -2000; x < 2000; x += 50) {

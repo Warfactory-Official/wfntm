@@ -51,7 +51,8 @@ public final class NtmLaserSight implements GunDrawObservers {
     public void drawn(Entity holder, GunDef def, boolean inHand, Matrix4fc at, Function<RigRole, Matrix4fc> node,
                       @Nullable GunAction action, float actionS) {
         if (!inHand || !def.id().equals(GUN) || !(holder instanceof LocalPlayer player)
-                || !(def.feed() instanceof GunDef.Feed.Internal feed)) {
+                || !(def.feed() instanceof GunDef.Feed.Internal feed)
+                || !NtmGunScreens.holds(player, GUN)) { // a gun being put away is drawn after the hand has the next item
             return;
         }
         GunState gun = LocalGun.state(player.getMainHandItem());

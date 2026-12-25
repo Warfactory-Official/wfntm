@@ -424,12 +424,31 @@
     "damage": {
       "accepts": [
         "wfntm:wsteel_damage"
-      ]
+      ],
+      "placement": {
+        "wfntm:wsteel_damage": {
+          "hide": [],
+          "show": [
+            "tier_damage"
+          ]
+        }
+      }
     },
     "durability": {
       "accepts": [
         "wfntm:wsteel_durability"
-      ]
+      ],
+      "placement": {
+        "wfntm:wsteel_durability": {
+          "hide": [],
+          "show": [
+            "tier_durability_0",
+            "tier_durability_1",
+            "tier_durability_2",
+            "tier_durability_3"
+          ]
+        }
+      }
     }
   },
   "hide": [
@@ -438,7 +457,12 @@
     "rifle_black",
     "stock_black",
     "stock_zebra",
-    "rifle_zebra"
+    "rifle_zebra",
+    "tier_damage",
+    "tier_durability_0",
+    "tier_durability_1",
+    "tier_durability_2",
+    "tier_durability_3"
   ],
   "features": {
     "wfntm:blast_damage": {}

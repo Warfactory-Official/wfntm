@@ -209,7 +209,18 @@
     "damage": {
       "accepts": [
         "wfntm:dura_damage"
-      ]
+      ],
+      "placement": {
+        "wfntm:dura_damage": {
+          "hide": [],
+          "show": [
+            "tier_damage"
+          ]
+        }
+      }
     }
-  }
+  },
+  "hide": [
+    "tier_damage"
+  ]
 }
