@@ -3,6 +3,7 @@ package com.wf.wfntm.gametest;
 import com.hbm.items.weapon.sedna.impl.ItemGunEgon;
 import com.mojang.authlib.GameProfile;
 import com.wf.ahf.lagcomp.EntityHistory;
+import com.wf.ahf.lagcomp.Snapshot;
 import com.wf.wfntm.WfNtm;
 import com.wf.wfntm.gun.NtmLagComp;
 import com.wf.wfntm.gun.NtmTau;
@@ -164,7 +165,6 @@ public final class DamageRegistrationGameTests {
                 return;
             }
             if (tick[0] <= 33) {
-                // last tick's move is in AHF's history now (captured at tick end, key now - 1)
                 seen.add(mob[0].getBoundingBox().getCenter());
                 if (seen.size() > lag) {
                     Vec3 aim = seen.get(seen.size() - 1 - lag);
@@ -172,7 +172,13 @@ public final class DamageRegistrationGameTests {
                     long now = EntityHistory.broadcastTick(level);
                     Audit a = watch(mob[0]);
                     float before = mob[0].getHealth();
-                    shot.fire(p, aim, comp ? now - 1 - lag : now);
+                    if (comp) {
+                        Snapshot s = EntityHistory.snapshot(mob[0], now - lag);
+                        helper.assertTrue(s != null && s.box().getCenter().distanceTo(aim) < 1e-6, "lag " + lag
+                                + " shot " + (shots[0] + 1) + ": history " + (s == null ? "none" : s.box().getCenter())
+                                + ", drawn " + aim);
+                    }
+                    shot.fire(p, aim, comp ? now - lag : now);
                     shots[0]++;
                     if (mob[0].getHealth() >= before) {
                         misses[0]++;

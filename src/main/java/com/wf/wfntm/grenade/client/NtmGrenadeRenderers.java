@@ -8,7 +8,6 @@ import com.hbm.entity.grenade.EntityGrenadeUniversal;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.wf.mineassault.grenade.GrenadeContent;
-import com.wf.mineassault.grenade.client.WickFx;
 import com.wf.wfntm.WfNtm;
 import com.wf.wfntm.grenade.NtmGrenades;
 import net.minecraft.client.Minecraft;

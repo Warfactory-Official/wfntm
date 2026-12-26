@@ -155,10 +155,6 @@ public final class NtmFlamers {
                 return true;
             }
 
-            @Override
-            public boolean igniting() {
-                return true;
-            }
         });
         Cells.FLUID.register(id("flame_canister"), new Cells.FluidSource() {
             @Nullable

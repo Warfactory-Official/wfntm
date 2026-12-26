@@ -12,6 +12,7 @@ import com.wf.wflib.ammo.api.AmmoVariant;
 import com.wf.wflib.ammo.api.Calibre;
 import com.wf.wflib.ammo.api.CalibreKind;
 import com.wf.wflib.ammo.api.CartridgeLook;
+import com.wf.wflib.ammo.api.ProjectileLook;
 import com.wf.wflib.ammo.api.CaseMaterial;
 import com.wf.wflib.ammo.api.Casing;
 import com.wf.wflib.core.api.WFLibContent;
@@ -496,8 +497,17 @@ public final class NtmAmmo {
         if (l.head != 1.25f) {
             b.headshot(l.head / 1.25f);
         }
+        if (l.cal == Cal.G40) {
+            b.look(switch (l.role) {
+                case "heat" -> grenade(ProjectileLook.Shape.FUZED, 0x2E3033, l.tip);
+                case "demo" -> grenade(ProjectileLook.Shape.GRENADE, 0x9A8A5C, l.tip);
+                case "inc" -> grenade(ProjectileLook.Shape.CANISTER, 0x4B5320, l.tip);
+                case "phosphorus" -> grenade(ProjectileLook.Shape.CANISTER, 0xB9BDC2, l.tip);
+                default -> grenade(ProjectileLook.Shape.GRENADE, 0x4B5320, 0xB9BDC2);
+            });
+        }
         if (l.cal == Cal.G26) {
-            b.light(32);
+            b.light(32).look(ProjectileLook.Override.NONE.withShape(ProjectileLook.Shape.CANISTER, null, null));
             // the flare shell as NTM's item draws it: its colour on the body and cap (red flare, blue supply, green weapon drop)
             int body = switch (l.role) {
                 case "supply" -> 0x1E4FE2;
@@ -511,6 +521,10 @@ public final class NtmAmmo {
         }
         l.effects.forEach(b::effect);
         return b.build();
+    }
+
+    private static ProjectileLook.Override grenade(ProjectileLook.Shape shape, int body, int band) {
+        return ProjectileLook.Override.NONE.withShape(shape, null, null).withBody(body).withBand(band);
     }
 
     /** {@link #PENETRATORS} role: the calibre's WFLib {@code ap} load, else {@code ball}. */
