@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ntmspace"
+    }
+  ],
+  "type": "hbm:pedestal",
+  "output": "hbm:gun_light_revolver_dani",
+  "grid": [
+    "",
+    "#c:plates/lead",
+    "",
+    "#c:plates/gold",
+    "#wfntm:guns/gun_light_revolver",
+    "#c:plates/gold",
+    "",
+    "#c:plates/lead",
+    ""
+  ],
+  "extra": "ntmspace:new_moon",
+  "order": 1
+}
