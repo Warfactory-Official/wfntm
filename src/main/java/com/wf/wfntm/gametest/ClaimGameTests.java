@@ -127,6 +127,27 @@ public final class ClaimGameTests {
         helper.succeed();
     }
 
+    /** A grenade beside a fuel barrel, and a bullet into one, on each kind of land. */
+    @GameTest(template = "empty_80", timeoutTicks = 200, batch = "claim_fuel")
+    public static void fuelBarrelsInClaimsStaySafe(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Block drum = com.hbm.blocks.ModFluidNetBlocks.red_barrel.get();
+        Patches p = patches(level, 860, drum);
+        for (BlockPos pos : List.of(p.open(), p.claim(), p.safe())) {
+            Vec3 at = Vec3.atCenterOf(pos);
+            new com.wf.wflib.explosion.api.ExplosionAEF(level, at.x - 2, at.y, at.z, 2.5F)
+                    .setEntityProcessor(new com.wf.wflib.explosion.api.EntityProcessorCross())
+                    .setPlayerProcessor(new com.wf.wflib.explosion.api.PlayerProcessorStandard()).explode();
+            com.wf.wflib.round.api.Rounds.fire(level, com.wf.wflib.round.api.KineticPresets.get(
+                    net.minecraft.resources.ResourceLocation.parse("wflib:9x19/ball")), at.add(-4, 0, 0),
+                    new Vec3(1, 0, 0), 0, Vec3.ZERO, null, null);
+        }
+        helper.runAfterDelay(40, () -> {
+            p.assertProtected(helper, level, drum, "grenade and bullet");
+            helper.succeed();
+        });
+    }
+
     private static BlockHitResult hit(BlockPos pos) {
         return new BlockHitResult(Vec3.atCenterOf(pos), Direction.WEST, pos, false);
     }

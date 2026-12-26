@@ -34,6 +34,7 @@ public final class WfNtm {
         NtmMissiles.init();
         NtmAirDefence.init();
         NtmBlasts.init();
+        com.wf.wfntm.volatility.NtmVolatile.init();
         com.wf.wfntm.ammo.NtmProjectileHits.init();
         NtmRadiation.init();
         NtmRespiration.init();
