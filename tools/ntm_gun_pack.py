@@ -1115,6 +1115,10 @@ def g3_furniture(target: Path, resources: Path):
     credits.write_text(text)
 
 
+# Side-on, a short tube is a plain rectangle: turned so the open end shows.
+CHOKE_ICON = [25, -50, 0]
+
+
 def shotgun_choke(target: Path, tmp: Path, guns: list[str], key: str, name: str, radius: float,
                   offsets: tuple = (0,), z_shift: float = 0, length: float = .034, forward: float = .006):
     """Fit a visible choke to matching shotgun barrel sockets."""
@@ -1131,22 +1135,31 @@ def shotgun_choke(target: Path, tmp: Path, guns: list[str], key: str, name: str,
     socket = next(i for i, n in enumerate(scene.nodes) if n.get('extras', {}).get('mineassaultRole') == 'mount_socket'
                   and n['extras'].get('mineassaultInterface') == 'barrel')
     mount = scene.world[socket][:3, 3]
-    # Open-ended collar, in the gun's model units.
-    triangles = []
+    # Open-ended collar, in the gun's model units: two grooves round the body, both ends in bare steel, the bore dark.
+    wall = .004 if radius >= .01 else .001
+    body, bare, dark, bore, groove, span = 1 / 6, 1 / 2, 5 / 6, radius - wall, radius - wall * .45, length + forward
+    cut = [forward - span * at for at in (.3, .4, .5, .6)]
+    outline = [(bore, forward), (radius, forward), (radius, cut[0]), (groove, cut[0]), (groove, cut[1]), (radius, cut[1]),
+               (radius, cut[2]), (groove, cut[2]), (groove, cut[3]), (radius, cut[3]), (radius, -length), (bore, -length),
+               (bore, forward)]
+    triangles, uvs = [], []
     for offset in offsets:
         ox, oy = offset if isinstance(offset, tuple) else (offset, 0)
         for i in range(24):
             a, b = i * 2 * np.pi / 24, (i + 1) * 2 * np.pi / 24
-            wall = .004 if radius >= .01 else .001
-            for r, z0, z1 in ((radius, forward, -length), (radius - wall, -length, forward)):
+            for (r0, z0), (r1, z1) in zip(outline, outline[1:]):
                 p = [mount + np.array([ox + r * np.cos(t), oy + r * np.sin(t), z + z_shift]) / scale
-                     for t, z in ((a, z0), (b, z0), (b, z1), (a, z1))]
+                     for t, r, z in ((a, r0, z0), (b, r0, z0), (b, r1, z1), (a, r1, z1))]
                 triangles.extend((p[0], p[1], p[2], p[0], p[2], p[3]))
+                uvs.extend([(dark if r0 == r1 == bore else bare if bore in (r0, r1) else body, .5)] * 6)
     png = BytesIO()
-    Image.new('RGBA', (1, 1), (55, 57, 54, 255)).save(png, format='PNG')
+    swatch = Image.new('RGBA', (3, 1), (55, 57, 54, 255))
+    swatch.putpixel((1, 0), (126, 128, 124, 255))
+    swatch.putpixel((2, 0), (14, 14, 14, 255))
+    swatch.save(png, format='PNG')
     glb = Glb([png.getvalue()])
     glb.doc['asset']['copyright'] = 'WFNTM'
-    mesh = glb.mesh('choke', np.array(triangles), np.zeros((len(triangles), 2)), None)
+    mesh = glb.mesh('choke', np.array(triangles), np.array(uvs), None)
     glb.doc['scenes'][0]['nodes'] = [mesh]
     tmp.mkdir(parents=True, exist_ok=True)
     source = tmp / 'choke'
@@ -1159,6 +1172,15 @@ def shotgun_choke(target: Path, tmp: Path, guns: list[str], key: str, name: str,
     built, _ = sketchfab_attachments.build({'pack': PACK, 'namespace': NS, 'description': '',
                                             'attachments': {key: entry}}, tmp / 'built')
     merge_optics(built, target)
+    item = target / f'mineassault/{NS}/attachments/{key}.json'
+    choke = json.loads(item.read_text())
+    # The slot fits the longest side; turned, a short tube is wider than that.
+    points = np.array(triangles)
+    (sx, sy), (cx, cy) = (f(np.radians(CHOKE_ICON[:2])) for f in (np.sin, np.cos))
+    turned = points @ np.array([[cy, 0, sy], [sx * sy, cx, -sx * cy]]).T
+    fit = float(np.ptp(points, axis=0).max() / np.ptp(turned, axis=0).max())
+    choke['display']['gui'] = {'rotate': CHOKE_ICON, 'scale': [round(min(1, fit), 3)] * 3}
+    item.write_text(json.dumps(choke, indent=2) + '\n')
     for gun_id in guns:
         path = target / f'mineassault/{NS}/guns/{gun_id}.json'
         gun = json.loads(path.read_text())
