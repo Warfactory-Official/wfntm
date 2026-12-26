@@ -79,6 +79,7 @@ public final class WfNtm {
             modBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class,
                     event -> event.enqueueWork(com.wf.wfntm.strike.client.StrikeApp::register));
             com.wf.wfntm.grenade.client.NtmGrenadeTooltip.init();
+            com.wf.wfntm.grenade.client.NtmDynamiteClient.init(modBus);
             com.wf.wfntm.ammo.client.NtmAmmoClient.init(modBus);
             com.wf.wfntm.gun.client.NtmGunDump.init();
             com.wf.wfntm.gun.client.NtmGluonClient.init();

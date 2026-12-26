@@ -13,6 +13,7 @@ import com.hbm.items.weapon.grenade.ItemGrenadeFilling;
 import com.hbm.items.weapon.grenade.ItemGrenadeFuze;
 import com.hbm.items.weapon.grenade.ItemGrenadeShell;
 import com.hbm.items.weapon.grenade.ItemGrenadeUniversal;
+import com.wf.mineassault.grenade.GrenadeItem;
 import com.wf.mineassault.grenade.LiveGrenade;
 import com.wf.wflib.warhead.api.Warheads;
 import com.wf.wfntm.WfNtm;
@@ -21,6 +22,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -34,7 +37,10 @@ import java.util.Locale;
  */
 public final class NtmGrenades {
     private static final ResourceLocation UNIVERSAL = id("grenade_universal");
-    private static final ResourceLocation STICK = id("grenade_stick");
+    public static final ResourceLocation STICK = id("grenade_stick");
+
+    /** Dynamite: lighter struck to wick caught. */
+    public static final int LIGHT_TICKS = 24;
 
     private NtmGrenades() {
     }
@@ -106,6 +112,11 @@ public final class NtmGrenades {
             }
         }
         return held;
+    }
+
+    /** A dynamite stick in MineAssault's hands. */
+    public static boolean isStick(ItemStack stack) {
+        return stack.getItem() instanceof GrenadeItem g && g.def().warhead().equals(STICK);
     }
 
     /** The hand grenade item drawn for a thrown NTM grenade, null for another mod's filling. */
@@ -194,10 +205,29 @@ public final class NtmGrenades {
             return 1.5;
         }
 
-        /** Dynamite has a wick to light, not a pin. */
         @Override
-        public boolean lit(ItemStack stack) {
-            return true;
+        public int armTicks(ItemStack stack) {
+            return LIGHT_TICKS;
+        }
+
+        /** Lid flick, a dry strike, the strike that catches, then the lid shut over the burning wick. */
+        @Override
+        public void arming(ServerPlayer holder, ItemStack stack, int tick) {
+            switch (tick) {
+                case 0 -> sound(holder, SoundEvents.IRON_TRAPDOOR_OPEN, 1.9F);
+                case LIGHT_TICKS / 3 -> sound(holder, SoundEvents.FLINTANDSTEEL_USE, 0.8F);
+                case LIGHT_TICKS / 2 -> sound(holder, SoundEvents.FLINTANDSTEEL_USE, 1.1F);
+                case LIGHT_TICKS -> {
+                    sound(holder, SoundEvents.TNT_PRIMED, 1.4F);
+                    sound(holder, SoundEvents.IRON_TRAPDOOR_CLOSE, 1.9F);
+                }
+                default -> {
+                }
+            }
+        }
+
+        private static void sound(ServerPlayer p, SoundEvent sound, float pitch) {
+            p.level().playSound(null, p.getX(), p.getEyeY(), p.getZ(), sound, SoundSource.PLAYERS, 0.8F, pitch);
         }
 
         @Override

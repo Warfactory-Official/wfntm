@@ -93,6 +93,11 @@ repositories {
             }
         }
     }
+    maven {
+        name = 'createmod'
+        url = 'https://maven.createmod.net'
+        content { includeGroup 'dev.engine-room.flywheel' }
+    }
     // Empyrean's required mods, for -PwithEmpyrean: GitHub release downloads, as in its own build
     [['github.lamia-ui', 'Bruv-Network/Lamia-UI']].each { group, repo ->
         ivy {
@@ -123,6 +128,7 @@ dependencies {
     implementation "com.wf.combinedassault:combinedassault:${combinedassault_version}-SNAPSHOT"
     implementation "com.wf.mineassault:mineassault:${mineassault_version}-SNAPSHOT"
     compileOnly "com.wf.gemrender:gemrender-1.21.1:[${gemrender_version}-SNAPSHOT,1)"
+    compileOnly "dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}"
     // MineAssault's gametests link the optional wfweight API
     localRuntime "com.wf.wfweight:wfweight-1.21.1-neoforge:1.0.0-SNAPSHOT@jar"
     // Empyrean (soft compat): a local build of ../Empyrean, not published anywhere yet; -PwithEmpyrean runs with it

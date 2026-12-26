@@ -243,14 +243,14 @@ public final class NtmGrenadeGameTests {
         GrenadeHandling.command(player, GrenadeHandling.Command.PULL_PIN);
         GrenadeHandling.command(player, GrenadeHandling.Command.THROW);
         helper.assertTrue(near(player, EntityGrenadeBouncyGeneric.class).isEmpty()
-                && GrenadeHandling.state(player) == GrenadeHandling.State.LIGHTING, "thrown before it was lit");
+                && GrenadeHandling.state(player) == GrenadeHandling.State.ARMING, "thrown before it was lit");
         GrenadeHandling.command(player, GrenadeHandling.Command.REPIN);
         helper.assertTrue(GrenadeHandling.state(player) == GrenadeHandling.State.IDLE
                 && player.getMainHandItem().getCount() == 2, "cancelled lighting used a stick");
         GrenadeHandling.command(player, GrenadeHandling.Command.PULL_PIN);
         helper.startSequence()
                 // fake players do not tick
-                .thenExecuteFor(GrenadeHandling.LIGHT_TICKS + 2, () -> net.neoforged.neoforge.common.NeoForge.EVENT_BUS
+                .thenExecuteFor(NtmGrenades.LIGHT_TICKS + 2, () -> net.neoforged.neoforge.common.NeoForge.EVENT_BUS
                         .post(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player)))
                 .thenExecute(() -> {
                     GrenadeHandling.command(player, GrenadeHandling.Command.REPIN);
@@ -262,6 +262,40 @@ public final class NtmGrenadeGameTests {
                             == ModEntityItems.stick_dynamite.get(), "thrown " + thrown);
                     helper.assertTrue(player.getMainHandItem().getCount() == 1, "stick not used up");
                     thrown.forEach(Entity::discard);
+                })
+                .thenSucceed();
+    }
+
+    /** 3 s from lit to blast, the time in hand included. */
+    @GameTest(template = "empty_80", timeoutTicks = 140, batch = "dynamite_fuse")
+    public static void litDynamiteExplodesOnTime(GameTestHelper helper) {
+        FakePlayer player = player(helper, 8);
+        // straight up from high over the arena: bursts in the air
+        Vec3 at = helper.absoluteVec(new Vec3(40, 40, 40));
+        player.moveTo(at.x, at.y, at.z, 0, -90);
+        player.setItemInHand(InteractionHand.MAIN_HAND,
+                NtmConversions.convert(new ItemStack(ModEntityItems.stick_dynamite.get())));
+        GrenadeHandling.command(player, GrenadeHandling.Command.PULL_PIN);
+        long[] lit = {0};
+        List<EntityGrenadeBouncyGeneric> thrown = new java.util.ArrayList<>();
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    // fake players do not tick
+                    net.neoforged.neoforge.common.NeoForge.EVENT_BUS
+                            .post(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player));
+                    helper.assertTrue(GrenadeHandling.state(player) == GrenadeHandling.State.COOKING, "not lit");
+                    lit[0] = helper.getTick();
+                })
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    GrenadeHandling.command(player, GrenadeHandling.Command.THROW);
+                    thrown.addAll(near(player, EntityGrenadeBouncyGeneric.class));
+                    helper.assertTrue(thrown.size() == 1, thrown.size() + " sticks");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(thrown.getFirst().isRemoved(), "still burning"))
+                .thenExecute(() -> {
+                    long burned = helper.getTick() - lit[0];
+                    helper.assertTrue(burned >= 57 && burned <= 63, "burned " + burned + " ticks");
                 })
                 .thenSucceed();
     }
