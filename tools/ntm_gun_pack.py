@@ -31,6 +31,7 @@ from pathlib import Path
 
 import numpy as np
 
+import rig_standard
 import tier_looks
 
 WFNTM = Path(__file__).resolve().parents[1]
@@ -3586,6 +3587,7 @@ def main():
         workshop_parts(target, Path(tmp), guns, a.resources)
         atomize(a.ma, target)
         vendor(a.ma, target)
+        rig_standard.standard(target)
     print(target)
 
 

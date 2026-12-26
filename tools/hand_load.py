@@ -19,6 +19,7 @@ from scipy.interpolate import PchipInterpolator
 from scipy.spatial.transform import Rotation
 
 import glb_pivot
+import rig_standard
 import sound_check
 from checkouts import checkout
 import ntm_gun_pack as ntm
@@ -2323,3 +2324,4 @@ if __name__ == '__main__':
     for name in [a for a in sys.argv[1:] if a != '--looks'] or GUNS:
         build(name, looks_only)
         sound_check.fix([name])
+    rig_standard.standard()
