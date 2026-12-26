@@ -367,6 +367,12 @@ def pistol(rack_at, travel, worked=([7, 17, -10], [12, 20, -15], [2, 14, -4]), p
     swap = [[0.03, 'rest'], [0.34, 'old'], [0.9, 'old'], [0.98, 'round'], [1.6, 'round']]
     seen = spec.pop('seen')
     begin = poses(*seen)
+    clear = spec.pop('clear')
+    # `righty`: the handle is on the right, worked by the right hand at that point while the left holds the gun; an arm across the receiver goes through it
+    work = {'hand': swap + [[2.02, 'rest']], 'right': [[1.7, 0], [1.94, 1], [2.26, 1], [2.56, 0]]} if 'righty' in spec else \
+        {'hand': swap + [[1.76, clear], [1.94, 'lid'], [2.26, 'lid'], [2.68, 'rest']]}
+    if 'righty' in spec:
+        spec.update(pipe=spec['righty'], pulls=role, lift=[0.9, 0, 0])
     if turns:
         begin = [[t, turn, at] for (t, _, at), turn in zip(begin, turns)]
     return {
@@ -377,7 +383,7 @@ def pistol(rack_at, travel, worked=([7, 17, -10], [12, 20, -15], [2, 14, -4]), p
         'parts': {role: {**part, 'keys': still}, **{r: {'node': r, 'role': r, 'about': RESTING, 'keys': still} for r in along}},
         'rack': {'end': 3.0, 'poses': begin + [[1.94, worked[0], working[0]], [2.14, worked[1], working[1]], [2.32, worked[2], working[2]], [2.66, [-2.5, -2, 4], 'past']],
                  'hits': [[0.46, [-1.5, 0, 4], 4.5, 9], [1.3, [0.8, 0, -1.8], 5, 10], [1.52, [1.5, 1, -4], 4.5, 8], [2.24, [-2, 0.5, 2], 5, 9]],
-                 'hand': swap + [[1.76, spec.pop('clear')], [1.94, 'lid'], [2.26, 'lid'], [2.68, 'rest']],
+                 **work,
                  'parts': {role: {**part, 'keys': [[1.96, RESTING, RESTING], [2.12, turned, back], [2.18, turned, back], [2.24, RESTING, RESTING]]},
                            **{r: {'node': r, 'role': r, 'about': RESTING, 'keys': [[1.96, RESTING, RESTING], [2.12, RESTING, back], [2.18, RESTING, back], [2.24, RESTING, RESTING]]} for r in along}},
                  'sounds': spec['sounds'] + [('pistolcock', 1.98)]}, **spec}
@@ -444,12 +450,12 @@ GUNS.update({
                   old={'pull': [[0.42, 0], [0.48, 0.5], [0.64, 6.5]], 'gone': 0.94}, slide=[[1.14, 7], [1.3, 5.2], [1.42, 4.5], [1.52, 0]],
                   grab=[[0, 0]], hold=[-0.6, -4.8], sounds=MAGS),
     'greasegun': pistol([1.3, -0.55, -1.21], 0, turned=[90, 0, 0], about=[0, -1.42, 0.15], turns=LONG, clear=[-3, 3, -1],
-                        worked=([12, 24, 40], [17, 28, 48], [6, 16, 22]), working=([-0.02, -0.17, -0.46], [-0.03, -0.15, -0.45], [0.03, -0.19, -0.45]), seen=([0.03, -0.14, -0.5], [0.02, -0.11, -0.5]),
-                        grips={'right': [0, -2.3, 4.05], 'left': [0, -1.6, -1.9]}, holding='greasegun/draw', seat=[0, -0.1, -1.875], opening=[0, -2.4, -1.875], axis=[0, -1, 0],
+                        worked=([12, 6, 14], [17, 8, 20], [7, 6, 8]), working=([-0.05, -0.18, -0.46], [-0.06, -0.16, -0.45], [0.0, -0.2, -0.45]), seen=([0.03, -0.14, -0.5], [0.02, -0.11, -0.5]),
+                        grips={'right': [0, -2.3, 4.05], 'left': [0, -1.6, -1.9]}, holding='greasegun/draw', righty=[2.2, -0.75, -1.2], seat=[0, -0.1, -1.875], opening=[0, -2.4, -1.875], axis=[0, -1, 0],
                         old={'pull': [[0.42, 0], [0.48, 0.5], [0.64, 6]], 'gone': 0.94}, slide=[[1.14, 6.5], [1.3, 5], [1.42, 4.4], [1.52, 0]],
                         grab=[[0, 0]], hold=[-0.5, -5.2], sounds=MAGS),
-    'carbine': pistol([0.7, 1.05, -1.06], 1.0, turns=LONG, clear=[-2.4, 1.2, -2.2], worked=([10, 22, 38], [14, 26, 46], [4, 14, 20]), working=([-0.01, -0.17, -0.44], [-0.02, -0.15, -0.43], [0.04, -0.19, -0.43]),
-                      seen=([0.04, -0.12, -0.46], [0.03, -0.09, -0.46]), grips={'right': [0, -0.15, 2.25], 'left': [0, 0.5, -3.5]}, holding='carbine/draw',
+    'carbine': pistol([0.7, 1.05, -1.06], 1.0, turns=LONG, clear=[-2.4, 1.2, -2.2], worked=([12, 6, 10], [17, 8, 15], [7, 6, 6]), working=([-0.03, -0.15, -0.44], [-0.04, -0.13, -0.42], [0.0, -0.17, -0.43]),
+                      seen=([0.04, -0.12, -0.46], [0.03, -0.09, -0.46]), grips={'right': [0, -0.15, 2.25], 'left': [-0.15, -0.5, -3.4]}, holding='carbine/draw', righty=[1.3, 0.75, -1.0],
                       seat=[0, 1.0, -0.625], opening=[0, -0.5, -0.625], axis=[0, -1, 0],
                       old={'pull': [[0.42, 0], [0.48, 0.3], [0.64, 3]], 'gone': 0.94}, slide=[[1.14, 3.6], [1.3, 2.3], [1.42, 1.8], [1.52, 0]],
                       grab=[[0, 0]], hold=[-0.4, -1.9], sounds=MAGS)})
@@ -1120,17 +1126,19 @@ def worked_looks(gun, back, turned=RESTING):
     moves = lambda *keys: {role: [[t, np.multiply(turned, f).tolist(), [0, 0, back * f]] for t, f in keys] for role in GUNS[gun]['parts']}  # noqa: E731
     ready, pulled, shut = [[turn, 'see', view] for t, turn, view in GUNS[gun]['rack']['poses'] if 1.9 < t < 2.4]
     settled = [[-2, -2, 3], [0, 0.003, 0]]
+    righty = 'righty' in GUNS[gun]
+    work = lambda a, b, c, d: {'right': [[a, 0], [b, 1], [c, 1], [d, 0]]} if righty else {'hand': [[a, 'rest'], [b, 'lid'], [c, 'lid'], [d, 'rest']]}  # noqa: E731
     return {
         'inspect': {'end': 4.8, 'spring': [3.5, 0.6], 'keys': moves((2.76, 0), (2.94, 0.6), (3.3, 0.6), (3.38, 0)), 'kick': [3.38, 0.006],
-                    'hand': [[1.95, 'rest'], [2.7, 'lid'], [3.42, 'lid'], [4.05, 'rest']],
+                    **work(1.95, 2.7, 3.42, 4.05),
                     'sounds': [(FOLEY + 'raise', 0.0), (FOLEY + 'twist', 1.35), ('ntm.weapon.reload.revolvercock', 2.68), ('ntm.weapon.reload.revolverclose', 3.2), (FOLEY + 'end', 4.0)],
                     'poses': [[0.2, [-3, -4, 4], [0.01, -0.01, 0]], [0.5, [13, 30, -24], [-0.09, 0.05, 0.03]], [1.25, [15, 33, -27], [-0.09, 0.055, 0.03]],
                               [1.5, [9, 14, 26], [-0.08, 0.05, 0.03]], [2.0, [11, 16, 30], [-0.08, 0.055, 0.03]],
                               [2.5, *ready], [2.95, *pulled], [3.26, *pulled], [3.42, *shut], [4.1, *settled]]},
         'charge': {'end': 1.4, 'spring': [5.0, 0.65], 'keys': moves((0.5, 0), (0.66, 1), (0.72, 1), (0.78, 0)), 'kick': [0.78, 0.01], 'sounds': [(COCK, 0.52)],
-                   'hand': [[0.02, 'rest'], [0.46, 'lid'], [0.8, 'lid'], [1.24, 'rest']], 'poses': [[0.34, *ready], [0.66, *pulled], [0.8, *shut], [1.12, *settled]]},
+                   **work(0.02, 0.46, 0.8, 1.24), 'poses': [[0.34, *ready], [0.66, *pulled], [0.8, *shut], [1.12, *settled]]},
         'unjam': {'end': 2.0, 'spring': [5.0, 0.65], 'keys': moves((0.5, 0), (0.66, 1), (0.78, 0), (0.94, 0), (1.08, 1), (1.14, 1), (1.2, 0)), 'kick': [1.2, 0.01],
-                  'sounds': [(COCK, 0.5), (COCK, 0.92)], 'hand': [[0.02, 'rest'], [0.46, 'lid'], [1.22, 'lid'], [1.76, 'rest']],
+                  'sounds': [(COCK, 0.5), (COCK, 0.92)], **work(0.02, 0.46, 1.22, 1.76),
                   'poses': [[0.34, *ready], [0.64, *pulled], [0.84, *shut], [1.08, *pulled], [1.24, *shut], [1.64, *settled]]}}
 
 
@@ -1636,14 +1644,18 @@ class Load:
             out[:3, 3] = keyed.rotation(turn) @ (self.grip - pivot) + pivot - self.grip
             return out
         frames = {}
-        pipe = np.multiply(self.s['pipe'], self.m) + (self.part(self.s['pulls'], t)[1] if 'pulls' in self.s else 0)
+        pipe = np.multiply(self.s['pipe'], self.m)
+        if 'pulls' in self.s:
+            turn, move = self.part(self.s['pulls'], t)
+            hinge = np.multiply(self.s['parts'][self.s['pulls']]['about'], self.m)
+            pipe = (keyed.rotation(turn) @ (pipe - hinge) + hinge if self.s.get('righty') else pipe) + move
         for what, point in (('grip', self.grip), ('pipe', pipe)):
             frames[what] = self.reach(t, point, 'right')
         frames['grip'][:3, :3], frames['grip'][:3, 3] = self.hold['right'], 0
         keys = self.s['right']
         f = float(path([[k, [w]] for k, w in keys], t)[0])
         out = keyed.blend(frames['grip'], frames['pipe'], f)
-        out[:3, 3] += [0, self.s['lift'] * self.m * np.sin(np.pi * f), 0]
+        out[:3, 3] += np.multiply(self.s['lift'] if np.ndim(self.s['lift']) else [0, self.s['lift'], 0], self.m) * np.sin(np.pi * f)
         return out
 
     def moved(self, at):
