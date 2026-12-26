@@ -14,6 +14,12 @@ RELOAD = ('reload_empty', 'reload_tactical', 'load_start')
 KEEP = {  # (gun, clips): share of NTM's lift and tilt kept
     ('autoshotgun_sexy', RELOAD): 0.6, ('autoshotgun_heretic', RELOAD): 0.6, ('bolter', RELOAD): 0.35,
     ('am180', ('sprint',)): 0.45, ('mas36', ('sprint',)): 0.3,
+    # borrowed runs that dropped the whole gun off screen
+    **{(g, ('sprint',)): 0.5 for g in ('g3_zebra', 'hangman', 'henry', 'henry_counter', 'henry_lincoln', 'fireext')},
+    **{(g, ('sprint',)): 0.6 for g in ('maresleg', 'liberator', 'autoshotgun', 'autoshotgun_shredder',
+                                       'autoshotgun_sexy')},
+    ('chemthrower', ('sprint',)): 0.3,  # held by the back end, a wide turn took it out of view
+    ('maresleg', ('inspect',)): 0.5,  # its 95 degree swing at the grip took the gun out of view
 }
 
 

@@ -125,77 +125,92 @@
     "inspect.0.0": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
       "range": 16,
-      "delay": 0.0
+      "delay": 0.0,
+      "volume": 1.0
     },
     "inspect.0.1": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_twist",
       "range": 16,
-      "delay": 1.35
+      "delay": 1.35,
+      "volume": 0.82
     },
     "inspect.0.2": {
       "event": "wfntm:ntm.weapon.reload.revolvercock",
       "range": 16,
-      "delay": 2.42
+      "delay": 2.42,
+      "volume": 1.0
     },
     "inspect.0.3": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_rattle",
       "range": 16,
-      "delay": 2.95
+      "delay": 2.95,
+      "volume": 1.0
     },
     "inspect.0.4": {
       "event": "wfntm:ntm.weapon.reload.revolverclose",
       "range": 16,
-      "delay": 3.8
+      "delay": 3.8,
+      "volume": 0.7
     },
     "inspect.0.5": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
       "range": 16,
-      "delay": 4.5
+      "delay": 4.5,
+      "volume": 0.3
     },
     "inspectEmpty.0.0": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
       "range": 16,
-      "delay": 0.0
+      "delay": 0.0,
+      "volume": 1.0
     },
     "inspectEmpty.0.1": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_twist",
       "range": 16,
-      "delay": 1.35
+      "delay": 1.35,
+      "volume": 0.82
     },
     "inspectEmpty.0.2": {
       "event": "wfntm:ntm.weapon.reload.revolvercock",
       "range": 16,
-      "delay": 2.42
+      "delay": 2.42,
+      "volume": 1.0
     },
     "inspectEmpty.0.3": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_rattle",
       "range": 16,
-      "delay": 2.95
+      "delay": 2.95,
+      "volume": 1.0
     },
     "inspectEmpty.0.4": {
       "event": "wfntm:ntm.weapon.reload.revolverclose",
       "range": 16,
-      "delay": 3.8
+      "delay": 3.8,
+      "volume": 0.7
     },
     "inspectEmpty.0.5": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
       "range": 16,
-      "delay": 4.5
+      "delay": 4.5,
+      "volume": 0.3
     },
     "loadStart.0.0": {
       "event": "wfntm:ntm.weapon.reload.revolvercock",
       "range": 16,
-      "delay": 0.2
+      "delay": 0.2,
+      "volume": 1.0
     },
     "loadLoop.0.0": {
       "event": "wfntm:ntm.weapon.reload.magsmallinsert",
       "range": 16,
-      "delay": 0.38
+      "delay": 0.197,
+      "volume": 1.0
     },
     "loadEnd.0.0": {
       "event": "wfntm:ntm.weapon.reload.revolverclose",
       "range": 16,
-      "delay": 0.07
+      "delay": 0.07,
+      "volume": 0.7
     }
   },
   "altFire": {

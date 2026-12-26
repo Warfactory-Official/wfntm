@@ -117,14 +117,14 @@
       "event": "wfntm:ntm.weapon.reload.openlatch",
       "range": 16,
       "delay": 0.5,
-      "volume": 1.0,
+      "volume": 0.77,
       "pitch": 1.0
     },
     "draw.0.1": {
       "event": "wfntm:ntm.weapon.reload.revolverclose",
       "range": 16,
       "delay": 0.9,
-      "volume": 1.0,
+      "volume": 0.7,
       "pitch": 1.0
     },
     "charge.0.0": {
@@ -200,64 +200,64 @@
     "reloadTactical.0.0": {
       "event": "wfntm:ntm.weapon.reload.boltopen",
       "range": 16,
-      "delay": 0.0,
-      "volume": 1.0,
+      "delay": 0.14,
+      "volume": 0.68,
       "pitch": 1.0
     },
     "reloadTactical.0.1": {
       "event": "wfntm:ntm.weapon.reload.riflecock",
       "range": 16,
       "delay": 1.0,
-      "volume": 1.0,
+      "volume": 0.45,
       "pitch": 1.0
     },
     "reloadTactical.0.2": {
       "event": "wfntm:ntm.weapon.reload.boltclose",
       "range": 16,
       "delay": 1.75,
-      "volume": 1.0,
+      "volume": 0.51,
       "pitch": 1.0
     },
     "reloadEmpty.0.0": {
       "event": "wfntm:ntm.weapon.reload.boltopen",
       "range": 16,
-      "delay": 0.0,
-      "volume": 1.0,
+      "delay": 0.14,
+      "volume": 0.68,
       "pitch": 1.0
     },
     "reloadEmpty.0.1": {
       "event": "wfntm:ntm.weapon.reload.riflecock",
       "range": 16,
       "delay": 1.0,
-      "volume": 1.0,
+      "volume": 0.45,
       "pitch": 1.0
     },
     "reloadEmpty.0.2": {
       "event": "wfntm:ntm.weapon.reload.boltclose",
       "range": 16,
       "delay": 1.75,
-      "volume": 1.0,
+      "volume": 0.51,
       "pitch": 1.0
     },
     "loadStart.0.0": {
       "event": "wfntm:ntm.weapon.reload.boltopen",
       "range": 16,
-      "delay": 0.0,
-      "volume": 1.0,
+      "delay": 0.14,
+      "volume": 0.68,
       "pitch": 1.0
     },
     "loadStart.0.1": {
       "event": "wfntm:ntm.weapon.reload.riflecock",
       "range": 16,
       "delay": 1.0,
-      "volume": 1.0,
+      "volume": 0.45,
       "pitch": 1.0
     },
     "loadStart.0.2": {
       "event": "wfntm:ntm.weapon.reload.boltclose",
       "range": 16,
       "delay": 1.75,
-      "volume": 1.0,
+      "volume": 0.51,
       "pitch": 1.0
     }
   },

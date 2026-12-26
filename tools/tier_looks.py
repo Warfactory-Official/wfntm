@@ -1,7 +1,8 @@
 """How a damage or durability part looks on its gun: pieces of the gun's own model, hidden until the part is fitted.
 
-damage: a piece of dark metal with a line of the part's material. durability: the working parts, their own texture recoloured
-in the material, a hair over the originals. Measures are mm in the resting gun's frame: x right, y up, -z to the muzzle.
+damage: the receiver itself in the part's material, with thicker machined places on it (docs/attachment-guide.md).
+durability: the working parts, their own texture recoloured in the material, a hair over the originals.
+Measures are mm in the resting gun's frame: x right, y up, -z to the muzzle.
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ import numpy as np
 from PIL import Image
 
 LIFT = .35  # mm a recoloured face lies over the one it covers
+HEAVIER = .9  # mm the new receiver's walls stand over the old ones
 RAMP = {'desh': ((34, 9, 9), (104, 24, 22), (186, 74, 66)), 'steel': ((58, 60, 66), (112, 115, 122), (196, 199, 206)),
         'wsteel': ((84, 84, 86), (146, 146, 148), (222, 222, 224)), 'bigmt': ((10, 34, 40), (28, 80, 92), (92, 160, 172)),
         'dura': ((16, 42, 32), (40, 98, 72), (126, 182, 150)), 'ferro': ((26, 27, 44), (58, 60, 92), (136, 138, 180)),
@@ -19,17 +21,12 @@ RAMP = {'desh': ((34, 9, 9), (104, 24, 22), (186, 74, 66)), 'steel': ((58, 60, 6
         'bronze': ((44, 26, 10), (112, 72, 34), (196, 146, 88))}
 
 
-def ring(z0, z1, y, r, accent=False, n=8, hole=0):
-    """{hole}: radius left open, where the gun's inside shows."""
+def ring(z0, z1, y, r, accent=False, n=8):
     p = [(r * np.cos(a), y + r * np.sin(a)) for a in (np.arange(n) + .5) * 2 * np.pi / n]
     for a, b in zip(p, p[1:] + p[:1]):
         yield [(*b, z0), (*b, z1), (*a, z1), (*a, z0)], accent
-        c, d = ((q[0] * hole / r, y + (q[1] - y) * hole / r) for q in (a, b))
-        inner = (c, d) if hole else (c,)
-        yield [*((*q, z0) for q in inner), (*b, z0), (*a, z0)], accent
-        yield [(*c, z1), (*a, z1), *((*q, z1) for q in (b, d)[:1 + bool(hole)])], accent
-        if hole:
-            yield [(*c, z0), (*c, z1), (*d, z1), (*d, z0)], accent
+        yield [(0, y, z0), (*b, z0), (*a, z0)], accent
+        yield [(0, y, z1), (*a, z1), (*b, z1)], accent
 
 
 def box(lo, hi, accent=False):
@@ -37,14 +34,6 @@ def box(lo, hi, accent=False):
     v = ((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1))
     for f in ((3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (3, 0, 4, 7)):
         yield [v[i] for i in f], accent
-
-
-def frame(z0, z1, x, y0, y1, side, below, above, accent=False):
-    """A square band, {side}, {below} and {above} thick, open inside."""
-    yield from box((-x, y0, z0), (side - x, y1, z1), accent)
-    yield from box((x - side, y0, z0), (x, y1, z1), accent)
-    yield from box((side - x, y0, z0), (x - side, y0 + below, z1), accent)
-    yield from box((side - x, y1 - above, z0), (x - side, y1, z1), accent)
 
 
 def brass(r, g, b):
@@ -59,135 +48,199 @@ def grey(r, g, b):
     return (abs(r - b) < 31) & (abs(r - g) < 26)
 
 
-# piece: the added faces. on: the moving part they are fixed to. finish: (node, z/y box or None, the pixels to recolour or
-# None for all).
+def steel(r, g, b):
+    """Grey metal, not black grips."""
+    return grey(r, g, b) & (r > 62)
+
+
+def fittings(r, g, b):
+    return grey(r, g, b) | brass(r, g, b)
+
+
+def olive(r, g, b):
+    return (r - b > 18) & (r - g < 40)
+
+
+def housing(r, g, b):
+    """The tau cannon's green-grey cases, not their gauges."""
+    return (abs(r - b) < 34) & (g - r > 8) & (g - r < 50) & (r > 40)
+
+
+def bare(r, g, b):
+    """All but the laser pistols' yellow cable."""
+    return ~((r > 190) & (g > 140) & (b < 100))
+
+
+def g3_receiver(k):
+    """Trunnion with its two pins, ribs along both sides; {k}: size beside the G3."""
+    pins = [f for z in (-24, -4) for x in (-21.5, 19) for f in box((x, -2.5, z - 2.5), (x + 2.5, 2.5, z + 2.5))]
+    ribs = [f for y, x in ((-9, 18.6), (0, 21), (9, 18.6)) for f in box((-x, y - 1.6, 22), (-14, y + 1.6, 262), True)]
+    right = [f for y, x in ((-9, 18.6), (0, 21)) for f in box((14, y - 1.6, 22), (x, y + 1.6, 262), True)]  # port above
+    piece = [*ring(-34, 8, 0, 22, True), *ring(8, 14, 0, 20.9, True), *pins, *ribs, *right]
+    return {'receiver': [('rifle', tuple(k * v for v in (-32, 270, -58, 40)), grey)],
+            'piece': [([tuple(k * v for v in corner) for corner in face], accent) for face, accent in piece],
+            'finish': [(n, None, None) for n in ('trigger', 'bolt', 'selector', 'charging handle')]}
+
+
+def parts(*nodes):
+    return [(n, None, None) for n in nodes]
+
+
+# receiver: (node, z/y box, the pixels to recolour or None for all), cut out of the gun's own faces.
+# raised: machined thicker places of it, (z0, z1, y0, y1, mm, side: -1 left, 1 right, 0 both), its own surface moved out.
+# pins: (z, y, width, mm), dark heads. piece: added faces. finish: the working parts, (node, box, pixels); the first carries
+# the attachment screen's mark.
 LOOKS = {
+    'gun_g3': g3_receiver(1),
+    'gun_g3_zebra': g3_receiver(.9),
     'gun_uzi': {
-        'piece': [*ring(-262, -212, 25, 13), *ring(-258, -255.5, 25, 13.6, True), *ring(-220, -217.5, 25, 13.6, True)],
-        'finish': [('charging_handle_base', None, None)]},
-    'gun_henry': {
-        'piece': [f for z in (-300, -60) for f in (*box((-15, 33, z), (15, 89, z + 16)),
-                                                  *box((-15.6, 32.4, z + 6), (15.6, 89.6, z + 10), True))],
-        'finish': [('gun', None, brass), ('hammer_base', None, None), ('charging handle_base', None, None)]},
-    'gun_g3': {
-        'piece': [*ring(-452, -396, 0, 12.5), *(f for z in (-448, -438, -404) for f in ring(z, z + 4, 0, 13.2, True))],
-        'finish': [('rifle', (-30, 280, -60, 40), grey), ('bolt', None, None), ('selector', None, None),
-                   ('charging handle', None, None)]},
-    'gun_heavy_revolver': {
-        'piece': [*box((-6.5, 27, -150), (6.5, 39, -76)), *box((-6.9, 31, -146), (6.9, 33.5, -80), True)],
-        'finish': [('cylinder_finish_base', None, None), ('hammer_finish_base', None, None)]},
-    'gun_panzerschreck': {
-        'piece': [f for z in (-600, -420, 430) for f in (*ring(z, z + 34, 0, 66, n=12), *ring(z + 12, z + 22, 0, 67.5, True, 12))],
-        'finish': [('tube', (-150, 290, -215, -95), None)]},
-    'gun_laser_pistol': {
-        'piece': [*box((-46, 54, -62), (46, 82, -4), True),
-                  *(f for z in range(-64, -8, 11) for f in box((-49, 51, z), (49, 85, z + 5)))],
-        'finish': [('charging handle_finish_base', None, None), ('battery_finish_base', None, None)]},
-    'gun_pepperbox': {
-        'on': 'cylinder',
-        'piece': [f for z in (-144, -62) for f in (*ring(z, z + 22, 0, 23.6, n=12), *ring(z + 8, z + 14, 0, 24.1, True, 12))],
-        'finish': [('hammer', None, None), ('trigger', None, None), ('grip', (-172, 14, -35, 35), None)]},
-    'gun_light_revolver': {
-        'on': 'chamber',
-        'piece': [*box((-6.5, 3, -138), (6.5, 17, -58)), *box((-6.9, 8, -134), (6.9, 10.5, -62), True)],
-        'finish': [('drum_finish_base', None, None), ('hammer_finish_base', None, None)]},
+        'receiver': [('gun', (-178, 178, -8, 58), steel)],
+        'raised': [(-176, -150, 34, 46, 1.8, 0), (-30, 170, 7, 12, 1.4, 0), (158, 177, 2, 46, 1.8, 0)],
+        'pins': [(167, 12, 5, 2.6), (167, 34, 5, 2.6)],
+        'finish': parts('charging_handle_base')},
     'gun_greasegun': {
-        'piece': [*ring(-232, -166, 0, 14), *(f for z in (-226, -216, -178) for f in ring(z, z + 4, 0, 14.8, True))],
-        'finish': [('charging handle_base', None, None), ('flap', None, None)]},
-    'gun_maresleg': {
-        'piece': [f for z in (-128, -104) for f in (*box((-10.5, 14.5, z), (10.5, 47.5, z + 13)),
-                                                   *box((-11, 14, z + 4.5), (11, 48, z + 8.5), True))],
-        'finish': [('charging handle', None, None), ('gun', (90, 192, -25, 60), grey)]},
-    'gun_flaregun': {
-        'on': 'chamber',
-        'piece': [*ring(-110, -84, 52.5, 17.4, n=12, hole=13), *(f for z in (-107, -90) for f in ring(z, z + 3, 52.5, 18, True, 12, 13))],
-        'finish': [('hammer', None, None), ('gun', (28, 44, 36, 70), None)]},
-    'gun_congolake': {
-        'piece': [*ring(-232, -190, 198, 29.3, n=12), *(f for z in (-226, -202) for f in ring(z, z + 6, 198, 30, True, 12))],
-        'finish': [('bolt', None, None), ('loop mesh', None, None), ('pomp', None, grey)]},
-    'gun_flamer': {
-        'piece': [*ring(-248, -170, 0, 40, n=12),
-                  *(f for i, z in enumerate(range(-244, -174, 14)) for f in ring(z, z + 7, 0, 45, i % 2 == 0, 12))]},
-    'gun_carbine': {
-        'piece': [*box((-13, 42, -400), (13, 70, -362)), *box((-13.6, 41.4, -388), (13.6, 70.6, -374), True)],
-        'finish': [('charging handle', None, None)]},
-    'gun_star_f': {
-        'piece': [*box((-7.5, 33, -101), (7.5, 45, -64.5)), *box((-7.9, 37, -98), (7.9, 39.5, -67), True)],
-        'finish': [('hammer', None, None), ('charging handle', None, None)]},
-    'gun_g3_zebra': {
-        'piece': [*ring(-406, -352, 0, 12.5), *(f for z in (-402, -392, -360) for f in ring(z, z + 4, 0, 13.2, True))],
-        'finish': [('rifle', (-30, 280, -60, 40), grey), ('bolt', None, None), ('selector', None, None),
-                   ('charging handle', None, None)]},
-    'gun_amat': {
-        'piece': [*ring(-548, -484, 37, 19), *(f for z in (-540, -500) for f in ring(z, z + 8, 37, 20, True))],
-        'finish': [('bolt', None, None), ('gun', (-36, 32, 5, 85), None)]},
-    'gun_quadro': {
-        'piece': [*frame(-160, -122, 82, 144, 305, 12, 12, 12), *frame(-147, -135, 84, 142, 307, 12, 12, 12, True)],
-        'finish': [('launcher', (-265, 20, -20, 142), None)]},
-    'gun_missile_launcher': {
-        'on': 'front',
-        'piece': [f for z in (-330, -262) for f in (*frame(z, z + 30, 71, 20, 139, 25, 25, 4),
-                                                   *frame(z + 10, z + 20, 72.5, 18.5, 140.5, 25, 25, 4, True))],
-        'finish': [('launcher_finish_base', (470, 606, -70, 230), None), ('launcher_finish_base', (-200, -60, 0, 160), None)]},
-    'gun_tesla_cannon': {
-        'on': 'extension',
-        'piece': [*ring(-462, -422, 0, 74, n=12, hole=58), *(f for z in (-455, -437) for f in ring(z, z + 8, 0, 77, True, 12, 58))],
-        'finish': [('cog', None, None), ('capacitor', None, None)]},
-    'gun_laser_pistol_pew_pew': {
-        'piece': [*box((-46, 54, -36), (46, 82, -1), True), *(f for z in range(-38, 0, 11) for f in box((-49, 51, z), (49, 85, z + 5)))],
-        'finish': [('charging handle', None, None), ('battery', None, None)]},
+        'receiver': [('gun', (-98, 200, -27, 24), None), ('gun', (-98, 73, -88, -27), None), ('gun', (73, 112, -60, -27), None)],
+        'raised': [(-98, -84, -20, 24, 1.8, 0), (0, 165, 9, 13, 1.4, 0), (0, 165, -5, -1, 1.4, 0), (174, 198, -20, 24, 1.8, 0)],
+        'finish': parts('charging handle_base', 'flap')},
     'gun_stg77': {
-        'on': 'barrel',
-        'piece': [*ring(-268, -206, 0, 14), *(f for z in (-262, -252, -216) for f in ring(z, z + 4, 0, 14.8, True))],
-        'finish': [('charging handle', None, None), ('lever', None, None), ('bolt', None, None), ('gun', (-140, 14, -38, 22), grey)]},
-    'gun_fatman': {
-        'piece': [f for z in (246, 336) for f in (*frame(z, z + 30, 91, -4, 109, 6, 6, 6),
-                                                 *frame(z + 10, z + 20, 92.5, -5.5, 110.5, 6, 6, 6, True))],
-        'finish': [('piston', None, None), ('charging handle', None, None)]},
-    'gun_tau': {
-        'piece': [*ring(-262, -222, 0, 72, n=12, hole=58), *(f for z in (-256, -236) for f in ring(z, z + 8, 0, 74, True, 12, 58))],
-        'finish': [('rotor', None, None)]},
-    'gun_lasrifle': {
-        'piece': [f for z in (-456, -370) for f in (*ring(z, z + 28, 63, 25.4), *ring(z + 10, z + 18, 63, 26, True))],
-        'finish': [('charging handle', None, None), ('battery', None, None)]},
-    'gun_autoshotgun': {
-        'piece': [*ring(-428, -380, 59.5, 34), *(f for z in (-422, -391) for f in ring(z, z + 5, 59.5, 35, True))],
-        'finish': [('gun', (90, 400, -8, 170), None)]},
-    'gun_autoshotgun_shredder': {
-        'piece': [*ring(-472, -418, 66, 37.4), *(f for z in (-465, -430) for f in ring(z, z + 5, 66, 38.5, True))],
-        'finish': [('gun', (100, 440, -8, 188), None)]},
-    'gun_spas12': {
-        'piece': [f for z in (-862, -800) for f in (*box((-20, 88, z), (20, 168, z + 20)), *box((-20.7, 87.3, z + 7), (20.7, 168.7, z + 13), True))],
-        'finish': [('bolt', None, None), ('pomp', None, None)]},
-    'gun_liberator': {
-        'on': 'chamber',
-        'piece': [f for z in (-264, -160) for f in (*box((-23, -3, z), (23, 43, z + 24)), *box((-23.7, -3.7, z + 9), (23.7, 43.7, z + 15), True))],
-        'finish': [('charging handle', None, None), ('chamber', (-60, 4, -30, 66), None)]},
+        'receiver': [('gun', (-138, 14, -38, 16), grey)],
+        'raised': [(-128, -10, -20, -15, 1.5, 0), (-8, 12, -26, 14, 1.6, 0)], 'pins': [(2, -16, 5, 2.4)],
+        'finish': parts('bolt', 'charging handle', 'lever')},
     'gun_am180': {
-        'piece': [*ring(-376, -296, 69, 9.5), *(f for i, z in enumerate(range(-372, -298, 9)) for f in ring(z, z + 4, 69, 14, i % 3 == 1))],
-        'finish': [('bolt', None, None), ('trigger', None, None)]},
-    'gun_mk108': {
-        'on': 'chamber',
-        'piece': [*ring(-444, -336, 0, 27.5), *(f for i, z in enumerate(range(-440, -340, 14)) for f in ring(z, z + 6, 0, 34, i % 3 == 0))],
-        'finish': [('cover', None, None), ('chamber', None, None)]},
+        'receiver': [('gun', (-62, 203, 49, 92), grey)],
+        'raised': [(-62, -44, 50, 72, 1.8, 0), (30, 184, 53, 57, 1.4, 0), (188, 203, 50, 86, 1.6, 0)], 'pins': [(-53, 61, 5, 2.6)],
+        'finish': parts('bolt', 'trigger')},
+    'gun_carbine': {
+        'receiver': [('gun', (-82, 54, 14, 72), grey)],
+        'raised': [(-78, -64, 16, 42, 1.8, 0), (-64, 28, 21, 26, 1.4, 0), (28, 41, 16, 42, 1.8, 0)],
+        'pins': [(-71, 30, 5, 2.6), (34, 30, 5, 2.6)],
+        'finish': parts('charging handle')},
+    'gun_amat': {
+        'receiver': [('gun', (30, 385, 2, 64), grey)],
+        'raised': [(200, 375, 28, 35, 1.8, -1), (200, 375, 12, 19, 1.8, -1), (62, 140, 5, 12, 1.8, 1), (356, 384, 4, 50, 2.4, -1)],
+        'finish': parts('bolt')},
+    'gun_henry': {
+        'receiver': [('gun', (44, 251, -8, 91), brass)],
+        'raised': [(45, 64, 12, 90, 1.6, 0), (72, 186, 74, 79, 1.3, 0), (92, 150, 32, 54, 1.4, 1), (72, 190, 21, 25, 1.3, -1)],
+        'pins': [(54, 30, 5, 2.4), (54, 66, 5, 2.4)],
+        'finish': parts('hammer_base', 'charging handle_base')},
+    'gun_maresleg': {
+        'receiver': [('gun', (86, 180, -8, 56), grey)],
+        'raised': [(87, 101, 16, 48, 1.6, 0), (108, 160, 12, 16, 1.2, 0)], 'pins': [(94, 26, 4, 2.4), (94, 44, 4, 2.4)],
+        'finish': parts('charging handle')},
+    'gun_spas12': {
+        'receiver': [('mainbody', (-276, 62, 98, 183), grey)],
+        'raised': [(-274, -250, 102, 176, 2.4, 0), (-244, 40, 108, 114, 2, 0), (-244, 40, 121, 127, 2, 0)],
+        'pins': [(-262, 118, 8, 3.6), (-262, 146, 8, 3.6)],
+        'finish': parts('bolt')},
+    'gun_autoshotgun': {
+        'receiver': [('gun', (80, 289, 0, 165), None)],
+        'raised': [(82, 96, 22, 160, 2.4, 0), (152, 278, 8, 15, 2.2, 0), (152, 278, 99, 106, 2.2, 0)],
+        'pins': [(89, 40, 8, 3.6), (89, 130, 8, 3.6)],
+        'finish': [('gun', (286, 412, 14, 106), None), ('gun', (155, 215, -62, 2), None)]},
+    'gun_autoshotgun_shredder': {
+        'receiver': [('gun', (90, 321, 0, 183), None)],
+        'raised': [(92, 107, 24, 176, 2.6, 0), (168, 308, 9, 17, 2.4, 0), (168, 308, 109, 117, 2.4, 0)],
+        'pins': [(99, 45, 9, 4), (99, 145, 9, 4)],
+        'finish': [('gun', (317, 458, 15, 118), None), ('gun', (172, 240, -68, 2), None)]},
+    'gun_lasrifle': {
+        'receiver': [('gun', (-138, 92, -48, 93), None)],
+        'raised': [(64, 91, -44, 14, 2.4, 0), (-84, 56, 6, 12, 2, 0), (-84, 56, 24, 30, 2, 0), (-84, 56, 42, 48, 2, 0)],
+        'pins': [(78, -30, 8, 3.6), (78, 0, 8, 3.6)],
+        'finish': parts('battery', 'charging handle')},
     'gun_m2': {
-        'on': 'barrel',
-        'piece': [*ring(-540, -462, 336.5, 32), *(f for z in (-530, -480) for f in ring(z, z + 8, 336.5, 33.5, True))],
-        'finish': [('cover', None, None), ('bolt', None, None), ('handle', None, None), ('butterfly', None, None)]},
-    'gun_minigun': {
-        'on': 'chamber',
-        'piece': [f for z in (-236, -176) for f in (*ring(z, z + 24, 0, 55, n=12), *ring(z + 8, z + 16, 0, 56.5, True, 12))],
-        'finish': [('chamber_finish_base', (-120, 70, -60, 60), None)]},
+        'receiver': [('gun', (-40, 548, 262, 402), grey)],
+        'raised': [(-38, -14, 268, 396, 3, 0), (195, 520, 280, 288, 2.6, 0), (522, 546, 268, 396, 3, 0)],
+        'pins': [(-26, 290, 10, 4.6), (-26, 370, 10, 4.6)],
+        'finish': parts('bolt', 'cover', 'handle', 'butterfly')},
+    'gun_mk108': {
+        'receiver': [('gun', (-80, 408, -100, 29), grey)],
+        'raised': [(-79, -52, -96, 26, 3, 0), (-46, 404, -86, -77, 2.6, 0), (228, 404, -26, -17, 2.6, 0)],
+        'pins': [(-66, -36, 10, 4.6), (-66, 6, 10, 4.6)],
+        'finish': [('cover', None, None), ('gun', (-16, 18, 20, 102), None)]},
+    'gun_heavy_revolver': {
+        'receiver': [('gun_finish_base', (-18, 108, -29, 66), grey)],
+        'raised': [(-15, -2, 2, 50, 1.2, 1), (4, 56, -3, 3, 1.1, 0), (2, 48, 55, 61, 1, 0)],
+        'finish': parts('cylinder_finish_base', 'hammer_finish_base')},
+    'gun_light_revolver': {
+        'receiver': [('grip_finish_base', (-12, 88, -20, 38), grey), ('chamber_finish_base', (12, 68, -5, 42), grey)],
+        'raised': [(8, 72, -13, -8, 1.1, 0)], 'pins': [(66, 0, 4, 1.8)],
+        'finish': parts('drum_finish_base', 'hammer_finish_base')},
+    'gun_pepperbox': {
+        'receiver': [('grip', (0, 68, -24, 27), fittings)],
+        'raised': [(0, 12, -20, 24, 1.4, 0), (17, 40, 13, 17, 1, 0)], 'pins': [(6, -8, 4, 2.2), (6, 12, 4, 2.2)],
+        'finish': parts('hammer', 'trigger')},
+    'gun_flaregun': {
+        'receiver': [('gun', (-37, 62, 4, 70), None)],
+        'raised': [(-20, 36, 13, 17, 1.2, 0), (37, 46, 8, 58, 1.4, 0)], 'pins': [(41.5, 34, 4, 2.2)],
+        'finish': [('hammer', None, None), ('gun', (12, 38, -24, 8), grey)]},
+    'gun_liberator': {
+        'receiver': [('gun', (-40, 99, -9, 53), None)],
+        'raised': [(30, 80, 20, 25, 1.5, 0), (83, 98, -6, 33, 1.8, 0)], 'pins': [(90, 14, 6, 2.8)],
+        'finish': [('charging handle', None, None), ('gun', (-14, 48, -84, -2), grey)]},
+    'gun_star_f': {
+        'receiver': [('gun', (-64, 101, -64, 36), grey)],
+        'raised': [(-48, 24, 29.5, 32.5, .9, 0)],
+        'finish': parts('charging handle', 'hammer')},
     'gun_lag': {
-        'on': 'slide',
-        'piece': [*box((-8, -20, -256), (8, -5.5, -150)), *box((-8.6, -15.5, -250), (8.6, -12, -156), True)],
-        'finish': [('slide', None, None), ('hammer', None, None)]},
+        'receiver': [('grip', (-91, 91, -89, 1), None)],
+        'raised': [(-84, 80, -4, -1, .9, 0), (-32, -24, -36, -6, .9, 0)],
+        'finish': parts('slide', 'hammer')},
+    'gun_laser_pistol': {
+        'receiver': [('gun_finish_base', (-93, 66, 34, 103), bare)],
+        'raised': [(-86, -6, y, y + 5, 2, 0) for y in (42, 53, 64, 75)],
+        'finish': parts('charging handle_finish_base', 'battery_finish_base')},
+    'gun_minigun': {
+        'receiver': [('gun_finish_base', (67, 200, -68, 60), None)],
+        'raised': [(69, 84, -50, 50, 2.6, 0), (172, 188, -46, 46, 2.6, 0)],
+        'finish': [('chamber_finish_base', (-120, -64, -60, 60), None)]},
+    'gun_congolake': {
+        'receiver': [('gun', (-122, 92, 96, 233), grey)],
+        'raised': [(-108, 48, 108, 115, 2.2, 0), (-108, 48, 141, 148, 2.2, 0), (56, 72, 102, 226, 2.4, 0)],
+        'pins': [(64, 130, 8, 3.8), (64, 190, 8, 3.8)],
+        'finish': [('bolt', None, None), ('pomp', None, grey)]},
+    'gun_panzerschreck': {
+        'receiver': [('tube', (12, 236, -104, -61), None)],
+        'raised': [(56, 224, -88, -80, 3, 0)], 'pins': [(70, -94, 9, 3.4), (210, -94, 9, 3.4)],
+        'finish': [('tube', (188, 216, -150, -98), None), ('tube', (232, 545, -96, -62), None)]},
+    'gun_quadro': {
+        'receiver': [('launcher', (-114, 169, 134, 315), None)],
+        'raised': [(-113, -92, 136, 313, 3.4, 0), (147, 168, 136, 313, 3.4, 0), (-10, 140, 158, 168, 3, 0), (-10, 140, 182, 192, 3, 0)],
+        'finish': [('launcher', (-266, 6, 117, 143), None)]},
+    'gun_missile_launcher': {
+        'receiver': [('launcher_finish_base', (-68, 136, 8, 228), olive)],
+        'raised': [(-60, -42, 14, 150, 3.4, 0), (108, 126, 14, 150, 3.4, 0)],
+        'pins': [(-51, 30, 10, 5), (-51, 130, 10, 5), (117, 30, 10, 5), (117, 130, 10, 5)],
+        'finish': [('launcher_finish_base', (-200, -60, 0, 160), None), ('front_finish_base', (-495, -260, -60, 70), None)]},
+    'gun_fatman': {
+        'receiver': [('launcher', (-535, -250, -118, -36), None)],
+        'raised': [(-495, -262, -64, -56, 2.8, 0), (-495, -310, -112, -104, 2.8, 0)],
+        'finish': parts('charging handle', 'piston')},
+    'gun_flamer': {
+        'receiver': [('gun_finish_base', (220, 506, -64, 64), None)],
+        'raised': [(286, 304, -60, 60, 3.4, 0), (482, 500, -60, 60, 3.4, 0), (316, 470, -6, 4, 3, 0), (222, 280, -10, 10, 3, 0)],
+        'pins': [(295, -30, 10, 5), (295, 30, 10, 5), (491, -30, 10, 5), (491, 30, 10, 5)]},
+    'gun_tau': {
+        'receiver': [('body', (-34, 276, -78, 96), housing)],
+        'raised': [(212, 274, -70, -62, 3, 0), (212, 274, -48, -40, 3, 0), (212, 274, -26, -18, 3, 0)],
+        'finish': parts('rotor')},
+    'gun_tesla_cannon': {
+        'receiver': [('gun', (-223, 151, -94, 56), None)],
+        'raised': [(-221, -200, -88, 48, 4, 0), (-20, 124, -34, -24, 3.4, 0), (-20, 124, -62, -52, 3.4, 0), (128, 149, -88, 48, 4, 0)],
+        'pins': [(-210, -50, 12, 6), (-210, 20, 12, 6), (138, -50, 12, 6), (138, 20, 12, 6)],
+        'finish': parts('capacitor', 'cog')},
 }
 # the same shape under other part names
-LOOKS['gun_henry_lincoln'] = {'piece': LOOKS['gun_henry']['piece'],
-                              'finish': [('gun', None, gilt), ('hammer', None, None), ('charging handle', None, None)]}
-LOOKS['gun_light_revolver_atlas'] = {**LOOKS['gun_light_revolver'], 'finish': [('drum', None, None), ('hammer', None, None)]}
-LOOKS['gun_flamer_topaz'] = LOOKS['gun_flamer']
+LOOKS['gun_henry_lincoln'] = {**LOOKS['gun_henry'], 'receiver': [('gun', (44, 251, -8, 91), gilt)],
+                              'finish': parts('hammer', 'charging handle')}
+LOOKS['gun_light_revolver_atlas'] = {
+    **LOOKS['gun_light_revolver'], 'receiver': [(n.removesuffix('_finish_base'), *of) for n, *of in LOOKS['gun_light_revolver']['receiver']],
+    'finish': parts('drum', 'hammer')}
+LOOKS['gun_flamer_topaz'] = {**LOOKS['gun_flamer'], 'receiver': [('gun', *LOOKS['gun_flamer']['receiver'][0][1:])]}
+LOOKS['gun_laser_pistol_pew_pew'] = {
+    'receiver': [('gun', *LOOKS['gun_laser_pistol']['receiver'][0][1:])],
+    'raised': [(-36, 30, y, y + 5, 2, 0) for y in (42, 53, 64, 75)],  # behind the tape
+    'finish': parts('charging handle', 'battery')}
 
 
 def lift(t, normal):
@@ -202,6 +255,63 @@ def lift(t, normal):
         if (n @ way).min() > .5 and np.linalg.norm(way) < 3:  # else the two sides of a thin sheet: each its own way
             out.reshape(-1, 3)[corners] = way
     return out
+
+
+def cut(t, uv, axis: int, at: float, above: bool):
+    """The triangles' part on one side of a plane: a receiver ends where the gun's own long faces run on."""
+    points, texels = [], []
+    for a, b in zip(t, uv):
+        d = (a[:, axis] - at) * (1 if above else -1)
+        poly = []
+        for i, j in ((0, 1), (1, 2), (2, 0)):
+            if d[i] >= 0:
+                poly.append((a[i], b[i]))
+            if d[i] * d[j] < 0:
+                k = d[i] / (d[i] - d[j])
+                poly.append((a[i] + (a[j] - a[i]) * k, b[i] + (b[j] - b[i]) * k))
+        for i in range(1, len(poly) - 1):
+            points.append([poly[k][0] for k in (0, i, i + 1)])
+            texels.append([poly[k][1] for k in (0, i, i + 1)])
+    return np.array(points).reshape(-1, 3, 3), np.array(texels).reshape(-1, 3, 2)
+
+
+def boxed(t, uv, region):
+    """The triangles inside a z/y box, their normals; no slivers."""
+    for axis, at, above in zip((2, 2, 1, 1), region, (True, False, True, False)):
+        t, uv = cut(t, uv, axis, at, above)
+    normal = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+    length = np.linalg.norm(normal, axis=1)
+    keep = length > 1e-6
+    return t[keep], uv[keep], normal[keep] / length[keep, None]
+
+
+def raised(t, uv, region, height: float, side: int):
+    """The surface inside {region} moved out by {height} mm, walled in along the cuts."""
+    if side:
+        t, uv = cut(t, uv, 0, 0, side > 0)
+    t, uv, normal = boxed(t, uv, region)
+    facing = normal[:, 0] * t[:, :, 0].mean(1) > -1e-6 if len(t) else []  # not a hollow's inner walls
+    t, normal = t[facing], normal[facing]
+    out = t + lift(t, normal) * height
+    for low, high in zip(t, out):
+        yield high.tolist()
+        for i in range(3):
+            j = (i + 1) % 3
+            if any(abs(low[i][a] - at) < 1e-3 and abs(low[j][a] - at) < 1e-3 for a, at in zip((2, 2, 1, 1), region)):
+                yield [low[i].tolist(), low[j].tolist(), high[j].tolist(), high[i].tolist()]
+
+
+def flat(faces):
+    """Triangles and texture coordinates of plain faces: 32 mm to a tile, the material's half when accented."""
+    p, uv = [], []
+    for corners, accent in faces:
+        c = np.array(corners, float)
+        a, b = sorted(range(3), key=lambda i: -np.ptp(c[:, i]))[:2]
+        at = np.minimum((c[:, (a, b)] - c[:, (a, b)].min(0)) / 32, 1) * (.48, .96) + (.51 if accent else .01, .02)
+        for i in range(1, len(c) - 1):
+            p.extend(c[j] for j in (0, i, i + 1))
+            uv.extend(at[j] for j in (0, i, i + 1))
+    return p, uv
 
 
 def shade(light, material):
@@ -225,7 +335,7 @@ def finish_texture(base: Image.Image, material: str, pixels) -> Image.Image:
 def piece_texture(material: str) -> Image.Image:
     """Dark metal on the left half, the material on the right."""
     noise = np.random.RandomState(3)
-    brushed = .5 + noise.uniform(-.12, .12, (16, 16)) + noise.uniform(-.1, .1, (16, 1))
+    brushed = .5 + noise.uniform(-.03, .03, (16, 16)) + noise.uniform(-.025, .025, (16, 1))
     out = np.full((16, 32, 4), 255.)
     out[:, :16, :3] = noise.uniform(28, 44, (16, 16))[..., None]
     out[:, 16:, :3] = shade(brushed, material)
@@ -269,22 +379,48 @@ class Look:
         self.glb.nodes[parent].setdefault('children', []).append(len(self.glb.nodes))
         self.glb.nodes.append({'name': name, **local, 'mesh': len(self.glb.doc['meshes']) - 1})
 
-    def piece(self) -> list[str]:
-        on = LOOKS[self.gun_id].get('on')
-        root = self.glb.slot(on) if on else next(i for i, n in enumerate(self.glb.nodes)
-                                                 if n.get('extras', {}).get('mineassaultRole') == 'root')
-        into = np.linalg.inv(self.scene.world[root])
-        p, uv = [], []
-        for corners, accent in LOOKS[self.gun_id]['piece']:
-            c = np.array(corners, float)
-            a, b = sorted(range(3), key=lambda i: -np.ptp(c[:, i]))[:2]
-            flat = np.minimum((c[:, (a, b)] - c[:, (a, b)].min(0)) / 32, 1) * (.48, .96) + (.51 if accent else .01, .02)
-            for i in range(1, len(c) - 1):
-                p.extend(c[j] / self.mm for j in (0, i, i + 1))
-                uv.extend(flat[j] for j in (0, i, i + 1))
-        p = np.asarray(p) @ into[:3, :3].T + into[:3, 3]
-        self.mesh('tier_damage', root, {}, p, uv, self.texture(f'tier_{self.material}', piece_texture(self.material)))
-        return ['tier_damage']
+    def receiver(self) -> list[str]:
+        """The gun's own receiver faces in the material, a little heavier, with the machined places on them."""
+        names, doc, look, machined, skins = [], self.glb.doc, LOOKS[self.gun_id], None, {}
+
+        def put(parent: int, points, uv, material: int):
+            into = np.linalg.inv(self.scene.world[parent])
+            names.append('tier_damage' + (f'_{len(names)}' if names else ''))
+            self.mesh(names[-1], parent, {}, np.reshape(points, (-1, 3)) / self.mm @ into[:3, :3].T + into[:3, 3],
+                      np.reshape(uv, (-1, 2)), material)
+        for node, region, pixels in look['receiver']:
+            slot = self.glb.slot(node)
+            world, source = self.scene.world[slot], self.glb.nodes[slot]
+            t, uv = [], []
+            for prim in self.scene.doc['meshes'][source['mesh']]['primitives']:
+                p = np.asarray(self.scene.floats(prim['attributes']['POSITION']), float) @ world[:3, :3].T + world[:3, 3]
+                tri = np.asarray(self.scene.triangles(prim)).reshape(-1, 3)
+                t.append(p[tri] * self.mm)
+                uv.append(np.asarray(self.scene.floats(prim['attributes']['TEXCOORD_0']), float)[tri])
+            t, uv, normal = boxed(np.concatenate(t), np.concatenate(uv), region)
+            assert len(t), (self.gun_id, node)
+            own = doc['materials'][prim['material']]['pbrMetallicRoughness']['baseColorTexture']['index']
+            skin = doc['textures'][own]['source'], pixels
+            if skin not in skins:
+                base = Image.open(self.assets / doc['images'][skin[0]]['uri'].removeprefix('../'))
+                skins[skin] = self.texture(f'tier_{self.gun_id}_receiver' + (f'_{len(skins)}' if skins else ''),
+                                           finish_texture(base, self.material, pixels))
+            # a node some skin hides would take its children along
+            parent = self.scene.parents[slot] if node in self.covered else slot
+            put(parent, t + lift(t, normal) * HEAVIER, uv, skins[skin])
+            faces = []
+            for z0, z1, y0, y1, height, side in look.get('raised', ()):
+                faces += [(f, True) for f in raised(t, uv, (z0, z1, y0, y1), height, side)]
+            for z, y, width, height in look.get('pins', ()):
+                half = width / 2
+                faces += [(f, False) for f in raised(t, uv, (z - half, z + half, y - half, y + half), height, 0)]
+            if len(names) == 1:
+                faces += look.get('piece', ())
+            if faces:
+                if machined is None:
+                    machined = self.texture(f'tier_{self.material}', piece_texture(self.material))
+                put(parent, *flat(faces), machined)
+        return names
 
     def finish(self) -> list[str]:
         doc = self.glb.doc
@@ -341,7 +477,7 @@ class Look:
         """{slots}: slot -> the part it takes."""
         if self.glb.find('tier_damage') is not None:
             return
-        shown = {slot: {'damage': self.piece, 'durability': self.finish}[slot]() for slot in slots}
+        shown = {slot: {'damage': self.receiver, 'durability': self.finish}[slot]() for slot in slots}
         self.path.write_bytes(self.glb.encode())
         for slot, key in slots.items():
             self.socket(slot, shown[slot][0])

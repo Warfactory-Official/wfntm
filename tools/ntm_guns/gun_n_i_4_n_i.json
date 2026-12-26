@@ -4,5 +4,5 @@
  "massKg": 1.5,
  "kind": "energy",
  "round": "wfntm:ntm_energy/arc",
- "perShot": 200
+ "endless": true
 }

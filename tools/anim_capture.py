@@ -64,6 +64,8 @@ def ammo_items(feed):
         return out
     if kind in ('energy', 'fluid'):
         acc = spec.get('accepts')
+        if spec.get('endless'):  # needs none
+            return []
         first = acc[0] if isinstance(acc, list) else tag_first(acc)
         return [(first, 16)]
     return []

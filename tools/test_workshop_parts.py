@@ -12,7 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent / 'MineAssault/tools'))
 from malib.rig import metres_per_unit
 from malib.sketchfab_attachments import gather
-from ntm_gun_pack import DRIVE_FACE, DRIVES, MATERIALS, STACKED, TIER_PARTS, TIERS, VARIANTS, workshop_parts
+from malib.picatinny import height_map
+from ntm_gun_pack import (DRIVE_FACE, DRIVES, MATERIALS, MUZZLES, RAIL_PARTS, RAILS, STACKED, TIER_PARTS, TIERS, VARIANTS,
+                          workshop_parts)
 from sketchfab_prepare import Scene
 from tier_looks import LOOKS
 
@@ -102,6 +104,11 @@ with tempfile.TemporaryDirectory() as work:
                 first = np.concatenate([q.p for q in pieces if q.path.endswith(' / ' + shown[0])])
                 assert (first.min(0) <= at[:3, 3]).all() and (at[:3, 3] <= first.max(0)).all(), (g, slot)
                 assert np.linalg.norm(at[:3, 0]) < .02, (g, slot)
+                if slot == 'damage':
+                    # the receiver only, nothing out on the barrel
+                    z = np.concatenate([q.p[:, 2] for q in pieces]) * unit * 1000
+                    ends = [box[:2] for _, box, _ in LOOKS[g]['receiver']]
+                    assert z.min() > min(e[0] for e in ends) - 6 and z.max() < max(e[1] for e in ends) + 6, (g, z.min(), z.max())
                 continue
             side = np.sign(tier[slot][0])
             assert np.allclose(at[:3, 3], tier[slot], atol=1e-3) and np.allclose(at[:3, 0], [side, 0, 0]), (g, slot)
@@ -115,6 +122,39 @@ with tempfile.TemporaryDirectory() as work:
         if len(centres) == 2 and centres[0][0] == centres[1][0]:
             gap = np.abs(centres[0][1] - centres[1][1])
             assert gap[2] >= .028 or gap[1] >= .016, (g, gap)
+
+    for g, fits in RAILS.items():
+        scene, parts = gather(target / models / f'{g}.glb')
+        unit = metres_per_unit(gun[g]) * 1000
+        shown = [q for q in parts if not set(q.path.split(' / ')) & set(gun[g]['hide'])]
+        surface = np.concatenate([q.p[np.asarray(q.tri).reshape(-1, 3)] for q in shown]) * unit
+        for key, (y, z) in fits.items():
+            assert gun[g]['slots'][key]['accepts'] == [f'wfntm:{key}'] and f'item.wfntm.{key}' in lang
+            up, half = (1 if key == 'top_rail' else -1), RAIL_PARTS[key][1] / 2
+            heights, zs, xs = height_map(surface, 'top' if up > 0 else 'bottom')
+            under = heights[np.abs(zs - z) < half][:, np.abs(xs) < 6].max(1)
+            # it lies on the gun: touching at its highest spot, nothing reaching the 1913 grooves
+            assert -3 < under.max() - y * up < 6, (g, key, under.max(), y)
+            assert (np.median(under) - y * up) > -3, (g, key, 'floats', np.median(under), y)
+    for g, (end, device, own, accepted) in MUZZLES.items():
+        scene, parts = gather(target / models / f'{g}.glb')
+        unit = metres_per_unit(gun[g]) * 1000
+        slot = gun[g]['slots']['barrel']
+        assert slot['hide'] == [device] and {f'ma_attachments:{a}' for a in accepted} <= set(slot['accepts'])
+        socket = next(scene.world[i][2, 3] for i, n in enumerate(scene.nodes)
+                      if n.get('extras', {}).get('mineassaultInterface') == 'barrel') * unit
+        barrel = min(q.p[:, 2].min() for q in parts if device not in q.path.split(' / ')
+                     and not set(q.path.split(' / ')) & set(gun[g]['hide'])) * unit
+        assert abs(socket - barrel) < 1, (g, socket, barrel)
+        # its own suppressor still covers the barrel's end
+        can, body = gather(target / models / f'{own}.glb')
+        z = np.concatenate([q.p[:, 2] for q in body]) * 1000 - frames(can)['mount'][2] * 1000
+        assert abs(z.max()) < 1 and z.min() < -100, (own, z.min(), z.max())
+    for key, (_, length, slots) in RAIL_PARTS.items():
+        part = json.loads((target / data / f'attachments/{key}.json').read_text())
+        assert set(part['slots']) == set(slots) and all(s['rail'] == 'top' for s in part['slots'].values())
+        role = frames(Scene(target / models / f'{key}.glb'))
+        assert np.allclose(role['rail_start'][2] - role['rail_end'][2], length / 1000), key
 
     for g, (name, rounds) in STACKED.items():
         more = rounds * 3 // 2

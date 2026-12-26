@@ -1,0 +1,19 @@
+{
+  "type": "hbm:anvil_construction",
+  "inputs": [
+    {
+      "ingredient": "#c:plates/steel",
+      "count": 1
+    },
+    {
+      "ingredient": "#c:bolts/steel",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "id": "wfntm:under_rail"
+    }
+  ],
+  "tier": 1
+}

@@ -5,6 +5,9 @@
   },
   "mineassault": {
     "id": "wfntm_guns",
-    "tab": "[MA] NTM"
+    "tab": "[MA] NTM",
+    "requires": [
+      "ma_attachments"
+    ]
   }
 }

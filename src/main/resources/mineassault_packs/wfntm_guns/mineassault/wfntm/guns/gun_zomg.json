@@ -128,7 +128,8 @@
     "modeSwitch": {
       "event": "wfntm:imfe.mode",
       "range": 16,
-      "delay": 0.13
+      "delay": 0.13,
+      "volume": 0.76
     },
     "heldLoop": {
       "event": "wfntm:imfe.carrier",
@@ -138,72 +139,86 @@
     "reloadEmpty.0.0": {
       "event": "wfntm:imfe.unscrew",
       "range": 16,
-      "delay": 0.5
+      "delay": 0.5,
+      "volume": 1.0
     },
     "reloadEmpty.0.1": {
       "event": "wfntm:imfe.seat",
       "range": 16,
-      "delay": 2.3
+      "delay": 2.3,
+      "volume": 0.95
     },
     "reloadEmpty.0.2": {
       "event": "wfntm:imfe.screw",
       "range": 16,
-      "delay": 2.55
+      "delay": 2.55,
+      "volume": 1.0
     },
     "reloadEmpty.0.3": {
       "event": "wfntm:imfe.unscrew",
       "range": 16,
-      "delay": 3.35
+      "delay": 3.35,
+      "volume": 1.0
     },
     "reloadEmpty.0.4": {
       "event": "wfntm:imfe.seat",
       "range": 16,
-      "delay": 5.15
+      "delay": 5.15,
+      "volume": 0.95
     },
     "reloadEmpty.0.5": {
       "event": "wfntm:imfe.screw",
       "range": 16,
-      "delay": 5.4
+      "delay": 5.4,
+      "volume": 1.0
     },
     "reloadEmpty.0.6": {
       "event": "wfntm:imfe.valve",
       "range": 16,
-      "delay": 6.02
+      "delay": 6.02,
+      "volume": 1.0
     },
     "reloadTactical.0.0": {
       "event": "wfntm:imfe.unscrew",
       "range": 16,
-      "delay": 0.5
+      "delay": 0.5,
+      "volume": 1.0
     },
     "reloadTactical.0.1": {
       "event": "wfntm:imfe.seat",
       "range": 16,
-      "delay": 2.3
+      "delay": 2.3,
+      "volume": 0.95
     },
     "reloadTactical.0.2": {
       "event": "wfntm:imfe.screw",
       "range": 16,
-      "delay": 2.55
+      "delay": 2.55,
+      "volume": 1.0
     },
     "reloadTactical.0.3": {
       "event": "wfntm:imfe.unscrew",
       "range": 16,
-      "delay": 3.35
+      "delay": 3.35,
+      "volume": 1.0
     },
     "reloadTactical.0.4": {
       "event": "wfntm:imfe.seat",
       "range": 16,
-      "delay": 5.15
+      "delay": 5.15,
+      "volume": 0.95
     },
     "reloadTactical.0.5": {
       "event": "wfntm:imfe.screw",
       "range": 16,
-      "delay": 5.4
+      "delay": 5.4,
+      "volume": 1.0
     },
     "reloadTactical.0.6": {
       "event": "wfntm:imfe.valve",
       "range": 16,
-      "delay": 6.02
+      "delay": 6.02,
+      "volume": 1.0
     }
   },
   "features": {

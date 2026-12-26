@@ -4,6 +4,6 @@
   "model": "wfntm:models/motions/tesla_cannon/load_start.glb",
   "clip": "loadStart",
   "start": 0.0,
-  "end": 0.4,
+  "end": 2.7,
   "speed": 1.0
 }

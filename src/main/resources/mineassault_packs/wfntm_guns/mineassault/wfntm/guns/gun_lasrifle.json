@@ -47,8 +47,8 @@
     "thirdPerson": {
       "translate": [
         -0.0625,
-        0.81718,
-        -0.02192
+        0.82607,
+        -0.02943
       ],
       "rotate": [
         -90,
@@ -116,159 +116,166 @@
     },
     "modeSwitch": {
       "event": "wfntm:ma_motions_ar/fire_select",
-      "range": 16
+      "range": 16,
+      "volume": 1.0
     },
     "casing": {
       "event": "wfntm:ma_synth/casing",
       "range": 8.0,
       "delay": 0.5
     },
-    "inspect.0.0": {
-      "event": "wfntm:ntm.weapon.reload.magsmallremove",
-      "range": 16,
-      "delay": 0.1,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
-    "inspect.0.1": {
-      "event": "wfntm:ntm.weapon.reload.maginsert",
-      "range": 16,
-      "delay": 0.6,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
-    "inspect.0.2": {
-      "event": "wfntm:ntm.weapon.reload.revolverclose",
-      "range": 16,
-      "delay": 1.0,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
-    "inspectEmpty.0.0": {
-      "event": "wfntm:ntm.weapon.reload.magsmallremove",
-      "range": 16,
-      "delay": 0.1,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
-    "inspectEmpty.0.1": {
-      "event": "wfntm:ntm.weapon.reload.maginsert",
-      "range": 16,
-      "delay": 0.6,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
-    "inspectEmpty.0.2": {
-      "event": "wfntm:ntm.weapon.reload.revolverclose",
-      "range": 16,
-      "delay": 1.0,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
     "unjam.0.0": {
       "event": "wfntm:ntm.weapon.reload.magsmallremove",
       "range": 16,
-      "delay": 0.1,
+      "delay": 0.47,
       "volume": 1.0,
       "pitch": 1.0
     },
     "unjam.0.1": {
       "event": "wfntm:ntm.weapon.reload.maginsert",
       "range": 16,
-      "delay": 1.1,
-      "volume": 1.0,
+      "delay": 1.36,
+      "volume": 0.79,
       "pitch": 1.0
     },
     "unjam.0.2": {
       "event": "wfntm:ntm.weapon.reload.revolverclose",
       "range": 16,
       "delay": 1.5,
-      "volume": 1.0,
+      "volume": 0.7,
       "pitch": 1.0
+    },
+    "inspect.0.0": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
+      "range": 16,
+      "delay": 0.0,
+      "volume": 1.0
+    },
+    "inspect.0.1": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_twist",
+      "range": 16,
+      "delay": 1.35,
+      "volume": 0.82
+    },
+    "inspect.0.2": {
+      "event": "wfntm:ntm.weapon.reload.magsmallremove",
+      "range": 16,
+      "delay": 2.58,
+      "volume": 1.0
+    },
+    "inspect.0.3": {
+      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "range": 16,
+      "delay": 3.4,
+      "volume": 0.7
+    },
+    "inspect.0.4": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
+      "range": 16,
+      "delay": 4.3,
+      "volume": 0.3
+    },
+    "inspectEmpty.0.0": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
+      "range": 16,
+      "delay": 0.0,
+      "volume": 1.0
+    },
+    "inspectEmpty.0.1": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_twist",
+      "range": 16,
+      "delay": 1.35,
+      "volume": 0.82
+    },
+    "inspectEmpty.0.2": {
+      "event": "wfntm:ntm.weapon.reload.magsmallremove",
+      "range": 16,
+      "delay": 2.58,
+      "volume": 1.0
+    },
+    "inspectEmpty.0.3": {
+      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "range": 16,
+      "delay": 3.4,
+      "volume": 0.7
+    },
+    "inspectEmpty.0.4": {
+      "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
+      "range": 16,
+      "delay": 4.3,
+      "volume": 0.3
     },
     "reloadTactical.0.0": {
-      "event": "wfntm:ntm.weapon.reload.magsmallremove",
+      "event": "wfntm:ntm.weapon.reload.openlatch",
       "range": 16,
-      "delay": 0.1,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 0.42,
+      "volume": 0.77
     },
     "reloadTactical.0.1": {
-      "event": "wfntm:ntm.weapon.reload.impact",
+      "event": "wfntm:ntm.weapon.reload.magsmallremove",
       "range": 16,
-      "delay": 0.9,
-      "volume": 0.25,
-      "pitch": 1.0
+      "delay": 0.72,
+      "volume": 1.0
     },
     "reloadTactical.0.2": {
-      "event": "wfntm:ntm.weapon.reload.maginsert",
+      "event": "wfntm:ntm.weapon.reload.magsmallinsert",
       "range": 16,
-      "delay": 1.5,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 1.446,
+      "volume": 1.0
     },
     "reloadTactical.0.3": {
-      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "event": "wfntm:ntm.weapon.reload.levercock",
       "range": 16,
-      "delay": 1.9,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 2.05,
+      "volume": 0.95
     },
     "reloadEmpty.0.0": {
-      "event": "wfntm:ntm.weapon.reload.magsmallremove",
+      "event": "wfntm:ntm.weapon.reload.openlatch",
       "range": 16,
-      "delay": 0.1,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 0.42,
+      "volume": 0.77
     },
     "reloadEmpty.0.1": {
-      "event": "wfntm:ntm.weapon.reload.impact",
-      "range": 16,
-      "delay": 0.9,
-      "volume": 0.25,
-      "pitch": 1.0
-    },
-    "reloadEmpty.0.2": {
-      "event": "wfntm:ntm.weapon.reload.maginsert",
-      "range": 16,
-      "delay": 1.5,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
-    "reloadEmpty.0.3": {
-      "event": "wfntm:ntm.weapon.reload.revolverclose",
-      "range": 16,
-      "delay": 1.9,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
-    "loadStart.0.0": {
       "event": "wfntm:ntm.weapon.reload.magsmallremove",
       "range": 16,
-      "delay": 0.1,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 0.72,
+      "volume": 1.0
+    },
+    "reloadEmpty.0.2": {
+      "event": "wfntm:ntm.weapon.reload.magsmallinsert",
+      "range": 16,
+      "delay": 1.446,
+      "volume": 1.0
+    },
+    "reloadEmpty.0.3": {
+      "event": "wfntm:ntm.weapon.reload.levercock",
+      "range": 16,
+      "delay": 2.05,
+      "volume": 0.95
+    },
+    "loadStart.0.0": {
+      "event": "wfntm:ntm.weapon.reload.openlatch",
+      "range": 16,
+      "delay": 0.42,
+      "volume": 0.77
     },
     "loadStart.0.1": {
-      "event": "wfntm:ntm.weapon.reload.impact",
+      "event": "wfntm:ntm.weapon.reload.magsmallremove",
       "range": 16,
-      "delay": 0.9,
-      "volume": 0.25,
-      "pitch": 1.0
+      "delay": 0.72,
+      "volume": 1.0
     },
     "loadStart.0.2": {
-      "event": "wfntm:ntm.weapon.reload.maginsert",
+      "event": "wfntm:ntm.weapon.reload.magsmallinsert",
       "range": 16,
-      "delay": 1.5,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 1.446,
+      "volume": 1.0
     },
     "loadStart.0.3": {
-      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "event": "wfntm:ntm.weapon.reload.levercock",
       "range": 16,
-      "delay": 1.9,
-      "volume": 1.0,
-      "pitch": 1.0
+      "delay": 2.05,
+      "volume": 0.95
     }
   },
   "slots": {
@@ -286,7 +293,8 @@
         "wfntm:bronze_damage": {
           "hide": [],
           "show": [
-            "tier_damage"
+            "tier_damage",
+            "tier_damage_1"
           ]
         }
       }
@@ -304,10 +312,19 @@
           ]
         }
       }
+    },
+    "top_rail": {
+      "accepts": [
+        "wfntm:top_rail"
+      ],
+      "excludes": [
+        "sight"
+      ]
     }
   },
   "hide": [
     "tier_damage",
+    "tier_damage_1",
     "tier_durability_0",
     "tier_durability_1"
   ]

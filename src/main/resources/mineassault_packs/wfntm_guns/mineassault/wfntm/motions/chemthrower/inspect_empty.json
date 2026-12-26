@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:chemthrower",
+  "action": "inspectEmpty",
+  "model": "wfntm:models/motions/chemthrower/inspect_empty.glb",
+  "clip": "inspectEmpty",
+  "start": 0.0,
+  "end": 5.0,
+  "speed": 1.0
+}

@@ -110,13 +110,13 @@
       "event": "wfntm:ntm.weapon.reload.boltopen",
       "range": 16,
       "delay": 0.0,
-      "volume": 1.0,
+      "volume": 0.68,
       "pitch": 0.9
     },
     "reloadTactical.0.1": {
       "event": "wfntm:ntm.weapon.reload.insertcanister",
       "range": 16,
-      "delay": 1.5,
+      "delay": 1.78,
       "volume": 1.0,
       "pitch": 1.0
     },
@@ -124,20 +124,20 @@
       "event": "wfntm:ntm.weapon.reload.boltclose",
       "range": 16,
       "delay": 2.1,
-      "volume": 1.0,
+      "volume": 0.51,
       "pitch": 0.9
     },
     "reloadEmpty.0.0": {
       "event": "wfntm:ntm.weapon.reload.boltopen",
       "range": 16,
       "delay": 0.0,
-      "volume": 1.0,
+      "volume": 0.68,
       "pitch": 0.9
     },
     "reloadEmpty.0.1": {
       "event": "wfntm:ntm.weapon.reload.insertcanister",
       "range": 16,
-      "delay": 1.5,
+      "delay": 1.78,
       "volume": 1.0,
       "pitch": 1.0
     },
@@ -145,68 +145,80 @@
       "event": "wfntm:ntm.weapon.reload.boltclose",
       "range": 16,
       "delay": 2.1,
-      "volume": 1.0,
+      "volume": 0.51,
       "pitch": 0.9
     },
     "inspect.0.0": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
       "range": 16,
-      "delay": 0.0
+      "delay": 0.0,
+      "volume": 1.0
     },
     "inspect.0.1": {
       "event": "wfntm:ntm.weapon.reload.boltopen",
       "range": 16,
-      "delay": 2.13
+      "delay": 2.13,
+      "volume": 0.68
     },
     "inspect.0.2": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_rattle",
       "range": 16,
-      "delay": 3.1
+      "delay": 3.1,
+      "volume": 1.0
     },
     "inspect.0.3": {
       "event": "wfntm:ntm.weapon.reload.boltclose",
       "range": 16,
-      "delay": 4.31
+      "delay": 4.31,
+      "volume": 0.51
     },
     "inspect.0.4": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
       "range": 16,
-      "delay": 4.75
+      "delay": 4.75,
+      "volume": 0.3
     },
     "inspectEmpty.0.0": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
       "range": 16,
-      "delay": 0.0
+      "delay": 0.0,
+      "volume": 1.0
     },
     "inspectEmpty.0.1": {
       "event": "wfntm:ntm.weapon.reload.boltopen",
       "range": 16,
-      "delay": 2.13
+      "delay": 2.13,
+      "volume": 0.68
     },
     "inspectEmpty.0.2": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_rattle",
       "range": 16,
-      "delay": 3.1
+      "delay": 3.1,
+      "volume": 1.0
     },
     "inspectEmpty.0.3": {
       "event": "wfntm:ntm.weapon.reload.boltclose",
       "range": 16,
-      "delay": 4.31
+      "delay": 4.31,
+      "volume": 0.51
     },
     "inspectEmpty.0.4": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
       "range": 16,
-      "delay": 4.75
+      "delay": 4.75,
+      "volume": 0.3
     },
     "unjam.0.0": {
       "event": "wfntm:ntm.weapon.reload.boltopen",
       "range": 16,
-      "delay": 0.08
+      "delay": 0.08,
+      "volume": 0.68
     },
     "unjam.0.1": {
       "event": "wfntm:ntm.weapon.reload.boltclose",
       "range": 16,
-      "delay": 1.35
+      "delay": 1.35,
+      "volume": 0.51
     }
   },
   "thirdPerson": {
