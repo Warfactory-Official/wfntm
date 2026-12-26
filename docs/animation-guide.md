@@ -116,6 +116,8 @@ Always name the guns. With no names a script rebuilds all of its guns, approved 
 - `hand_load.py --looks <gun>` redoes only the `LOOKS` clips and leaves model, hold and reloads alone.
 - `carry` (in `LOOKS`): what the left hand (`'item'`) takes to or from the gun, keyed by points of the gun or, with `None`, of the view. `part`: a
   part of the gun itself (cell, capacitor), otherwise the `toy`. Overrides a reload when the `LOOKS` name is `reloadTactical`, `reloadEmpty` or `loadStart`.
+- `righty` (in `pistol(...)`): the cocking handle is on the right side, so the right hand works it from there while the left holds the gun. A left arm
+  sent across goes through the receiver (carbine, grease gun). Keep the gun nearly level then, or the arm covers it.
 - `toss` (in `LOOKS`): [from, to, turns, height m, point it turns about]: the gun is thrown up, turns over on its own and is caught; the right hand
   stays on its own path. Never spin a gun in the hand (user, 2026-12-25). `tossed()` makes the whole inspect.
 - `toy` = (`TOYS` name, height m) + `squeeze` (Tesla cannon): a thing in the left hand during an inspect, drawn as the held round. It shows only in clips that key

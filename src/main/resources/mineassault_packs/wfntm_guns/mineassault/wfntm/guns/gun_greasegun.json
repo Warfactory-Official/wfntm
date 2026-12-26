@@ -132,12 +132,18 @@
       "volume": 0.82
     },
     "inspect.0.2": {
-      "event": "wfntm:ntm.weapon.reload.pistolcock",
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
       "range": 16,
-      "delay": 2.78,
-      "volume": 0.59
+      "delay": 2.68,
+      "volume": 1.0
     },
     "inspect.0.3": {
+      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "range": 16,
+      "delay": 3.2,
+      "volume": 0.7
+    },
+    "inspect.0.4": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
       "range": 16,
       "delay": 4.0,
@@ -156,12 +162,18 @@
       "volume": 0.82
     },
     "inspectEmpty.0.2": {
-      "event": "wfntm:ntm.weapon.reload.pistolcock",
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
       "range": 16,
-      "delay": 2.78,
-      "volume": 0.59
+      "delay": 2.68,
+      "volume": 1.0
     },
     "inspectEmpty.0.3": {
+      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "range": 16,
+      "delay": 3.2,
+      "volume": 0.7
+    },
+    "inspectEmpty.0.4": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
       "range": 16,
       "delay": 4.0,
@@ -180,12 +192,18 @@
       "volume": 0.82
     },
     "inspectUnloaded.0.2": {
-      "event": "wfntm:ntm.weapon.reload.pistolcock",
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
       "range": 16,
-      "delay": 2.78,
-      "volume": 0.59
+      "delay": 2.68,
+      "volume": 1.0
     },
     "inspectUnloaded.0.3": {
+      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "range": 16,
+      "delay": 3.2,
+      "volume": 0.7
+    },
+    "inspectUnloaded.0.4": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
       "range": 16,
       "delay": 4.0,
