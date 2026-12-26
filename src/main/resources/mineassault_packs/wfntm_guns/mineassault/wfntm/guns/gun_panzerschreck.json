@@ -109,57 +109,68 @@
     "inspect.0.0": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
       "range": 16,
-      "delay": 0.0
+      "delay": 0.0,
+      "volume": 1.0
     },
     "inspect.0.1": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_twist",
       "range": 16,
-      "delay": 2.05
+      "delay": 2.05,
+      "volume": 0.82
     },
     "inspect.0.2": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_rattle",
       "range": 16,
-      "delay": 3.75
+      "delay": 3.75,
+      "volume": 1.0
     },
     "inspect.0.3": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
       "range": 16,
-      "delay": 5.0
+      "delay": 5.0,
+      "volume": 0.3
     },
     "inspectEmpty.0.0": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
       "range": 16,
-      "delay": 0.0
+      "delay": 0.0,
+      "volume": 1.0
     },
     "inspectEmpty.0.1": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_twist",
       "range": 16,
-      "delay": 2.05
+      "delay": 2.05,
+      "volume": 0.82
     },
     "inspectEmpty.0.2": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_rattle",
       "range": 16,
-      "delay": 3.75
+      "delay": 3.75,
+      "volume": 1.0
     },
     "inspectEmpty.0.3": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
       "range": 16,
-      "delay": 5.0
+      "delay": 5.0,
+      "volume": 0.3
     },
     "reloadEmpty.0.0": {
       "event": "wfntm:ntm.weapon.reload.insertrocket",
       "range": 16,
-      "delay": 1.12
+      "delay": 0.75,
+      "volume": 0.49
     },
     "loadStart.0.0": {
       "event": "wfntm:ntm.weapon.reload.insertrocket",
       "range": 16,
-      "delay": 1.12
+      "delay": 0.75,
+      "volume": 0.49
     },
     "reloadTactical.0.0": {
       "event": "wfntm:ntm.weapon.reload.insertrocket",
       "range": 16,
-      "delay": 1.12
+      "delay": 0.75,
+      "volume": 0.49
     }
   },
   "thirdPerson": {
@@ -189,7 +200,8 @@
         "wfntm:desh_damage": {
           "hide": [],
           "show": [
-            "tier_damage"
+            "tier_damage",
+            "tier_damage_1"
           ]
         }
       }
@@ -202,7 +214,8 @@
         "wfntm:desh_durability": {
           "hide": [],
           "show": [
-            "tier_durability_0"
+            "tier_durability_0",
+            "tier_durability_1"
           ]
         }
       }
@@ -213,6 +226,8 @@
   },
   "hide": [
     "tier_damage",
-    "tier_durability_0"
+    "tier_damage_1",
+    "tier_durability_0",
+    "tier_durability_1"
   ]
 }

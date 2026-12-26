@@ -63,6 +63,7 @@
 - `models/gun_stinger.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
 - `models/gun_tau.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
 - `models/gun_tesla_cannon.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
+- `textures/sketchfab/{chuddie,canister}.png` and the figure and canister carried in `gun_tesla_cannon` and `gun_chemthrower`: HBM's Nuclear Tech Mod (NTM Continuum port)
 - `models/gun_uzi.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
 - `models/gun_zomg.glb`: ZOMG cannon model and texture by Glowker, supplied for wfntm
 - `models/mag_aberrator_5.glb` (gun_aberrator magazine): HBM's Nuclear Tech Mod (NTM Continuum port), weapon model
@@ -227,3 +228,5 @@
 - `models/bigmt_durability.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture
 - `models/bronze_damage.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture
 - `models/bronze_durability.glb`: HBM's Nuclear Tech Mod (NTM Continuum port), item texture
+- `models/top_rail.glb`: WFNTM
+- `models/under_rail.glb`: WFNTM

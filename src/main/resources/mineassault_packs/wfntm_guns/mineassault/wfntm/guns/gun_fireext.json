@@ -115,7 +115,8 @@
     },
     "modeSwitch": {
       "event": "wfntm:ma_motions_ar/fire_select",
-      "range": 16
+      "range": 16,
+      "volume": 1.0
     },
     "casing": {
       "event": "wfntm:ma_synth/casing",
@@ -125,62 +126,74 @@
     "inspect.0.0": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
       "range": 16,
-      "delay": 0.0
+      "delay": 0.0,
+      "volume": 1.0
     },
     "inspect.0.1": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_rattle",
       "range": 16,
-      "delay": 1.7
+      "delay": 1.7,
+      "volume": 1.0
     },
     "inspect.0.2": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
       "range": 16,
-      "delay": 3.6
+      "delay": 3.6,
+      "volume": 0.3
     },
     "inspectEmpty.0.0": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
       "range": 16,
-      "delay": 0.0
+      "delay": 0.0,
+      "volume": 1.0
     },
     "inspectEmpty.0.1": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_rattle",
       "range": 16,
-      "delay": 1.7
+      "delay": 1.7,
+      "volume": 1.0
     },
     "inspectEmpty.0.2": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
       "range": 16,
-      "delay": 3.6
+      "delay": 3.6,
+      "volume": 0.3
     },
     "reloadEmpty.0.0": {
       "event": "wfntm:ntm.weapon.reload.screw",
       "range": 16,
-      "delay": 0.36
+      "delay": 0.36,
+      "volume": 0.64
     },
     "reloadEmpty.0.1": {
       "event": "wfntm:ntm.weapon.reload.insertcanister",
       "range": 16,
-      "delay": 1.42
+      "delay": 1.42,
+      "volume": 1.0
     },
     "reloadEmpty.0.2": {
       "event": "wfntm:ntm.weapon.reload.pressurevalve",
       "range": 16,
-      "delay": 1.92
+      "delay": 1.6,
+      "volume": 0.56
     },
     "reloadTactical.0.0": {
       "event": "wfntm:ntm.weapon.reload.screw",
       "range": 16,
-      "delay": 0.36
+      "delay": 0.36,
+      "volume": 0.64
     },
     "reloadTactical.0.1": {
       "event": "wfntm:ntm.weapon.reload.insertcanister",
       "range": 16,
-      "delay": 1.42
+      "delay": 1.42,
+      "volume": 1.0
     },
     "reloadTactical.0.2": {
       "event": "wfntm:ntm.weapon.reload.pressurevalve",
       "range": 16,
-      "delay": 1.92
+      "delay": 1.6,
+      "volume": 0.56
     }
   },
   "delivery": {

@@ -689,6 +689,8 @@ def spec(ma: Path, guns: dict[str, Gun], rows: dict) -> dict:
                 cell.update(perShot=g.get('perShot', 500 if gun.kind == 'energy' else 10), round=g['round'])
             if g.get('inventory'):  # MA inventory cell: fires straight from carried rounds, no reload
                 cell['inventory'] = True
+            if g.get('endless'):  # shots cost nothing: no cell, no reload
+                cell = {'endless': True, 'round': g['round']}
             entry['feed'] = {gun.kind: cell}
             definition.setdefault('action', 'open')  # MA: cell feed => open
         if generic(gun):
@@ -3251,7 +3253,103 @@ def tiers(target: Path, tmp: Path, guns, resources: Path):
         tier_looks.Look(target, NS, gun_id, t['material']).apply(
             {slot: f"{NS}:{t['material']}_{slot}" for slot in TIER_PARTS if slot in t})
     hide_skin_items(target, guns)
-    slot_names(target, damage='Damage', durability='Durability')
+    slot_names(target, damage='Receiver', durability='Working parts')
+
+
+OPTICS = ('atacr', 'drs_th', 'elcan_specterdr', 'eotech_xps2', 'reap_ir', 'reflex_rds', 'romeo_8t', 'ta11_acog', 'ta31_acog',
+          'ta33_acog', 'vudu', 'xm157')
+ACCESSORIES = ('peq15', 'rail_laser', 'klesch_2d', 'weapon_light')
+GRIPS = ('magpul_afg', 'magpul_rvg', 'mgl_vfg')
+CANS_762 = ('suppressor', 'trash_panda', 'birdcage_762', 'prong_762', 'brake_762')  # MineAssault's own for its G3
+# part: (name, length mm, slots on the rail)
+RAIL_PARTS = {
+    'top_rail': ('Picatinny top rail', 180, {'sight': OPTICS, 'rail_top': (*ACCESSORIES, 'g33', 'offset_mount')}),
+    'under_rail': ('Picatinny under rail', 160, {'grip': GRIPS, 'rail_under': ACCESSORIES})}
+# gun: part -> (y, z) mm of the rail's middle on the gun's surface
+RAILS = {'gun_g3': {'top_rail': (34, 98), 'under_rail': (-18, -230)},
+         'gun_g3_zebra': {'top_rail': (30, 88), 'under_rail': (-16, -205)},
+         'gun_autoshotgun': {'top_rail': (156, -20)}, 'gun_autoshotgun_shredder': {'top_rail': (174, -22)},
+         'gun_lasrifle': {'top_rail': (92, -2)}}
+
+# gun: (barrel's end under the muzzle device, mm; the device; the gun's own suppressor; MineAssault's parts for that thread)
+MUZZLES = {'gun_g3': (-461.7, 'flash_hider', 'g3_suppressor', CANS_762)}
+
+
+def rails(target: Path, tmp: Path, guns):
+    """MIL-STD-1913 rails to fit on NTM's guns; MineAssault's own attachments go on them."""
+    from malib.glbedit import Glb as EditableGlb
+    from malib.rig import metres_per_unit
+    for key, (name, length, slots) in RAIL_PARTS.items():
+        fits = {g: r[key] for g, r in RAILS.items() if g in guns and key in r}
+        if not fits:
+            continue
+        half = length / 2000
+
+        def shape(box, drum):
+            box((-.0079, -.003, -half), (.0079, .006, half), 0)
+            box((-.0106, .004, -half), (.0106, .006, half), 0)
+            for i in range(length // 10):
+                z = -half + .0026 + i * .01
+                box((-.0106, .006, z), (.0106, .009, z + .0048), 1)
+        bolt_on(target, tmp, key, name, shape, [(38, 40, 43), (50, 52, 56)], length * .0006, {})
+        model = target / f'assets/{NS}/models/{key}.glb'
+        glb = EditableGlb(model)
+        root = next(n for n in glb.nodes if n.get('extras', {}).get('mineassaultRole') == 'root')
+        for role, z in (('rail_start', half), ('rail_end', -half)):  # 2.8 mm below the crest
+            root.setdefault('children', []).append(len(glb.nodes))
+            glb.nodes.append({'name': role, 'translation': [0, .0062, z],
+                              'extras': {'mineassaultRole': role, 'mineassaultInterface': 'top'}})
+        model.write_bytes(glb.encode())
+        path = target / f'mineassault/{NS}/attachments/{key}.json'
+        part = json.loads(path.read_text())
+        part['slots'] = {s: {'rail': 'top', 'accepts': [f'ma_attachments:{a}' for a in sorted(of)]} for s, of in slots.items()}
+        path.write_text(json.dumps(part, indent=2) + '\n')
+        for gun_id, (y, z) in fits.items():
+            path = target / f'mineassault/{NS}/guns/{gun_id}.json'
+            gun = json.loads(path.read_text())
+            mm = metres_per_unit(gun) * 1000
+            add_socket(target / f'assets/{NS}/models/{gun_id}.glb', key, (0, y / mm, z / mm),
+                       (0, 0, 0, 1) if key == 'top_rail' else (0, 0, 1, 0))
+            accept(gun, key, key)
+            if key == 'top_rail' and 'sight' in gun['slots']:
+                gun['slots'][key]['excludes'] = ['sight']
+            path.write_text(json.dumps(gun, indent=2) + '\n')
+    path = target / 'pack.mcmeta'
+    meta = json.loads(path.read_text())
+    requires = meta['mineassault'].setdefault('requires', [])
+    if 'ma_attachments' not in requires:
+        requires.append('ma_attachments')
+        path.write_text(json.dumps(meta, indent=2) + '\n')
+    slot_names(target, top_rail='Top rail', under_rail='Under rail', rail_under='Under rail')
+
+
+def muzzle_parts(target: Path, guns):
+    """MineAssault's muzzle parts sit on the bare barrel end: the gun's socket moves there, its own suppressor stays put."""
+    from malib.glbedit import Glb as EditableGlb
+    from malib.rig import metres_per_unit
+    for gun_id, (end, device, own, parts) in MUZZLES.items():
+        if gun_id not in guns:
+            continue
+        path = target / f'mineassault/{NS}/guns/{gun_id}.json'
+        gun = json.loads(path.read_text())
+        slot = gun['slots']['barrel']
+        for part in parts:
+            if f'ma_attachments:{part}' not in slot['accepts']:
+                slot['accepts'].append(f'ma_attachments:{part}')
+        slot['hide'] = [device]
+        path.write_text(json.dumps(gun, indent=2) + '\n')
+        unit = metres_per_unit(gun)
+        models = target / f'assets/{NS}/models'
+        glb = EditableGlb(models / f'{gun_id}.glb')
+        socket = glb.nodes[glb.slot('ma_mount_socket_barrel')]
+        back = end / 1000 / unit - socket['translation'][2]
+        socket['translation'][2] += back
+        (models / f'{gun_id}.glb').write_bytes(glb.encode())
+        glb = EditableGlb(models / f'{own}.glb')
+        mount = next(n for n in glb.nodes if n.get('extras', {}).get('mineassaultRole') == 'mount')
+        x, y, z = mount.get('translation', (0, 0, 0))
+        mount['translation'] = [x, y, z + back * unit]
+        (models / f'{own}.glb').write_bytes(glb.encode())
 
 
 def hide_skin_items(target: Path, guns):
@@ -3331,6 +3429,8 @@ def workshop_parts(target: Path, tmp: Path, guns, resources: Path):
     if 'gun_g3_zebra' in guns:
         zebra_stock_removal(target)
     drives(target, tmp / 'drives', guns)
+    rails(target, tmp / 'rails', guns)
+    muzzle_parts(target, guns)
     tiers(target, tmp / 'tiers', guns, resources)
     stacked_mags(target, guns)
 

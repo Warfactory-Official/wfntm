@@ -113,8 +113,17 @@ Always name the guns. With no names a script rebuilds all of its guns, approved 
 - `pistol(...)`: magazine pistols whose slide is worked by hand after an empty reload.
 - `drawn(end, hand)`: a draw. `takedown` is the draw backwards.
 - `scale`, `hip`: size, and offset of the hold (at most 0.1 m).
+- `hand_load.py --looks <gun>` redoes only the `LOOKS` clips and leaves model, hold and reloads alone.
+- `carry` (in `LOOKS`): what the left hand (`'item'`) takes to or from the gun, keyed by points of the gun or, with `None`, of the view. `part`: a
+  part of the gun itself (cell, capacitor), otherwise the `toy`. Overrides a reload when the `LOOKS` name is `reloadTactical`, `reloadEmpty` or `loadStart`.
+- `toss` (in `LOOKS`): [from, to, turns, height m, point it turns about]: the gun is thrown up, turns over on its own and is caught; the right hand
+  stays on its own path. Never spin a gun in the hand (user, 2026-12-25). `tossed()` makes the whole inspect.
+- `toy` = (`TOYS` name, height m) + `squeeze` (Tesla cannon): a thing in the left hand during an inspect, drawn as the held round. It shows only in clips that key
+  the `round` channel, needs `single_round_load` in the gun's `operations`, and its texture must be in this pack (boot is refused otherwise).
 
 ## Traps
+
+- Recording a headless client: several sessions can each run a `gamescope`. Match the PipeWire node's client pid to this client's `client.pid`, not the first node.
 
 **Engine**
 - MineAssault lowers the gun off screen itself for the first half of a draw and takedown (`DrawLead`). A draw clip that lowers it too
@@ -156,9 +165,13 @@ Always name the guns. With no names a script rebuilds all of its guns, approved 
   ten times faster (about 50 a second); then `tick rate 20`. Rounds loaded one by one need this, as `film` cannot show the count change
 - Aiming is a toggle on a quick click. Holding the button only zooms. The key hints at the lower left go away while aiming.
 - Photos sort by name: pad the times, or 0.2 lands after 0.26.
-- Sound can be captured to a file (`GUN_WAV=out.wav gun_client.py start`), but check timing against the contacts by number.
+- Sound can be captured to a file (`GUN_WAV=out.wav gun_client.py start`), but check timing against the contacts by number: `sound_check.py [gun...]`
+  lists handling sounds with nothing moving at their peak; `--fix` levels volumes, brings late seatings forward and applies its `OWN` list.
+  `hand_load.py` runs the fix for the gun it builds; run it by hand after any other tool rewrites a gun's sounds.
+- The game shows a part that is ever hidden (scale 0) at one constant size, unless its axes are scaled unevenly (`squeezed`). Never shrink it to
+  tiny instead: it flashes up as the clip fades out.
 
-## State, 2026-12-24
+## State, 2026-12-25
 
 **Approved:** pepperbox, Henrys and Liberator (reload, inspect), MAS-36, flare gun reload and inspect, light revolver reload and
 inspect, launchers, coilgun, miniguns, MK108, bolter reload, egon, folly, laser pistol reload.
@@ -194,7 +207,14 @@ tested in `ClaimGameTests`); `NtmScorch` paints the marks from the terrain's dep
 6. Batch 5 approved 2026-12-24: `am180`, `autoshotgun`, `autoshotgun_heretic`, `autoshotgun_sexy`, `hangman`.
 7. `g3` loadStart approved 2026-12-24 (own family, `only`; every other action = MineAssault's clip).
 8. Grips moved onto the handles, approved 2026-12-25: light revolvers, flare gun, N.I.4.N.I., SPAS-12 (`grip_seat.py`, always name the guns: it would undo `hand_load.py`'s
-   Star F and Aberrator), Mare's Leg, `g3_zebra`, double barrel, Congo Lake (`hand_load.py`). Left as they are, right hand 4-7 cm ahead of the handle: carbine, AMATs, grease gun, Uzi, StG 77, plain G3.
+   Star F and Aberrator), Mare's Leg, `g3_zebra`, double barrel, Congo Lake (`hand_load.py`).
+
+9. Batch 6, approved 2026-12-26: new inspects, draws and put-aways for `tau`, `egon`, `tesla_cannon` (the infinite battery's figure, `chuddie`), `coilgun`,
+   `lasrifle`, `chemthrower`, three flamers, three miniguns, `mk108`, `folly`, `autoshotgun_shredder`.
+   With it: holds of `chemthrower` (left on the top bar, right on the rear lever; `hip`, so it no longer aims), `stinger`, `lasrifle`, `tesla_cannon`,
+   `uzi`, `greasegun`, `g3`, `carbine` (`hand_load.py`), `stg77`, AMATs (`grip_seat.py`); reloads of `chemthrower` (canister), `tesla_cannon` (`loadStart`:
+   capacitor by the wheel), `lasrifle` (cell). `n_i_4_n_i` never reloads: feed `energy {endless, round}`, which needs MineAssault with that key.
+   Tossed and caught: `n_i_4_n_i`, the three laser pistols, `coilgun`. Handling sounds of the whole pack levelled. `stg77` and AMATs change their magazine out of view, MineAssault's clip.
 
 **Known and left alone:** both Mare's Legs hold the gun still for about 0.65 of each shell loaded (just over the scan's limit). Unjams were
 only previewed, no real jam was played. Quake Pro FOV needs MineAssault's fixed hip FOV (`WeaponPose.HIP_FOV`), which is a separate change

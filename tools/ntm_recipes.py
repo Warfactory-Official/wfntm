@@ -56,6 +56,7 @@ PARTS = {
     "double_barrel_sacred_dragon_conversion": [("hbm:item_secret_selenium_steel", 1)],
     **{f"bipod_gun_{g}": [("#c:plates/steel", 2), ("#c:bolts/steel", 4)]
        for g in ("amat", "amat_penance", "amat_subtlety", "zomg")},
+    **{rail: [("#c:plates/steel", 1), ("#c:bolts/steel", 2)] for rail in ("top_rail", "under_rail")},
 }
 
 

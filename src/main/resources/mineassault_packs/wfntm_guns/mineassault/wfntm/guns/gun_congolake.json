@@ -133,7 +133,8 @@
     },
     "takedown": {
       "event": "wfntm:ma_motions_pump/m870/m870_put_away",
-      "range": 16
+      "range": 16,
+      "volume": 0.98
     },
     "holster": {
       "event": "wfntm:ma_stalker/h/spas12/holster",
@@ -141,112 +142,134 @@
     },
     "drawEmpty": {
       "event": "wfntm:ma_stalker/h/spas12/draw",
-      "range": 16
+      "range": 16,
+      "volume": 1.0
     },
     "cycle.0.0": {
       "event": "wfntm:ntm.weapon.reload.shotguncockopen",
       "range": 16,
-      "delay": 0.0
+      "delay": 0.0,
+      "volume": 0.47
     },
     "cycle.2.0": {
       "event": "wfntm:ntm.weapon.reload.shotguncockclose",
       "range": 16,
-      "delay": 0.0
+      "delay": 0.0,
+      "volume": 0.46
     },
     "draw.0.0": {
       "event": "wfntm:ma_stalker/h/spas12/draw.a0",
       "range": 16,
-      "delay": 0.0
+      "delay": 0.0,
+      "volume": 1.0
     },
     "loadStart.0.0": {
       "event": "wfntm:ma_motions_pump/spas_12/spas12_move_1",
       "range": 16,
-      "delay": 0.1733
+      "delay": 0.1733,
+      "volume": 1.0
     },
     "loadStartEmpty.0.0": {
       "event": "wfntm:ntm.weapon.reload.shotguncockopen",
       "range": 16,
-      "delay": 0.0
+      "delay": 0.0,
+      "volume": 0.47
     },
     "loadStartEmpty.0.1": {
       "event": "wfntm:ma_motions_pump/spas_12/spas12_move_1",
       "range": 16,
-      "delay": 0.4
+      "delay": 0.4,
+      "volume": 1.0
     },
     "loadStartEmpty.0.2": {
       "event": "wfntm:ntm.weapon.glreload",
       "range": 16,
-      "delay": 1.8
+      "delay": 1.8,
+      "volume": 0.43
     },
     "loadStartEmpty.0.3": {
       "event": "wfntm:ntm.weapon.reload.shotguncockclose",
       "range": 16,
-      "delay": 2.3467
+      "delay": 2.3467,
+      "volume": 0.46
     },
     "loadLoop.0.0": {
       "event": "wfntm:ma_motions_pump/spas_12/cloth_move_3",
       "range": 16,
-      "delay": 0.08
+      "delay": 0.08,
+      "volume": 1.0
     },
     "loadLoop.0.1": {
       "event": "wfntm:ntm.weapon.glreload",
       "range": 16,
-      "delay": 0.64
+      "delay": 0.061,
+      "volume": 0.43
     },
     "loadEnd.0.0": {
       "event": "wfntm:ma_motions_pump/spas_12/spas12_move_4",
       "range": 16,
-      "delay": 0.0
+      "delay": 0.0,
+      "volume": 1.0
     },
     "inspect.0.0": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
       "range": 16,
-      "delay": 0.0
+      "delay": 0.0,
+      "volume": 1.0
     },
     "inspect.0.1": {
       "event": "wfntm:ntm.weapon.reload.shotguncockopen",
       "range": 16,
-      "delay": 1.35
+      "delay": 2.33,
+      "volume": 0.47
     },
     "inspect.0.2": {
       "event": "wfntm:ntm.weapon.reload.shotguncockclose",
       "range": 16,
-      "delay": 2.5
+      "delay": 2.5,
+      "volume": 0.46
     },
     "inspect.0.3": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_twist",
       "range": 16,
-      "delay": 3.0
+      "delay": 3.0,
+      "volume": 0.82
     },
     "inspect.0.4": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
       "range": 16,
-      "delay": 4.7
+      "delay": 4.7,
+      "volume": 0.3
     },
     "inspectEmpty.0.0": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
       "range": 16,
-      "delay": 0.0
+      "delay": 0.0,
+      "volume": 1.0
     },
     "inspectEmpty.0.1": {
       "event": "wfntm:ntm.weapon.reload.shotguncockopen",
       "range": 16,
-      "delay": 1.35
+      "delay": 2.33,
+      "volume": 0.47
     },
     "inspectEmpty.0.2": {
       "event": "wfntm:ntm.weapon.reload.shotguncockclose",
       "range": 16,
-      "delay": 2.5
+      "delay": 2.5,
+      "volume": 0.46
     },
     "inspectEmpty.0.3": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_twist",
       "range": 16,
-      "delay": 3.0
+      "delay": 3.0,
+      "volume": 0.82
     },
     "inspectEmpty.0.4": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
       "range": 16,
-      "delay": 4.7
+      "delay": 4.7,
+      "volume": 0.3
     }
   },
   "ejectDelay": 0.09,
@@ -272,7 +295,8 @@
         "wfntm:dura_damage": {
           "hide": [],
           "show": [
-            "tier_damage"
+            "tier_damage",
+            "tier_damage_1"
           ]
         }
       }
@@ -286,8 +310,7 @@
           "hide": [],
           "show": [
             "tier_durability_0",
-            "tier_durability_1",
-            "tier_durability_2"
+            "tier_durability_1"
           ]
         }
       }
@@ -298,8 +321,8 @@
   },
   "hide": [
     "tier_damage",
+    "tier_damage_1",
     "tier_durability_0",
-    "tier_durability_1",
-    "tier_durability_2"
+    "tier_durability_1"
   ]
 }

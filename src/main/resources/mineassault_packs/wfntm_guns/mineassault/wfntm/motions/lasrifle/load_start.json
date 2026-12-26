@@ -1,9 +1,9 @@
 {
   "family": "wfntm:lasrifle",
   "action": "loadStart",
-  "model": "wfntm:models/motions/lasrifle/reload_empty.glb",
-  "clip": "reloadEmpty",
+  "model": "wfntm:models/motions/lasrifle/load_start.glb",
+  "clip": "loadStart",
   "start": 0.0,
-  "end": 2.2,
+  "end": 2.7,
   "speed": 1.0
 }

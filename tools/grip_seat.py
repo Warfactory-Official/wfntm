@@ -30,8 +30,12 @@ SEAT = {
     'star_f': (-0.005, 3.476),
     'pepperbox': (-1.9, 4.2),
     'spas12': (0.05, -0.2),
+    'stg77': (-1.8, 0.92),
+    'amat': (-0.87, 6.92),
+    'amat_penance': (-0.86, 6.92),
+    'amat_subtlety': (-0.87, 6.92),
 }
-PUMPED = ('spas12',)  # left hand stays on its own handle
+PUMPED = ('spas12', 'stg77', 'amat', 'amat_penance', 'amat_subtlety')  # left hand stays on its own handle
 # third-person scale (also sizes first person) for guns too small to see past the arm
 SCALE = {'pepperbox': 0.2844}
 
