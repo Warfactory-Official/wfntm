@@ -7,8 +7,10 @@ import com.golem.spacemod.planet.math.Vec3;
 import com.golem.spacemod.space.Universe;
 import com.hbm.packet.ControlEventPayload;
 import com.ntmspace.client.gui.GUIOrbitalStationComputer;
+import com.ntmspace.orbit.OrbitalStation;
 import com.wf.wfntm.empyrean.SpaceStations;
 import com.wf.wfntm.empyrean.StationOrbit;
+import com.wf.wfntm.empyrean.Sun;
 import dev.golem.core.net.GolemNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -25,11 +27,12 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 import java.util.Locale;
+import net.minecraft.client.gui.components.Tooltip;
 
 /** Beside the station computer's screen: the planet from over its north pole, the stations round it, and where to move. */
 public final class StationScreen extends AbstractWidget {
     private static final int WIDTH = 122;
-    private static final int HEIGHT = 135;
+    private static final int HEIGHT = 151;
     private static final int RING = 34;
     private static final int PLANET = 22;
     private static final int OWN = 0xFF55FF55;
@@ -37,6 +40,7 @@ public final class StationScreen extends AbstractWidget {
     private static final int GOAL = 0xFFFFFF55;
 
     private final Button go;
+    private final Button sun;
     private double goal = Double.NaN;
 
     private StationScreen(int x, int y, BlockPos computer) {
@@ -44,10 +48,20 @@ public final class StationScreen extends AbstractWidget {
         go = Button.builder(Component.translatable("wfntm.station.move"), pressed -> {
             CompoundTag order = new CompoundTag();
             order.putDouble(SpaceStations.MOVE, goal);
-            GolemNetwork.sendToServer(ControlEventPayload.CODEC, new ControlEventPayload(computer, order));
-            Minecraft.getInstance().player.closeContainer();
-        }).bounds(x + 8, y + HEIGHT - 17, WIDTH - 16, 14).build();
+            send(computer, order);
+        }).bounds(x + 8, y + HEIGHT - 33, WIDTH - 16, 14).build();
         go.active = false;
+        sun = Button.builder(Component.translatable("wfntm.station.sun"), pressed -> {
+            CompoundTag order = new CompoundTag();
+            order.putBoolean(SpaceStations.TO_SUN, true);
+            send(computer, order);
+        }).bounds(x + 8, y + HEIGHT - 17, WIDTH - 16, 14).build();
+        sun.active = false;
+    }
+
+    private static void send(BlockPos computer, CompoundTag order) {
+        GolemNetwork.sendToServer(ControlEventPayload.CODEC, new ControlEventPayload(computer, order));
+        Minecraft.getInstance().player.closeContainer();
     }
 
     public static void init() {
@@ -57,6 +71,11 @@ public final class StationScreen extends AbstractWidget {
                 StationScreen map = new StationScreen(x, screen.getGuiTop(), screen.getMenu().computer().getBlockPos());
                 event.addListener(map);
                 event.addListener(map.go);
+                event.addListener(map.sun);
+                Universe.Entry star = Universe.client().star();
+                map.sun.active = !star.key().equals(own().body()) && star.body().slot().isPresent();
+                map.sun.setTooltip(Tooltip.create(Component.translatable("wfntm.station.sun.cost",
+                        Math.round(Sun.deltaV(OrbitalStation.clientStation.orbiting)))));
             }
         });
     }
@@ -65,6 +84,11 @@ public final class StationScreen extends AbstractWidget {
     private static Satellite own() {
         Satellite own = TripSky.station(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
         return own != null && own.orbit() instanceof StationOrbit held && !held.moving() ? own : null;
+    }
+
+    private static boolean atSun() {
+        Satellite own = own();
+        return own != null && own.body().equals(Universe.client().star().key());
     }
 
     private int middleX() {
@@ -79,7 +103,7 @@ public final class StationScreen extends AbstractWidget {
     @Override
     protected boolean clicked(double x, double y) {
         double away = Math.hypot(x - middleX(), y - middleY());
-        return super.clicked(x, y) && away > 4 && away < RING + 10;
+        return !atSun() && super.clicked(x, y) && away > 4 && away < RING + 10;
     }
 
     @Override
@@ -101,7 +125,7 @@ public final class StationScreen extends AbstractWidget {
         draw.renderOutline(getX(), getY(), WIDTH, HEIGHT, 0xFF6A737B);
         for (int y = -PLANET; y <= PLANET; y++) {
             int half = (int) Math.sqrt(PLANET * PLANET - y * y);
-            draw.fill(middleX() - half, middleY() + y, middleX() + half + 1, middleY() + y + 1, 0xFF3F5F7F);
+            draw.fill(middleX() - half, middleY() + y, middleX() + half + 1, middleY() + y + 1, atSun() ? 0xFFE8902A : 0xFF3F5F7F);
         }
         // the part of the ring in sight from the goal, or from here while there is none
         double from = Double.isNaN(goal) ? held.longitude() : goal;
@@ -121,6 +145,10 @@ public final class StationScreen extends AbstractWidget {
         }
         dot(draw, held.longitude(), 1, OWN);
         Font font = Minecraft.getInstance().font;
+        if (atSun()) {
+            write(draw, font, 86, "wfntm.station.at_sun", OWN);
+            return;
+        }
         write(draw, font, 86, "wfntm.station.over", OWN, place(body, held.longitude()));
         if (Double.isNaN(goal)) {
             write(draw, font, 97, "wfntm.station.pick", GOAL);
