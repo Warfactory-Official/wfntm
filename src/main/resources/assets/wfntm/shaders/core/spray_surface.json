@@ -1,0 +1,9 @@
+{
+    "vertex": "wfntm:spray_surface",
+    "fragment": "wfntm:spray_surface",
+    "samplers": [ { "name": "Thickness" } ],
+    "uniforms": [
+        { "name": "Light", "type": "float", "count": 3, "values": [0.3, 0.8, 0.5] },
+        { "name": "Up", "type": "float", "count": 3, "values": [0.0, 1.0, 0.0] }
+    ]
+}

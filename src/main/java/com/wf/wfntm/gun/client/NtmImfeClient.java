@@ -261,7 +261,7 @@ public final class NtmImfeClient {
     }
 
     /** Share of the recoil that gets through: 1 standing, least prone on the bipod (the def's {@code recoil}). */
-    private static float hold(Player p, GunDef def) {
+    static float hold(Player p, GunDef def) {
         StanceState st = AhfStance.get(p);
         return Recoil.brace(def.recoil(), AhfStance.posture(p), st == null ? Rest.NONE : st.rest());
     }

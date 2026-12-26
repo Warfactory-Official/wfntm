@@ -92,6 +92,7 @@ public final class NtmGunScreens implements GunDrawObservers {
                 s -> scanBody = s);
         NtmDissolve.shaders(event);
         NtmImfeClient.shaders(event);
+        NtmExtinguisherFx.shaders(event);
     }
 
     @Override

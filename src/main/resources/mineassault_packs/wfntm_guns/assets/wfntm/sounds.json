@@ -1942,6 +1942,90 @@
       }
     ]
   },
+  "extinguisher.water.start": {
+    "sounds": [
+      {
+        "name": "wfntm:extinguisher/water/start"
+      }
+    ]
+  },
+  "extinguisher.water.loop": {
+    "sounds": [
+      {
+        "name": "wfntm:extinguisher/water/loop"
+      }
+    ]
+  },
+  "extinguisher.water.stop": {
+    "sounds": [
+      {
+        "name": "wfntm:extinguisher/water/stop"
+      }
+    ]
+  },
+  "extinguisher.water.land": {
+    "sounds": [
+      {
+        "name": "wfntm:extinguisher/water/land"
+      }
+    ]
+  },
+  "extinguisher.foam.start": {
+    "sounds": [
+      {
+        "name": "wfntm:extinguisher/foam/start"
+      }
+    ]
+  },
+  "extinguisher.foam.loop": {
+    "sounds": [
+      {
+        "name": "wfntm:extinguisher/foam/loop"
+      }
+    ]
+  },
+  "extinguisher.foam.stop": {
+    "sounds": [
+      {
+        "name": "wfntm:extinguisher/foam/stop"
+      }
+    ]
+  },
+  "extinguisher.foam.land": {
+    "sounds": [
+      {
+        "name": "wfntm:extinguisher/foam/land"
+      }
+    ]
+  },
+  "extinguisher.sand.start": {
+    "sounds": [
+      {
+        "name": "wfntm:extinguisher/sand/start"
+      }
+    ]
+  },
+  "extinguisher.sand.loop": {
+    "sounds": [
+      {
+        "name": "wfntm:extinguisher/sand/loop"
+      }
+    ]
+  },
+  "extinguisher.sand.stop": {
+    "sounds": [
+      {
+        "name": "wfntm:extinguisher/sand/stop"
+      }
+    ]
+  },
+  "extinguisher.sand.land": {
+    "sounds": [
+      {
+        "name": "wfntm:extinguisher/sand/land"
+      }
+    ]
+  },
   "imfe.charge": {
     "sounds": [
       {
