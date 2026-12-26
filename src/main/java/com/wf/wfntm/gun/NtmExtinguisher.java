@@ -14,6 +14,7 @@ import com.wf.mineassault.pack.api.feature.GunFeature;
 import com.wf.mineassault.pack.api.feature.PackFeature;
 import com.wf.mineassault.pack.def.GunDef;
 import com.wf.wfntm.WfNtm;
+import com.wf.wfntm.gun.client.NtmExtinguisherFx;
 import com.wf.wfntm.gun.client.NtmExtinguisherTextures;
 import com.wf.wfntm.fire.NtmFire;
 import com.wf.wflib.fire.api.FireLingeringEntity;
@@ -95,7 +96,8 @@ public final class NtmExtinguisher {
             this.life = life;
         }
 
-        ResourceLocation jet() {
+        /** Its {@link SprayJets} id. */
+        public ResourceLocation jet() {
             return id("ext_" + name().toLowerCase());
         }
 
@@ -166,8 +168,9 @@ public final class NtmExtinguisher {
         modBus.addListener(FMLCommonSetupEvent.class, e -> e.enqueueWork(NtmExtinguisher::registerJets));
     }
 
-    /** Client: each mode's parcels look like what they are. */
+    /** Client: the gun's own jet, and the same fluids as billboards when something else sprays them. */
     public static void initClient() {
+        NtmExtinguisherFx.init();
         SprayLooks.RESOLVERS.register(id("extinguisher"), 10, (fluid, burning) -> {
             if (burning) {
                 return null;
