@@ -173,12 +173,6 @@
       "delay": 0.98,
       "volume": 0.68
     },
-    "reloadTactical.0.0": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
-      "range": 16,
-      "delay": 0.98,
-      "volume": 0.68
-    },
     "reloadEmpty.0.1": {
       "event": "wfntm:ntm.weapon.reload.insertcanister",
       "range": 16,
@@ -186,12 +180,6 @@
       "volume": 1.0
     },
     "loadStart.0.1": {
-      "event": "wfntm:ntm.weapon.reload.insertcanister",
-      "range": 16,
-      "delay": 2.668,
-      "volume": 1.0
-    },
-    "reloadTactical.0.1": {
       "event": "wfntm:ntm.weapon.reload.insertcanister",
       "range": 16,
       "delay": 2.668,
@@ -208,6 +196,18 @@
       "range": 16,
       "delay": 3.16,
       "volume": 0.51
+    },
+    "reloadTactical.0.0": {
+      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "range": 16,
+      "delay": 0.98,
+      "volume": 0.68
+    },
+    "reloadTactical.0.1": {
+      "event": "wfntm:ntm.weapon.reload.insertcanister",
+      "range": 16,
+      "delay": 2.668,
+      "volume": 1.0
     },
     "reloadTactical.0.2": {
       "event": "wfntm:ntm.weapon.reload.boltclose",

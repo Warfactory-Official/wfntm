@@ -7,7 +7,6 @@ grip_seat.py and whole_load.py.
 import json
 import shutil
 import struct
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -28,7 +27,6 @@ CLIPS = PACK / 'assets/wfntm/models/motions/pepperbox'
 
 SOCKET = [0.0, 0.5, -6.4]  # just inside the top barrel, model units: the seated ball stays hidden
 BALL = 1.1  # ball length, model units
-KEYED_AT = 0.18962962962962962  # thirdPerson scale the generated clips were keyed at
 END = 3.35  # NTM's reload time: unchanged
 FIRST, EACH = 0.4, 0.37  # first hand-in, time per barrel
 
@@ -41,7 +39,7 @@ ARC = [-0.09, -0.04, 0.05]  # the hand swings out on the way up
 FOREARM = [0.55, 0.6, -0.55]  # left forearm direction while loading
 HINGE = [0.0, 0.3, 1.87]  # hammer's pivot, model units
 BIG = 0.75  # drawn size of the held ball: as wide as a bore
-REACH = 0.065  # m from the hand centre to the ball at the fingertips
+REACH = 0.014  # m from the hand centre to the ball at the fingertips
 
 
 def nodes():
@@ -60,35 +58,6 @@ def nodes():
             root['children'].append(len(doc['nodes']))
             doc['nodes'].append(node)
     write(MODEL, magic, ver, jtype, doc, rest)
-
-
-def rescale():
-    """The other clips were keyed before grip_seat.py enlarged the gun: scale their positions and pivots with it.
-    Reads the committed clips, so running twice changes nothing."""
-    k = json.loads(DEF.read_text())['display']['thirdPerson']['scale'][0] / KEYED_AT
-    root = PACK.parents[4]
-    for path in CLIPS.glob('*.glb'):
-        if path.stem.startswith('reload_'):
-            continue
-        shipped = subprocess.check_output(['git', 'show', f'HEAD:{path.relative_to(root).as_posix()}'], cwd=root)
-        path.write_bytes(shipped)
-        magic, ver, jtype, doc, rest = read(path)
-        data = bytearray(rest)  # BIN chunk with its 8-byte header
-        for node in doc['nodes']:
-            origin = node.get('extras', {}).get('mineassaultMotionOrigin')
-            if origin:
-                node['extras']['mineassaultMotionOrigin'] = [v * k for v in origin]
-        moves = {a['samplers'][c['sampler']]['output'] for a in doc.get('animations', []) for c in a['channels']
-                 if c['target']['path'] == 'translation'}
-        for i in moves:
-            accessor = doc['accessors'][i]
-            view = doc['bufferViews'][accessor['bufferView']]
-            start = 8 + view.get('byteOffset', 0) + accessor.get('byteOffset', 0)
-            floats = struct.unpack_from(f"<{accessor['count'] * 3}f", data, start)
-            struct.pack_into(f'<{len(floats)}f', data, start, *(f * k for f in floats))
-            accessor.pop('min', None)
-            accessor.pop('max', None)
-        write(path, magic, ver, jtype, doc, bytes(data))
 
 
 def scale_round(path, factor):
@@ -244,7 +213,6 @@ def main():
         for name in ('reload_empty.glb', 'reload_tactical.glb'):
             shutil.copy(built / name, CLIPS / name)
             print(name)
-    rescale()
     enlarge_ball()
     sounds()
 

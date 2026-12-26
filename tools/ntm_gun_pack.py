@@ -31,6 +31,7 @@ from pathlib import Path
 
 import numpy as np
 
+import rig_standard
 import tier_looks
 
 WFNTM = Path(__file__).resolve().parents[1]
@@ -1816,6 +1817,8 @@ def same_model_skins(target: Path, resources: Path, tmp: Path, gun_id: str, vari
                           'extras': {'mineassaultRole': 'mount_socket', 'mineassaultInterface': 'skin'}})
     marker = '_finish_base'
     for node in list(glb.nodes):
+        if (node.get('extras') or {}).get('mineassaultRole') == 'extractor':  # bare steel under every finish
+            continue
         if 'mesh' in node and '_finish_' not in node.get('name', '') and not node.get('name', '').startswith('tier_'):
             mesh = node.pop('mesh')
             node.setdefault('children', []).append(len(glb.nodes))
@@ -3586,6 +3589,7 @@ def main():
         workshop_parts(target, Path(tmp), guns, a.resources)
         atomize(a.ma, target)
         vendor(a.ma, target)
+        rig_standard.standard(target)
     print(target)
 
 

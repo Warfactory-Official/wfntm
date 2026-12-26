@@ -115,76 +115,6 @@
       "range": 8.0,
       "delay": 0.5
     },
-    "reloadTactical.0.0": {
-      "event": "wfntm:ntm.weapon.reload.openlatch",
-      "range": 16,
-      "delay": 0.75,
-      "volume": 0.77,
-      "pitch": 1.0
-    },
-    "reloadTactical.0.1": {
-      "event": "wfntm:ntm.weapon.reload.impact",
-      "range": 16,
-      "delay": 1.75,
-      "volume": 0.45,
-      "pitch": 1.0
-    },
-    "reloadTactical.0.2": {
-      "event": "wfntm:ntm.weapon.reload.revolverclose",
-      "range": 16,
-      "delay": 3.0,
-      "volume": 0.7,
-      "pitch": 0.75
-    },
-    "reloadTactical.0.3": {
-      "event": "wfntm:ntm.weapon.reload.insertcanister",
-      "range": 16,
-      "delay": 3.5,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
-    "reloadTactical.0.4": {
-      "event": "wfntm:ntm.weapon.reload.pressurevalve",
-      "range": 16,
-      "delay": 3.55,
-      "volume": 0.56,
-      "pitch": 1.0
-    },
-    "reloadEmpty.0.0": {
-      "event": "wfntm:ntm.weapon.reload.openlatch",
-      "range": 16,
-      "delay": 0.75,
-      "volume": 0.77,
-      "pitch": 1.0
-    },
-    "reloadEmpty.0.1": {
-      "event": "wfntm:ntm.weapon.reload.impact",
-      "range": 16,
-      "delay": 1.75,
-      "volume": 0.45,
-      "pitch": 1.0
-    },
-    "reloadEmpty.0.2": {
-      "event": "wfntm:ntm.weapon.reload.revolverclose",
-      "range": 16,
-      "delay": 3.0,
-      "volume": 0.7,
-      "pitch": 0.75
-    },
-    "reloadEmpty.0.3": {
-      "event": "wfntm:ntm.weapon.reload.insertcanister",
-      "range": 16,
-      "delay": 3.5,
-      "volume": 1.0,
-      "pitch": 1.0
-    },
-    "reloadEmpty.0.4": {
-      "event": "wfntm:ntm.weapon.reload.pressurevalve",
-      "range": 16,
-      "delay": 3.55,
-      "volume": 0.56,
-      "pitch": 1.0
-    },
     "heldLoop": {
       "event": "wfntm:ntm.weapon.flamethrower_shoot",
       "range": 32.0
@@ -236,6 +166,66 @@
       "range": 16,
       "delay": 4.1,
       "volume": 0.3
+    },
+    "reloadTactical.0.0": {
+      "event": "wfntm:ntm.weapon.reload.openlatch",
+      "range": 16,
+      "delay": 0.95,
+      "volume": 0.77
+    },
+    "reloadTactical.0.1": {
+      "event": "wfntm:ntm.weapon.reload.impact",
+      "range": 16,
+      "delay": 1.75,
+      "volume": 0.45
+    },
+    "reloadTactical.0.2": {
+      "event": "wfntm:ntm.weapon.reload.insertcanister",
+      "range": 16,
+      "delay": 3.0,
+      "volume": 1.0
+    },
+    "reloadTactical.0.3": {
+      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "range": 16,
+      "delay": 3.5,
+      "volume": 0.7
+    },
+    "reloadTactical.0.4": {
+      "event": "wfntm:ntm.weapon.reload.pressurevalve",
+      "range": 16,
+      "delay": 3.55,
+      "volume": 0.56
+    },
+    "reloadEmpty.0.0": {
+      "event": "wfntm:ntm.weapon.reload.openlatch",
+      "range": 16,
+      "delay": 0.95,
+      "volume": 0.77
+    },
+    "reloadEmpty.0.1": {
+      "event": "wfntm:ntm.weapon.reload.impact",
+      "range": 16,
+      "delay": 1.75,
+      "volume": 0.45
+    },
+    "reloadEmpty.0.2": {
+      "event": "wfntm:ntm.weapon.reload.insertcanister",
+      "range": 16,
+      "delay": 3.0,
+      "volume": 1.0
+    },
+    "reloadEmpty.0.3": {
+      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "range": 16,
+      "delay": 3.5,
+      "volume": 0.7
+    },
+    "reloadEmpty.0.4": {
+      "event": "wfntm:ntm.weapon.reload.pressurevalve",
+      "range": 16,
+      "delay": 3.55,
+      "volume": 0.56
     }
   },
   "delivery": {
@@ -248,8 +238,8 @@
     "hold": "hip",
     "hip": {
       "offset": [
-        -0.06,
-        0.1,
+        -0.04,
+        0.0,
         -0.1
       ]
     }

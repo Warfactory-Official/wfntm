@@ -26,7 +26,7 @@ ENDS = {'load_start': 0.9, 'load_loop': 0.85, 'load_end': 0.5}  # s; also the re
 INSERT = 0.48  # s of the loop that is M79 0.9..1.38 (shell out to seated); the rest takes the hand back
 LIFT = [-0.02, 0.08, -0.05]  # m added to the M79's gun path: ours sits lower than its sight ladder does, off screen
 FOREARM = [-0.86, 0.5, 0.0]  # player frame: the right arm in from the lower right, clear of the receiver
-NUDGE = [0.05, -0.018, -0.045]  # wrist vs shell, player frame: the shell at the arm's left edge, the arm off the gun
+NUDGE = [0.042, -0.01, -0.036]  # wrist vs shell, player frame: the shell at the arm's left edge, the arm off the gun
 REACH = 0.01
 POUCH = [0.06, -0.3, 0.06]  # m from seated, player frame: below right, off screen
 # the insert, at the M79's times: (s from M79 0.9, shell height above seated in model units along the bore)
@@ -34,7 +34,8 @@ INSERTION = [(0.2, 2.2), (0.32, 0.9), (INSERT, 0.0)]
 FORE_GRIP = [0.0, -1.05, -5.55]  # model units: the handle under the barrels' front
 BREECH = [0.0, 0.5, -0.47]  # model units: centre of the four seated shells
 # Inspect: MA's pump shotgun carries the gun, both hands staying on it; where its pump is checked, ours breaks open.
-PUMP = M79.parents[6] / 'ma_motions_pump/assets/ma_motions_pump/models/motions/pump/inspect.glb'
+_PUMP = 'content/packs/ma_motions_pump/assets/ma_motions_pump/models/motions/pump/inspect.glb'  # gone from newer MineAssault
+PUMP = next((p for p in (M79.parents[8] / _PUMP, Path.home() / 'Codebases/MineAssault' / _PUMP) if p.exists()), M79.parents[8] / _PUMP)
 INSPECT_END = 8.4
 INSPECT_TIME = [[0, 0], [1.4, 2.2], [4.4, 6.0], [6.2, 6.8], [INSPECT_END, 9.5]]  # ours -> the donor's
 INSPECT_OPEN = [[0, [0]], [4.3, [0]], [4.65, [1]], [5.75, [1]], [5.98, [0]], [INSPECT_END, [0]]]  # the barrels' swing

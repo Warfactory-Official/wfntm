@@ -173,7 +173,7 @@ Always name the guns. With no names a script rebuilds all of its guns, approved 
 - The game shows a part that is ever hidden (scale 0) at one constant size, unless its axes are scaled unevenly (`squeezed`). Never shrink it to
   tiny instead: it flashes up as the clip fades out.
 
-## State, 2026-12-25
+## State, 2026-12-26
 
 **Approved:** pepperbox, Henrys and Liberator (reload, inspect), MAS-36, flare gun reload and inspect, light revolver reload and
 inspect, launchers, coilgun, miniguns, MK108, bolter reload, egon, folly, laser pistol reload.
@@ -195,6 +195,40 @@ batteries; `NtmImfe` is its charged shot and charged beam, `NtmImfeClient` draws
 NTM's own. The side screen is `imfe()` in `gun_screens.fsh` (one ink, a picture per fire mode, the canister drawn from its own
 model by `ntm_zomg_pack.py`); it flips at `NtmGunScreens.CLICK`, which must match the `modeSwitch` clip's jolt and sound. Block damage: `NtmImfe.burn` and `burst` (claims checked in both,
 tested in `ClaimGameTests`); `NtmScorch` paints the marks from the terrain's depth, `NtmDissolve.blocks` takes the blocks away. The three canisters on the right never move.
+
+**Batch 7, waiting for approval** (tested at FOV 110, which `gun_client.py` now sets: MineAssault no longer fixes the hands at 70):
+draws that show the whole gun coming up (`drawn()` in `hand_load.py`: Congo Lake, double barrels, SPAS-12, Liberator, StG 77, all launchers, pepperbox),
+MAS-36 and pepperbox inspects, the flamethrowers' tank swap, lower revolver grips (`grip_seat.py`), the Panzerschreck's eye further
+back, and the SPAS-12's front post raised over its folded stock (`raised_post`).
+
+**Batch 7, second round (user's feedback 2026-12-26), waiting for approval:**
+- Revolvers (three heavy, two light): six open chambers, rounds loaded one by one, cases thrown out. `revolver_rounds.py` makes the
+  chambers, then `hand_load.py`. Heavy ones have their own family `swing_revolver` (no spin in the inspect). The two light guns share
+  a family: build them one after the other, not at once.
+- The light revolvers' latch is a `forward_assist` part: with `charging_handle` MineAssault wants a grab point and drags the loading hand to it.
+- MAS-36: right hand by the trigger, a new draw that works the bolt. Flamethrowers: the tank slides forward out of both hoops, then down.
+- Stinger: own model, `stinger_model.py` (then `hand_load.py stinger`).
+- Arms: `rootArm` in MineAssault's `ViewmodelRenderer` keeps the shoulder behind the eye and draws the forearm longer when the hand is
+  out of reach. Without it the sleeve's cut end shows at FOV 110 on about fifteen guns.
+
+- Rounds floated beside the hand (user: "floaty and unconnected to the hands"). Two causes, both invisible in an offline preview:
+  the fist was up to 10 cm from the round, and MineAssault crossfaded the hand between loading steps (0.15 s) but not the round, so the
+  round went up first. Fixed: `carryHands` in MineAssault's `GunPoser`, and a grip set per gun.
+  After a scan run `tools/carry_gap.py`: up to about 1 cm is held. The scan's "part clear of the gun and of both hands" is the same fault.
+- **Hands down the tube.** The scan leaves the fist out, so a palm that rides its round into the launcher is not flagged. Run
+  `tools/fist_depth.py` as well, and end `grab` outside `opening`: the palm stops at the mouth and the round slides on.
+- **Launchers at arm's length, or weightless.** Not tail-up (the grip ends up a metre away), and not side on at chest height either: one
+  wrist holding a tube level reads as weightless (user 2026-12-26). The body carries it: `lapped()` in `hand_load.py` drops it off the
+  shoulder into the lap, far end down on the knee (about 40-50 degrees), opening 25-35 cm from the eye and facing it, the gripping arm low
+  at the screen's edge. A front loader goes the other way, tail under the arm. Weight is in the motion: it drops past its place and settles
+  (`spring` 3-4 Hz, `damping` 0.7), sags while one hand is away, gives with the shove, dips before the heave back up.
+- `gripped` (`hand_load.py`): the round keeps one place in the fist all the way from the pouch. `hold` / `grab` / `reach` set that place.
+- `flare_load.py` and `liberator_load.py` rewrite the inspect and drop later sound volumes: keep only their load clips.
+
+**Holding heavy things (research):** a launcher lies on the shoulder: tube beside the head, its rear off screen, the left hand near the sight or
+the front of the gripstock. Most games draw hands and gun with their own narrower FOV (about 55 to 70), so a pose made there falls apart at 110: judge every pose at 110.
+Hip-held heavies (miniguns, MK 108, chemthrower) hang low right, both forearms rising from the bottom edge.
+Small guns are held up 0.17 to 0.2 m from the eye for a reload, or the arms hide them. The drawn left fist runs about 5 cm past its target.
 
 **Parked:** the broken Mare's Leg, not approved. All its issues: [animation-maresleg.md](animation-maresleg.md).
 

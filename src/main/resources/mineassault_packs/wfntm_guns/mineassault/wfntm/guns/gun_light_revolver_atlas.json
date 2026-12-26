@@ -5,7 +5,7 @@
       "calibres": [
         "wflib:9x33r"
       ],
-      "perRound": false,
+      "perRound": true,
       "cylinder": true
     }
   },
@@ -15,8 +15,7 @@
   ],
   "operations": [
     "single_round_load",
-    "trigger",
-    "charging_handle"
+    "trigger"
   ],
   "rpm": 109,
   "ballistics": {
@@ -49,8 +48,8 @@
     "thirdPerson": {
       "translate": [
         -0.0625,
-        0.72667,
-        -0.04236
+        0.73515,
+        -0.061
       ],
       "rotate": [
         -90,
@@ -187,16 +186,28 @@
       "volume": 1.0
     },
     "loadStart.0.0": {
-      "event": "wfntm:ma_motions_gl/db_short/db_short_reload_empty.a0",
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
       "range": 16,
-      "delay": 0.11,
-      "volume": 0.81
+      "delay": 0.3,
+      "volume": 1.0
     },
     "loadStart.0.1": {
-      "event": "wfntm:ma_motions_gl/db_short/db_short_reload_empty.a1",
+      "event": "wfntm:ntm.weapon.reload.magsmallremove",
       "range": 16,
-      "delay": 1.33,
-      "volume": 0.73
+      "delay": 0.6,
+      "volume": 1.0
+    },
+    "loadLoop.0.0": {
+      "event": "wfntm:ntm.weapon.reload.magsmallinsert",
+      "range": 16,
+      "delay": 0.087,
+      "volume": 1.0
+    },
+    "loadEnd.0.0": {
+      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "range": 16,
+      "delay": 0.333,
+      "volume": 0.7
     }
   },
   "barrel": {
@@ -212,9 +223,14 @@
     }
   },
   "roundNodes": {
-    "ma_round": 0
+    "ma_round_0": 0,
+    "ma_round_1": 1,
+    "ma_round_2": 2,
+    "ma_round_3": 3,
+    "ma_round_4": 4,
+    "ma_round_5": 5
   },
-  "ejectDelay": 0.45,
+  "ejectDelay": 0.62,
   "slots": {
     "damage": {
       "accepts": [

@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:swing_revolver",
+  "action": "loadStart",
+  "model": "wfntm:models/motions/swing_revolver/load_start.glb",
+  "clip": "loadStart",
+  "start": 0.0,
+  "end": 1.2,
+  "speed": 1.0
+}

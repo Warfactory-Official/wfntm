@@ -65,7 +65,8 @@ def prepare():
     # vsync off: the compositor shows a hidden window about one frame a second
     for key, value in (('soundCategory_master', '1.0' if WAV else '0.0'), ('soundCategory_music', '0.0'),
                        ('soundCategory_ambient', '0.0'), ('soundCategory_weather', '0.0'), ('pauseOnLostFocus', 'false'), ('onboardAccessibility', 'false'),
-                       ('tutorialStep', 'none'), ('skipMultiplayerWarning', 'true'), ('renderDistance', '6'),
+                       ('tutorialStep', 'none'), ('fov', '1.0'),  # 110, the FOV the user plays at: guns are drawn at it
+                       ('skipMultiplayerWarning', 'true'), ('renderDistance', '6'),
                        ('enableVsync', 'false'), ('maxFps', '60')):
         patch(options, key, value, ':')
     neo = GAME / 'config/neoforge-client.toml'  # a load warning screen would stall the harness before the title

@@ -50,7 +50,7 @@ CHECK_PULL = [[0, [0]], [5.35, [0]], [5.75, [0.036]], [5.95, [0.042]], [6.2, [0.
 SOUNDS = [('pistol', 'glock17_inspect_raise', 0.0), ('pistol', 'glock17_inspect_turn', 1.95),
           ('pistol', 'glock17_inspect_tilt', 3.55), ('break', 'a0', 4.45), ('ntm', 'maginsert', 6.28),
           ('break', 'a1', 6.7), ('pistol', 'glock17_inspect_end', 7.5)]
-REACH = 0.048  # m, what the hand holds -> arm target (the drawn arm runs past its target)
+REACH = 0.032  # m, what the hand holds -> arm target (the drawn arm runs past its target)
 NUDGE = [0.012, -0.008, 0.0]  # just under it, so the arm hides neither shell nor breech
 
 

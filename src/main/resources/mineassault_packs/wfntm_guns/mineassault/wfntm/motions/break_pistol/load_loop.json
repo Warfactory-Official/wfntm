@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:break_pistol",
+  "action": "loadLoop",
+  "model": "wfntm:models/motions/break_pistol/load_loop.glb",
+  "clip": "loadLoop",
+  "start": 0.0,
+  "end": 0.516667,
+  "speed": 1.0
+}

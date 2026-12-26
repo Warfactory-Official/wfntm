@@ -32,7 +32,7 @@ GIVE = {'turn': [1.4, 0.7, 0.0], 'move': [0.0, -0.007, -0.004]}  # the gun yield
 # path: NTM's loading spot, gun model units (x right, y up, -z muzzle): approach, mouth, seated (hidden)
 # push / let_go: hand vs shell while it goes in and once it is home, player frame m: below the port, or the hand hides or cuts it
 # pouch: player frame m from the approach point; size: drawn round vs the calibre's model
-HENRY = {'turn': [20.0, 36.0, 55.0], 'move': [0.07, 0.07, 0.0], 'size': 1.5, 'left_grip_y': 0.45,
+HENRY = {'reach': 0.045, 'turn': [20.0, 36.0, 55.0], 'move': [0.07, 0.07, 0.0], 'size': 1.5, 'left_grip_y': 0.45,
          'path': [[0.4, -0.1, -6.9], [0.05, 0.6, -6.1], [0.0, 0.69, -4.4]], 'pouch': [-0.12, -0.22, 0.06]}
 MARESLEG = {'nudge': [0.014, -0.016, -0.038],  # hand vs shell, player frame: the shell shows at the fingers
             'reach': 0.01, 'loop': 0.85,  # s per shell, and so the real loading time (NTM's clip: 0.3)

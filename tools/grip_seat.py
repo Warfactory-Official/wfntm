@@ -16,11 +16,11 @@ PACK = Path(__file__).resolve().parents[1] / 'src/main/resources/mineassault_pac
 HAND = (-0.0625, 0.625, 0.0)
 # gun: right grip anchor, model units (y, z)
 SEAT = {
-    'heavy_revolver': (-0.763, 4.675),
-    'heavy_revolver_lilmac': (-0.762, 4.675),
-    'heavy_revolver_protege': (-0.762, 4.675),
-    'light_revolver': (-2.5, 6.0),
-    'light_revolver_atlas': (-2.5, 6.0),
+    'heavy_revolver': (-1.9, 5.1),
+    'heavy_revolver_lilmac': (-1.9, 5.1),
+    'heavy_revolver_protege': (-1.9, 5.1),
+    'light_revolver': (-3.6, 6.5),
+    'light_revolver_atlas': (-3.6, 6.5),
     'flaregun': (-1.2, 6.3),
     'aberrator': (0.806, 2.263),
     'n_i_4_n_i': (-0.2, 2.6),

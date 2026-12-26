@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:break_pistol",
+  "action": "loadEnd",
+  "model": "wfntm:models/motions/break_pistol/load_end.glb",
+  "clip": "loadEnd",
+  "start": 0.0,
+  "end": 0.733333,
+  "speed": 1.0
+}

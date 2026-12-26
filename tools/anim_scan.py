@@ -31,7 +31,7 @@ from malib.gltf import Gltf  # noqa: E402
 
 PACK = ROOT / 'src/main/resources/mineassault_packs/wfntm_guns'
 FPS = 30
-TAN = np.tan(np.radians(35))  # the gun is drawn at FOV 70 whatever the setting
+TAN = np.tan(np.radians(55))  # the gun is drawn at the FOV setting: 110, as in gun_client.py
 # drawn forearm (PlayerArms): half width elbow -> fist, m; the last stretch is the fist, which belongs on the gun
 ELBOW_HALF, FIST_HALF, FIST_LENGTH, SEGMENT, UPPER = 0.061, 0.044, 0.10, 0.055, 0.26
 LASTING = 6  # frames, 0.2 s

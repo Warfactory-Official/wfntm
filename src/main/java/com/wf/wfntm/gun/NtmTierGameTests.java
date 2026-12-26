@@ -258,6 +258,6 @@ public final class NtmTierGameTests {
     private static void trigger(ServerPlayer p, boolean down) {
         Vec3 muzzle = p.getLookAngle().scale(.5);
         ServerFire.trigger(p, new TriggerInput(false, down, p.level().getGameTime(), 0, 0, (float) muzzle.x, (float) muzzle.y,
-                (float) muzzle.z, p.level().getGameTime()));
+                (float) muzzle.z, p.level().getGameTime()), System.nanoTime());
     }
 }

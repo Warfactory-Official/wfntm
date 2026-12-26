@@ -21,7 +21,8 @@ from malib.gltf import quaternion_matrix
 
 GUN = 'mas36'
 OBJ = checkout('NTM-Continuum') / 'src/main/resources/assets/hbm/models/weapons/mas36.obj'
-KAR = checkout('MineAssault') / 'content/packs/ma_motions_bolt/assets/ma_motions_bolt/models/motions/bolt'
+_BOLT = 'content/packs/ma_motions_bolt/assets/ma_motions_bolt/models/motions/bolt'  # gone from newer MineAssault; it is in 3106f52d
+KAR = next((p for p in (checkout('MineAssault') / _BOLT, Path.home() / 'Codebases/MineAssault' / _BOLT) if p.exists()), checkout('MineAssault') / _BOLT)
 END = 2.15  # s, NTM's reload time: unchanged
 FLICK = 1.44  # the empty clip leaves the rifle
 # model units (x right, y up, +z back)
@@ -122,7 +123,7 @@ def clips(k, hold):
 
     def right(t):
         if t <= 0.46:
-            return bolt_hand(start, t, t)
+            return keyed.blend(frame(np.zeros(3), hold['right']), bolt_hand(start, t, t), smooth(t / 0.15))
         if t <= 0.68:
             return keyed.blend(bolt_hand(start, 0.46, 0.46), clip_hand(t), smooth((t - 0.46) / 0.22))
         if t <= 1.46:

@@ -1,9 +1,9 @@
 {
   "family": "wfntm:congolake",
   "action": "draw",
-  "model": "wfntm:models/ma_motions_pump/motions/pump/draw.glb",
+  "model": "wfntm:models/motions/congolake/draw.glb",
   "clip": "draw",
   "start": 0.0,
-  "end": 0.25,
+  "end": 0.5,
   "speed": 1.0
 }
