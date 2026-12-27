@@ -9,11 +9,10 @@ import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemBlueprints;
 import com.hbm.tileentity.IUpgradeInfoProvider;
 import com.hbm.util.BobMathUtil;
-import com.wf.combinedassault.render.gem.VehicleAssembly.Stage;
 import com.wf.wfntm.WfNtm;
+import com.wf.wfntm.plant.VehiclePlant;
 import com.wf.wfntm.plant.VehiclePlantMenu;
 import com.wf.wfntm.plant.VehiclePlantTile;
-import com.wf.wfntm.plant.VehicleRecipes;
 import dev.golem.core.gui.CompatContainerScreen;
 import dev.golem.core.gui.GuiDraw;
 import dev.golem.core.gui.MouseInput;
@@ -28,30 +27,45 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
-/** Laid out like NTM's assembly machine and missile assembly station; texture: tools/vehicle_plant_gui.py. */
-public final class VehiclePlantScreen extends CompatContainerScreen<VehiclePlantMenu> implements IUpgradeInfoProviderSource {
+/** Laid out like NTM's assembly machine and missile assembly station; textures: tools/vehicle_plant_gui.py. */
+public abstract class VehiclePlantScreen extends CompatContainerScreen<VehiclePlantMenu> implements IUpgradeInfoProviderSource {
 
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "textures/gui/vehicle_plant.png");
     private static final int SHEET = 272;
     private static final int GREEN = 0xFF00FF00;
     private static final int ORANGE = 0xFFFF8000;
     private static final int RED = 0xFFFF0000;
     /** The monitor's text. */
     private static final int MONITOR = 48;
-    /** Lamps, left to right; the wheels' is also for tracks and legs. */
-    private static final List<List<Stage>> LAMPS = List.of(List.of(Stage.CHASSIS), List.of(Stage.RUNNING, Stage.TRACKS, Stage.LEGS),
-            List.of(Stage.ENGINE), List.of(Stage.INTERIOR), List.of(Stage.BODY), List.of(Stage.OPENING), List.of(Stage.ARMAMENT),
-            List.of(Stage.PAINT));
 
+    private final ResourceLocation texture;
+    /** Names of the lamps, left to right as in {@link PlantRenderer#stages}. */
+    private final List<String> lamps;
     private final VehiclePlantView view = new VehiclePlantView();
 
-    public VehiclePlantScreen(VehiclePlantMenu menu, Inventory inventory, Component title) {
+    private VehiclePlantScreen(VehiclePlantMenu menu, Inventory inventory, Component title, String... lamps) {
         super(menu, inventory, title, 256, 256);
+        texture = ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "textures/gui/" + menu.plant.kind().id + ".png");
+        this.lamps = List.of(lamps);
+    }
+
+    public static VehiclePlantScreen of(VehiclePlantMenu menu, Inventory inventory, Component title) {
+        return menu.plant.kind() == VehiclePlant.Kind.GROUND ? new Ground(menu, inventory, title) : new Aircraft(menu, inventory, title);
+    }
+
+    /** Classes of their own: recipe viewers tell click areas apart by them. */
+    static final class Ground extends VehiclePlantScreen {
+        private Ground(VehiclePlantMenu menu, Inventory inventory, Component title) {
+            super(menu, inventory, title, "chassis", "running", "engine", "interior", "body", "opening", "armament", "paint");
+        }
+    }
+
+    static final class Aircraft extends VehiclePlantScreen {
+        private Aircraft(VehiclePlantMenu menu, Inventory inventory, Component title) {
+            super(menu, inventory, title, "airframe", "gear", "interior", "wings", "engines", "opening", "armament", "paint");
+        }
     }
 
     @Override
@@ -129,14 +143,14 @@ public final class VehiclePlantScreen extends CompatContainerScreen<VehiclePlant
             blit(graphics, x - 1, y - 1, 18, held(i) < inputs()[i].stacksize ? 154 : 172, 18, 18);
             if (held(i) == 0) {
                 GuiDraw.item(graphics, inputs()[i].getCyclingDisplayStack(), leftPos + x, topPos + y);
-                GuiDraw.blit(graphics, TEXTURE, leftPos + x, topPos + y, x, y, 16, 16, 256, SHEET, 0x80FFFFFF);
+                GuiDraw.blit(graphics, texture, leftPos + x, topPos + y, x, y, 16, 16, 256, SHEET, 0x80FFFFFF);
             }
         }
-        Map<Stage, float[]> stages = VehiclePlantRenderer.stages(plant);
-        for (int i = 0; i < LAMPS.size(); i++) {
+        List<float[]> stages = minecraft.getBlockEntityRenderDispatcher().getRenderer(plant) instanceof PlantRenderer renderer
+                ? renderer.stages(plant) : List.of();
+        for (int i = 0; i < lamps.size(); i++) {
             // still to do; the one at work blinks; its vehicle has none: unlit
-            float[] window = LAMPS.get(i).stream().map(stages::get).filter(Objects::nonNull)
-                    .reduce((a, b) -> new float[]{Math.min(a[0], b[0]), Math.max(a[1], b[1])}).orElse(null);
+            float[] window = stages.isEmpty() ? null : stages.get(i);
             double progress = plant.module.progress;
             boolean done = window != null && (progress >= window[1] || progress > window[0] && Util.getMillis() / 500 % 2 == 0);
             if (window != null || stages.isEmpty()) {
@@ -147,7 +161,7 @@ public final class VehiclePlantScreen extends CompatContainerScreen<VehiclePlant
     }
 
     private void blit(GuiGraphics graphics, int x, int y, int u, int v, int width, int height) {
-        GuiDraw.blit(graphics, TEXTURE, leftPos + x, topPos + y, u, v, width, height, 256, SHEET);
+        GuiDraw.blit(graphics, texture, leftPos + x, topPos + y, u, v, width, height, 256, SHEET);
     }
 
     @Override
@@ -155,7 +169,7 @@ public final class VehiclePlantScreen extends CompatContainerScreen<VehiclePlant
         if (!isHovering(8, 126, 16, 16, event.x(), event.y())) {
             return false;
         }
-        GUIScreenRecipeSelector.openSelector(VehicleRecipes.INSTANCE, menu.plant.getBlockPos(), menu.plant.module.recipe, 0,
+        GUIScreenRecipeSelector.openSelector(menu.plant.kind().recipes, menu.plant.getBlockPos(), menu.plant.module.recipe, 0,
                 ItemBlueprints.grabPool(menu.plant.getItem(1)), this);
         return true;
     }
@@ -196,7 +210,7 @@ public final class VehiclePlantScreen extends CompatContainerScreen<VehiclePlant
             lines = List.of(Component.translatable("gui.wfntm.vehicle_plant.time", timeLeft()), use);
         } else if (isHovering(69, 88, 144, 29, mouseX, mouseY)) {
             lines = List.of(Component.translatable("gui.wfntm.vehicle_plant.stage."
-                    + LAMPS.get((mouseX - leftPos - 69) / 18).getFirst().name().toLowerCase(Locale.ROOT)));
+                    + lamps.get((mouseX - leftPos - 69) / 18)));
         } else if (recipe != null && isHovering(82, 18, 130, 64, mouseX, mouseY)) {
             lines = List.of(recipe.getIcon().getHoverName());
         } else if (hoveredInput() >= 0 && held(hoveredInput()) == 0 && menu.getCarried().isEmpty()) {

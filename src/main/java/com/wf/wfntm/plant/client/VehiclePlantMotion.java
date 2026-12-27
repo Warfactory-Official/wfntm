@@ -27,6 +27,8 @@ final class VehiclePlantMotion {
     /** Ticks each way a path is averaged over: tool, base. */
     private static final int GLIDE = 4;
     private static final int GLIDE_BASE = 14;
+    /** Ticks a base takes out of its parking place at the start and back at the end, and a head to turn back. */
+    private static final float PARK = 40;
     /** Ticks a move takes: a block, a radian, a change of heads, at least. The tool's top speed is 1.9 / {@link #A_BLOCK}. */
     private static final float A_BLOCK = 4.6F;
     private static final float A_RADIAN = 9;
@@ -135,7 +137,7 @@ final class VehiclePlantMotion {
             }
             glide(path, lane);
             if (lane < VehicleAssembly.ARMS) {
-                sides(path);
+                sides(path, new Vector3f(rig.travel()[lane]).normalize(lane < 2 ? 1 : -1)); // along the bed, as the renderer rests it
                 base(path, rig, lane);
             }
             events(path, lane);
@@ -430,6 +432,7 @@ final class VehiclePlantMotion {
         for (int i = ticks, until = ticks; i >= 0; i--) {
             until = path.work[i] == Work.CARRY && !path.tracks[i] ? 0 : until + 1;
             free[i] = Math.min(Math.min(free[i], until), path.tracks[i] ? 3 * GLIDE : lane == VehicleAssembly.CRANE ? 2 * GLIDE : GLIDE);
+            free[i] = Math.min(free[i], Math.min(i, ticks - i));
         }
         Vector3f[] at = average(path.at, free), normal = average(path.normal, free);
         for (int i = 0; i <= ticks; i++) {
@@ -456,12 +459,12 @@ final class VehiclePlantMotion {
     }
 
     /** Carries the hub's side along the path instead of working it out afresh, so that it never flips; drifts level. */
-    private void sides(Path path) {
+    private void sides(Path path, Vector3f parked) {
         Vector3f side = null;
         for (int i = 0; i <= ticks; i++) {
             Vector3f normal = path.normal[i], level = VehiclePlantClearance.level(normal);
             if (side == null) {
-                side = level.lengthSquared() > 1.0E-3F ? level.normalize() : new Vector3f(0, 0, 1);
+                side = level.lengthSquared() > 1.0E-3F ? level.normalize() : new Vector3f(parked);
             } else if (level.lengthSquared() > 0.04F) {
                 level.normalize();
                 side.fma(level.dot(side) < 0 ? -0.06F : 0.06F, level);
@@ -471,6 +474,10 @@ final class VehiclePlantMotion {
                 side.set(normal.y, normal.z, normal.x).cross(normal);
             }
             path.side[i] = new Vector3f(side.normalize());
+        }
+        float turn = side.angleSigned(parked, path.normal[ticks]);
+        for (int i = Math.max(0, ticks - (int) PARK); i <= ticks; i++) {
+            path.side[i].rotateAxis(turn * swing(1 - (ticks - i) / PARK), path.normal[i].x, path.normal[i].y, path.normal[i].z);
         }
     }
 
@@ -482,6 +489,7 @@ final class VehiclePlantMotion {
         Vector3f start = rig.shoulders()[lane], along = rig.travel()[lane];
         float length = along.length();
         Vector3f way = new Vector3f(along).div(length);
+        float parked = rig.shoulder(lane, rig.rests()[lane]).sub(start).dot(way);
         float[] near = new float[ticks + 1], least = new float[ticks + 1], most = new float[ticks + 1];
         for (int i = 0; i <= ticks; i++) {
             Vector3f wrist = new Vector3f(path.at[i]).fma(rig.tool(), path.normal[i]).sub(start);
@@ -507,7 +515,8 @@ final class VehiclePlantMotion {
                 sum += weight * wanted[Mth.clamp(i + k, 0, ticks)];
                 all += weight;
             }
-            path.shoulder[i] = new Vector3f(start).fma(Math.max(sum / all, least[i]), way);
+            float away = swing(Math.min(1, Math.min(i, ticks - i) / PARK));
+            path.shoulder[i] = new Vector3f(start).fma(Math.max(Mth.lerp(away, parked, sum / all), least[i]), way);
         }
     }
 

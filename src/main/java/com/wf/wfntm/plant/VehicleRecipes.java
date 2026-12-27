@@ -9,15 +9,15 @@ import net.minecraft.world.item.component.CustomData;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Recipe type {@code wfntm:vehicle_assembly}: NTM's generic recipe schema, one output = CombinedAssault's spawn item
- * of the vehicle. The plant puts the vehicle itself on its bed.
+ * Recipe types {@code wfntm:vehicle_assembly} and {@code wfntm:aircraft_assembly}: NTM's generic recipe
+ * schema, one output = CombinedAssault's spawn item of the vehicle. The plant puts the vehicle itself on its bed.
  */
 public final class VehicleRecipes extends DataGenericRecipes<GenericRecipe> {
 
-    public static final VehicleRecipes INSTANCE = new VehicleRecipes();
+    public static final VehicleRecipes GROUND = new VehicleRecipes("vehicle_assembly"), AIRCRAFT = new VehicleRecipes("aircraft_assembly");
 
-    private VehicleRecipes() {
-        super(WfNtm.MOD_ID, "vehicle_assembly");
+    private VehicleRecipes(String type) {
+        super(WfNtm.MOD_ID, type);
     }
 
     /** The table's type registers with the mod's content: call at mod construction. */

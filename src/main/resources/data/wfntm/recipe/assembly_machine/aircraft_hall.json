@@ -1,0 +1,37 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.aircraft_hall",
+  "input_items": [
+    {
+      "ingredient": "#c:concretes",
+      "count": 64
+    },
+    {
+      "material": "steel",
+      "shape": "castplate",
+      "count": 32
+    },
+    {
+      "ingredient": "hbm:steel_beam",
+      "count": 64
+    },
+    {
+      "ingredient": "hbm:motor_desh",
+      "count": 8
+    },
+    {
+      "ingredient": "hbm:circuit_advanced",
+      "count": 8
+    },
+    {
+      "ingredient": "hbm:machine_assembly_machine",
+      "count": 4
+    }
+  ],
+  "output_items": [
+    "wfntm:aircraft_hall"
+  ],
+  "duration": 2400,
+  "power": 250,
+  "order": 199999
+}

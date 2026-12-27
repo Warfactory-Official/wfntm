@@ -48,7 +48,7 @@ public final class VehiclePlantMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         return Containers.stillValidMultiblock(ContainerLevelAccess.create(plant.getLevel(), plant.getBlockPos()), player,
-                VehiclePlant.BLOCK.get());
+                plant.kind().block().get());
     }
 
     @Override

@@ -5,19 +5,23 @@
       "system": "combinedassault:aircraft"
     }
   ],
-  "type": "hbm:assembly_machine",
-  "name": "wfntm.vehicle.av8b",
+  "type": "wfntm:aircraft_assembly",
+  "name": "wfntm.vehicle.rafale",
   "input_items": [
     {
       "ingredient": "wfntm:vehicle_airframe_aluminium",
-      "count": 3
-    },
-    {
-      "ingredient": "wfntm:vehicle_wing_aluminium",
       "count": 2
     },
     {
-      "ingredient": "wfntm:vehicle_canopy_aluminium",
+      "ingredient": "wfntm:vehicle_airframe_titanium",
+      "count": 1
+    },
+    {
+      "ingredient": "wfntm:vehicle_wing_titanium",
+      "count": 2
+    },
+    {
+      "ingredient": "wfntm:vehicle_canopy_titanium",
       "count": 1
     },
     {
@@ -34,12 +38,12 @@
       "id": "combinedassault:vehicle_spawn_item",
       "components": {
         "minecraft:custom_data": {
-          "CombinedAssaultId": "combinedassault:av8b"
+          "CombinedAssaultId": "combinedassault:rafale"
         }
       }
     }
   ],
   "duration": 3600,
   "power": 2500,
-  "order": 200012
+  "order": 14
 }
