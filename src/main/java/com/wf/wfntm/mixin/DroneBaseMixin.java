@@ -1,105 +1,75 @@
 package com.wf.wfntm.mixin;
 
 import com.hbm.entity.item.EntityDroneBase;
-import com.wf.wfntm.drone.NtmPilotable;
-import com.wf.wflib.stream.api.DetachedAnchors;
-import dev.golem.core.data.SynchedData;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.wf.wfntm.drone.NtmCarried;
+import com.wf.wfntm.drone.NtmDroneVehicle;
+import com.wf.wfntm.empyrean.NtmSeams;
+import dev.golem.core.world.SubLevels;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.Collection;
+import java.util.ArrayList;
+import java.util.List;
 
-/** NTM's drones as remotely ridden bodies, the way WFLib's own drone is one. */
+/** NTM's drones carried in a vehicle: it moves them, and NTM's crates and waypoints find them there. */
 @Mixin(value = EntityDroneBase.class, remap = false)
-public abstract class DroneBaseMixin extends Entity implements NtmPilotable {
+public abstract class DroneBaseMixin implements NtmCarried {
     @Unique
-    private static final EntityDataAccessor<CompoundTag> WFNTM_ANCHORS =
-            SynchedEntityData.defineId(EntityDroneBase.class, EntityDataSerializers.COMPOUND_TAG);
-    @Unique
-    private static final EntityDataAccessor<Float> WFNTM_LINK =
-            SynchedEntityData.defineId(EntityDroneBase.class, EntityDataSerializers.FLOAT);
-    @Unique
-    private DetachedAnchors wfntm$anchors;
+    private NtmDroneVehicle wfntm$carrier;
 
-    private DroneBaseMixin(EntityType<?> type, Level level) {
-        super(type, level);
+    @Shadow
+    protected abstract void loadNeighboringChunks();
+
+    @Override
+    public void wfntm$carry(NtmDroneVehicle vehicle) {
+        wfntm$carrier = vehicle;
     }
 
-    @Inject(method = "defineData", at = @At("TAIL"))
-    private void wfntm$define(SynchedData builder, CallbackInfo ci) {
-        builder.define(WFNTM_ANCHORS, new CompoundTag());
-        builder.define(WFNTM_LINK, 1.0f);
+    @Override
+    public @Nullable NtmDroneVehicle wfntm$carrier() {
+        return wfntm$carrier;
     }
 
-    @Unique
-    private DetachedAnchors wfntm$anchors() {
-        if (wfntm$anchors == null) {
-            wfntm$anchors = new DetachedAnchors(this, WFNTM_ANCHORS);
+    /** The logistics drone runs its program after this, by where it is and how it moves: both set by the vehicle. */
+    @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
+    private void wfntm$carried(CallbackInfo ci) {
+        if (wfntm$carrier != null) {
+            loadNeighboringChunks();
+            ci.cancel();
         }
-        return wfntm$anchors;
     }
 
-    @Override
-    public float wfntm$link() {
-        return entityData.get(WFNTM_LINK);
+    /** A waypoint by a cube planet's edge can have its hover point past it. */
+    @ModifyVariable(method = "restingAt", at = @At("HEAD"), argsOnly = true)
+    private static BlockPos wfntm$real(BlockPos pos, @Local(argsOnly = true) ServerLevel level) {
+        double[] at = NtmSeams.real(level, pos.getX() + 0.5, pos.getZ() + 0.5);
+        return BlockPos.containing(at[0], pos.getY(), at[1]);
     }
 
-    @Override
-    public void wfntm$link(float link) {
-        entityData.set(WFNTM_LINK, link);
-    }
-
-    @Override
-    public boolean isDetachedBodyActive() {
-        return !wfntm$anchors().isEmpty();
-    }
-
-    @Override
-    public @Nullable Vec3 getDetachedBodyAnchor(Entity operator) {
-        return wfntm$anchors().get(operator);
-    }
-
-    @Override
-    public void setDetachedBodyAnchor(Entity operator, @Nullable Vec3 anchor) {
-        wfntm$anchors().set(operator, anchor);
-    }
-
-    @Override
-    public void clearDetachedBodyAnchors() {
-        wfntm$anchors().clear();
-    }
-
-    @Override
-    public Collection<Entity> getDetachedOperators() {
-        return wfntm$anchors().operators();
-    }
-
-    @Override
-    protected void positionRider(Entity passenger, Entity.MoveFunction callback) {
-        Vec3 anchor = wfntm$anchors().get(passenger);
-        if (anchor != null) {
-            callback.accept(passenger, anchor.x, anchor.y, anchor.z);
-            return;
+    @ModifyReturnValue(method = "restingAt", at = @At("RETURN"))
+    private static <T extends EntityDroneBase> List<T> wfntm$resting(List<T> found, ServerLevel level, Class<T> type,
+                                                                     BlockPos pos, double slack) {
+        AABB block = SubLevels.toWorld(level, new AABB(pos));
+        List<T> all = new ArrayList<>(found);
+        for (NtmDroneVehicle vehicle : level.getEntitiesOfClass(NtmDroneVehicle.class, block.inflate(1),
+                NtmDroneVehicle::onRoutine)) {
+            EntityDroneBase drone = vehicle.brain();
+            if (type.isInstance(drone) && drone.getBoundingBox().intersects(block)
+                    && drone.relativeMotion().length() < slack) {
+                all.add(type.cast(drone));
+            }
         }
-        super.positionRider(passenger, callback);
-    }
-
-    @Override
-    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
-        Vec3 anchor = wfntm$anchors().release(passenger);
-        return anchor != null ? anchor : super.getDismountLocationForPassenger(passenger);
+        return all;
     }
 }

@@ -9,7 +9,8 @@
     "CompatBlockInvoker",
     "RedBarrelMixin",
     "DroneBaseMixin",
-    "LivingJumpAccessor",
+    "DeliveryDroneAccessor",
+    "DronePickUpMixin",
     "SatelliteCoordCoverageMixin",
     "SatelliteCoverageMixin",
     "MissileSeamMixin",
@@ -20,7 +21,6 @@
     "SatelliteSeamRadarMixin",
     "SatelliteSeamRayScanMixin",
     "CargoShellSeamMixin",
-    "DroneSeamMixin",
     "DeliveryNetworkSeamMixin",
     "DroneLinkSeamMixin",
     "DroneSchedulerSeamMixin",
@@ -77,7 +77,6 @@
     "ColtanCompassMixin"
   ],
   "client": [
-    "DroneSmokeMixin",
     "RadarGuiSeamMixin",
     "RadarScreenSeamMixin",
     "CoordinateInputSeamMixin",

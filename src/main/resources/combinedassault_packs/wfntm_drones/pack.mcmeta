@@ -1,0 +1,13 @@
+{
+    "pack": {
+        "pack_format": 34,
+        "description": "[CA] NTM Drones"
+    },
+    "combinedassault": {
+        "id": "wfntm_drones",
+        "authors": [
+            "HBM (NTM models)",
+            "Warfactory"
+        ]
+    }
+}

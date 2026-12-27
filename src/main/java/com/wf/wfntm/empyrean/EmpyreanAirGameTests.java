@@ -2,7 +2,6 @@ package com.wf.wfntm.empyrean;
 
 import com.hbm.blocks.ModDroneBlocks;
 import com.hbm.entity.item.EntityDeliveryDrone;
-import com.hbm.entity.item.EntityDroneBase;
 import com.hbm.items.ModEntityItems;
 import com.hbm.tileentity.network.RequestNetwork;
 import com.hbm.tileentity.network.TileEntityDroneRequester;
@@ -30,8 +29,7 @@ import com.wf.wflib.missile.api.WFTelemetryEvent;
 import com.wf.wflib.missile.api.WFTelemetryService;
 import com.wf.wflib.recon.api.ReconNet;
 import com.wf.wfntm.WfNtm;
-import com.wf.wfntm.drone.NtmDroneBody;
-import com.wf.wfntm.drone.NtmDrones;
+import com.wf.wfntm.drone.NtmDroneVehicle;
 import com.wf.wfntm.mixin.MissileFlightAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -68,15 +66,15 @@ public final class EmpyreanAirGameTests {
         return EmpyreanTurretGameTests.deck(moon, at);
     }
 
-    private static EntityDeliveryDrone drone(ServerLevel moon, Vec3 at) {
+    private static NtmDroneVehicle drone(ServerLevel moon, Vec3 at) {
         EntityDeliveryDrone drone = new EntityDeliveryDrone(moon);
         drone.setPos(at);
         drone.setTarget(at.x, at.y, at.z);
         moon.addFreshEntity(drone);
-        return drone;
+        return (NtmDroneVehicle) moon.getEntity(drone.getUUID());
     }
 
-    private static double off(EntityDroneBase drone, Vec3 at) {
+    private static double off(NtmDroneVehicle drone, Vec3 at) {
         return Math.hypot(drone.getX() - at.x, drone.getZ() - at.z);
     }
 
@@ -91,11 +89,10 @@ public final class EmpyreanAirGameTests {
         Vec3[] at = spots(moon, 12, 14, 1700);
         Vec3 start = deck(moon, at[0]).add(0, 3, 0);
         Vec3 order = deck(moon, at[2]);
-        EntityDeliveryDrone drone = drone(moon, start);
-        NtmDroneBody body = NtmDrones.body(drone);
+        NtmDroneVehicle drone = drone(moon, start);
         double[] astray = {0};
         helper.onEachTick(() -> {
-            if (body.commanded()) {
+            if (!drone.onRoutine()) {
                 Vec3 p = NtmSeams.seen(moon, start, drone.position());
                 astray[0] = Math.max(astray[0], Math.abs(p.z - start.z));
             }
@@ -103,22 +100,22 @@ public final class EmpyreanAirGameTests {
         helper.startSequence()
                 .thenIdle(5)
                 .thenExecute(() -> {
-                    String error = DroneTasking.assign(body, null, DroneTasking.holdAtEnd(
+                    String error = DroneTasking.assign(drone.remote().drone(), null, DroneTasking.holdAtEnd(
                             java.util.List.of(DroneTask.Kind.MOVE_TO.at(order))));
                     helper.assertTrue(error == null, "order: " + error);
                 })
                 .thenWaitUntil(() -> helper.assertTrue(off(drone, order) < 3, "not at the order: " + drone.position()
-                        + " for " + order + " " + body.flight().getDroneState()))
+                        + " for " + order + " " + drone.remote().drone().flight().getDroneState()))
                 .thenIdle(60)
                 .thenExecute(() -> {
                     helper.assertTrue(off(drone, order) < 4, "did not hold there: " + drone.position());
                     float near = Datalink.quality(moon, CameraSpec.STANDARD, start, drone, drone.position());
                     helper.assertTrue(Datalink.usable(near), "no link over the edge: " + near);
-                    String error = DroneTasking.recall(body, null);
+                    String error = DroneTasking.recall(drone.remote().drone(), null);
                     helper.assertTrue(error == null, "recall: " + error);
                 })
                 .thenWaitUntil(() -> helper.assertTrue(off(drone, start) < 3, "not home: " + drone.position()
-                        + " for " + start + " " + body.flight().getDroneState()))
+                        + " for " + start + " " + drone.remote().drone().flight().getDroneState()))
                 .thenExecute(() -> {
                     helper.assertTrue(astray[0] < 6, "strayed " + astray[0] + " off its line");
                     LogUtils.getLogger().info("empyrean: PASS PDA drone over and back, {} off its line", astray[0]);
@@ -139,8 +136,7 @@ public final class EmpyreanAirGameTests {
         Vec3 start = deck(moon, at[0]).add(0, 3, 0);
         deck(moon, at[2]);
         Vec3 centre = new Vec3(at[2].x, start.y, at[2].z);
-        EntityDeliveryDrone drone = drone(moon, start);
-        NtmDroneBody body = NtmDrones.body(drone);
+        NtmDroneVehicle drone = drone(moon, start);
         int[] crossings = {0};
         double[] furthest = {0};
         Vec3[] last = {start};
@@ -153,11 +149,11 @@ public final class EmpyreanAirGameTests {
         helper.startSequence()
                 .thenIdle(5)
                 .thenExecute(() -> {
-                    String error = DroneTasking.assign(body, null, new DroneTask.Loiter(centre, 8, 0));
+                    String error = DroneTasking.assign(drone.remote().drone(), null, new DroneTask.Loiter(centre, 8, 0));
                     helper.assertTrue(error == null, "order: " + error);
                 })
                 .thenWaitUntil(() -> helper.assertTrue(crossings[0] >= 4, "crossed " + crossings[0] + " times, at "
-                        + drone.position() + " " + body.flight().getDroneState()))
+                        + drone.position() + " " + drone.remote().drone().flight().getDroneState()))
                 .thenExecute(() -> {
                     helper.assertTrue(furthest[0] < 25, "strayed " + furthest[0]);
                     LogUtils.getLogger().info("empyrean: PASS PDA drone orbits across the edge, within {}", furthest[0]);
@@ -201,7 +197,7 @@ public final class EmpyreanAirGameTests {
                     + RequestNetwork.hasPath(moon, node, provider.above()) + " requester "
                     + RequestNetwork.hasPath(moon, node, requester.above()) + " nodes "
                     + RequestNetwork.localNodes(moon, way, 2).keySet() + " drones "
-                    + moon.getEntitiesOfClass(EntityDroneBase.class, new net.minecraft.world.phys.AABB(way).inflate(40)));
+                    + moon.getEntitiesOfClass(NtmDroneVehicle.class, new net.minecraft.world.phys.AABB(way).inflate(40)));
             LogUtils.getLogger().info("empyrean: PASS courier drone delivered {} over the edge and docked", got);
         });
     }

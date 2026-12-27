@@ -372,11 +372,12 @@ public final class EmpyreanTurretGameTests {
         drone.setPos(start.x, start.y + 3, start.z);
         drone.setTarget(there.x, there.y + 3, there.z);
         moon.addFreshEntity(drone);
+        var vehicle = moon.getEntity(drone.getUUID());
         helper.succeedWhen(() -> {
-            helper.assertTrue(drone.position().distanceTo(there.add(0, 3, 0)) < 0.5, "drone at " + drone.position()
+            helper.assertTrue(vehicle.position().distanceTo(there.add(0, 3, 0)) < 0.5, "drone at " + vehicle.position()
                     + " for " + there);
-            LogUtils.getLogger().info("empyrean: PASS drone arrived at {}", drone.position());
-            drone.discard();
+            LogUtils.getLogger().info("empyrean: PASS drone arrived at {}", vehicle.position());
+            vehicle.discard();
         });
     }
 

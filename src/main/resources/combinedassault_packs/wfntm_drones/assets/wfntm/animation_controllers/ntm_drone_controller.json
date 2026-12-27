@@ -1,0 +1,9 @@
+{
+    "name": "ntm_drone_controller",
+    "script": "wfntm:ntm_drone",
+    "parameters": {},
+    "graph": {
+        "type": "script",
+        "function": "updateBones"
+    }
+}
