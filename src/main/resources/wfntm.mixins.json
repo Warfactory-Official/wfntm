@@ -84,7 +84,8 @@
     "DroneLineSeamMixin",
     "FireMissionSeamMixin",
     "ShellArcToggleMixin",
-    "ClientRoundPullMixin"
+    "ClientRoundPullMixin",
+    "BalefireCloudMixin"
   ],
   "injectors": {
     "defaultRequire": 1

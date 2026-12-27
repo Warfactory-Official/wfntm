@@ -1,0 +1,95 @@
+{
+  "balefire.crack": {
+    "sounds": [
+      {
+        "name": "wflib:blast/large_near1",
+        "volume": 1
+      },
+      {
+        "name": "wflib:blast/large_near3",
+        "volume": 1
+      },
+      {
+        "name": "wflib:blast/large_near5",
+        "volume": 1
+      }
+    ]
+  },
+  "balefire.far": {
+    "sounds": [
+      {
+        "name": "wflib:blast/large_far1",
+        "volume": 1
+      },
+      {
+        "name": "wflib:blast/large_far2",
+        "volume": 1
+      }
+    ]
+  },
+  "balefire.body": {
+    "sounds": [
+      {
+        "name": "hbm:weapon/muke_explosion",
+        "volume": 1
+      }
+    ]
+  },
+  "balefire.tear": {
+    "sounds": [
+      {
+        "name": "wflib:weapon/fire/disintegration",
+        "volume": 1
+      }
+    ]
+  },
+  "balefire.roar": {
+    "sounds": [
+      {
+        "name": "wflib:xray/anomaly/fireball_blow",
+        "volume": 1
+      }
+    ]
+  },
+  "balefire.rumble": {
+    "sounds": [
+      {
+        "name": "hbm:weapon/nuclear_explosion",
+        "volume": 1,
+        "stream": true
+      }
+    ]
+  },
+  "balefire.burst": {
+    "sounds": [
+      {
+        "name": "wflib:blast/large_near2",
+        "volume": 1
+      },
+      {
+        "name": "wflib:blast/large_near3",
+        "volume": 1
+      },
+      {
+        "name": "wflib:blast/large_near4",
+        "volume": 1
+      },
+      {
+        "name": "wflib:blast/medium_near2",
+        "volume": 1
+      },
+      {
+        "name": "wflib:blast/medium_near4",
+        "volume": 1
+      }
+    ]
+  },
+  "balefire.snap": {
+    "sounds": [
+      {
+        "name": "hbm:weapon/explosion_large_near",
+        "volume": 1
+      }
+    ]
+  }
+}

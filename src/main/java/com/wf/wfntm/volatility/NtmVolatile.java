@@ -21,6 +21,7 @@ import com.hbm.inventory.fluid.trait.FluidTraitSimple;
 import com.hbm.tileentity.machine.TileEntityMachineFluidTank;
 import com.hbm.tileentity.machine.TileEntityMachineGiantTank;
 import com.hbm.tileentity.machine.storage.TileEntityBarrel;
+import com.hbm.util.Owners;
 import com.wf.wflib.compat.api.WarforgeCompat;
 import com.wf.wflib.explosion.api.ExplosionAEF;
 import com.wf.wflib.explosion.api.ExplosionCreator;
@@ -29,6 +30,7 @@ import com.wf.wflib.fire.api.FireType;
 import com.wf.wflib.round.api.KineticPreset;
 import com.wf.wflib.round.api.event.RoundImpactEvent;
 import com.wf.wflib.round.api.event.RoundPierceEvent;
+import com.wf.wfntm.balefire.NtmBalefire;
 import com.wf.wfntm.explosion.NtmBlasts;
 import com.wf.wfntm.fire.NtmFire;
 import com.wf.wfntm.mixin.CompatBlockInvoker;
@@ -304,6 +306,11 @@ public final class NtmVolatile {
         }
         Vec3 at = b.at();
         double buckets = b.amount() / 1000.0;
+        if (b.fluid() == Fluids.BALEFIRE) {
+            // 16 buckets: radius 15, a 256 bucket tank: 38
+            NtmBalefire.detonate(level, at, (int) Mth.clamp(6 * Math.cbrt(buckets), 8, 60), Owners.of(b.exploder()));
+            return;
+        }
         float size = (float) Mth.clamp(1.2 * Math.cbrt(buckets) * violence(b.fluid()), 1.5, 12.0);
         ExplosionAEF blast = NtmBlasts.translate(new ExplosionVNT(level, at.x, at.y, at.z, size, b.exploder())
                 .makeStandard()
@@ -325,9 +332,8 @@ public final class NtmVolatile {
 
     private static void spill(Burst b, Vec3 at, double buckets, float size) {
         ServerLevel level = b.level();
-        RandomSource rand = level.random;
         boolean gas = FluidTraitSimple.isGaseousAny(b.fluid());
-        FireType fire = b.fluid() == Fluids.BALEFIRE ? NtmFire.BALEFIRE : FireType.NORMAL;
+        FireType fire = FireType.NORMAL;
         Protection.Source source = Protection.Source.of(b.exploder());
         if (Protection.mayAlter(level, BlockPos.containing(at), source, Protection.Cause.FIRE)) {
             // the fireball; a gas has nothing else to leave behind
@@ -337,12 +343,23 @@ public final class NtmVolatile {
         int globs = Mth.clamp((int) (4 * Math.cbrt(buckets)), 4, 40);
         float pool = (float) Mth.clamp(1.5 + Math.cbrt(buckets / globs), 2.0, 5.0);
         int burns = b.fluid().hasTrait(FluidTraitSimple.FT_Viscous.class) ? 400 : 200;
-        for (int i = 0; i < globs; i++) {
-            Glob glob = new Glob(level, gas ? 0F : pool, burns, fire);
-            glob.setFluid(b.fluid());
+        globs(level, at, b.fluid(), source, b.exploder(), globs, gas ? 0F : pool, burns, fire, size);
+    }
+
+    /** Burning balefire thrown out of a blast of {@code size}. */
+    public static void balefireGlobs(ServerLevel level, Vec3 at, Protection.Source source, int count, float size) {
+        globs(level, at, Fluids.BALEFIRE, source, null, count, 2.5F, 300, NtmFire.BALEFIRE, size);
+    }
+
+    private static void globs(ServerLevel level, Vec3 at, FluidType fluid, Protection.Source source, @Nullable Entity thrower,
+                              int count, float pool, int burns, FireType fire, float size) {
+        RandomSource rand = level.random;
+        for (int i = 0; i < count; i++) {
+            Glob glob = new Glob(level, pool, burns, fire);
+            glob.setFluid(fluid);
             glob.setPos(at.x, at.y + 0.5, at.z);
             glob.setProtectionOwner(source.player());
-            if (b.exploder() instanceof LivingEntity living) {
+            if (thrower instanceof LivingEntity living) {
                 glob.setThrower(living);
             }
             double yaw = rand.nextDouble() * Math.PI * 2, up = 0.4 + rand.nextDouble() * 0.9;

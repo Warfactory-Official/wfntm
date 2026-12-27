@@ -35,6 +35,7 @@ public final class WfNtm {
         NtmAirDefence.init();
         NtmBlasts.init();
         com.wf.wfntm.volatility.NtmVolatile.init();
+        com.wf.wfntm.balefire.NtmBalefire.init(modBus);
         com.wf.wfntm.ammo.NtmProjectileHits.init();
         NtmRadiation.init();
         NtmRespiration.init();
@@ -85,6 +86,7 @@ public final class WfNtm {
             com.wf.wfntm.grenade.client.NtmGrenadeTooltip.init();
             com.wf.wfntm.grenade.client.NtmDynamiteClient.init(modBus);
             com.wf.wfntm.ammo.client.NtmAmmoClient.init(modBus);
+            com.wf.wfntm.balefire.client.NtmBalefireClient.init(modBus);
             com.wf.wfntm.gun.client.NtmGunDump.init();
             com.wf.wfntm.gun.client.NtmGluonClient.init();
             com.wf.wfntm.gun.client.NtmImfeClient.init();
