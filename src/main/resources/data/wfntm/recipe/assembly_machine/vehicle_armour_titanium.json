@@ -1,0 +1,17 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_armour_titanium",
+  "input_items": [
+    {
+      "material": "titanium",
+      "shape": "castplate",
+      "count": 4
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_armour_titanium"
+  ],
+  "duration": 200,
+  "power": 250,
+  "order": 199843
+}

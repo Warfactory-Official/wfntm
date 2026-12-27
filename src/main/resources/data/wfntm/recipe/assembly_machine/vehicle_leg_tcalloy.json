@@ -1,0 +1,21 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_leg_tcalloy",
+  "input_items": [
+    {
+      "material": "tcalloy",
+      "shape": "castplate",
+      "count": 1
+    },
+    {
+      "ingredient": "hbm:motor_desh",
+      "count": 1
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_leg_tcalloy"
+  ],
+  "duration": 800,
+  "power": 1000,
+  "order": 199888
+}

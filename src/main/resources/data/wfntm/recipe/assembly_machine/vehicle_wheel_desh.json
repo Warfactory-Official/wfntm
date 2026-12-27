@@ -1,0 +1,20 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_wheel_desh",
+  "input_items": [
+    {
+      "ingredient": "hbm:plate_desh",
+      "count": 1
+    },
+    {
+      "ingredient": "#c:ingots/any_rubber",
+      "count": 2
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_wheel_desh"
+  ],
+  "duration": 300,
+  "power": 500,
+  "order": 199870
+}

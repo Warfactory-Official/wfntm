@@ -1,0 +1,20 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_wheel_titanium",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/titanium",
+      "count": 1
+    },
+    {
+      "ingredient": "#c:ingots/any_rubber",
+      "count": 2
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_wheel_titanium"
+  ],
+  "duration": 200,
+  "power": 250,
+  "order": 199836
+}

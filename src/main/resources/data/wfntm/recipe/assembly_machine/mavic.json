@@ -1,0 +1,31 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle.mavic",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/aluminium",
+      "count": 8
+    },
+    {
+      "ingredient": "hbm:motor",
+      "count": 4
+    },
+    {
+      "ingredient": "hbm:circuit_basic",
+      "count": 2
+    }
+  ],
+  "output_items": [
+    {
+      "id": "combinedassault:vehicle_spawn_item",
+      "components": {
+        "minecraft:custom_data": {
+          "CombinedAssaultId": "combinedassault:mavic"
+        }
+      }
+    }
+  ],
+  "duration": 200,
+  "power": 100,
+  "order": 200001
+}

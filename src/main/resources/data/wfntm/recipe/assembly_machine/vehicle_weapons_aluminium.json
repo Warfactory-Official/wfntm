@@ -1,0 +1,28 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_weapons_aluminium",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/aluminium",
+      "count": 4
+    },
+    {
+      "ingredient": "hbm:motor",
+      "count": 2
+    },
+    {
+      "ingredient": "hbm:circuit_advanced",
+      "count": 4
+    },
+    {
+      "ingredient": "#c:mechanisms/weaponsteel",
+      "count": 4
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_weapons_aluminium"
+  ],
+  "duration": 300,
+  "power": 100,
+  "order": 199823
+}

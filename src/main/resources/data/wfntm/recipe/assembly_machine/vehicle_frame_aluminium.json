@@ -1,0 +1,21 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_frame_aluminium",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/aluminium",
+      "count": 4
+    },
+    {
+      "material": "steel",
+      "shape": "castplate",
+      "count": 8
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_frame_aluminium"
+  ],
+  "duration": 200,
+  "power": 100,
+  "order": 199817
+}

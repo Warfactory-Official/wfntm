@@ -1,0 +1,20 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_barrel_aluminium",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/aluminium",
+      "count": 8
+    },
+    {
+      "ingredient": "#c:mechanisms/weaponsteel",
+      "count": 2
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_barrel_aluminium"
+  ],
+  "duration": 200,
+  "power": 100,
+  "order": 199825
+}

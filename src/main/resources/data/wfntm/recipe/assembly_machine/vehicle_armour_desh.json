@@ -1,0 +1,17 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_armour_desh",
+  "input_items": [
+    {
+      "material": "desh",
+      "shape": "castplate",
+      "count": 4
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_armour_desh"
+  ],
+  "duration": 300,
+  "power": 500,
+  "order": 199877
+}

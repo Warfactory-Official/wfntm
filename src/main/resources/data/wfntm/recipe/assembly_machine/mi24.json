@@ -1,0 +1,45 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wflib:system",
+      "system": "combinedassault:aircraft"
+    }
+  ],
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle.mi24",
+  "input_items": [
+    {
+      "ingredient": "wfntm:vehicle_airframe_aluminium",
+      "count": 3
+    },
+    {
+      "ingredient": "wfntm:vehicle_rotor_aluminium",
+      "count": 2
+    },
+    {
+      "ingredient": "wfntm:vehicle_canopy_aluminium",
+      "count": 1
+    },
+    {
+      "ingredient": "wfntm:vehicle_jet_engine_titanium",
+      "count": 2
+    },
+    {
+      "ingredient": "hbm:circuit_advanced",
+      "count": 4
+    }
+  ],
+  "output_items": [
+    {
+      "id": "combinedassault:vehicle_spawn_item",
+      "components": {
+        "minecraft:custom_data": {
+          "CombinedAssaultId": "combinedassault:mi24"
+        }
+      }
+    }
+  ],
+  "duration": 2400,
+  "power": 1000,
+  "order": 200008
+}

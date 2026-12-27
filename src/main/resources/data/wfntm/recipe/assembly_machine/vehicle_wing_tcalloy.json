@@ -1,0 +1,17 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_wing_tcalloy",
+  "input_items": [
+    {
+      "material": "tcalloy",
+      "shape": "castplate",
+      "count": 4
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_wing_tcalloy"
+  ],
+  "duration": 800,
+  "power": 1000,
+  "order": 199896
+}

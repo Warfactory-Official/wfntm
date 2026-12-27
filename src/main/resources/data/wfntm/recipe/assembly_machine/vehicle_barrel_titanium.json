@@ -1,0 +1,20 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_barrel_titanium",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/titanium",
+      "count": 8
+    },
+    {
+      "ingredient": "#c:mechanisms/weaponsteel",
+      "count": 2
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_barrel_titanium"
+  ],
+  "duration": 400,
+  "power": 250,
+  "order": 199842
+}

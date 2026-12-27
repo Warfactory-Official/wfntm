@@ -1,0 +1,20 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_wheel_aluminium",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/aluminium",
+      "count": 1
+    },
+    {
+      "ingredient": "#c:ingots/any_rubber",
+      "count": 2
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_wheel_aluminium"
+  ],
+  "duration": 100,
+  "power": 100,
+  "order": 199819
+}

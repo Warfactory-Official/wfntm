@@ -1,0 +1,39 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle.kilo",
+  "input_items": [
+    {
+      "ingredient": "wfntm:vehicle_hull_steel",
+      "count": 8
+    },
+    {
+      "ingredient": "wfntm:vehicle_engine_desh",
+      "count": 4
+    },
+    {
+      "ingredient": "wfntm:vehicle_weapons_desh",
+      "count": 4
+    },
+    {
+      "ingredient": "wfntm:vehicle_propeller_steel",
+      "count": 2
+    },
+    {
+      "ingredient": "hbm:crt_display",
+      "count": 4
+    }
+  ],
+  "output_items": [
+    {
+      "id": "combinedassault:vehicle_spawn_item",
+      "components": {
+        "minecraft:custom_data": {
+          "CombinedAssaultId": "combinedassault:kilo"
+        }
+      }
+    }
+  ],
+  "duration": 6000,
+  "power": 5000,
+  "order": 200029
+}

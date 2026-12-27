@@ -1,0 +1,20 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_track_steel",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/steel",
+      "count": 8
+    },
+    {
+      "ingredient": "#c:ingots/any_rubber",
+      "count": 6
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_track_steel"
+  ],
+  "duration": 200,
+  "power": 100,
+  "order": 199801
+}

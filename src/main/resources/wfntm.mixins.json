@@ -84,7 +84,11 @@
     "DroneLineSeamMixin",
     "FireMissionSeamMixin",
     "ShellArcToggleMixin",
-    "ClientRoundPullMixin"
+    "ClientRoundPullMixin",
+    "VehicleAssemblyAccessor",
+    "VehicleAssemblyTiltMixin",
+    "VehicleAssemblyUnitAccessor",
+    "VehicleModelAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

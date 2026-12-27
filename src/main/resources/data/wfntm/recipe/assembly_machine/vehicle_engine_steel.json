@@ -1,0 +1,20 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_engine_steel",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/steel",
+      "count": 16
+    },
+    {
+      "ingredient": "hbm:machine_diesel",
+      "count": 1
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_engine_steel"
+  ],
+  "duration": 300,
+  "power": 100,
+  "order": 199804
+}

@@ -1,0 +1,37 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_plant",
+  "input_items": [
+    {
+      "ingredient": "#c:concretes",
+      "count": 64
+    },
+    {
+      "material": "steel",
+      "shape": "castplate",
+      "count": 16
+    },
+    {
+      "ingredient": "hbm:steel_beam",
+      "count": 16
+    },
+    {
+      "ingredient": "hbm:motor",
+      "count": 8
+    },
+    {
+      "ingredient": "hbm:circuit_advanced",
+      "count": 4
+    },
+    {
+      "ingredient": "hbm:machine_assembly_machine",
+      "count": 2
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_plant"
+  ],
+  "duration": 1200,
+  "power": 100,
+  "order": 199999
+}

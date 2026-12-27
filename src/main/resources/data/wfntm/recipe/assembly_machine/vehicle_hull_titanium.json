@@ -1,0 +1,22 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_hull_titanium",
+  "input_items": [
+    {
+      "material": "titanium",
+      "shape": "castplate",
+      "count": 8
+    },
+    {
+      "material": "steel",
+      "shape": "weldedplate",
+      "count": 4
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_hull_titanium"
+  ],
+  "duration": 800,
+  "power": 250,
+  "order": 199849
+}

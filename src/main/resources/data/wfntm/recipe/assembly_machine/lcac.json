@@ -1,0 +1,39 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle.lcac",
+  "input_items": [
+    {
+      "ingredient": "wfntm:vehicle_hull_steel",
+      "count": 2
+    },
+    {
+      "ingredient": "wfntm:vehicle_engine_steel",
+      "count": 2
+    },
+    {
+      "ingredient": "wfntm:vehicle_propeller_steel",
+      "count": 2
+    },
+    {
+      "ingredient": "#c:ingots/any_rubber",
+      "count": 16
+    },
+    {
+      "ingredient": "hbm:circuit_basic",
+      "count": 4
+    }
+  ],
+  "output_items": [
+    {
+      "id": "combinedassault:vehicle_spawn_item",
+      "components": {
+        "minecraft:custom_data": {
+          "CombinedAssaultId": "combinedassault:lcac"
+        }
+      }
+    }
+  ],
+  "duration": 1200,
+  "power": 500,
+  "order": 200026
+}

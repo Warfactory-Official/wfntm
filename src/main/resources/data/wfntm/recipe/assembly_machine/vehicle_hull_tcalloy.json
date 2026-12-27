@@ -1,0 +1,22 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_hull_tcalloy",
+  "input_items": [
+    {
+      "material": "tcalloy",
+      "shape": "castplate",
+      "count": 8
+    },
+    {
+      "material": "steel",
+      "shape": "weldedplate",
+      "count": 4
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_hull_tcalloy"
+  ],
+  "duration": 1600,
+  "power": 1000,
+  "order": 199900
+}

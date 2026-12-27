@@ -1,0 +1,22 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_hull_dura_steel",
+  "input_items": [
+    {
+      "material": "dura_steel",
+      "shape": "castplate",
+      "count": 8
+    },
+    {
+      "material": "steel",
+      "shape": "weldedplate",
+      "count": 4
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_hull_dura_steel"
+  ],
+  "duration": 800,
+  "power": 250,
+  "order": 199866
+}

@@ -1,0 +1,20 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_barrel_desh",
+  "input_items": [
+    {
+      "ingredient": "hbm:plate_desh",
+      "count": 8
+    },
+    {
+      "ingredient": "#c:mechanisms/weaponsteel",
+      "count": 2
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_barrel_desh"
+  ],
+  "duration": 600,
+  "power": 500,
+  "order": 199876
+}

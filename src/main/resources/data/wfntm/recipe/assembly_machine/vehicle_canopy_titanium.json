@@ -1,0 +1,28 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_canopy_titanium",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/titanium",
+      "count": 4
+    },
+    {
+      "ingredient": "#c:glass_panes",
+      "count": 4
+    },
+    {
+      "ingredient": "hbm:circuit_advanced",
+      "count": 2
+    },
+    {
+      "ingredient": "hbm:crt_display",
+      "count": 1
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_canopy_titanium"
+  ],
+  "duration": 400,
+  "power": 250,
+  "order": 199846
+}

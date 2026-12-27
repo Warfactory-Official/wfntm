@@ -1,0 +1,53 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wflib:system",
+      "system": "combinedassault:aircraft"
+    }
+  ],
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle.b2a",
+  "input_items": [
+    {
+      "ingredient": "wfntm:vehicle_airframe_tcalloy",
+      "count": 2
+    },
+    {
+      "ingredient": "wfntm:vehicle_airframe_aluminium",
+      "count": 2
+    },
+    {
+      "ingredient": "wfntm:vehicle_wing_titanium",
+      "count": 4
+    },
+    {
+      "ingredient": "wfntm:vehicle_canopy_titanium",
+      "count": 2
+    },
+    {
+      "ingredient": "wfntm:vehicle_jet_engine_titanium",
+      "count": 8
+    },
+    {
+      "ingredient": "hbm:circuit_controller",
+      "count": 2
+    },
+    {
+      "ingredient": "hbm:crt_display",
+      "count": 2
+    }
+  ],
+  "output_items": [
+    {
+      "id": "combinedassault:vehicle_spawn_item",
+      "components": {
+        "minecraft:custom_data": {
+          "CombinedAssaultId": "combinedassault:b2a"
+        }
+      }
+    }
+  ],
+  "duration": 6000,
+  "power": 5000,
+  "order": 200025
+}

@@ -1,0 +1,20 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_track_dura_steel",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/dura_steel",
+      "count": 4
+    },
+    {
+      "ingredient": "#c:ingots/any_rubber",
+      "count": 8
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_track_dura_steel"
+  ],
+  "duration": 400,
+  "power": 250,
+  "order": 199852
+}

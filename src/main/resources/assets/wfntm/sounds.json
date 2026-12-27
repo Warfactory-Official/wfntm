@@ -1,0 +1,229 @@
+{
+  "vehicle_plant.servo": {
+    "subtitle": "subtitles.wfntm.vehicle_plant.servo",
+    "sounds": [
+      {
+        "name": "wfntm:vehicle_plant/servo",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "vehicle_plant.crane": {
+    "subtitle": "subtitles.wfntm.vehicle_plant.crane",
+    "sounds": [
+      {
+        "name": "wfntm:vehicle_plant/crane",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "vehicle_plant.hoist": {
+    "subtitle": "subtitles.wfntm.vehicle_plant.hoist",
+    "sounds": [
+      {
+        "name": "wfntm:vehicle_plant/hoist",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "vehicle_plant.magnet": {
+    "subtitle": "subtitles.wfntm.vehicle_plant.magnet",
+    "sounds": [
+      {
+        "name": "wfntm:vehicle_plant/magnet",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "vehicle_plant.weld": {
+    "subtitle": "subtitles.wfntm.vehicle_plant.weld",
+    "sounds": [
+      {
+        "name": "wfntm:vehicle_plant/weld",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "vehicle_plant.spray": {
+    "subtitle": "subtitles.wfntm.vehicle_plant.spray",
+    "sounds": [
+      {
+        "name": "wfntm:vehicle_plant/spray",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "vehicle_plant.tracks": {
+    "subtitle": "subtitles.wfntm.vehicle_plant.tracks",
+    "sounds": [
+      {
+        "name": "wfntm:vehicle_plant/tracks",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "vehicle_plant.hall": {
+    "subtitle": "subtitles.wfntm.vehicle_plant.hall",
+    "sounds": [
+      {
+        "name": "wfntm:vehicle_plant/hall",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "vehicle_plant.wrench": {
+    "subtitle": "subtitles.wfntm.vehicle_plant.wrench",
+    "sounds": [
+      {
+        "name": "wfntm:vehicle_plant/wrench_1",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wfntm:vehicle_plant/wrench_2",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wfntm:vehicle_plant/wrench_3",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "vehicle_plant.grip": {
+    "subtitle": "subtitles.wfntm.vehicle_plant.grip",
+    "sounds": [
+      {
+        "name": "wfntm:vehicle_plant/grip_1",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wfntm:vehicle_plant/grip_2",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wfntm:vehicle_plant/grip_3",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "vehicle_plant.release": {
+    "subtitle": "subtitles.wfntm.vehicle_plant.release",
+    "sounds": [
+      {
+        "name": "wfntm:vehicle_plant/release_1",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wfntm:vehicle_plant/release_2",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wfntm:vehicle_plant/release_3",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "vehicle_plant.panel": {
+    "subtitle": "subtitles.wfntm.vehicle_plant.panel",
+    "sounds": [
+      {
+        "name": "wfntm:vehicle_plant/panel_1",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wfntm:vehicle_plant/panel_2",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wfntm:vehicle_plant/panel_3",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "vehicle_plant.load": {
+    "subtitle": "subtitles.wfntm.vehicle_plant.load",
+    "sounds": [
+      {
+        "name": "wfntm:vehicle_plant/load_1",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wfntm:vehicle_plant/load_2",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "vehicle_plant.tool": {
+    "subtitle": "subtitles.wfntm.vehicle_plant.tool",
+    "sounds": [
+      {
+        "name": "wfntm:vehicle_plant/tool_1",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wfntm:vehicle_plant/tool_2",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wfntm:vehicle_plant/tool_3",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "vehicle_plant.strike": {
+    "subtitle": "subtitles.wfntm.vehicle_plant.strike",
+    "sounds": [
+      {
+        "name": "wfntm:vehicle_plant/strike_1",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wfntm:vehicle_plant/strike_2",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wfntm:vehicle_plant/strike_3",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "vehicle_plant.valve": {
+    "subtitle": "subtitles.wfntm.vehicle_plant.valve",
+    "sounds": [
+      {
+        "name": "wfntm:vehicle_plant/valve_1",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wfntm:vehicle_plant/valve_2",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "vehicle_plant.stands": {
+    "subtitle": "subtitles.wfntm.vehicle_plant.stands",
+    "sounds": [
+      {
+        "name": "wfntm:vehicle_plant/stands",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "vehicle_plant.start": {
+    "subtitle": "subtitles.wfntm.vehicle_plant.start",
+    "sounds": [
+      {
+        "name": "wfntm:vehicle_plant/start",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "vehicle_plant.done": {
+    "subtitle": "subtitles.wfntm.vehicle_plant.done",
+    "sounds": [
+      {
+        "name": "wfntm:vehicle_plant/done",
+        "attenuation_distance": 28
+      }
+    ]
+  }
+}

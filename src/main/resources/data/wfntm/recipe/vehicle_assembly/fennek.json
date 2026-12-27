@@ -1,0 +1,35 @@
+{
+  "type": "wfntm:vehicle_assembly",
+  "name": "wfntm.vehicle.fennek",
+  "input_items": [
+    {
+      "ingredient": "wfntm:vehicle_frame_steel",
+      "count": 1
+    },
+    {
+      "ingredient": "wfntm:vehicle_wheel_steel",
+      "count": 4
+    },
+    {
+      "ingredient": "wfntm:vehicle_engine_steel",
+      "count": 1
+    },
+    {
+      "ingredient": "wfntm:vehicle_cockpit_steel",
+      "count": 1
+    }
+  ],
+  "output_items": [
+    {
+      "id": "combinedassault:vehicle_spawn_item",
+      "components": {
+        "minecraft:custom_data": {
+          "CombinedAssaultId": "combinedassault:fennek"
+        }
+      }
+    }
+  ],
+  "duration": 1200,
+  "power": 500,
+  "order": 0
+}

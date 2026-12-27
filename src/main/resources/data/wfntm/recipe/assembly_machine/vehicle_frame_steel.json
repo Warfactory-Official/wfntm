@@ -1,0 +1,25 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_frame_steel",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/steel",
+      "count": 8
+    },
+    {
+      "material": "steel",
+      "shape": "castplate",
+      "count": 4
+    },
+    {
+      "ingredient": "hbm:motor",
+      "count": 1
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_frame_steel"
+  ],
+  "duration": 200,
+  "power": 100,
+  "order": 199800
+}

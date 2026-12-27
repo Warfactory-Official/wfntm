@@ -1,0 +1,51 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle.nimitz",
+  "input_items": [
+    {
+      "ingredient": "wfntm:vehicle_hull_steel",
+      "count": 14
+    },
+    {
+      "ingredient": "wfntm:vehicle_hull_tcalloy",
+      "count": 2
+    },
+    {
+      "ingredient": "wfntm:vehicle_weapons_desh",
+      "count": 4
+    },
+    {
+      "ingredient": "wfntm:vehicle_propeller_dura_steel",
+      "count": 4
+    },
+    {
+      "ingredient": "hbm:machine_large_turbine",
+      "count": 4
+    },
+    {
+      "ingredient": "hbm:circuit_controller",
+      "count": 8
+    },
+    {
+      "ingredient": "hbm:motor_desh",
+      "count": 20
+    },
+    {
+      "ingredient": "hbm:crt_display",
+      "count": 8
+    }
+  ],
+  "output_items": [
+    {
+      "id": "combinedassault:vehicle_spawn_item",
+      "components": {
+        "minecraft:custom_data": {
+          "CombinedAssaultId": "combinedassault:nimitz"
+        }
+      }
+    }
+  ],
+  "duration": 12000,
+  "power": 25000,
+  "order": 200033
+}
