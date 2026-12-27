@@ -4,15 +4,8 @@
   "model": "wfntm:models/motions/stg77/reload_tactical.glb",
   "clip": "reloadTactical",
   "start": 0.0,
-  "end": 2.1,
+  "end": 2.9,
   "speed": 1.0,
-  "tail": 0.5,
-  "framed": true,
-  "commit": 2.0,
-  "cuts": [
-    0.2,
-    0.42,
-    1.77,
-    2.0
-  ]
+  "commit": 1.95,
+  "swap": 1.12
 }

@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:tau",
+  "action": "unjam",
+  "model": "wfntm:models/motions/tau/unjam.glb",
+  "clip": "unjam",
+  "start": 0.0,
+  "end": 1.8,
+  "speed": 1.0
+}

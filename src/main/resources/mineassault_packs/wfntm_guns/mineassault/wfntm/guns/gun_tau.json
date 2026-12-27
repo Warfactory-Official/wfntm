@@ -156,6 +156,24 @@
       "range": 16,
       "delay": 4.3,
       "volume": 0.3
+    },
+    "unjam.0.0": {
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "range": 16,
+      "delay": 0.46,
+      "volume": 1.0
+    },
+    "unjam.0.1": {
+      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "range": 16,
+      "delay": 0.8,
+      "volume": 1.0
+    },
+    "unjam.0.2": {
+      "event": "wfntm:ntm.weapon.reload.revolverspin",
+      "range": 16,
+      "delay": 1.04,
+      "volume": 0.98
     }
   },
   "altFire": {

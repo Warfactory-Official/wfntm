@@ -30,7 +30,7 @@ OWN = {
     (('tesla_cannon',), ('charge', 'unjam'), 'shreddercycle'): None,
     (('flaregun', 'light_revolver', 'light_revolver_atlas'), INSPECT, 'maginsert'): None,
     (('fliegerfaust',), ('unjam',), 'boltopen'): None, (('fliegerfaust',), ('unjam',), 'boltclose'): 0.96,
-    (('flamer', 'flamer_topaz', 'flamer_daybreaker'), RELOAD, 'pressurevalve'): 3.55, (('fireext',), RELOAD, 'pressurevalve'): 1.6,  # the hiss as the tank seats
+    (('flamer', 'flamer_topaz', 'flamer_daybreaker'), RELOAD, 'pressurevalve'): 3.65, (('fireext',), RELOAD, 'pressurevalve'): 1.6,  # the hiss as the tank seats
     (('missile_launcher_laser',), RELOAD, 'insertcanister'): 1.78,
     (('lasrifle',), ('unjam',), 'magsmallremove'): 0.47, (('lasrifle',), ('unjam',), 'maginsert'): 1.36,
     (('congolake',), INSPECT, 'shotguncockopen'): 2.33, (('mas36',), RELOAD, 'boltopen'): 0.14,

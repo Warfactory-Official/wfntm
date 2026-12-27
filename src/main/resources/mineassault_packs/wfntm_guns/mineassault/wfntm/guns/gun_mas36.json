@@ -8,7 +8,7 @@
       "perRound": false
     }
   },
-  "action": "closed",
+  "action": "manual",
   "fireModes": [
     "semi"
   ],
@@ -113,111 +113,6 @@
       "range": 8.0,
       "delay": 0.5
     },
-    "charge.0.0": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
-      "range": 16,
-      "delay": 0.35,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "charge.0.1": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
-      "range": 16,
-      "delay": 0.8,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "unjam.0.0": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
-      "range": 16,
-      "delay": 0.25,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "unjam.0.1": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
-      "range": 16,
-      "delay": 0.6,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "unjam.0.2": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
-      "range": 16,
-      "delay": 0.8,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "unjam.0.3": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
-      "range": 16,
-      "delay": 1.15,
-      "volume": 0.5,
-      "pitch": 1.0
-    },
-    "reloadTactical.0.0": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
-      "range": 16,
-      "delay": 0.14,
-      "volume": 0.68,
-      "pitch": 1.0
-    },
-    "reloadTactical.0.1": {
-      "event": "wfntm:ntm.weapon.reload.riflecock",
-      "range": 16,
-      "delay": 1.0,
-      "volume": 0.45,
-      "pitch": 1.0
-    },
-    "reloadTactical.0.2": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
-      "range": 16,
-      "delay": 1.75,
-      "volume": 0.51,
-      "pitch": 1.0
-    },
-    "reloadEmpty.0.0": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
-      "range": 16,
-      "delay": 0.14,
-      "volume": 0.68,
-      "pitch": 1.0
-    },
-    "reloadEmpty.0.1": {
-      "event": "wfntm:ntm.weapon.reload.riflecock",
-      "range": 16,
-      "delay": 1.0,
-      "volume": 0.45,
-      "pitch": 1.0
-    },
-    "reloadEmpty.0.2": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
-      "range": 16,
-      "delay": 1.75,
-      "volume": 0.51,
-      "pitch": 1.0
-    },
-    "loadStart.0.0": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
-      "range": 16,
-      "delay": 0.14,
-      "volume": 0.68,
-      "pitch": 1.0
-    },
-    "loadStart.0.1": {
-      "event": "wfntm:ntm.weapon.reload.riflecock",
-      "range": 16,
-      "delay": 1.0,
-      "volume": 0.45,
-      "pitch": 1.0
-    },
-    "loadStart.0.2": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
-      "range": 16,
-      "delay": 1.75,
-      "volume": 0.51,
-      "pitch": 1.0
-    },
     "draw.0.0": {
       "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
       "range": 16,
@@ -301,6 +196,96 @@
       "range": 16,
       "delay": 3.95,
       "volume": 0.3
+    },
+    "reloadTactical.0.0": {
+      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "range": 16,
+      "delay": 0.14,
+      "volume": 0.68
+    },
+    "reloadTactical.0.1": {
+      "event": "wfntm:ntm.weapon.reload.riflecock",
+      "range": 16,
+      "delay": 1.28,
+      "volume": 0.45
+    },
+    "reloadTactical.0.2": {
+      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "range": 16,
+      "delay": 2.14,
+      "volume": 0.51
+    },
+    "reloadEmpty.0.0": {
+      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "range": 16,
+      "delay": 0.14,
+      "volume": 0.68
+    },
+    "reloadEmpty.0.1": {
+      "event": "wfntm:ntm.weapon.reload.riflecock",
+      "range": 16,
+      "delay": 1.28,
+      "volume": 0.45
+    },
+    "reloadEmpty.0.2": {
+      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "range": 16,
+      "delay": 2.14,
+      "volume": 0.51
+    },
+    "loadStart.0.0": {
+      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "range": 16,
+      "delay": 0.14,
+      "volume": 0.68
+    },
+    "loadStart.0.1": {
+      "event": "wfntm:ntm.weapon.reload.riflecock",
+      "range": 16,
+      "delay": 1.28,
+      "volume": 0.45
+    },
+    "loadStart.0.2": {
+      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "range": 16,
+      "delay": 2.14,
+      "volume": 0.51
+    },
+    "cycle.0.0": {
+      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "range": 16,
+      "delay": 0.24,
+      "volume": 0.68
+    },
+    "cycle.0.1": {
+      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "range": 16,
+      "delay": 0.5,
+      "volume": 0.51
+    },
+    "unjam.0.0": {
+      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "range": 16,
+      "delay": 0.44,
+      "volume": 0.68
+    },
+    "unjam.0.1": {
+      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "range": 16,
+      "delay": 0.72,
+      "volume": 0.51
+    },
+    "unjam.0.2": {
+      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "range": 16,
+      "delay": 1.22,
+      "volume": 0.68
+    },
+    "unjam.0.3": {
+      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "range": 16,
+      "delay": 1.5,
+      "volume": 0.51
     }
   },
   "barrel": {
@@ -341,5 +326,6 @@
         -0.08
       ]
     }
-  }
+  },
+  "ejectDelay": 0.44
 }

@@ -25,7 +25,7 @@ import sound_check
 from checkouts import checkout
 import ntm_gun_pack as ntm
 from lever_reload import PACK, euler
-from mas36_load import path, smooth
+from mas36_load import CLIP, ROUNDS, STOWED, path, smooth
 from pepperbox_reload import keyed, Gltf, spring, vec
 from malib.gltf import quaternion_matrix
 
@@ -56,6 +56,7 @@ COIL_CELLS = {'dark': (34, 33, 38), 'steel': (92, 92, 100), 'light': (150, 148, 
 # butt = where the gun rests on the shoulder (a launcher's pad, not the tube's tail: with the tail there the grips are out
 # of reach and the shoulders get dragged into view); grips = its handles; hip = the whole hold moved (m)
 # hits = t, turn (deg), Hz, decay: knocks the gun answers with a few dying rolls; pose 'past' = a little beyond rest
+# rim = the way a round swings out on its way to its place (m)
 # bow = m to the left the hand swings out on its way from and to its grip, clear of the other arm
 # reach = m from the arm's target to what it holds: REACH suits a round as thick as the fist, 0 puts a small one in the fingertips
 # twist = t, deg about the axis: the swapped part unscrewed and screwed on; base = where a WFLib round's tail sits behind the seat (units)
@@ -1294,7 +1295,7 @@ GUNS.update({
     'chemthrower': WHOLE('chemthrower', grips={'right': [0, 0.45, 4.9], 'left': [0.15, 2.2, 0.0]}, stance='hip', hip=[-0.02, -0.1, 0.1], toy=('canister', 0.26)),
     'lasrifle': WHOLE('lasrifle', grips={'right': [0, -0.6, 4.1], 'left': [-0.95, -1.1, -2.2]}, lid_part='charging_handle', lid=[0, -1.25, 0.9],
                       parts={'cover': {'node': 'battery', 'role': 'feed_cover', 'about': [0, -0.06, -0.25]}, 'charging_handle': {'node': 'charging handle', 'role': 'charging_handle', 'about': [0, -0.38, -1.98]}}),
-    **{gun: WHOLE(gun, grips={'right': [0, 1.95, 6.4], 'left': [-2.3, 0, 0.35]}, hip=[-0.04, 0.0, -0.1], commit=3.74)  # low: the right arm reaches over the gun
+    **{gun: WHOLE(gun, grips={'right': [0, 1.95, 6.4], 'left': [-2.3, 0, 0.35]}, hip=[-0.04, 0.0, -0.1], commit=3.84)  # low: the right arm reaches over the gun
        for gun in ('flamer', 'flamer_topaz', 'flamer_daybreaker')},
 })
 RELOAD = 'ntm.weapon.reload.'
@@ -1316,10 +1317,13 @@ def spun(start, *turns):
 LOOKS.update({
     'tau': {'inspect': {  # the rotor flicked and left to run down
         'end': 5.2, 'spring': [3.2, 0.6], 'keys': {'cover': spun(1.5, (0.1, -90), (0.5, -560), (1.0, -900), (1.6, -1060), (2.1, -1080))},
-        'hand': [[0.7, 'rest'], [1.32, [-1.35, -1.5, 1.9]], [1.5, [-1.1, -0.5, 1.9]], [1.62, [-1.25, 0.0, 1.9]], [2.3, 'rest']], 'kick': [1.5, 0.004],
+        'hand': [[0.6, 'rest'], [1.12, [-1.25, -1.1, 1.9]], [1.42, [-1.1, -1.1, 1.9]], [1.62, [-1.1, 0.35, 1.9]], [1.74, [-1.5, 0.8, 1.7]], [2.35, 'rest']], 'kick': [1.55, 0.008],
+        'reach': 0.03,
         'sounds': [(FOLEY + 'raise', 0.0), (RELOAD + 'revolverspin', 1.5), (FOLEY + 'twist', 3.2), (FOLEY + 'end', 4.3)],
-        'poses': [[0.2, *WOUND], [0.65, [9, 30, -18], [-0.12, 0.10, -0.10]], [1.4, [12, 35, -24], [-0.13, 0.115, -0.09]], [1.62, [9, 33, -19], [-0.13, 0.105, -0.09]],
-                  [2.9, [13, 38, -26], [-0.13, 0.12, -0.09]], [3.4, [8, 12, 22], [-0.10, 0.09, -0.08]], [4.1, [11, 15, 27], [-0.10, 0.10, -0.08]], [4.65, *SETTLED]]}},
+        'opening': [0, 0, 0],  # near and low: held out, the right arm stretched to its cut end
+        'poses': [[0.2, *WOUND], [0.65, [12, 40, -24], 'see', [0.04, -0.165, -0.38]], [1.1, [6, 42, -20], 'see', [0.04, -0.195, -0.375]], [1.42, [8, 44, -24], 'see', [0.035, -0.185, -0.37]],  # sags on the one hand
+                  [1.62, [13, 47, -31], 'see', [0.03, -0.165, -0.365]], [1.95, [7, 43, -21], 'see', [0.035, -0.19, -0.375]], [2.75, [14, 47, -29], 'see', [0.03, -0.16, -0.37]],
+                  [3.4, [9, 14, 20], 'see', [0.05, -0.185, -0.40]], [4.1, [13, 17, 27], 'see', [0.05, -0.17, -0.395]], [4.65, *SETTLED]]}},
     'egon': {'inspect': {  # the read-out brought up to the eye and tapped, then the coil side
         'end': 5.4, 'spring': [2.8, 0.62], 'opening': [1.44, 0.6, -0.3],
         'hand': tapped([1.35, 0.72, -0.1], [0.75, 1.75, 0.5], 1.75, 2.05), 'kick': [1.75, 0.003],
@@ -1397,6 +1401,14 @@ LOOKS.update({
                   [3.2, [-12, -62, 12], 'see', [-0.09, -0.125, -0.36]], [3.75, [-10, -59, 7], 'see', [-0.09, -0.12, -0.36]], [4.5, [-5, -12, 3], 'see', [0.21, -0.34, -0.21]], [5.15, [-1, -1, 2], [0, 0.002, 0]]]}},
     'autoshotgun_shredder': struck_looks([-3.2, -1.0, 0.4], ([12, 26, -30], [-0.09, 0.12, -0.06])),
 })
+LOOKS['tau']['unjam'] = {  # the rotor wrenched against the jam twice, then thrown round
+    **{k: LOOKS['tau']['inspect'][k] for k in ('opening', 'reach')}, 'end': 1.8, 'spring': [4.0, 0.62], 'kick': [1.1, 0.012],
+    'keys': {'cover': [[0.42, RESTING, RESTING], [0.54, [0, 0, 16], RESTING], [0.64, RESTING, RESTING], [0.76, RESTING, RESTING], [0.88, [0, 0, 20], RESTING], [0.96, [0, 0, 14], RESTING],
+                       [1.1, [0, 0, 90], RESTING], [1.4, [0, 0, 270], RESTING], [1.78, [0, 0, 360], RESTING]]},
+    'hand': [[0.03, 'rest'], [0.38, [-1.1, 0.75, 1.9]], [0.54, [-1.15, 0.35, 1.9]], [0.7, [-1.1, 0.8, 1.9]], [0.9, [-1.15, 0.3, 1.9]], [0.96, [-1.15, 0.45, 1.9]], [1.12, [-1.15, -0.9, 1.9]], [1.24, [-1.5, -1.1, 1.7]], [1.68, 'rest']],
+    'sounds': [(RELOAD + 'revolvercock', 0.46), (RELOAD + 'revolvercock', 0.8), (RELOAD + 'revolverspin', 1.04)],
+    'poses': [[0.36, [7, 42, -21], 'see', [0.04, -0.19, -0.375]], [0.54, [11, 44, -28], 'see', [0.035, -0.178, -0.37]], [0.7, [6, 42, -20], 'see', [0.04, -0.195, -0.375]], [0.9, [12, 45, -29], 'see', [0.035, -0.174, -0.37]],
+              [1.1, [15, 47, -33], 'see', [0.03, -0.163, -0.365]], [1.3, [6, 42, -19], 'see', [0.04, -0.195, -0.375]], [1.6, *SETTLED]]}
 LOOKS['mk108']['unjam'] = {**struck_looks([-1.75, -0.35, 2.5], (RESTING, RESTING), ('cover', [-60, 0, 0]))['unjam'],  # under the cover, the belt knocked straight
                            'poses': [[0.36, [8, 27, -29], 'see', [0.18, -0.295, -0.52]], [0.7, [5, 24, -22], 'see', [0.185, -0.3, -0.515]], [0.86, [9, 29, -31], 'see', [0.18, -0.29, -0.52]],
                                      [1.02, [5, 24, -21], 'see', [0.185, -0.3, -0.515]], [1.26, [6, 20, -20], 'see', [0.195, -0.325, -0.51]], [1.6, *SETTLED]]}
@@ -1462,11 +1474,39 @@ for gun in ('laser_pistol', 'laser_pistol_morning_glory', 'laser_pistol_pew_pew'
 LOOKS['n_i_4_n_i']['inspect'] = tossed(2, 0.3, [0, 0.8, 0.6], air=0.7)
 
 # ---- batch 7
+SHELL, SPAS = [0, 1.148248016834259, -3.415406482235797], 'ma_motions_pump/spas_12/'  # the SPAS-12's load socket
 GUNS.update({
-    'mas36': WHOLE('mas36', grips={'right': [0, -0.02, 2.98]}, trigger=[0, -0.2, 2.33], hip=[-0.01, 0.02, -0.08], parts={'bolt': {'node': 'bolt', 'role': 'bolt', 'about': [0, 1.15625, 0]}}, righty=[1.0, 0.7, 3.0], pipe=[1.0, 0.7, 3.0], pulls='bolt', lift=[0.9, 0, 0]),
+    'mas36': WHOLE('mas36', grips={'right': [0, -0.02, 2.98]}, trigger=[0, -0.2, 2.33], hip=[-0.01, 0.02, -0.08], parts={'bolt': {'node': 'bolt', 'role': 'bolt', 'about': [0, 1.15625, 0]}}, righty=[0.55, 0.65, 2.75], pipe=[0.55, 0.65, 2.75], grasp=0.0, pulls='bolt', lift=[1.5, 1.2, 0.3], bow=0.07),
     'pepperbox': WHOLE('pepperbox', parts={'cylinder': {'node': 'cylinder', 'role': 'cylinder', 'about': RESTING, 'flows': True}}),
-    **{gun: WHOLE(gun) for gun in ('liberator', 'stg77')}, 'spas12': WHOLE('spas12', holding='../ma_motions_pump/motions/pump/draw', post=('mainbody', 1.9, -9.2, 2.56)),
+    'liberator': WHOLE('liberator'),
+    'spas12': WHOLE('spas12', holding='../ma_motions_pump/motions/pump/draw', post=('mainbody', 1.9, -9.2, 2.56), carried='pump', **{  # on its side, the port under the receiver to the eye; two shells a second
+        'end': 1.45, 'spring': 4.5, 'damping': 0.7, 'each': [0.5, 1.0], 'round': [], 'seat': SHELL, 'opening': [0, 1.0, -2.4], 'pouch': [-0.27, -0.58, -0.37],
+        'poses': [[0.3, [24, 50, -48], [0.01, -0.135, -0.37]], [0.5, [20, 56, -54], [0.0, -0.15, -0.355]], [0.7, [15, 53, -48], [0.0, -0.172, -0.355]],  # sags on the one hand, shoved up by the other
+                  [0.88, [31, 60, -62], [0.0, -0.122, -0.345]], [1.0, [20, 56, -54], [0.0, -0.15, -0.355]], [1.2, [7, 13, -9], [0.05, -0.17, -0.42]]],
+        'slide': [[0.72, [0, -1.0, 1.5]], [0.79, [0, -0.6, 1.1]], [0.88, [0, -0.1, 0.35]], [0.92, [0, 0, 0]]], 'grab': [[0, -2.75]], 'hold': [0.0, -0.05],  # its back half in the fist
+        'fetch': 0.21, 'rim': [0, -0.03, 0], 'reach': -0.004, 'kick': [0.88, 0.014], 'hits': [[0.8, [1.5, 0, -2.5], 5.0, 11]],
+        'hand': [[0.05, 'rest'], [0.44, 'pouch'], [0.51, 'pouch'], [0.52, 'round'], [0.87, 'round'], [0.99, 'pouch'], [1.05, 'pouch'], [1.38, 'rest']],
+        'sounds': [(FOLEY + 'raise', 0.0), (SPAS + 'cloth_move_3', 0.52), ('shotgunreload', 0.78), (FOLEY + 'end', 1.1)]}),
 })
+STILL = [[0, RESTING, RESTING], [9, RESTING, RESTING]]
+STG_PARTS = {'charging_handle': {'node': 'charging handle', 'role': 'charging_handle', 'about': RESTING}, 'bolt': {'node': 'bolt', 'role': 'bolt', 'about': RESTING}}
+STG_SWAP = {  # a bullpup: butt low against the body, muzzle swung far over to the right, so its well opens between the stock and the right arm; sags while the left hand is away
+    'poses': [[0.42, [22, -31, 20], [-0.03, -0.17, -0.365]], [0.6, [27, -39, 27], [-0.06, -0.162, -0.36]], [0.86, [34, -45, 33], [-0.08, -0.143, -0.35]], [1.3, [23, -38, 24], [-0.05, -0.18, -0.366]],
+              [1.72, [28, -41, 28], [-0.065, -0.164, -0.36]], [1.98, [37, -46, 35], [-0.085, -0.138, -0.348]]],
+    'hits': [[0.62, [-1.5, 0, 3], 4.0, 8], [1.7, [1.0, 0, -2.0], 4.5, 9], [1.94, [3.0, 1, -4], 4.0, 7]], 'kick': [1.94, 0.012],
+    'hand': [[0.05, 'rest'], [0.5, 'old'], [1.06, 'old'], [1.2, 'round'], [2.02, 'round']]}
+GUNS['stg77'] = {
+    'grips': {}, 'holding': 'stg77/draw', 'mag': True, 'end': 2.9, 'first': [0.6, 1.18], 'last': [0.95, 2.04], 'commit': 1.95, 'spring': 4.0, 'damping': 0.75,
+    'seat': [0, -0.25, 3.75], 'opening': [0, -1.2, 3.75], 'axis': [0, -1, 0], 'fetch': 0.44, 'reach': 0.03, 'bow': 0.05, 'pouch': [-0.36, -0.55, -0.32],
+    'old': {'pull': [[0.52, 0], [0.62, 0.35], [0.84, 2.9]], 'gone': 1.12}, 'slide': [[1.5, 3.4], [1.68, 1.9], [1.8, 1.6], [1.94, 0]],
+    'grab': [[0, 3.75]], 'hold': [-0.9, -3.2], 'lid_part': 'charging_handle', 'lid': [-1.0, 0.1, -2.3], 'lid_reach': -0.005, **STG_SWAP,
+    'poses': [*STG_SWAP['poses'], [2.42, [12, -9, 0], [0.09, -0.22, -0.41]], [2.66, [-2.5, 0, 1], 'past']], 'hand': [*STG_SWAP['hand'], [2.52, 'rest']],
+    'parts': {name: {**part, 'keys': STILL} for name, part in STG_PARTS.items()},
+    'sounds': [('magremove', 0.5), ('maginsert', 1.82)],
+    'rack': {'end': 4.1, 'poses': [*STG_SWAP['poses'], [2.46, [6, -2, 1], 'past'], [2.76, [3, 20, -19], [0.21, -0.228, -0.045]], [2.97, [9, 23, -24], [0.217, -0.214, -0.028]], [3.13, [0, 18, -16], [0.207, -0.236, -0.055]], [3.62, [-2.5, 0, 1], 'past']],
+             'hits': [*STG_SWAP['hits'], [3.08, [-2.5, 0.5, 3], 4.0, 8]], 'hand': [*STG_SWAP['hand'], [2.68, 'lid'], [3.08, 'lid'], [3.62, 'rest']],
+             'parts': {name: {**part, 'keys': [[2.72, RESTING, RESTING], [2.94, RESTING, [0, 0, 1.6]], [3.01, RESTING, [0, 0, 1.6]], [3.08, RESTING, RESTING]]} for name, part in STG_PARTS.items()},
+             'sounds': [('magremove', 0.5), ('maginsert', 1.82), ('riflecock', 2.76)]}}
 LOOKS['mas36'] = {'takedown': drawn(0.6), 'draw': {  # swung up across the chest, the left hand catching the fore-end; the bolt worked; into the shoulder
     'end': 1.5, 'from': [-40, 34, 46, 0.05, -0.12, 0.06], 'spring': [3.6, 0.6], 'kick': [1.0, 0.012], 'opening': [0.3, 1.2, 1.0],
     'right': [[0.34, 0], [0.58, 1], [1.08, 1], [1.32, 0]], 'hand': [[0.12, 'pouch'], [0.42, 'rest']],
@@ -1480,18 +1520,85 @@ LOOKS['mas36'] = {'takedown': drawn(0.6), 'draw': {  # swung up across the chest
     'sounds': [(FOLEY + 'raise', 0.0), (FOLEY + 'twist', 1.2), (RELOAD + 'boltopen', 2.45), (RELOAD + 'boltclose', 3.2), (FOLEY + 'end', 3.95)],
     'poses': [[0.2, *WOUND], [0.65, [9, 34, -20], 'see', [-0.02, -0.13, -0.42]], [1.25, [12, 40, -25], 'see', [-0.03, -0.12, -0.41]], [1.9, [9, 10, 8], 'see', [0.0, -0.16, -0.52]],
               [2.4, [30, 22, 16], 'see', [-0.08, -0.05, -0.50]], [2.85, [34, 24, 19], 'see', [-0.09, -0.035, -0.49]], [3.3, [31, 22, 16], 'see', [-0.08, -0.045, -0.50]], [3.6, [22, 16, 10], 'see', [-0.04, -0.10, -0.50]], [4.15, *SETTLED]]}}
-# the flamethrowers' tank: in its two hoops, slid forward out of both, clear in front and below
-TANK, AHEAD, UNDER = [0, -1.0, 3.5], [0, -1.15, -2.2], [-0.9, -2.8, -3.6]
+LOOKS['mas36'].update(loads(('reloadTactical', 'reloadEmpty', 'loadStart'),  # bolt open, a clip of seven set in its guide, the rounds thumbed down, the clip flicked off, bolt shut
+    end=2.6, spring=[3.0, 0.65], opening=[0.3, 1.2, 1.0], kick=[2.27, 0.012],
+    keys={'bolt': [[0.21, RESTING, RESTING], [0.31, [0, 0, 90], RESTING], [0.34, [0, 0, 90], RESTING], [0.5, [0, 0, 90], [0, 0, 1.5]], [2.12, [0, 0, 90], [0, 0, 1.5]], [2.26, [0, 0, 90], RESTING], [2.36, RESTING, RESTING]]},
+    poses=[[0.25, [12, 18, 10], 'see', [0.05, -0.15, -0.38]], [0.52, [17, 24, 15], 'see', [0.05, -0.13, -0.35]], [0.88, [2, 28, 12], 'see', [0.08, -0.165, -0.34]], [1.25, [7, 32, 14], 'see', [0.075, -0.14, -0.33]],
+           [1.64, [1, 30, 11], 'see', [0.08, -0.17, -0.33]], [1.88, [8, 30, 13], 'see', [0.075, -0.14, -0.33]], [2.2, [14, 23, 13], 'see', [0.055, -0.135, -0.36]], [2.44, *SETTLED]],
+    right=[[0.02, 0], [0.2, 1], [0.56, 1], [0.8, 0], [1.86, 0], [2.08, 1], [2.37, 1], [2.58, 0]],
+    charger={'thumb': [1.48, 1.74, 1.07], 'flick': 1.84, 'top': [0.0, 1.2, -0.75], 'side': [-0.3, 0.35, -0.2], 'reach': 0.0},
+    carry={'seat': CLIP, 'stops': True, 'hold': [-0.047, -0.022, -0.045], 'reach': -0.015, 'keys': [
+        [0.8, [-20, 0, 25], [-0.34, -0.55, -0.34], None], [1.12, RESTING, RESTING, [0, 2.9, 1.58], True], [1.3, RESTING, RESTING, CLIP, True], [2.3, RESTING, RESTING, CLIP, True]]},
+    hand=[[0.56, 'rest'], [0.84, 'item'], [1.34, 'item'], [1.47, 'thumb'], [1.75, 'thumb'], [1.84, 'clip'], [2.0, 'clip'], [2.3, 'rest']],
+    sounds=[(RELOAD + 'boltopen', 0.2), (RELOAD + 'riflecock', 1.28), (RELOAD + 'boltclose', 2.14)]))
+WORKED = lambda at: [[at, RESTING, RESTING], [at + 0.1, [0, 0, 90], RESTING], [at + 0.24, [0, 0, 90], [0, 0, 1.5]], [at + 0.32, [0, 0, 90], [0, 0, 1.5]], [at + 0.46, [0, 0, 90], RESTING], [at + 0.56, RESTING, RESTING]]  # noqa: E731
+LOOKS['mas36'].update({
+    'cycle': {'end': 1.0, 'spring': [4.5, 0.65], 'kick': [0.68, 0.01], 'opening': [0.3, 1.2, 1.0], 'right': [[0.0, 0], [0.2, 1], [0.8, 1], [0.98, 0]], 'keys': {'bolt': WORKED(0.22)},
+              'sounds': [(RELOAD + 'boltopen', 0.24), (RELOAD + 'boltclose', 0.5)],
+              'poses': [[0.22, [10, 14, 9], 'see', [0.06, -0.165, -0.42]], [0.48, [15, 19, 14], 'see', [0.05, -0.15, -0.40]], [0.7, [9, 13, 8], 'see', [0.06, -0.17, -0.42]]]},
+    'unjam': {'end': 2.15, 'spring': [3.6, 0.65], 'kick': [1.66, 0.012], 'opening': [0.3, 1.2, 1.0], 'right': [[0.05, 0], [0.38, 1], [1.8, 1], [2.1, 0]], 'keys': {'bolt': [*WORKED(0.42), *WORKED(1.2)]},
+              'sounds': [(RELOAD + 'boltopen', 0.44), (RELOAD + 'boltclose', 0.72), (RELOAD + 'boltopen', 1.22), (RELOAD + 'boltclose', 1.5)],
+              'poses': [[0.4, [12, 19, 10], 'see', [0.05, -0.15, -0.38]], [0.7, [18, 25, 16], 'see', [0.05, -0.13, -0.35]], [1.0, [11, 19, 9], 'see', [0.05, -0.155, -0.38]],
+                        [1.45, [18, 25, 16], 'see', [0.05, -0.13, -0.35]], [1.72, [10, 17, 8], 'see', [0.055, -0.16, -0.39]], [1.98, *SETTLED]]}})
+LOOKS['stg77'] = {'inspect': {  # the handle drawn right back and let go, then the magazine side
+    'end': 5.0, 'spring': [2.8, 0.65], 'kick': [2.3, 0.008], 'opening': [0, -1.2, 3.75],
+    'keys': {name: [[1.4, RESTING, RESTING], [1.72, RESTING, [0, 0, 1.8]], [2.2, RESTING, [0, 0, 1.8]], [2.3, RESTING, RESTING]] for name in STG_PARTS},
+    'hand': [[0.45, 'rest'], [1.05, 'lid'], [2.3, 'lid'], [2.8, 'rest']],
+    'sounds': [(FOLEY + 'raise', 0.0), (RELOAD + 'boltopen', 1.45), (RELOAD + 'boltclose', 2.16), (FOLEY + 'twist', 2.9), (FOLEY + 'end', 4.2)],
+    'poses': [[0.2, *WOUND], [0.75, [2, 18, -16], 'see', [0.208, -0.232, -0.05]], [1.3, [4, 21, -20], 'see', [0.21, -0.226, -0.045]], [1.8, [10, 24, -25], 'see', [0.217, -0.212, -0.028]], [2.1, [7, 23, -23], 'see', [0.215, -0.218, -0.035]],
+              [2.42, [0, 18, -15], 'see', [0.207, -0.238, -0.055]], [2.85, *SETTLED], [3.4, [9, -6, 10], 'see', [0.09, -0.23, -0.27]], [3.95, [12, -8, 14], 'see', [0.085, -0.22, -0.26]], [4.5, *SETTLED]]}}
+HAULED = lambda *keys: {name: [[t, RESTING, [0, 0, 1.7 * f]] for t, f in keys] for name in STG_PARTS}  # noqa: E731
+LOOKS['stg77'].update({
+    'charge': {'end': 1.2, 'spring': [4.2, 0.65], 'kick': [0.72, 0.01], 'opening': [0, -1.2, 3.75], 'keys': HAULED((0.42, 0), (0.6, 1), (0.66, 1), (0.72, 0)),
+               'hand': [[0.03, 'rest'], [0.38, 'lid'], [0.72, 'lid'], [1.08, 'rest']], 'sounds': [(RELOAD + 'riflecock', 0.44)],
+               'poses': [[0.36, [3, 20, -19], 'see', [0.21, -0.23, -0.045]], [0.62, [9, 23, -24], 'see', [0.217, -0.214, -0.028]], [0.76, [0, 18, -16], 'see', [0.207, -0.238, -0.055]], [1.0, *SETTLED]]},
+    'unjam': {  # the handle hauled back twice, held the second time to shake the case out
+               'end': 2.1, 'spring': [4.0, 0.62], 'kick': [1.56, 0.014], 'opening': [0, -1.2, 3.75], 'keys': HAULED((0.44, 0), (0.6, 1), (0.66, 1), (0.73, 0), (0.92, 0), (1.08, 1), (1.48, 1), (1.56, 0)),
+               'hand': [[0.03, 'rest'], [0.38, 'lid'], [1.57, 'lid'], [1.98, 'rest']], 'sounds': [(RELOAD + 'boltopen', 0.44), (RELOAD + 'boltclose', 0.6), (RELOAD + 'boltopen', 0.92), (RELOAD + 'boltclose', 1.43)],
+               'poses': [[0.36, [3, 20, -19], 'see', [0.21, -0.23, -0.045]], [0.62, [9, 23, -24], 'see', [0.217, -0.214, -0.028]], [0.78, [1, 19, -17], 'see', [0.208, -0.236, -0.053]], [1.08, [10, 24, -10], 'see', [0.217, -0.212, -0.028]],
+                         [1.24, [7, 24, 8], 'see', [0.213, -0.222, -0.035]], [1.4, [10, 25, -6], 'see', [0.216, -0.212, -0.03]], [1.6, [0, 18, -14], 'see', [0.207, -0.24, -0.055]], [1.86, *SETTLED]]}})
+SPAS_PARTS = {'pump': {'node': 'pomp', 'role': 'pump', 'about': RESTING}, 'bolt': {'node': 'bolt', 'role': 'bolt', 'about': RESTING}}
+PUMPED = lambda *keys: {name: [[t, RESTING, [0, 0, 1.3 * f]] for t, f in keys] for name in SPAS_PARTS}  # noqa: E731
+LOOKS['spas12'] = {'loadStartEmpty': {  # pump back, laid over with the port up, the first shell dropped in, pump shut, over into the load
+    'end': 1.6, 'into': True, 'spring': [4.0, 0.7], 'opening': [0.3, 1.6, -2.9], 'kick': [1.16, 0.01], 'parts': SPAS_PARTS, 'keys': PUMPED((0.12, 0), (0.25, 1), (1.02, 1), (1.14, 0)),
+    'poses': [[0.24, [15, 30, 30], 'see', [0.03, -0.165, -0.42]], [0.5, [17, 40, 58], 'see', [0.01, -0.175, -0.38]], [0.8, [21, 42, 64], 'see', [0.01, -0.155, -0.375]],
+              [1.0, [15, 38, 48], 'see', [0.02, -0.18, -0.39]], [1.16, [20, 38, 26], 'see', [0.03, -0.16, -0.40]]],
+    'carry': {'seat': SHELL, 'stops': True, 'hold': [0.0, -0.01, 0.07], 'reach': 0.0, 'keys': [
+        [0.46, [-14, 0, 22], [-0.27, -0.58, -0.37], None], [0.68, RESTING, RESTING, [1.6, 2.2, -2.7], True], [0.8, RESTING, RESTING, [0.8, 1.75, -2.9], True], [0.88, RESTING, RESTING, [0.2, 1.5, -2.95], True]]},
+    'hand': [[0.05, 'rest'], [0.24, 'rest'], [0.45, 'item'], [0.8, 'item'], [0.98, 'rest'], [1.18, 'rest'], [1.56, 'pouch']],
+    'sounds': [(RELOAD + 'shotguncockopen', 0.12), (SPAS + 'cloth_move_3', 0.42), (RELOAD + 'shotgunreload', 0.8), (RELOAD + 'shotguncockclose', 1.02)]},
+    'fire': {'end': 0.25, 'sounds': [], 'poses': [[0.12, RESTING, RESTING]], 'kick': [0.05, 0.034]},  # shoved back and up; MineAssault's own recoil hardly moves a gun this heavy
+    'cycle': {  # the kick ridden back, the pump hauled with it and driven home
+    'end': 0.7, 'spring': [5.0, 0.6], 'kick': [0.44, 0.016], 'parts': SPAS_PARTS, 'keys': PUMPED((0.1, 0), (0.24, 1), (0.29, 1), (0.43, 0)),
+    'sounds': [(RELOAD + 'shotguncockopen', 0.1), (RELOAD + 'shotguncockclose', 0.3)],
+    'poses': [[0.12, [5, 4, -5], [0.0, 0.004, 0.012]], [0.25, [9, 7, -10], [0.004, 0.0, 0.03]], [0.42, [1, 2, -3], [0.0, -0.006, -0.008]], [0.56, [-1, -0.5, 1], [0.0, 0.002, 0.0]]]},
+    'unjam': {  # port up: racked hard, looked into, racked again
+    'end': 1.8, 'spring': [4.2, 0.65], 'opening': [0.3, 1.6, -2.9], 'kick': [1.12, 0.012], 'parts': SPAS_PARTS,
+    'keys': PUMPED((0.36, 0), (0.48, 1), (0.82, 1), (0.9, 0.8), (0.96, 1), (1.02, 1), (1.12, 0)),
+    'sounds': [(RELOAD + 'shotguncockopen', 0.36), (RELOAD + 'shotguncockopen', 0.9), (RELOAD + 'shotguncockclose', 1.02)],
+    'poses': [[0.34, [16, 32, 30], 'see', [0.03, -0.17, -0.41]], [0.5, [21, 37, 44], 'see', [0.02, -0.15, -0.39]], [0.8, [18, 36, 50], 'see', [0.02, -0.16, -0.385]],
+              [0.97, [24, 40, 52], 'see', [0.015, -0.145, -0.38]], [1.13, [12, 30, 30], 'see', [0.03, -0.18, -0.41]], [1.55, *SETTLED]]}}
+LOOKS['spas12']['inspect'] = {  # left side, the pump drawn half back to see the shell, shut; then the port under it
+    'end': 4.8, 'spring': [2.8, 0.65], 'kick': [2.42, 0.01], 'opening': [0, 1.0, -2.4], 'parts': SPAS_PARTS,
+    'keys': {name: [[1.45, RESTING, RESTING], [1.7, RESTING, [0, 0, 0.9]], [2.28, RESTING, [0, 0, 0.9]], [2.42, RESTING, RESTING]] for name in ('pump', 'bolt')},
+    'sounds': [(FOLEY + 'raise', 0.0), (RELOAD + 'shotguncockopen', 1.5), (RELOAD + 'shotguncockclose', 2.28), (FOLEY + 'twist', 2.75), (FOLEY + 'end', 4.0)],
+    'poses': [[0.2, *WOUND], [0.7, [12, 34, -20], 'see', [0.02, -0.155, -0.40]], [1.35, [16, 38, -25], 'see', [0.02, -0.14, -0.39]], [1.8, [18, 26, 12], 'see', [0.03, -0.145, -0.385]], [2.25, [20, 28, 15], 'see', [0.03, -0.135, -0.38]],
+              [2.5, [14, 25, 8], 'see', [0.04, -0.175, -0.375]], [3.1, [18, 42, -46], 'see', [0.01, -0.15, -0.39]], [3.7, [22, 45, -52], 'see', [0.01, -0.135, -0.385]], [4.35, *SETTLED]]}
+# the flamethrowers' tank: in its two hoops, slid forward till its foot is out of the front one, out to the side past the hoop's tip, away below the screen
+TANK, AHEAD, ASIDE = [0, -1.0, 3.5], [0, -1.05, -2.5], [-2.5, -2.0, -2.8]
+AWAY = [[25, 10, 40], [-0.46, -1.0, -0.3], None]
 for gun in ('flamer', 'flamer_topaz', 'flamer_daybreaker'):
-    LOOKS[gun].update(loads(('reloadTactical', 'reloadEmpty'),  # rolled over to show the tank: twisted loose, drawn forward out of its hoops, a full one slid back in and turned home
-        end=4.5, spring=[2.2, 0.68], opening=[0, -2.0, 2.6], kick=[3.12, 0.01],
-        poses=[[0.55, [12, 26, -34], 'see', [0.02, -0.17, -0.42]], [1.1, [15, 31, -42], 'see', [0.01, -0.15, -0.42]], [1.6, [12, 27, -36], 'see', [0.02, -0.16, -0.42]],
-               [2.3, [14, 29, -39], 'see', [0.02, -0.155, -0.42]], [3.05, [16, 32, -44], 'see', [0.01, -0.145, -0.42]], [3.3, [12, 27, -36], 'see', [0.02, -0.165, -0.42]], [3.75, [14, 29, -39], 'see', [0.02, -0.155, -0.42]], [4.25, *SETTLED]],
-        carry={'part': 'magazine', 'role': 'mag_socket', 'seat': TANK, 'stops': True, 'hold': [-0.05, -0.10, -0.06], 'keys': [
-            [0.9, RESTING, RESTING, TANK, True], [1.12, [0, 0, 28], RESTING, TANK, True], [1.48, [0, 0, 28], RESTING, AHEAD, True], [1.68, [-12, 8, 28], RESTING, UNDER, True], [2.0, [25, 10, 40], [-0.42, -0.6, -0.36], None],
-            [2.12, [25, 10, 40], [-0.42, -0.6, -0.36], None], [2.5, [-12, 8, 28], RESTING, UNDER, True], [2.72, [0, 0, 28], RESTING, AHEAD, True], [3.12, [0, 0, 28], RESTING, TANK, True], [3.32, [0, 0, 28], RESTING, TANK, True], [3.6, RESTING, RESTING, TANK, True]]},
-        hand=[[0.05, 'rest'], [0.85, 'item'], [3.65, 'item'], [4.2, 'rest']],
-        sounds=[(RELOAD + 'openlatch', 0.95), (RELOAD + 'impact', 1.75), (RELOAD + 'insertcanister', 3.0), (RELOAD + 'revolverclose', 3.5), (RELOAD + 'pressurevalve', 3.55)]))
+    LOOKS[gun].update(loads(('reloadTactical', 'reloadEmpty'),  # rolled over to show the tank: twisted loose, drawn forward out of its hoops, dropped away; a full one slid back in and turned home
+        end=4.7, spring=[2.0, 0.6], opening=[0, -2.0, 2.6], kick=[3.24, 0.022],
+        poses=[[0.4, [6, 5, -36], 'see', [0.03, -0.215, -0.40]], [0.7, [13, 4, -52], 'see', [0.02, -0.195, -0.39]], [1.12, [17, 3, -60], 'see', [0.0, -0.18, -0.38]],  # drops as the left hand leaves it
+               [1.5, [22, 2, -58], 'see', [0.0, -0.165, -0.38]], [1.78, [33, 0, -55], 'see', [0.0, -0.135, -0.375]], [2.3, [19, 2, -57], 'see', [0.0, -0.185, -0.38]],  # springs up as the weight comes off, sags on the one arm
+               [2.75, [23, 1, -59], 'see', [0.0, -0.165, -0.38]], [3.24, [9, 4, -52], 'see', [0.01, -0.225, -0.37]], [3.55, [18, 2, -61], 'see', [0.0, -0.185, -0.38]],  # borne down by the full one
+               [3.95, [9, 4, -44], 'see', [0.03, -0.215, -0.39]], [4.4, *SETTLED]],
+        carry={'part': 'magazine', 'role': 'mag_socket', 'seat': TANK, 'stops': True, 'hold': [-0.05, -0.10, 0.0], 'keys': [
+            [0.9, RESTING, RESTING, TANK, True], [1.12, [0, 0, 28], RESTING, TANK, True], [1.5, [0, 0, 28], RESTING, AHEAD, True], [1.68, [-8, 8, 28], RESTING, ASIDE, True], [2.02, *AWAY],
+            [2.28, *AWAY], [2.66, [-8, 8, 28], RESTING, ASIDE, True], [2.86, [0, 0, 28], RESTING, AHEAD, True], [3.24, [0, 0, 28], RESTING, TANK, True], [3.42, [0, 0, 28], RESTING, TANK, True], [3.7, RESTING, RESTING, TANK, True]]},
+        hand=[[0.05, 'rest'], [0.85, 'item'], [3.75, 'item'], [4.35, 'rest']],
+        sounds=[(RELOAD + 'openlatch', 0.95), (RELOAD + 'impact', 1.95), (RELOAD + 'insertcanister', 3.1), (RELOAD + 'revolverclose', 3.6), (RELOAD + 'pressurevalve', 3.65)]))
 LOOKS['pepperbox'] = {'inspect': {  # both sides, the barrels flicked round and left to run down; six, so every 60 degrees looks alike
     'end': 4.4, 'spring': [3.6, 0.62], 'kick': [1.75, 0.004], 'keys': {'cylinder': spun(1.75, (0.1, 80), (0.5, 420), (1.0, 640), (1.5, 710), (1.8, 720))},
     'hand': [[0.5, 'rest'], [1.55, [-1.3, 1.2, -3.6]], [1.75, [-1.5, 0.1, -3.6]], [1.9, [-1.6, -1.2, -3.4]], [2.2, 'pouch'], [2.9, 'pouch'], [3.5, 'rest']],
@@ -1659,7 +1766,7 @@ class Load:
             return lined, r
         pouch = self.pouch(t)
         # over the opening's rim, not straight across it
-        rim = [0, 0.05, 0] if np.ndim(slide[0][1]) else self.axis * np.sign(slide[0][1]) * self.s.get('over', 0.05)
+        rim = self.s.get('rim', [0, 0.05, 0]) if np.ndim(slide[0][1]) else self.axis * np.sign(slide[0][1]) * self.s.get('over', 0.05)
         over = r @ rim * np.sin(np.pi * f)
         centre = pouch + (lined - pouch) * f + over
         if self.s.get('gripped'):
@@ -1735,7 +1842,7 @@ class Load:
             turn, move = self.part(lid, t)
             hinge = np.multiply(self.s['parts'][lid]['about'], self.m)
             return self.reach(t, keyed.rotation(turn) @ (np.multiply(self.s['lid'], self.m) - hinge) + hinge + move,
-                              reach=self.s.get('reach', REACH))
+                              reach=self.s.get('lid_reach', self.s.get('reach', REACH)))
         if what == 'pouch':  # as it will hold the round there: the next loop starts from this very pose
             return self.gripping(t, self.pouch(t)) if self.s.get('gripped') else self.reach(t, self.pouch(t))
         if what == 'work':  # the breech ring's rim: the hand turns it part of the way round
@@ -1780,7 +1887,7 @@ class Load:
             hinge = np.multiply(self.s['parts'][self.s['pulls']]['about'], self.m)
             pipe = (keyed.rotation(turn) @ (pipe - hinge) + hinge if self.s.get('righty') else pipe) + move
         for what, point in (('grip', self.grip), ('pipe', pipe)):
-            frames[what] = self.reach(t, point, 'right')
+            frames[what] = self.reach(t, point, 'right', self.s.get('grasp', REACH))
         frames['grip'][:3, :3], frames['grip'][:3, 3] = self.hold['right'], 0
         keys = self.s['right']
         f = float(path([[k, [w]] for k, w in keys], t)[0])
@@ -1884,7 +1991,7 @@ class Look(Load):
         super().__init__({**{k: v for k, v in spec.items() if k not in ('round', 'old', 'swap', 'belt', 'each', 'parts', 'right', 'spring', 'hits')
                              and not (k in ('lever', 'mount') and v not in keys)},
                           'end': look['end'], 'hand': look.get('hand', [[0, 'rest']]), 'kick': look.get('kick', [look['end'] + 9, 0]),
-                          **{k: look[k] for k in ('right', 'old', 'work') if k in look},
+                          **{k: look[k] for k in ('right', 'old', 'work', 'reach') if k in look},
                           'parts': {name: {**part, 'keys': keys[name]} for name, part in {**spec.get('parts', {}), **look.get('parts', {})}.items()
                                     if name in keys}}, *at)
         if 'carry' in look:
@@ -1894,7 +2001,7 @@ class Look(Load):
         opening = np.multiply(look.get('opening', spec['opening']), self.m) - self.grip
         self.poses = [[0, look.get('from', [0.0] * 6)], *([t, [*turn, *(at if at != 'see' else
                                                       self.eye + view[0] - self.grip - keyed.rotation(turn) @ opening)]]
-                                        for t, turn, at, *view in look['poses']), [look['end'], [0.0] * 6]]
+                                        for t, turn, at, *view in look['poses']), [look['end'], look.get('to', [0.0] * 6)]]
         if 'toss' in look:
             self.s.update(toss=look['toss'], right=True)
         if 'whip' in look:  # sprung about the opening, not the grip: a turn's wobble would swing a far one off the eye
@@ -1973,6 +2080,57 @@ class Look(Load):
         if what != 'round' or 'toy' not in self.s:
             return super().on(what, t)
         return self.reach(t, self.from_view(t, spline([[k, view] for k, _, view in self.s['toy']], t) + [-0.015, -0.085, 0.01]))  # sat on the hand
+
+
+class Charger(Look):
+    """A bolt rifle loaded from a stripper clip: the left hand brings it (`carry`), thumbs the rounds down (`thumb`: from, to, units)
+    and flicks the empty clip off (`flick`). The right hand would do it across the player's view."""
+
+    def __init__(self, spec, look, *at):
+        super().__init__(spec, look, *at)
+        self.s['charger'] = look['charger']
+
+    def push(self, t):
+        a, b, down = self.s['charger']['thumb']
+        return down * self.m * smooth((t - a) / (b - a))
+
+    THROW = 0.16  # s the hand has the empty clip before it lets it fly
+
+    def carried(self, t):
+        centre, r = super().carried(t)
+        s = max(t - self.s['charger']['flick'], 0.0)
+        pulled = s ** 2 / (2 * self.THROW) if s < self.THROW else s - self.THROW / 2  # gathers speed in the hand, keeps it in the air
+        free = max(s - self.THROW, 0.0)
+        return centre + np.array([0.5, 1.0, 0.1]) * pulled - [0, 4.9 * free ** 2, 0], r @ keyed.rotation(np.array([-260, 90, -520]) * free + np.array([0, 0, -160]) * (pulled - free))
+
+    def stack(self, t):
+        centre, r = self.carried(min(t, self.s['charger']['flick']))
+        return centre + r @ ((ROUNDS - CLIP) * self.m - [0, self.push(t), 0]), r
+
+    def on(self, what, t):
+        if what == 'clip':
+            centre, r = self.carried(min(t, self.s['charger']['flick'] + self.THROW))
+            return self.reach(t, centre + r @ (np.array(self.s['charger']['side'], float) * self.m), reach=self.s['charger']['reach'])
+        if what != 'thumb':
+            return super().on(what, t)
+        centre, r = self.stack(t)
+        return self.reach(t, centre + r @ (np.array(self.s['charger']['top'], float) * self.m), reach=self.s['charger']['reach'])
+
+    def clip(self, start, stop, points, *args):
+        clip, parts = super().clip(start, stop, points, *args)
+        first, done = self.s['carry']['keys'][0][0], self.s['charger']['thumb'][1]
+        points['stowed'] = {'role': 'grip_right', 'offset': vec(STOWED * self.m - self.grip)}
+
+        def cover(t):
+            if not first <= t < done:
+                return {'hidden': True}
+            centre, r = self.stack(t)
+            return {'turn': vec(euler(r)), 'move': vec(centre - STOWED * self.m), 'about': 'stowed'}
+
+        times = np.linspace(start, stop, int(round((stop - start) * 60)) + 1)
+        clip['cover'] = [[round(float(t - start), 6), cover(t), 'linear'] for t in times]
+        clip['hammer'] = [[round(float(t - start), 6), {'hidden': True} if t < done else {}, 'linear'] for t in times]  # the chambered round
+        return clip, {**parts, 'cover': {'role': 'feed_cover'}, 'hammer': {'role': 'hammer'}}
 
 
 def obj_toy(file, picture):
@@ -2232,7 +2390,7 @@ def definition(file, spec, moved):
                 if start <= at < stop:
                     i = count[name] = count.get(name, -1) + 1
                     d['sounds'][f'{name}.0.{i}'] = {
-                        'event': f'wfntm:{event}' if '.' in event else f"wfntm:ntm.weapon.{event if event == 'coilgunreload' else f'reload.{event}'}",
+                        'event': f'wfntm:{event}' if '.' in event or '/' in event else f"wfntm:ntm.weapon.{event if event == 'coilgunreload' else f'reload.{event}'}",
                         'range': 16, 'delay': round(at - start, 3)}
     if 'mag' in spec:
         d['sounds'] = {k: v for k, v in d['sounds'].items() if not k.startswith('unload.')}
@@ -2385,7 +2543,7 @@ def build(gun, looks_only=False):
     if 'each' in spec:  # and every round starts from where the last one left off
         assert np.allclose(load.weapon(spec['each'][0]), load.weapon(last), atol=2e-3)
         assert np.allclose(load.left(spec['each'][0]), load.left(last), atol=2e-3)
-    points, orients, clips, each, parts = {}, {}, {'idle': {'end': 0.1}}, {} if looks_only else segments(spec), {}
+    points, orients, clips, each, parts = {}, {}, {'idle': {'end': 0.1}}, {} if looks_only and 'each' not in spec else segments(spec), {}
     for action, (name, start, stop, rounds) in each.items():
         one = load
         if {'reloadTactical': 'strip', 'reloadEmpty': 'rack'}.get(action) in spec:
@@ -2403,16 +2561,18 @@ def build(gun, looks_only=False):
         clips['sprint'], _ = looks[-1].clip(0, looks[-1].s['end'], points, orients, False)
         each['sprint'] = ('sprint',)
     for name, look in LOOKS.get(gun, {}).items():
-        looks.append(Look(spec, look, *held))
-        assert np.allclose(looks[-1].weapon(look['end']), 0, atol=1e-3)
+        if look.get('into'):  # ends where the round after round begins
+            look = {**look, 'to': [*np.ravel(load.weapon(spec['each'][0]))]}
+        looks.append((Charger if 'charger' in look else Look)(spec, look, *held))
+        assert np.allclose(np.ravel(looks[-1].weapon(look['end'])), look.get('to', 0), atol=1e-3)
         clips[name], moving = looks[-1].clip(0, look['end'], points, orients, 'toy' in look)
         parts = {**parts, **moving}
-        if 'round' in parts and 'toy' not in look and look.get('carry', {}).get('part', 'round' if 'carry' in look else None) != 'round':  # the loaded ones stay on their own nodes
-            clips[name]['round'] = [[0.0, {'hidden': True}], [look['end'], {'hidden': True}]]
         for action in actions(name, spec, LOOKS[gun]):
             file = {'modeSwitch': 'mode_switch', 'idleEmpty': 'idle_empty', 'inspectEmpty': 'inspect_empty', 'inspectUnloaded': 'inspect_unloaded',
-                    'reloadTactical': 'reload_tactical', 'reloadEmpty': 'reload_empty', 'loadStart': 'load_start', 'loadEnd': 'load_end'}.get(action, name)
+                    'reloadTactical': 'reload_tactical', 'reloadEmpty': 'reload_empty', 'loadStart': 'load_start', 'loadStartEmpty': 'load_start_empty', 'loadEnd': 'load_end'}.get(action, name)
             clips[file], each[action] = clips[name], (file,)
+    for name in {clip[0] for clip in each.values()} if 'round' in parts else ():  # or it lies in its seat through every move that never touches it
+        clips[name].setdefault('round', [[0.0, {'hidden': True}], [clips[name]['end'], {'hidden': True}]])
     each = {a: clip for a, clip in each.items() if a in spec.get('only', each)}
     contacts = {'round': 'load_socket', 'magazine': 'mag_socket'}
     with tempfile.TemporaryDirectory() as tmp:
@@ -2450,6 +2610,8 @@ def build(gun, looks_only=False):
         d = json.loads(gun_def.read_text())
         look_sounds(d, spec, LOOKS[gun])
         gun_def.write_text(json.dumps(d, indent=2) + '\n')
+        if 'each' in spec:
+            definition(gun_def, spec, np.zeros(3))
         for one in looks:
             loose = one.loose_arms()
             print(gun, one.s['end'], f'ARM END ON SCREEN {loose}' if loose else '')

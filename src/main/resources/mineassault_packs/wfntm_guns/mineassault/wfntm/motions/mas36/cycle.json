@@ -1,0 +1,9 @@
+{
+  "family": "wfntm:mas36",
+  "action": "cycle",
+  "model": "wfntm:models/motions/mas36/cycle.glb",
+  "clip": "cycle",
+  "start": 0.0,
+  "end": 1.0,
+  "speed": 1.0
+}

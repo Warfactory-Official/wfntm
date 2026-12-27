@@ -138,8 +138,8 @@ Always name the guns. With no names a script rebuilds all of its guns, approved 
 - `path()` in `mas36_load.py` eases to a stop at every key. Use `spline()` or a spring for new motion. Filter the gun first and
   work the hands out from it, or contacts drift.
 - The scan lists a double barrel's top lever as "clear of the gun": it rides the open barrels. Not a fault
-- Look for the same gun in MineAssault first and use its clips. The StG 77's reloads, load, unload, charge and unjam are its AUG's
-  (`ma_motions_bullpup`, `bullpup_tactical`), copied over. The magazine is mostly off screen there, and that is wanted: the sounds tell it
+- Look for the same gun in MineAssault first and use its clips. The StG 77's charge and unjam are still its AUG's
+  (`ma_motions_bullpup`), copied over; its magazine changes are keyed in `hand_load.py` since batch 9, so the magazine is seen
 - Two rounds carried at once leave one floating. Load them one at a time: `each`, `rounds` (double barrels). Do not
   throw out spent shells in the same clip: it reads as two sets of shells
 - A magazine must be drawn at its gun's scale: compare `display.thirdPerson.scale` in both files.
@@ -263,3 +263,30 @@ in that repo. Some reload paths follow existing MineAssault clips; check their l
 - The Shredder has the auto shotguns' `struck_looks`. Its left palm lies on the drum's side, in the hold and in the reload: the drum is too wide for the arm to reach the handguard past it.
 - A hand on a carried part needs both checks: how deep it goes in, and the gap to it over the whole carry. Measure on the scan's
   recorded arms; the offline preview's arm is up to 3 cm off the game's.
+
+**Batch 9, approved 2026-12-26** (SPAS-12, StG 77 reload and inspect, MAS-36 reload and bolt, flamethrower reloads, Tau inspect):
+- Nothing moves by itself: a bolt, lever or handle that travels has a hand on it, and a carried round touches the hand and can be seen.
+- The MAS-36 is `action: manual`: `fire` ends after the trigger, the bolt is a `cycle` clip in the right hand, and firing never jams it.
+  Its rounds rest hidden in the butt (`STOWED`); `Charger` in `hand_load.py` shows them as the left hand brings the clip and thumbs them down.
+  The right hand cannot carry the clip: its arm covers the action from every angle.
+  `grasp` closes the hand on the bolt knob (the default, `REACH`, left it 5 cm off), and
+  `ejectDelay` lets the case go when the bolt is back.
+- Run `tools/test_*.py` for the offline tests. `anim_test.py` and `hold_test.py` drive a running game and clear the player's inventory.
+- The StG 77 changes magazines with the butt under the arm and the muzzle up and right, so the open side faces the eye. The muzzle sags
+  while the left hand is away and jumps as the magazine goes home. A gun held in one hand should always sag like this.
+- `ma_held_round`'s mesh can carry its own offset (SPAS-12). Only the game's pose or `carry_gap.py` after a scan tells if a round floats.
+- The SPAS-12 loads on its side, the port under the receiver to the eye. A `looks_only` gun can have `each` too. The first shell of an
+  empty gun is a look, `loadStartEmpty`, with `into`: it ends in the pose the next shells start from.
+- The muzzle to the left shows a gun's left side: an ejection port on the right is then behind it. Load it over the top.
+- `build()` now hides the carried round in every clip that never moves it. Before, only looks defined after the reload hid it, and the
+  MAS-36's empty clip stood on the rifle through its draw and inspect.
+- A thing thrown off the gun leaves in the hand: `Charger` keeps the fist on the clip for `THROW` s, then lets it fly.
+- A swapped tank or box goes wholly below the screen between the old and the new one, or it reads as the same one put back. Slide it out
+  of its hoops along their own line and only then sideways.
+- A gun with an action needs its own `unjam` and, if manual, `cycle`. A borrowed or missing clip shows as a hand that vanishes or no move.
+- One shell every 0.5 s (`each`) is a good pace for a tube magazine; 1.1 s was too slow.
+- A bullpup rolled away from the right arm (roll below 0) puts its stock through the forearm. Swing the muzzle right and roll toward it.
+- The MK108 and the Shredder have no cocking handle: their `charge` does nothing on purpose.
+- The flare gun plays `flaregun_break`, not `flaregun`. Its approved inspect stays: damped, its arms cut through each other.
+- `reach` tuned for a magazine leaves the hand 3 cm short of a charging handle: give the handle its own `lid_reach`, and measure the gap
+  while it is held (StG 77: -0.005, 0 cm).
