@@ -19,16 +19,12 @@
       "count": 1
     },
     {
-      "ingredient": "wfntm:vehicle_weapons_dura_steel",
-      "count": 1
-    },
-    {
-      "ingredient": "wfntm:vehicle_barrel",
-      "count": 1
-    },
-    {
-      "ingredient": "wfntm:vehicle_armour",
+      "ingredient": "wfntm:vehicle_armour_steel",
       "count": 4
+    },
+    {
+      "ingredient": "wfntm:vehicle_launcher_dura_steel",
+      "count": 1
     }
   ],
   "output_items": [

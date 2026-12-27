@@ -1,0 +1,21 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_frame_titanium",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/titanium",
+      "count": 4
+    },
+    {
+      "material": "steel",
+      "shape": "castplate",
+      "count": 8
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_frame_titanium"
+  ],
+  "duration": 400,
+  "power": 250,
+  "order": 199834
+}

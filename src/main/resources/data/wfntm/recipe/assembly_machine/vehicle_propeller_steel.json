@@ -1,0 +1,20 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_propeller_steel",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/steel",
+      "count": 4
+    },
+    {
+      "ingredient": "hbm:motor",
+      "count": 1
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_propeller_steel"
+  ],
+  "duration": 200,
+  "power": 100,
+  "order": 199816
+}

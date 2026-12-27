@@ -1,0 +1,20 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_propeller_titanium",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/titanium",
+      "count": 4
+    },
+    {
+      "ingredient": "hbm:motor_desh",
+      "count": 1
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_propeller_titanium"
+  ],
+  "duration": 400,
+  "power": 250,
+  "order": 199850
+}

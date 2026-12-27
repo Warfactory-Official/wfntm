@@ -1,0 +1,22 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_hull_desh",
+  "input_items": [
+    {
+      "material": "desh",
+      "shape": "castplate",
+      "count": 8
+    },
+    {
+      "material": "steel",
+      "shape": "weldedplate",
+      "count": 4
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_hull_desh"
+  ],
+  "duration": 1200,
+  "power": 500,
+  "order": 199883
+}

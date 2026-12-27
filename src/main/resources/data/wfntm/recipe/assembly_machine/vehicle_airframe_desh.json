@@ -1,0 +1,16 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_airframe_desh",
+  "input_items": [
+    {
+      "ingredient": "hbm:plate_desh",
+      "count": 16
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_airframe_desh"
+  ],
+  "duration": 900,
+  "power": 500,
+  "order": 199878
+}

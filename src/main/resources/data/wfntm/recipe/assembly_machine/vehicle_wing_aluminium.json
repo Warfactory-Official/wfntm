@@ -1,0 +1,16 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_wing_aluminium",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/aluminium",
+      "count": 12
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_wing_aluminium"
+  ],
+  "duration": 200,
+  "power": 100,
+  "order": 199828
+}

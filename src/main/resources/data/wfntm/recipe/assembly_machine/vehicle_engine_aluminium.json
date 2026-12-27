@@ -1,0 +1,24 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_engine_aluminium",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/aluminium",
+      "count": 8
+    },
+    {
+      "ingredient": "hbm:motor",
+      "count": 1
+    },
+    {
+      "ingredient": "hbm:machine_diesel",
+      "count": 1
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_engine_aluminium"
+  ],
+  "duration": 300,
+  "power": 100,
+  "order": 199821
+}

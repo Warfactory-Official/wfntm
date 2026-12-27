@@ -1,0 +1,21 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_barrel_tcalloy",
+  "input_items": [
+    {
+      "material": "tcalloy",
+      "shape": "castplate",
+      "count": 3
+    },
+    {
+      "ingredient": "#c:mechanisms/weaponsteel",
+      "count": 2
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_barrel_tcalloy"
+  ],
+  "duration": 800,
+  "power": 1000,
+  "order": 199893
+}

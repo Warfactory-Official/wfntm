@@ -1,0 +1,20 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_leg_desh",
+  "input_items": [
+    {
+      "ingredient": "hbm:plate_desh",
+      "count": 2
+    },
+    {
+      "ingredient": "hbm:motor_desh",
+      "count": 1
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_leg_desh"
+  ],
+  "duration": 600,
+  "power": 500,
+  "order": 199871
+}

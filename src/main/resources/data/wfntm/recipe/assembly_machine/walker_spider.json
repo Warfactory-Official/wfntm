@@ -3,33 +3,28 @@
   "name": "wfntm.vehicle.walker_spider",
   "input_items": [
     {
-      "material": "steel",
-      "shape": "castplate",
-      "count": 32
+      "ingredient": "wfntm:vehicle_frame_tcalloy",
+      "count": 2
     },
     {
-      "ingredient": "#c:plates/dura_steel",
-      "count": 48
-    },
-    {
-      "ingredient": "hbm:motor_desh",
-      "count": 16
-    },
-    {
-      "ingredient": "hbm:circuit_advanced",
-      "count": 12
-    },
-    {
-      "ingredient": "#c:mechanisms/weaponsteel",
+      "ingredient": "wfntm:vehicle_leg_tcalloy",
       "count": 8
     },
     {
-      "ingredient": "hbm:crt_display",
+      "ingredient": "wfntm:vehicle_engine_dura_steel",
+      "count": 2
+    },
+    {
+      "ingredient": "wfntm:vehicle_cockpit_dura_steel",
       "count": 1
     },
     {
-      "ingredient": "hbm:machine_combustion_engine",
+      "ingredient": "wfntm:vehicle_weapons_dura_steel",
       "count": 2
+    },
+    {
+      "ingredient": "wfntm:vehicle_armour_steel",
+      "count": 4
     }
   ],
   "output_items": [

@@ -1,0 +1,25 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_jet_engine_tcalloy",
+  "input_items": [
+    {
+      "material": "tcalloy",
+      "shape": "castplate",
+      "count": 3
+    },
+    {
+      "ingredient": "hbm:motor_desh",
+      "count": 1
+    },
+    {
+      "ingredient": "hbm:turbine_tungsten",
+      "count": 1
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_jet_engine_tcalloy"
+  ],
+  "duration": 1200,
+  "power": 1000,
+  "order": 199899
+}

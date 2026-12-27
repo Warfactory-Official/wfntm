@@ -19,11 +19,15 @@
       "count": 1
     },
     {
-      "ingredient": "hbm:motor_desh",
-      "count": 4
+      "ingredient": "hbm:circuit_advanced",
+      "count": 2
     },
     {
-      "ingredient": "hbm:circuit_advanced",
+      "ingredient": "wfntm:vehicle_leg_dura_steel",
+      "count": 2
+    },
+    {
+      "ingredient": "hbm:motor_desh",
       "count": 2
     }
   ],

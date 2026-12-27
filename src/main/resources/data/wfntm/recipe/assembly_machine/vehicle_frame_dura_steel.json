@@ -3,13 +3,13 @@
   "name": "wfntm.vehicle_frame_dura_steel",
   "input_items": [
     {
+      "ingredient": "#c:plates/dura_steel",
+      "count": 4
+    },
+    {
       "material": "steel",
       "shape": "castplate",
       "count": 8
-    },
-    {
-      "ingredient": "#c:plates/dura_steel",
-      "count": 4
     }
   ],
   "output_items": [
@@ -17,5 +17,5 @@
   ],
   "duration": 400,
   "power": 250,
-  "order": 199906
+  "order": 199851
 }

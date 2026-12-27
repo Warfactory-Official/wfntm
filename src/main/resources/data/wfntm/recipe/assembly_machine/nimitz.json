@@ -3,39 +3,36 @@
   "name": "wfntm.vehicle.nimitz",
   "input_items": [
     {
-      "material": "steel",
-      "shape": "weldedplate",
-      "count": 64
+      "ingredient": "wfntm:vehicle_hull_steel",
+      "count": 14
     },
     {
-      "material": "steel",
-      "shape": "weldedplate",
-      "count": 64
+      "ingredient": "wfntm:vehicle_hull_tcalloy",
+      "count": 2
     },
     {
-      "material": "steel",
-      "shape": "castplate",
-      "count": 64
+      "ingredient": "wfntm:vehicle_weapons_desh",
+      "count": 4
     },
     {
-      "ingredient": "hbm:motor_desh",
-      "count": 32
+      "ingredient": "wfntm:vehicle_propeller_dura_steel",
+      "count": 4
+    },
+    {
+      "ingredient": "hbm:machine_large_turbine",
+      "count": 4
     },
     {
       "ingredient": "hbm:circuit_controller",
       "count": 8
     },
     {
-      "ingredient": "#c:mechanisms/weaponsteel",
-      "count": 16
+      "ingredient": "hbm:motor_desh",
+      "count": 20
     },
     {
       "ingredient": "hbm:crt_display",
       "count": 8
-    },
-    {
-      "ingredient": "hbm:machine_large_turbine",
-      "count": 4
     }
   ],
   "output_items": [

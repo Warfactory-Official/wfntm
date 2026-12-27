@@ -1,0 +1,21 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_track_tcalloy",
+  "input_items": [
+    {
+      "material": "tcalloy",
+      "shape": "castplate",
+      "count": 2
+    },
+    {
+      "ingredient": "#c:ingots/any_rubber",
+      "count": 8
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_track_tcalloy"
+  ],
+  "duration": 800,
+  "power": 1000,
+  "order": 199886
+}

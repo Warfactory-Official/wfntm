@@ -9,23 +9,23 @@
   "name": "wfntm.vehicle.b2a",
   "input_items": [
     {
-      "ingredient": "#c:plates/aluminium",
-      "count": 64
+      "ingredient": "wfntm:vehicle_airframe_tcalloy",
+      "count": 2
     },
     {
-      "ingredient": "#c:plates/aluminium",
-      "count": 64
+      "ingredient": "wfntm:vehicle_airframe_aluminium",
+      "count": 2
     },
     {
-      "ingredient": "#c:plates/titanium",
-      "count": 64
+      "ingredient": "wfntm:vehicle_wing_titanium",
+      "count": 4
     },
     {
-      "ingredient": "hbm:motor_desh",
-      "count": 8
+      "ingredient": "wfntm:vehicle_canopy_titanium",
+      "count": 2
     },
     {
-      "ingredient": "hbm:turbine_tungsten",
+      "ingredient": "wfntm:vehicle_jet_engine_titanium",
       "count": 8
     },
     {
@@ -34,7 +34,7 @@
     },
     {
       "ingredient": "hbm:crt_display",
-      "count": 4
+      "count": 2
     }
   ],
   "output_items": [
@@ -49,5 +49,5 @@
   ],
   "duration": 6000,
   "power": 5000,
-  "order": 200022
+  "order": 200025
 }

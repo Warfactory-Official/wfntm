@@ -1,0 +1,16 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_airframe_dura_steel",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/dura_steel",
+      "count": 16
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_airframe_dura_steel"
+  ],
+  "duration": 600,
+  "power": 250,
+  "order": 199861
+}

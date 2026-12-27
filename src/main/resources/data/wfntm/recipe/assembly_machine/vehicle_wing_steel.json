@@ -1,0 +1,16 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_wing_steel",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/steel",
+      "count": 12
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_wing_steel"
+  ],
+  "duration": 200,
+  "power": 100,
+  "order": 199811
+}

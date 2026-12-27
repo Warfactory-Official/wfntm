@@ -3,33 +3,23 @@
   "name": "wfntm.vehicle.meko_a200",
   "input_items": [
     {
-      "material": "steel",
-      "shape": "weldedplate",
-      "count": 32
+      "ingredient": "wfntm:vehicle_hull_steel",
+      "count": 8
     },
     {
-      "material": "steel",
-      "shape": "castplate",
-      "count": 64
-    },
-    {
-      "ingredient": "hbm:motor_desh",
-      "count": 16
-    },
-    {
-      "ingredient": "hbm:circuit_advanced",
-      "count": 16
-    },
-    {
-      "ingredient": "#c:mechanisms/weaponsteel",
-      "count": 16
-    },
-    {
-      "ingredient": "hbm:crt_display",
+      "ingredient": "wfntm:vehicle_engine_desh",
       "count": 4
     },
     {
-      "ingredient": "hbm:machine_combustion_engine",
+      "ingredient": "wfntm:vehicle_weapons_desh",
+      "count": 4
+    },
+    {
+      "ingredient": "wfntm:vehicle_propeller_steel",
+      "count": 2
+    },
+    {
+      "ingredient": "hbm:crt_display",
       "count": 4
     }
   ],

@@ -9,23 +9,19 @@
   "name": "wfntm.vehicle.c130j",
   "input_items": [
     {
-      "ingredient": "#c:plates/aluminium",
-      "count": 64
+      "ingredient": "wfntm:vehicle_airframe_aluminium",
+      "count": 6
     },
     {
-      "ingredient": "#c:plates/aluminium",
-      "count": 64
+      "ingredient": "wfntm:vehicle_wing_aluminium",
+      "count": 4
     },
     {
-      "ingredient": "#c:plates/titanium",
-      "count": 64
+      "ingredient": "wfntm:vehicle_canopy_aluminium",
+      "count": 2
     },
     {
-      "ingredient": "hbm:motor_desh",
-      "count": 8
-    },
-    {
-      "ingredient": "hbm:turbine_tungsten",
+      "ingredient": "wfntm:vehicle_jet_engine_titanium",
       "count": 8
     },
     {
@@ -34,7 +30,7 @@
     },
     {
       "ingredient": "hbm:crt_display",
-      "count": 4
+      "count": 2
     }
   ],
   "output_items": [
@@ -49,5 +45,5 @@
   ],
   "duration": 6000,
   "power": 5000,
-  "order": 200023
+  "order": 200022
 }

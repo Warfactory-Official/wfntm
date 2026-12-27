@@ -1,0 +1,16 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_airframe_steel",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/steel",
+      "count": 16
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_airframe_steel"
+  ],
+  "duration": 300,
+  "power": 100,
+  "order": 199810
+}

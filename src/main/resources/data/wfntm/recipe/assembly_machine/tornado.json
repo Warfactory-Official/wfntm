@@ -9,28 +9,28 @@
   "name": "wfntm.vehicle.tornado",
   "input_items": [
     {
-      "ingredient": "#c:plates/aluminium",
-      "count": 64
+      "ingredient": "wfntm:vehicle_airframe_aluminium",
+      "count": 2
     },
     {
-      "ingredient": "#c:plates/titanium",
-      "count": 48
+      "ingredient": "wfntm:vehicle_airframe_titanium",
+      "count": 1
     },
     {
-      "ingredient": "hbm:motor_desh",
-      "count": 4
+      "ingredient": "wfntm:vehicle_wing_titanium",
+      "count": 2
     },
     {
-      "ingredient": "hbm:turbine_tungsten",
+      "ingredient": "wfntm:vehicle_canopy_titanium",
+      "count": 1
+    },
+    {
+      "ingredient": "wfntm:vehicle_jet_engine_titanium",
       "count": 4
     },
     {
       "ingredient": "hbm:circuit_advanced",
-      "count": 12
-    },
-    {
-      "ingredient": "hbm:crt_display",
-      "count": 2
+      "count": 10
     }
   ],
   "output_items": [

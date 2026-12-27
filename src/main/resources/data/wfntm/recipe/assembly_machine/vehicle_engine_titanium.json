@@ -1,0 +1,24 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_engine_titanium",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/titanium",
+      "count": 8
+    },
+    {
+      "ingredient": "hbm:motor_desh",
+      "count": 1
+    },
+    {
+      "ingredient": "hbm:machine_combustion_engine",
+      "count": 1
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_engine_titanium"
+  ],
+  "duration": 600,
+  "power": 250,
+  "order": 199838
+}

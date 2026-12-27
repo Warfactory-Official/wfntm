@@ -63,10 +63,11 @@ public final class VehiclePlant extends BlockMultiblockMachine implements Worldl
             BlockBehaviour.Properties.of().strength(5.0F, 18.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()
                     .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
     public static final DeferredItem<BlockItem> ITEM = ITEMS.registerSimpleBlockItem(BLOCK);
-    /** What vehicles are built from; recipes: tools/vehicle_recipes.py. */
-    public static final List<DeferredItem<Item>> PARTS = Stream.of("frame_steel", "frame_dura_steel", "wheel", "track_steel",
-            "track_dura_steel", "engine_steel", "engine_dura_steel", "cockpit_steel", "cockpit_dura_steel", "weapons_steel",
-            "weapons_dura_steel", "barrel", "armour").map(part -> ITEMS.registerSimpleItem("vehicle_" + part, new Item.Properties().stacksTo(16))).toList();
+    /** What vehicles are built from, each in every metal; icons: tools/vehicle_parts.py, recipes: tools/vehicle_recipes.py. */
+    public static final List<DeferredItem<Item>> PARTS = Stream.of("steel", "dura_steel", "aluminium", "titanium", "desh", "tcalloy")
+            .flatMap(metal -> Stream.of("frame", "track", "wheel", "leg", "engine", "cockpit", "weapons", "launcher", "barrel", "armour",
+                    "airframe", "wing", "canopy", "rotor", "jet_engine", "hull", "propeller").map(part -> "vehicle_" + part + "_" + metal))
+            .map(part -> ITEMS.registerSimpleItem(part, new Item.Properties().stacksTo(16))).toList();
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VehiclePlantTile>> TILE = TILES.register("vehicle_plant",
             () -> BlockEntities.ticking(VehiclePlantTile::new, VehiclePlantTile::clientTick, VehiclePlantTile::serverTick, BLOCK.get()));
     public static final DeferredHolder<MenuType<?>, MenuType<VehiclePlantMenu>> MENU = MENUS.register("vehicle_plant",
