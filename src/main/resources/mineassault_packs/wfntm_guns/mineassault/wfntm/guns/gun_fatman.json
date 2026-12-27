@@ -111,88 +111,52 @@
       "range": 96.0
     },
     "inspect.0.0": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
+      "event": "wfntm:foley.heavy_bolt.back",
       "range": 16,
-      "delay": 0.0,
+      "delay": 0.983,
       "volume": 1.0
     },
     "inspect.0.1": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "event": "wfntm:foley.heavy_bolt.forward",
       "range": 16,
-      "delay": 1.05,
-      "volume": 0.68
-    },
-    "inspect.0.2": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
-      "range": 16,
-      "delay": 2.28,
-      "volume": 0.51
-    },
-    "inspect.0.3": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_rattle",
-      "range": 16,
-      "delay": 3.5,
+      "delay": 2.233,
       "volume": 1.0
     },
-    "inspect.0.4": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
-      "range": 16,
-      "delay": 4.7,
-      "volume": 0.3
-    },
     "inspectEmpty.0.0": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
+      "event": "wfntm:foley.heavy_bolt.back",
       "range": 16,
-      "delay": 0.0,
+      "delay": 0.983,
       "volume": 1.0
     },
     "inspectEmpty.0.1": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "event": "wfntm:foley.heavy_bolt.forward",
       "range": 16,
-      "delay": 1.05,
-      "volume": 0.68
-    },
-    "inspectEmpty.0.2": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
-      "range": 16,
-      "delay": 2.28,
-      "volume": 0.51
-    },
-    "inspectEmpty.0.3": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_rattle",
-      "range": 16,
-      "delay": 3.5,
+      "delay": 2.233,
       "volume": 1.0
     },
-    "inspectEmpty.0.4": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
-      "range": 16,
-      "delay": 4.7,
-      "volume": 0.3
-    },
     "unjam.0.0": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "event": "wfntm:foley.heavy_bolt.back",
       "range": 16,
-      "delay": 0.47,
-      "volume": 0.68
+      "delay": 0.403,
+      "volume": 1.0
     },
     "unjam.0.1": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "event": "wfntm:foley.heavy_bolt.forward",
       "range": 16,
-      "delay": 0.88,
-      "volume": 0.51
+      "delay": 0.833,
+      "volume": 1.0
     },
     "unjam.0.2": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "event": "wfntm:foley.heavy_bolt.back",
       "range": 16,
-      "delay": 1.07,
-      "volume": 0.68
+      "delay": 1.003,
+      "volume": 1.0
     },
     "unjam.0.3": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "event": "wfntm:foley.heavy_bolt.forward",
       "range": 16,
-      "delay": 1.48,
-      "volume": 0.51
+      "delay": 1.433,
+      "volume": 1.0
     },
     "reloadEmpty.0.0": {
       "event": "wfntm:ntm.weapon.reload.fatmanfull",

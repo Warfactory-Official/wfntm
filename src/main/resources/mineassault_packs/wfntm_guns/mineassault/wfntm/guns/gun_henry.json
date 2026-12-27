@@ -8,7 +8,7 @@
       "perRound": true
     }
   },
-  "action": "closed",
+  "action": "manual",
   "fireModes": [
     "semi"
   ],
@@ -87,17 +87,17 @@
   "animationFamily": "wfntm:henry",
   "sounds": {
     "dryFire": {
-      "event": "wfntm:ma_motions_ar/dry_fire",
+      "event": "wfntm:foley.striker.fall",
       "range": 16
     },
     "fire": {
-      "event": "wfntm:ntm.weapon.fire.rifle",
+      "event": "wfntm:foley.shot.lever",
       "range": 64.0,
       "volume": 1.0,
       "pitch": 1.0
     },
     "fire3p": {
-      "event": "wfntm:ntm.weapon.fire.rifle",
+      "event": "wfntm:foley.shot_far.lever",
       "range": 64.0,
       "volume": 1.0,
       "pitch": 1.0
@@ -107,11 +107,11 @@
       "range": 96.0
     },
     "fireSuppressed": {
-      "event": "wfntm:ma_motions_ar/m4a1/m4a1_silence",
+      "event": "wfntm:foley.quieted.magnum",
       "range": 16.0
     },
     "fireSuppressed3p": {
-      "event": "wfntm:ma_motions_ar/m4a1/m4a1_silence_3p",
+      "event": "wfntm:foley.quieted.magnum",
       "range": 16.0
     },
     "modeSwitch": {
@@ -120,69 +120,99 @@
       "volume": 1.0
     },
     "casing": {
-      "event": "wfntm:ma_synth/casing",
+      "event": "wfntm:foley.casing.762mm",
       "range": 8.0,
       "delay": 0.5
     },
-    "inspect.0.0": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
+    "loadEnd.0.0": {
+      "event": "wfntm:foley.tube.close",
       "range": 16,
-      "delay": 0.0,
+      "delay": 0.313,
       "volume": 1.0
+    },
+    "loadEnd.0.1": {
+      "event": "wfntm:foley.lever.open",
+      "range": 16,
+      "delay": 0.479,
+      "volume": 1.0
+    },
+    "loadEnd.0.2": {
+      "event": "wfntm:foley.lever.close",
+      "range": 16,
+      "delay": 0.718,
+      "volume": 1.0
+    },
+    "inspect.0.0": {
+      "event": "wfntm:foley.lever.open",
+      "range": 16,
+      "delay": 3.149,
+      "volume": 0.6
     },
     "inspect.0.1": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_twist",
+      "event": "wfntm:foley.lever.close",
       "range": 16,
-      "delay": 2.05,
-      "volume": 0.82
-    },
-    "inspect.0.2": {
-      "event": "wfntm:ntm.weapon.reload.levercock",
-      "range": 16,
-      "delay": 2.98,
-      "volume": 0.95
-    },
-    "inspect.0.3": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
-      "range": 16,
-      "delay": 4.7,
-      "volume": 0.3
-    },
-    "inspectEmpty.0.0": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
-      "range": 16,
-      "delay": 0.0,
+      "delay": 3.808,
       "volume": 1.0
     },
+    "inspectEmpty.0.0": {
+      "event": "wfntm:foley.lever.open",
+      "range": 16,
+      "delay": 3.149,
+      "volume": 0.6
+    },
     "inspectEmpty.0.1": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_twist",
+      "event": "wfntm:foley.lever.close",
       "range": 16,
-      "delay": 2.05,
-      "volume": 0.82
-    },
-    "inspectEmpty.0.2": {
-      "event": "wfntm:ntm.weapon.reload.levercock",
-      "range": 16,
-      "delay": 2.98,
-      "volume": 0.95
-    },
-    "inspectEmpty.0.3": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
-      "range": 16,
-      "delay": 4.7,
-      "volume": 0.3
+      "delay": 3.808,
+      "volume": 1.0
     },
     "unjam.0.0": {
-      "event": "wfntm:ntm.weapon.reload.levercock",
+      "event": "wfntm:foley.lever.open",
       "range": 16,
-      "delay": 0.45,
-      "volume": 0.95
+      "delay": 0.649,
+      "volume": 1.0
     },
     "unjam.0.1": {
-      "event": "wfntm:ntm.weapon.reload.levercock",
+      "event": "wfntm:foley.lever.close",
       "range": 16,
-      "delay": 1.1,
-      "volume": 0.95
+      "delay": 0.908,
+      "volume": 1.0
+    },
+    "unjam.0.2": {
+      "event": "wfntm:foley.lever.open",
+      "range": 16,
+      "delay": 1.299,
+      "volume": 1.0
+    },
+    "unjam.0.3": {
+      "event": "wfntm:foley.lever.close",
+      "range": 16,
+      "delay": 1.558,
+      "volume": 1.0
+    },
+    "cycle.0.0": {
+      "event": "wfntm:foley.lever.open",
+      "range": 16,
+      "delay": 0.249,
+      "volume": 1.0
+    },
+    "cycle.0.1": {
+      "event": "wfntm:foley.lever.close",
+      "range": 16,
+      "delay": 0.498,
+      "volume": 1.0
+    },
+    "loadLoop.0.0": {
+      "event": "wfntm:foley.cartridge_in",
+      "range": 16,
+      "delay": 0.31,
+      "volume": 0.6
+    },
+    "loadStart.0.0": {
+      "event": "wfntm:foley.tube.open",
+      "range": 16,
+      "delay": 0.632,
+      "volume": 1.0
     }
   },
   "roundNodes": {
@@ -282,5 +312,6 @@
   ],
   "features": {
     "wfntm:blast_damage": {}
-  }
+  },
+  "ejectDelay": 0.27
 }

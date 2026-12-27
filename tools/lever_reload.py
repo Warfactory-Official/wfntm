@@ -2,7 +2,8 @@
 """Lever gun loading on MineAssault's pump motion (NTM's per-round cycle moves only a shell bone we don't map).
 Gun: MA's roll into the load pose (timing, overshoot) applied to a held pose per gun; one soft give per round. Right hand
 stays on the forend; left hand feeds one round per loop where NTM does (Henry: front of the tube, sleeve swung open;
-Mare's Leg: top of the open receiver). Lever tracks, clip lengths and sounds unchanged.
+Mare's Leg: top of the open receiver). Clip lengths and sounds unchanged; the right hand throws the lever (`LEVER`) and works it
+after each shot (`cycle`, LOOKS in hand_load.py).
 Also seats the Henry's left grip on its forend. Rerun after ntm_gun_pack.py.
 """
 import json
@@ -28,6 +29,12 @@ FOREARM = [0.55, 0.55, -0.62]  # left forearm while feeding, player frame
 PUSH = 0.66  # fraction of the loop where the round goes in
 GIVE = {'turn': [1.4, 0.7, 0.0], 'move': [0.0, -0.007, -0.004]}  # the gun yielding to that push, deg / m
 
+# lever keys [s, deg], opened and shut by the right hand: load_start, load_end
+LEVER = {'henry': ([[0, 0]], [[0.34, 0], [0.52, 62], [0.56, 62], [0.76, 0]]),
+         'maresleg': ([[0.38, 0], [0.62, 62]], [[0.03, 62], [0.27, 0]])}
+THROWN = {'turn': [12, 15, -17], 'move': [-0.06, 0.05, -0.06]}  # the Henry up in view for it, as in its `cycle`; late in the clip the game already fades it out
+SLIP = {'henry': [0, -0.2, -0.3], 'maresleg': [-0.8, -0.2, -0.45]}  # the fist drawn into the loop as the lever opens, or it trails it; as in hand_load.py
+PIVOT = {'henry': [0, 0.25, 2.32], 'maresleg': [0, 0.13, 2.87]}  # as in hand_load.py
 # turn / move: held load pose, about the right grip, player frame (+x right, +y up, -z away)
 # path: NTM's loading spot, gun model units (x right, y up, -z muzzle): approach, mouth, seated (hidden)
 # push / let_go: hand vs shell while it goes in and once it is home, player frame m: below the port, or the hand hides or cuts it
@@ -89,6 +96,20 @@ def committed_lever(path, node='charging_handle'):
             for t, q, m in zip(*committed(path, node))]
 
 
+def levered(keys, end, pivot, grip, slip, hold, points, orients):
+    """(lever, right hand) keys: the hand rides the lever, its wrist giving half the turn, as `Load.right` in hand_load.py."""
+    lever, hand = [], []
+    for t in np.linspace(0, end, int(round(end * 60)) + 1):
+        a, b, f = keyed.ease([[k, np.array([float(deg)])] for k, deg in keys], t)
+        deg = float((a + (b - a) * f)[0])
+        r, name = keyed.rotation([deg * 0.5, 0, 0]) @ hold, f'lever{len(points)}'
+        points[name] = {'role': 'grip_right', 'offset': vec(keyed.rotation([deg, 0, 0]) @ (grip + min(deg / 62, 1) * slip - pivot) + pivot - grip)}
+        orients[name] = {'forearm': vec(r[:, 1]), 'palm': vec(r[:, 0])}
+        lever.append([round(float(t), 6), {'turn': [round(deg, 3), 0, 0], 'about': 'lever'}, 'linear'])
+        hand.append([round(float(t), 6), {'at': name, 'orient': name}, 'linear'])
+    return lever, hand
+
+
 def length(path):
     g = Gltf(path)
     return float(max(np.max(g.accessor(s['input'])) for s in g.doc['animations'][0]['samplers']))
@@ -118,7 +139,7 @@ def weapon_keys(cfg, samples, end):
     return out
 
 
-def clips(gun, ends, open_lever, lever, cfg, socket, metres, ma):
+def clips(gun, ends, opened, shut, cfg, socket, metres, ma):
     back = keyed.rotation(cfg['turn']).T  # player frame -> gun frame while loading
     local = lambda v: back @ np.asarray(v, float)  # noqa: E731
     approach, mouth, seated = (np.multiply(p, metres) - socket for p in cfg['path'])
@@ -140,9 +161,14 @@ def clips(gun, ends, open_lever, lever, cfg, socket, metres, ma):
     if 'push' in cfg:  # the fingers stay below the port as the shell goes in, or they hide it
         pushing, clear = {**loading, 'at': 'push'}, {**loading, 'at': 'let_go'}
         feeding += [[round(loop * f, 4), hand] for f, hand in ((0.44, loading), (0.54, pushing), (0.64, pushing), (0.74, clear), (0.82, clear), (1.0, loading))]
-    held = open_lever[-1][1]  # lever as load_start leaves it
+    held = {'charging_handle': opened[0][-1][1], 'hand_right': opened[1][-1][1]}  # lever and hand as load_start leaves them
     start_keys = weapon_keys(cfg, ma['load_start'], start)
     end_keys = weapon_keys(cfg, ma['load_end'], end)
+    if gun.startswith('henry'):
+        at = np.linspace(0, end, int(round(end * 60)) + 1)
+        w = np.sin(np.pi * np.clip((at - 0.16) / 0.76, 0, 1)) ** 2
+        end_keys = [[round(float(t), 6), {k: vec([np.interp(t, [key[0] for key in end_keys], [key[1][k][i] for key in end_keys]) + f * THROWN[k][i]
+                                                  for i in range(3)]) for k in THROWN}, 'linear'] for t, f in zip(at, w)]
     pose = {'turn': vec(cfg['turn']), 'move': vec(cfg['move'])}
     loop_keys = []
     for t in frames:  # one bump, out and back, peaking as the round seats
@@ -151,11 +177,11 @@ def clips(gun, ends, open_lever, lever, cfg, socket, metres, ma):
     out = {
         'idle': {'end': 0.1},
         'load_start': {'end': start, 'weapon': start_keys, 'round': [[0.0, pouch], [start, pouch]],
-                       'charging_handle': open_lever,
+                       'charging_handle': opened[0], 'hand_right': opened[1],
                        'hand_left': [[0.0, grip], [round(start * 0.5, 3), grip], [start, loading]]},
         'load_loop': {'end': loop, 'weapon': loop_keys, 'round': smooth, 'hand_left': feeding,
-                      'charging_handle': [[0.0, held], [loop, held]]},
-        'load_end': {'end': end, 'weapon': end_keys, 'round': [[0.0, pouch], [end, pouch]], 'charging_handle': lever,
+                      **{part: [[0.0, key], [loop, key]] for part, key in held.items()}},
+        'load_end': {'end': end, 'weapon': end_keys, 'round': [[0.0, pouch], [end, pouch]], 'charging_handle': shut[0], 'hand_right': shut[1],
                      'hand_left': [[0.0, loading], [round(end * 0.5, 3), grip]]},
     }
     if gun.startswith('henry'):
@@ -165,6 +191,20 @@ def clips(gun, ends, open_lever, lever, cfg, socket, metres, ma):
         out['load_loop']['cover'] = twist((0, 90), (loop, 90))
         out['load_end']['cover'] = twist((0, 90), (end * 0.2, 90), (end * 0.42, 0), (end, 0))
     return out
+
+
+def by_hand(gun, d):
+    """A manual action: `fire` ends at the trigger, the case waits for the lever (`cycle`)."""
+    d['action'], d['ejectDelay'] = 'manual', 0.27  # s into `cycle`: the lever right down
+    d['sounds'] = {k: v for k, v in d['sounds'].items() if not k.startswith('charge.')}
+    if gun.startswith('henry'):  # it worked its lever in silence
+        d['sounds']['loadEnd.0.0'] = {'event': 'wfntm:ntm.weapon.reload.levercock', 'range': 16, 'delay': 0.36, 'volume': 0.95}
+    motions = PACK / f'mineassault/wfntm/motions/{gun}'
+    fire = json.loads((motions / 'fire.json').read_text())
+    fire['end'] = 0.25  # with `cycle` the 1 s a shot it always took; NTM's lever swung by itself from 0.6 s
+    (motions / 'fire.json').write_text(json.dumps(fire, indent=2) + '\n')
+    (motions / 'charge.json').unlink(missing_ok=True)  # no manual gun plays it
+    (PACK / f'assets/wfntm/models/motions/{gun}/charge.glb').unlink(missing_ok=True)
 
 
 def build(gun):
@@ -178,7 +218,6 @@ def build(gun):
     ends = {n: length(out / f'{n}.glb') for n in ('load_start', 'load_loop', 'load_end')}
     ends['load_loop'] = cfg.get('loop', ends['load_loop'])
     ma = {name: roll(out / f'{name}.glb', held) for name, held in (('load_start', -1), ('load_end', 0))}
-    open_lever, lever = committed_lever(out / 'load_start.glb'), committed_lever(out / 'load_end.glb')
     shipped = Gltf(out / 'inspect.glb')
     hold = {s: shipped.nodes[shipped.slot(f'contact_grip_{s}')].get('rotation', [0, 0, 0, 1]) for s in ('right', 'left')}
     back = keyed.rotation(cfg['turn']).T
@@ -188,6 +227,11 @@ def build(gun):
     if 'push' in cfg:
         for name in ('push', 'let_go'):
             points[name] = {'role': 'load_socket', 'offset': vec(-cfg['reach'] * forearm + back @ cfg[name])}
+    kind, orients = 'henry' if gun.startswith('henry') else 'maresleg', {}
+    pivot, grip = np.multiply(PIVOT[kind], metres), keyed.Keyed({'keyed': config}).roles['grip_right'][:3, 3]
+    points['lever'] = {'role': 'grip_right', 'offset': vec(pivot - grip)}
+    opened, shut = (levered(keys, ends[name], pivot, grip, np.multiply(SLIP[kind], metres), quaternion_matrix(hold['right'])[:3, :3], points, orients)
+                    for keys, name in zip(LEVER[kind], ('load_start', 'load_end')))
     if gun.startswith('henry'):
         parts['cover'] = {'role': 'feed_cover'}
         points['bore'] = {'role': 'feed_cover', 'offset': [0.0, round(metres, 6), 0.0]}
@@ -204,8 +248,8 @@ def build(gun):
                        'parts': {c: c for c in parts}},
             'actions': {a: [{'clip': c, 'start': 0.0, 'end': ends[c]}] for a, c in actions.items()},
             'keyed': {**config, 'hold': hold, 'parts': parts, 'points': points,
-                      'orient': {'load': {'forearm': vec(forearm), 'palm': vec(back @ [1, 0, 0])}},
-                      'clips': clips(gun, ends, open_lever, lever, cfg, socket, metres, ma)}})
+                      'orient': {'load': {'forearm': vec(forearm), 'palm': vec(back @ [1, 0, 0])}, **orients},
+                      'clips': clips(gun, ends, opened, shut, cfg, socket, metres, ma)}})
         for name in ends:
             shutil.copy(tmp / f'assets/wfntm/models/motions/{gun}/{name}.glb', out / f'{name}.glb')
             scale_round(out / f'{name}.glb', cfg['size'])
@@ -216,7 +260,9 @@ def build(gun):
     d = json.loads(definition.read_text())
     d['roundNodes'] = {'ma_round': 0}
     if 'loop' in cfg:
-        d['sounds']['loadLoop.0.0']['delay'] = round(ends['load_loop'] * 0.62, 3)  # as the thumb pushes
+        d['sounds']['loadLoop.0.0'].update(event='wfntm:ntm.weapon.reload.shotgunreload', delay=round(ends['load_loop'] * 0.62, 3))  # as the thumb pushes
+    if gun != 'maresleg_broken':
+        by_hand(gun, d)
     definition.write_text(json.dumps(d, indent=2) + '\n')
     print(gun, ends)
 

@@ -87,17 +87,17 @@
   "animationFamily": "wfntm:break_pistol",
   "sounds": {
     "dryFire": {
-      "event": "wfntm:ma_motions_revolver/dry_fire",
+      "event": "wfntm:foley.hammer.fall",
       "range": 16
     },
     "fire": {
-      "event": "wfntm:ntm.weapon.fire.pistol",
+      "event": "wfntm:foley.shot.light_revolver",
       "range": 64.0,
       "volume": 1.0,
       "pitch": 1.0
     },
     "fire3p": {
-      "event": "wfntm:ntm.weapon.fire.pistol",
+      "event": "wfntm:foley.shot_far.light_revolver",
       "range": 64.0,
       "volume": 1.0,
       "pitch": 1.0
@@ -113,100 +113,52 @@
       "volume": 1.0
     },
     "inspect.0.0": {
-      "event": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_raise",
+      "event": "wfntm:foley.topbreak.open",
       "range": 16,
-      "delay": 0.0,
+      "delay": 4.957,
       "volume": 1.0
     },
     "inspect.0.1": {
-      "event": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_turn",
+      "event": "wfntm:foley.topbreak.close",
       "range": 16,
-      "delay": 1.95,
-      "volume": 1.0
-    },
-    "inspect.0.2": {
-      "event": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_tilt",
-      "range": 16,
-      "delay": 3.55,
-      "volume": 1.0
-    },
-    "inspect.0.3": {
-      "event": "wfntm:ma_motions_gl/db_short/db_short_reload_empty.a0",
-      "range": 16,
-      "delay": 4.45,
-      "volume": 0.81
-    },
-    "inspect.0.4": {
-      "event": "wfntm:ma_motions_gl/db_short/db_short_reload_empty.a1",
-      "range": 16,
-      "delay": 6.7,
-      "volume": 0.73
-    },
-    "inspect.0.5": {
-      "event": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_end",
-      "range": 16,
-      "delay": 7.5,
+      "delay": 6.922,
       "volume": 1.0
     },
     "inspectEmpty.0.0": {
-      "event": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_raise",
+      "event": "wfntm:foley.topbreak.open",
       "range": 16,
-      "delay": 0.0,
+      "delay": 4.957,
       "volume": 1.0
     },
     "inspectEmpty.0.1": {
-      "event": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_turn",
+      "event": "wfntm:foley.topbreak.close",
       "range": 16,
-      "delay": 1.95,
-      "volume": 1.0
-    },
-    "inspectEmpty.0.2": {
-      "event": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_tilt",
-      "range": 16,
-      "delay": 3.55,
-      "volume": 1.0
-    },
-    "inspectEmpty.0.3": {
-      "event": "wfntm:ma_motions_gl/db_short/db_short_reload_empty.a0",
-      "range": 16,
-      "delay": 4.45,
-      "volume": 0.81
-    },
-    "inspectEmpty.0.4": {
-      "event": "wfntm:ma_motions_gl/db_short/db_short_reload_empty.a1",
-      "range": 16,
-      "delay": 6.7,
-      "volume": 0.73
-    },
-    "inspectEmpty.0.5": {
-      "event": "wfntm:ma_motions_pistol/glock_17/glock17_inspect_end",
-      "range": 16,
-      "delay": 7.5,
+      "delay": 6.922,
       "volume": 1.0
     },
     "loadStart.0.0": {
-      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "event": "wfntm:foley.topbreak.open",
       "range": 16,
-      "delay": 0.3,
+      "delay": 0.417,
       "volume": 1.0
     },
     "loadStart.0.1": {
-      "event": "wfntm:ntm.weapon.reload.magsmallremove",
+      "event": "wfntm:foley.cases_out",
       "range": 16,
-      "delay": 0.6,
-      "volume": 1.0
+      "delay": 0.547,
+      "volume": 0.5
     },
     "loadLoop.0.0": {
-      "event": "wfntm:ntm.weapon.reload.magsmallinsert",
+      "event": "wfntm:foley.round_in",
       "range": 16,
-      "delay": 0.087,
-      "volume": 1.0
+      "delay": 0.267,
+      "volume": 0.6
     },
     "loadEnd.0.0": {
-      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "event": "wfntm:foley.topbreak.close",
       "range": 16,
-      "delay": 0.333,
-      "volume": 0.7
+      "delay": 0.332,
+      "volume": 1.0
     }
   },
   "barrel": {

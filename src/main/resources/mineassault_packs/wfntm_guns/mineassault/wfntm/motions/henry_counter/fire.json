@@ -4,6 +4,6 @@
   "model": "wfntm:models/motions/henry_counter/fire.glb",
   "clip": "fire",
   "start": 0.0,
-  "end": 1.0,
+  "end": 0.25,
   "speed": 1.0
 }

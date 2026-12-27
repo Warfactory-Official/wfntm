@@ -85,19 +85,19 @@
   "animationFamily": "wfntm:g3",
   "sounds": {
     "dryFire": {
-      "event": "wfntm:ntm.weapon.reload.dryfireclick",
+      "event": "wfntm:foley.dry.rifle",
       "range": 16,
       "volume": 1.0,
       "pitch": 0.8
     },
     "fire": {
-      "event": "wfntm:ntm.weapon.fire.assault",
+      "event": "wfntm:foley.shot.g3",
       "range": 64.0,
       "volume": 1.0,
       "pitch": 1.0
     },
     "fire3p": {
-      "event": "wfntm:ntm.weapon.fire.assault",
+      "event": "wfntm:foley.shot_far.g3",
       "range": 64.0,
       "volume": 1.0,
       "pitch": 1.0
@@ -107,11 +107,11 @@
       "range": 96.0
     },
     "fireSuppressed": {
-      "event": "wfntm:ntm.weapon.fire.silenced",
+      "event": "wfntm:foley.quieted.rifle",
       "range": 16.0
     },
     "fireSuppressed3p": {
-      "event": "wfntm:ntm.weapon.fire.silenced",
+      "event": "wfntm:foley.quieted.rifle",
       "range": 16.0
     },
     "modeSwitch": {
@@ -120,7 +120,7 @@
       "volume": 1.0
     },
     "casing": {
-      "event": "wfntm:ma_synth/casing",
+      "event": "wfntm:foley.casing.762mm",
       "range": 8.0,
       "delay": 0.5
     },
@@ -152,12 +152,12 @@
     "inspect.0": {
       "event": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_raise",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspect.1": {
       "event": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_tilt",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspect.2": {
       "event": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_magout",
@@ -177,7 +177,7 @@
     "inspect.5": {
       "event": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_xmag_mvt2",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspect.6": {
       "event": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_close",
@@ -192,17 +192,17 @@
     "inspect.8": {
       "event": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_shoulder",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspectEmpty.0": {
       "event": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_raise",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspectEmpty.1": {
       "event": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_tilt",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspectEmpty.2": {
       "event": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_magout",
@@ -277,7 +277,7 @@
     "inspectEmpty.16": {
       "event": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_shoulder",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "reloadEmpty.2": {
       "event": "wfntm:ma_motions_g3/hk_g3/hk_g3_reload_empty_magdrop",
@@ -307,17 +307,17 @@
     "inspectUnloaded.0": {
       "event": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_raise",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspectUnloaded.1": {
       "event": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_tilt",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspectUnloaded.2": {
       "event": "wfntm:ma_motions_g3/hk_g3/hk_g3_inspect_shoulder",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "reloadEmpty.1.0": {
       "event": "wfntm:ma_stalker/h/g3/reload_empty/magout.a0",
@@ -390,6 +390,16 @@
       "range": 16,
       "delay": 1.15,
       "volume": 1.0
+    },
+    "magSeated": {
+      "event": "wfntm:foley.latch.close",
+      "range": 1,
+      "volume": 0.0
+    },
+    "magSeatedEmpty": {
+      "event": "wfntm:foley.latch.close",
+      "range": 1,
+      "volume": 0.0
     }
   },
   "barrel": {

@@ -88,17 +88,17 @@
   "animationFamily": "wfntm:swing_revolver",
   "sounds": {
     "dryFire": {
-      "event": "wfntm:ma_motions_revolver/dry_fire",
+      "event": "wfntm:foley.hammer.fall",
       "range": 16
     },
     "fire": {
-      "event": "wfntm:ntm.weapon.44shoot",
+      "event": "wfntm:foley.shot.heavy_revolver",
       "range": 64.0,
       "volume": 1.0,
       "pitch": 1.0
     },
     "fire3p": {
-      "event": "wfntm:ntm.weapon.44shoot",
+      "event": "wfntm:foley.shot_far.heavy_revolver",
       "range": 64.0,
       "volume": 1.0,
       "pitch": 1.0
@@ -143,52 +143,52 @@
       "volume": 1.0
     },
     "inspect.0.0": {
-      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "event": "wfntm:foley.cylinder.open",
       "range": 16,
-      "delay": 1.38,
+      "delay": 1.444,
       "volume": 1.0
     },
     "inspect.0.1": {
-      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "event": "wfntm:foley.cylinder.close",
       "range": 16,
-      "delay": 2.95,
-      "volume": 0.7
+      "delay": 2.82,
+      "volume": 1.0
     },
     "inspectEmpty.0.0": {
-      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "event": "wfntm:foley.cylinder.open",
       "range": 16,
-      "delay": 1.38,
+      "delay": 1.444,
       "volume": 1.0
     },
     "inspectEmpty.0.1": {
-      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "event": "wfntm:foley.cylinder.close",
       "range": 16,
-      "delay": 2.95,
-      "volume": 0.7
+      "delay": 2.82,
+      "volume": 1.0
     },
     "loadStart.0.0": {
-      "event": "wfntm:ntm.weapon.reload.revolvercock",
+      "event": "wfntm:foley.cylinder.open",
       "range": 16,
-      "delay": 0.32,
+      "delay": 0.363,
       "volume": 1.0
     },
     "loadStart.0.1": {
-      "event": "wfntm:ntm.weapon.reload.magsmallremove",
+      "event": "wfntm:foley.cases_out",
       "range": 16,
-      "delay": 0.68,
-      "volume": 1.0
+      "delay": 0.627,
+      "volume": 0.5
     },
     "loadLoop.0.0": {
-      "event": "wfntm:ntm.weapon.reload.magsmallinsert",
+      "event": "wfntm:foley.round_in",
       "range": 16,
-      "delay": 0.067,
-      "volume": 1.0
+      "delay": 0.247,
+      "volume": 0.6
     },
     "loadEnd.0.0": {
-      "event": "wfntm:ntm.weapon.reload.revolverclose",
+      "event": "wfntm:foley.cylinder.close",
       "range": 16,
-      "delay": 0.28,
-      "volume": 0.7
+      "delay": 0.15,
+      "volume": 1.0
     }
   },
   "slots": {

@@ -333,7 +333,7 @@ GUNS.update({
     'congolake': {'grips': {'right': [0.03, 1.2, 1.8], 'left': [-0.42, 1.03, -3.07]}, 'holding': '../ma_motions_pump/motions/pump/draw',
                   'carried': 'pump', 'end': 1, 'seat': [0, 1.2, -1], 'opening': [0, 1.8, -0.4], 'poses': [],
                   'parts': {'pump': {'node': 'pomp', 'role': 'pump', 'about': [0, 0, 0]}, 'bolt': {'node': 'bolt', 'role': 'bolt', 'about': [0, 0, 0]}}},
-    **{gun: {'grips': {'right': [0, 0.01, 3.8], 'left': [0, 0.45, -1.3]}, 'holding': f'{gun}/draw', 'lever': 'charging_handle', 'end': 1,
+    **{gun: {'grips': {'right': [0, 0.01, 3.8], 'left': [0, 0.45, -1.3]}, 'holding': f'{gun}/draw', 'lever': 'charging_handle', 'slip': [0, -0.2, -0.3], 'end': 1,
              'seat': [0, 0.28, 0.77], 'opening': [0, 1.0, 1.5], 'poses': [],
              'parts': {'charging_handle': {'node': 'charging handle', 'role': 'charging_handle', 'about': [0, 0.25, 2.32]}}}
        for gun in ('henry', 'henry_lincoln', 'henry_counter')},
@@ -532,6 +532,7 @@ for gun in ('autoshotgun_heretic', 'autoshotgun_sexy'):  # lever, cover, box out
         'hand': [[0.02, 'rest'], [0.22, [-0.5, 1.0, 7.0]], [0.36, [-0.5, 0.9, 6.4]], [0.44, 'lid'], [0.6, 'lid'], [0.94, 'old'], [1.46, 'old'], [1.56, 'round'], [2.26, 'round'],
                  [2.44, [-4.2, 0.6, 4.4]], [2.64, 'lid'], [2.84, 'lid'], [2.94, [-0.5, 0.9, 6.4]], [3.06, [-0.5, 1.0, 7.0]], [3.5, 'rest']],
         'sounds': [('openlatch', 0.25), ('magremove', 1.02), ('maginsert', 2.08), ('revolverclose', 2.76)]}
+GUNS['maresleg']['slip'] = [-0.8, -0.2, -0.45]
 GUNS['maresleg_broken'].update(scale=0.67, hip=[-0.02, 0.03, 0.09])  # small, and all hands at arm's length
 for skin in ('laser_pistol_morning_glory', 'laser_pistol_pew_pew'):
     GUNS[skin] = GUNS['laser_pistol']
@@ -1128,6 +1129,13 @@ LOOKS.update({
         'unjam': LOOKS['henry']['unjam']} for gun in ('maresleg', 'maresleg_broken')},
 })
 LOOKS['maresleg_broken']['inspect'] = LOOKS['henry']['inspect']
+for gun, up, down in (*((gun, [[6, 10, -10], [-0.04, 0.03, -0.04]], [[12, 15, -17], [-0.06, 0.05, -0.06]]) for gun in ('henry', 'henry_lincoln', 'henry_counter')),
+                      ('maresleg', [[7, 2, -8], [0, 0.03, -0.07]], [[12, 3, -14], [0, 0.05, -0.12]])):  # the lever thrown after a shot, brought up into view
+    LOOKS[gun].pop('charge', None)  # no manual gun plays it (`lever_reload.py`)
+    LOOKS[gun]['cycle'] = {
+        'end': 0.75, 'spring': [5.0, 0.6], 'kick': [0.54, 0.012], 'keys': {'charging_handle': swung_down((0.08, 0), (0.29, 62), (0.34, 62), (0.54, 0))},
+        'sounds': [('ntm.weapon.reload.levercock', 0.1)],
+        'poses': [[0.12, *up], [0.31, *down], [0.52, *(np.multiply(down, 0.5).tolist())], [0.64, [0.5, 0, 0.4], [0, 0.001, 0.001]]]}
 for look in LOOKS['maresleg_broken']:  # held out like a pistol: brought in, or the left arm hides the lever
     LOOKS['maresleg_broken'][look] = {**LOOKS['maresleg_broken'][look], 'poses': [[t, turn, np.add(at, [-0.06, 0.07, 0.16]).tolist()]
                                                                                  for t, turn, at in LOOKS['maresleg_broken'][look]['poses']]}
@@ -1878,7 +1886,8 @@ class Load:
             turn, _ = self.part(self.s['lever'], t)
             pivot, out = np.multiply(self.s['parts'][self.s['lever']]['about'], self.m), np.eye(4)
             out[:3, :3] = keyed.rotation(turn * 0.5) @ self.hold['right']
-            out[:3, 3] = keyed.rotation(turn) @ (self.grip - pivot) + pivot - self.grip
+            slip = np.multiply(self.s.get('slip', RESTING), self.m) * min(abs(turn[0]) / 62, 1)  # the fist drawn into the loop as it opens
+            out[:3, 3] = keyed.rotation(turn) @ (self.grip + slip - pivot) + pivot - self.grip
             return out
         frames = {}
         pipe = np.multiply(self.s['pipe'], self.m)

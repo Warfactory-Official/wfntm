@@ -130,17 +130,17 @@
       "volume": 1.0
     },
     "dryFire": {
-      "event": "wfntm:ma_motions_awp/dry_fire",
+      "event": "wfntm:foley.striker.fall",
       "range": 16
     },
     "fire": {
-      "event": "wfntm:ntm.weapon.fire.amat",
+      "event": "wfntm:foley.shot.amat",
       "range": 64.0,
       "volume": 1.0,
       "pitch": 1.0
     },
     "fire3p": {
-      "event": "wfntm:ntm.weapon.fire.amat",
+      "event": "wfntm:foley.shot_far.amat",
       "range": 64.0,
       "volume": 1.0,
       "pitch": 1.0
@@ -150,17 +150,17 @@
       "range": 96.0
     },
     "fireSuppressed": {
-      "event": "wfntm:ma_motions_awp/ai_awp/awp_silence",
+      "event": "wfntm:foley.quieted.amat",
       "range": 16.0
     },
     "fireSuppressed3p": {
-      "event": "wfntm:ma_motions_awp/ai_awp/awp_silence_3p",
+      "event": "wfntm:foley.quieted.amat",
       "range": 16.0
     },
     "inspect.0": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_raise",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspect.1": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_ejectclick",
@@ -170,7 +170,7 @@
     "inspect.10": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_rattle",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspect.12": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_loadround",
@@ -185,7 +185,7 @@
     "inspect.14": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_fast_mvmnt",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspect.15": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_maghit",
@@ -200,7 +200,7 @@
     "inspect.17": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_fast_tilt",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspect.18": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_empty_magpalmhit",
@@ -210,7 +210,7 @@
     "inspect.19": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_end",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspect.2": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_magout",
@@ -220,12 +220,12 @@
     "inspect.3": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_rattle",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspect.4": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_raise1",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspect.5": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_rattle_catchbullet",
@@ -245,7 +245,7 @@
     "inspect.8": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_fast_mvmnt",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspect.9": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_mag_tilt",
@@ -255,7 +255,7 @@
     "inspectEmpty.0": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_raise",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspectEmpty.1": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_ejectclick",
@@ -275,7 +275,7 @@
     "inspectEmpty.12": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_fast_tilt",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspectEmpty.13": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_empty_magpalmhit",
@@ -285,7 +285,7 @@
     "inspectEmpty.14": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_end",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspectEmpty.2": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_magout",
@@ -295,12 +295,12 @@
     "inspectEmpty.3": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_empty_rattle",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspectEmpty.4": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_reload_raise1",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspectEmpty.5": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_boltback",
@@ -310,7 +310,7 @@
     "inspectEmpty.6": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_fast_mvmnt",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspectEmpty.7": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_rechamber_in",
@@ -320,7 +320,7 @@
     "inspectEmpty.9": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_fast_mvmnt",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "loadStart.0": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_raise_first_rattle",
@@ -435,15 +435,15 @@
     "inspectUnloaded.0": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_raise",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "inspectUnloaded.1": {
       "event": "wfntm:ma_motions_awp/ai_awp/awp_inspect_end",
       "range": 16,
-      "volume": 1.0
+      "volume": 0.0
     },
     "casing": {
-      "event": "wfntm:ma_synth/casing",
+      "event": "wfntm:foley.casing.127mm",
       "range": 8.0,
       "delay": 0.5
     },
@@ -470,6 +470,16 @@
       "range": 16,
       "delay": 0.3234,
       "volume": 1.0
+    },
+    "magSeated": {
+      "event": "wfntm:foley.latch.close",
+      "range": 1,
+      "volume": 0.0
+    },
+    "magSeatedEmpty": {
+      "event": "wfntm:foley.latch.close",
+      "range": 1,
+      "volume": 0.0
     }
   },
   "barrel": {

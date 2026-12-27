@@ -136,6 +136,16 @@
       "volume": 0.1,
       "range": 96
     },
+    "magSeated": {
+      "event": "wfntm:foley.latch.close",
+      "range": 1,
+      "volume": 0.0
+    },
+    "magSeatedEmpty": {
+      "event": "wfntm:foley.latch.close",
+      "range": 1,
+      "volume": 0.0
+    },
     "reloadEmpty.0.0": {
       "event": "wfntm:imfe.unscrew",
       "range": 16,

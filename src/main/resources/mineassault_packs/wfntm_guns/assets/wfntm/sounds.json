@@ -2109,5 +2109,984 @@
         "name": "wfntm:imfe/mode"
       }
     ]
+  },
+  "foley.lever.open": {
+    "sounds": [
+      "wfntm:foley/lever_open/0",
+      "wfntm:foley/lever_open/1",
+      "wfntm:foley/lever_open/2"
+    ]
+  },
+  "foley.lever.close": {
+    "sounds": [
+      "wfntm:foley/lever_close/0",
+      "wfntm:foley/lever_close/1",
+      "wfntm:foley/lever_close/2"
+    ]
+  },
+  "foley.tube.open": {
+    "sounds": [
+      "wfntm:foley/tube_open/0",
+      "wfntm:foley/tube_open/1"
+    ]
+  },
+  "foley.tube.close": {
+    "sounds": [
+      "wfntm:foley/tube_close/0",
+      "wfntm:foley/tube_close/1"
+    ]
+  },
+  "foley.pump.back": {
+    "sounds": [
+      "wfntm:foley/pump_back/0",
+      "wfntm:foley/pump_back/1",
+      "wfntm:foley/pump_back/2",
+      "wfntm:foley/pump_back/3",
+      "wfntm:foley/pump_back/4"
+    ]
+  },
+  "foley.pump.forward": {
+    "sounds": [
+      "wfntm:foley/pump_forward/0",
+      "wfntm:foley/pump_forward/1",
+      "wfntm:foley/pump_forward/2",
+      "wfntm:foley/pump_forward/3",
+      "wfntm:foley/pump_forward/4"
+    ]
+  },
+  "foley.bolt.back": {
+    "sounds": [
+      "wfntm:foley/bolt_back/0",
+      "wfntm:foley/bolt_back/1",
+      "wfntm:foley/bolt_back/2",
+      "wfntm:foley/bolt_back/3",
+      "wfntm:foley/bolt_back/4"
+    ]
+  },
+  "foley.bolt.forward": {
+    "sounds": [
+      "wfntm:foley/bolt_forward/0",
+      "wfntm:foley/bolt_forward/1",
+      "wfntm:foley/bolt_forward/2",
+      "wfntm:foley/bolt_forward/3",
+      "wfntm:foley/bolt_forward/4"
+    ]
+  },
+  "foley.handle.back": {
+    "sounds": [
+      "wfntm:foley/handle_back/0",
+      "wfntm:foley/handle_back/1",
+      "wfntm:foley/handle_back/2",
+      "wfntm:foley/handle_back/3",
+      "wfntm:foley/handle_back/4"
+    ]
+  },
+  "foley.handle.forward": {
+    "sounds": [
+      "wfntm:foley/handle_forward/0",
+      "wfntm:foley/handle_forward/1",
+      "wfntm:foley/handle_forward/2",
+      "wfntm:foley/handle_forward/3",
+      "wfntm:foley/handle_forward/4"
+    ]
+  },
+  "foley.heavy_bolt.back": {
+    "sounds": [
+      "wfntm:foley/heavy_bolt_back/0",
+      "wfntm:foley/heavy_bolt_back/1",
+      "wfntm:foley/heavy_bolt_back/2",
+      "wfntm:foley/heavy_bolt_back/3"
+    ]
+  },
+  "foley.heavy_bolt.forward": {
+    "sounds": [
+      "wfntm:foley/heavy_bolt_forward/0",
+      "wfntm:foley/heavy_bolt_forward/1",
+      "wfntm:foley/heavy_bolt_forward/2",
+      "wfntm:foley/heavy_bolt_forward/3"
+    ]
+  },
+  "foley.smg_bolt.back": {
+    "sounds": [
+      "wfntm:foley/smg_bolt_back/0",
+      "wfntm:foley/smg_bolt_back/1"
+    ]
+  },
+  "foley.smg_bolt.forward": {
+    "sounds": [
+      "wfntm:foley/smg_bolt_forward/0",
+      "wfntm:foley/smg_bolt_forward/1"
+    ]
+  },
+  "foley.smg_mag.out": {
+    "sounds": [
+      "wfntm:foley/smg_mag_out/0",
+      "wfntm:foley/smg_mag_out/1",
+      "wfntm:foley/smg_mag_out/2"
+    ]
+  },
+  "foley.smg_mag.in": {
+    "sounds": [
+      "wfntm:foley/smg_mag_in/0",
+      "wfntm:foley/smg_mag_in/1",
+      "wfntm:foley/smg_mag_in/2"
+    ]
+  },
+  "foley.slide.back": {
+    "sounds": [
+      "wfntm:foley/slide_back/0",
+      "wfntm:foley/slide_back/1",
+      "wfntm:foley/slide_back/2"
+    ]
+  },
+  "foley.slide.forward": {
+    "sounds": [
+      "wfntm:foley/slide_forward/0",
+      "wfntm:foley/slide_forward/1",
+      "wfntm:foley/slide_forward/2",
+      "wfntm:foley/slide_forward/3",
+      "wfntm:foley/slide_forward/4"
+    ]
+  },
+  "foley.mag_pistol.out": {
+    "sounds": [
+      "wfntm:foley/mag_pistol_out/0",
+      "wfntm:foley/mag_pistol_out/1",
+      "wfntm:foley/mag_pistol_out/2",
+      "wfntm:foley/mag_pistol_out/3"
+    ]
+  },
+  "foley.mag_pistol.in": {
+    "sounds": [
+      "wfntm:foley/mag_pistol_in/0",
+      "wfntm:foley/mag_pistol_in/1",
+      "wfntm:foley/mag_pistol_in/2",
+      "wfntm:foley/mag_pistol_in/3"
+    ]
+  },
+  "foley.mag_rifle.out": {
+    "sounds": [
+      "wfntm:foley/mag_rifle_out/0",
+      "wfntm:foley/mag_rifle_out/1",
+      "wfntm:foley/mag_rifle_out/2",
+      "wfntm:foley/mag_rifle_out/3"
+    ]
+  },
+  "foley.mag_rifle.in": {
+    "sounds": [
+      "wfntm:foley/mag_rifle_in/0",
+      "wfntm:foley/mag_rifle_in/1",
+      "wfntm:foley/mag_rifle_in/2",
+      "wfntm:foley/mag_rifle_in/3"
+    ]
+  },
+  "foley.mag_heavy.out": {
+    "sounds": [
+      "wfntm:foley/mag_heavy_out/0",
+      "wfntm:foley/mag_heavy_out/1",
+      "wfntm:foley/mag_heavy_out/2"
+    ]
+  },
+  "foley.mag_heavy.in": {
+    "sounds": [
+      "wfntm:foley/mag_heavy_in/0",
+      "wfntm:foley/mag_heavy_in/1",
+      "wfntm:foley/mag_heavy_in/2"
+    ]
+  },
+  "foley.round_in": {
+    "sounds": [
+      "wfntm:foley/round_in/0",
+      "wfntm:foley/round_in/1",
+      "wfntm:foley/round_in/2",
+      "wfntm:foley/round_in/3",
+      "wfntm:foley/round_in/4",
+      "wfntm:foley/round_in/5"
+    ]
+  },
+  "foley.shell_in": {
+    "sounds": [
+      "wfntm:foley/shell_in/0",
+      "wfntm:foley/shell_in/1",
+      "wfntm:foley/shell_in/2",
+      "wfntm:foley/shell_in/3",
+      "wfntm:foley/shell_in/4"
+    ]
+  },
+  "foley.cylinder.open": {
+    "sounds": [
+      "wfntm:foley/cylinder_open/0",
+      "wfntm:foley/cylinder_open/1",
+      "wfntm:foley/cylinder_open/2",
+      "wfntm:foley/cylinder_open/3"
+    ]
+  },
+  "foley.cylinder.close": {
+    "sounds": [
+      "wfntm:foley/cylinder_close/0",
+      "wfntm:foley/cylinder_close/1",
+      "wfntm:foley/cylinder_close/2",
+      "wfntm:foley/cylinder_close/3"
+    ]
+  },
+  "foley.break.open": {
+    "sounds": [
+      "wfntm:foley/break_open/0",
+      "wfntm:foley/break_open/1",
+      "wfntm:foley/break_open/2",
+      "wfntm:foley/break_open/3"
+    ]
+  },
+  "foley.break.close": {
+    "sounds": [
+      "wfntm:foley/break_close/0",
+      "wfntm:foley/break_close/1",
+      "wfntm:foley/break_close/2",
+      "wfntm:foley/break_close/3"
+    ]
+  },
+  "foley.cases_out": {
+    "sounds": [
+      "wfntm:foley/cases_out/0",
+      "wfntm:foley/cases_out/1",
+      "wfntm:foley/cases_out/2",
+      "wfntm:foley/cases_out/3"
+    ]
+  },
+  "foley.hammer.cock": {
+    "sounds": [
+      "wfntm:foley/hammer_cock/0",
+      "wfntm:foley/hammer_cock/1",
+      "wfntm:foley/hammer_cock/2",
+      "wfntm:foley/hammer_cock/3"
+    ]
+  },
+  "foley.hammer.fall": {
+    "sounds": [
+      "wfntm:foley/hammer_fall/0",
+      "wfntm:foley/hammer_fall/1",
+      "wfntm:foley/hammer_fall/2"
+    ]
+  },
+  "foley.striker.fall": {
+    "sounds": [
+      "wfntm:foley/striker_fall/0",
+      "wfntm:foley/striker_fall/1",
+      "wfntm:foley/striker_fall/2",
+      "wfntm:foley/striker_fall/3"
+    ]
+  },
+  "foley.latch.open": {
+    "sounds": [
+      "wfntm:foley/latch_open/0",
+      "wfntm:foley/latch_open/1",
+      "wfntm:foley/latch_open/2"
+    ]
+  },
+  "foley.latch.close": {
+    "sounds": [
+      "wfntm:foley/latch_close/0",
+      "wfntm:foley/latch_close/1",
+      "wfntm:foley/latch_close/2",
+      "wfntm:foley/latch_close/3"
+    ]
+  },
+  "foley.lid.open": {
+    "sounds": [
+      "wfntm:foley/lid_open/0",
+      "wfntm:foley/lid_open/1",
+      "wfntm:foley/lid_open/2"
+    ]
+  },
+  "foley.lid.close": {
+    "sounds": [
+      "wfntm:foley/lid_close/0",
+      "wfntm:foley/lid_close/1",
+      "wfntm:foley/lid_close/2"
+    ]
+  },
+  "foley.belt.lift": {
+    "sounds": [
+      "wfntm:foley/belt_lift/0",
+      "wfntm:foley/belt_lift/1"
+    ]
+  },
+  "foley.belt.lay": {
+    "sounds": [
+      "wfntm:foley/belt_lay/0",
+      "wfntm:foley/belt_lay/1"
+    ]
+  },
+  "foley.topbreak.open": {
+    "sounds": [
+      "wfntm:foley/topbreak_open/0",
+      "wfntm:foley/topbreak_open/1",
+      "wfntm:foley/topbreak_open/2"
+    ]
+  },
+  "foley.topbreak.close": {
+    "sounds": [
+      "wfntm:foley/topbreak_close/0",
+      "wfntm:foley/topbreak_close/1",
+      "wfntm:foley/topbreak_close/2",
+      "wfntm:foley/topbreak_close/3"
+    ]
+  },
+  "foley.cartridge_in": {
+    "sounds": [
+      "wfntm:foley/cartridge_in/0",
+      "wfntm:foley/cartridge_in/1",
+      "wfntm:foley/cartridge_in/2",
+      "wfntm:foley/cartridge_in/3"
+    ]
+  },
+  "foley.rifle_round_in": {
+    "sounds": [
+      "wfntm:foley/rifle_round_in/0",
+      "wfntm:foley/rifle_round_in/1",
+      "wfntm:foley/rifle_round_in/2",
+      "wfntm:foley/rifle_round_in/3"
+    ]
+  },
+  "foley.breech_in": {
+    "sounds": [
+      "wfntm:foley/breech_in/0",
+      "wfntm:foley/breech_in/1",
+      "wfntm:foley/breech_in/2"
+    ]
+  },
+  "foley.dry.pistol": {
+    "sounds": [
+      "wfntm:foley/dry_pistol/0",
+      "wfntm:foley/dry_pistol/1",
+      "wfntm:foley/dry_pistol/2"
+    ]
+  },
+  "foley.dry.rifle": {
+    "sounds": [
+      "wfntm:foley/dry_rifle/0",
+      "wfntm:foley/dry_rifle/1",
+      "wfntm:foley/dry_rifle/2"
+    ]
+  },
+  "foley.dry.smg_bolt": {
+    "sounds": [
+      "wfntm:foley/dry_smg_bolt/0",
+      "wfntm:foley/dry_smg_bolt/1"
+    ]
+  },
+  "foley.dry.heavy_bolt": {
+    "sounds": [
+      "wfntm:foley/dry_heavy_bolt/0",
+      "wfntm:foley/dry_heavy_bolt/1",
+      "wfntm:foley/dry_heavy_bolt/2"
+    ]
+  },
+  "foley.bolt.lift": {
+    "sounds": [
+      "wfntm:foley/bolt_lift/0",
+      "wfntm:foley/bolt_lift/1",
+      "wfntm:foley/bolt_lift/2",
+      "wfntm:foley/bolt_lift/3",
+      "wfntm:foley/bolt_lift/4"
+    ]
+  },
+  "foley.tommy_bolt.back": {
+    "sounds": [
+      "wfntm:foley/tommy_bolt_back/0",
+      "wfntm:foley/tommy_bolt_back/1",
+      "wfntm:foley/tommy_bolt_back/2"
+    ]
+  },
+  "foley.tommy_bolt.forward": {
+    "sounds": [
+      "wfntm:foley/tommy_bolt_forward/0",
+      "wfntm:foley/tommy_bolt_forward/1",
+      "wfntm:foley/tommy_bolt_forward/2"
+    ]
+  },
+  "foley.tommy_mag.out": {
+    "sounds": [
+      "wfntm:foley/tommy_mag_out/0",
+      "wfntm:foley/tommy_mag_out/1",
+      "wfntm:foley/tommy_mag_out/2"
+    ]
+  },
+  "foley.tommy_mag.in": {
+    "sounds": [
+      "wfntm:foley/tommy_mag_in/0",
+      "wfntm:foley/tommy_mag_in/1",
+      "wfntm:foley/tommy_mag_in/2"
+    ]
+  },
+  "foley.aug_handle.back": {
+    "sounds": [
+      "wfntm:foley/aug_handle_back/0",
+      "wfntm:foley/aug_handle_back/1"
+    ]
+  },
+  "foley.aug_handle.forward": {
+    "sounds": [
+      "wfntm:foley/aug_handle_forward/0",
+      "wfntm:foley/aug_handle_forward/1"
+    ]
+  },
+  "foley.aug_mag.out": {
+    "sounds": [
+      "wfntm:foley/aug_mag_out/0",
+      "wfntm:foley/aug_mag_out/1"
+    ]
+  },
+  "foley.aug_mag.in": {
+    "sounds": [
+      "wfntm:foley/aug_mag_in/0",
+      "wfntm:foley/aug_mag_in/1"
+    ]
+  },
+  "foley.light.raise": {
+    "sounds": [
+      "wfntm:foley/light_raise/0",
+      "wfntm:foley/light_raise/1",
+      "wfntm:foley/light_raise/2"
+    ]
+  },
+  "foley.light.turn": {
+    "sounds": [
+      "wfntm:foley/light_turn/0",
+      "wfntm:foley/light_turn/1",
+      "wfntm:foley/light_turn/2",
+      "wfntm:foley/light_turn/3",
+      "wfntm:foley/light_turn/4"
+    ]
+  },
+  "foley.light.settle": {
+    "sounds": [
+      "wfntm:foley/light_settle/0",
+      "wfntm:foley/light_settle/1",
+      "wfntm:foley/light_settle/2"
+    ]
+  },
+  "foley.light.rattle": {
+    "sounds": [
+      "wfntm:foley/light_rattle/0",
+      "wfntm:foley/light_rattle/1",
+      "wfntm:foley/light_rattle/2"
+    ]
+  },
+  "foley.rifle.raise": {
+    "sounds": [
+      "wfntm:foley/rifle_raise/0",
+      "wfntm:foley/rifle_raise/1",
+      "wfntm:foley/rifle_raise/2",
+      "wfntm:foley/rifle_raise/3"
+    ]
+  },
+  "foley.rifle.turn": {
+    "sounds": [
+      "wfntm:foley/rifle_turn/0",
+      "wfntm:foley/rifle_turn/1",
+      "wfntm:foley/rifle_turn/2",
+      "wfntm:foley/rifle_turn/3"
+    ]
+  },
+  "foley.rifle.settle": {
+    "sounds": [
+      "wfntm:foley/rifle_settle/0",
+      "wfntm:foley/rifle_settle/1",
+      "wfntm:foley/rifle_settle/2",
+      "wfntm:foley/rifle_settle/3"
+    ]
+  },
+  "foley.rifle.rattle": {
+    "sounds": [
+      "wfntm:foley/rifle_rattle/0",
+      "wfntm:foley/rifle_rattle/1",
+      "wfntm:foley/rifle_rattle/2"
+    ]
+  },
+  "foley.heavy.raise": {
+    "sounds": [
+      "wfntm:foley/heavy_raise/0",
+      "wfntm:foley/heavy_raise/1",
+      "wfntm:foley/heavy_raise/2"
+    ]
+  },
+  "foley.heavy.turn": {
+    "sounds": [
+      "wfntm:foley/heavy_turn/0",
+      "wfntm:foley/heavy_turn/1",
+      "wfntm:foley/heavy_turn/2"
+    ]
+  },
+  "foley.heavy.settle": {
+    "sounds": [
+      "wfntm:foley/heavy_settle/0",
+      "wfntm:foley/heavy_settle/1",
+      "wfntm:foley/heavy_settle/2",
+      "wfntm:foley/heavy_settle/3"
+    ]
+  },
+  "foley.heavy.rattle": {
+    "sounds": [
+      "wfntm:foley/heavy_rattle/0",
+      "wfntm:foley/heavy_rattle/1",
+      "wfntm:foley/heavy_rattle/2"
+    ]
+  },
+  "foley.shot.uzi": {
+    "sounds": [
+      "wfntm:foley/shot_uzi/0",
+      "wfntm:foley/shot_uzi/1",
+      "wfntm:foley/shot_uzi/2",
+      "wfntm:foley/shot_uzi/3"
+    ]
+  },
+  "foley.shot_far.uzi": {
+    "sounds": [
+      "wfntm:foley/shot_far_uzi/0",
+      "wfntm:foley/shot_far_uzi/1",
+      "wfntm:foley/shot_far_uzi/2",
+      "wfntm:foley/shot_far_uzi/3"
+    ]
+  },
+  "foley.shot.tommy": {
+    "sounds": [
+      "wfntm:foley/shot_tommy/0",
+      "wfntm:foley/shot_tommy/1",
+      "wfntm:foley/shot_tommy/2",
+      "wfntm:foley/shot_tommy/3"
+    ]
+  },
+  "foley.shot_far.tommy": {
+    "sounds": [
+      "wfntm:foley/shot_far_tommy/0",
+      "wfntm:foley/shot_far_tommy/1",
+      "wfntm:foley/shot_far_tommy/2",
+      "wfntm:foley/shot_far_tommy/3"
+    ]
+  },
+  "foley.shot.am180": {
+    "sounds": [
+      "wfntm:foley/shot_am180/0",
+      "wfntm:foley/shot_am180/1",
+      "wfntm:foley/shot_am180/2",
+      "wfntm:foley/shot_am180/3"
+    ]
+  },
+  "foley.shot_far.am180": {
+    "sounds": [
+      "wfntm:foley/shot_far_am180/0",
+      "wfntm:foley/shot_far_am180/1",
+      "wfntm:foley/shot_far_am180/2",
+      "wfntm:foley/shot_far_am180/3"
+    ]
+  },
+  "foley.shot.lever": {
+    "sounds": [
+      "wfntm:foley/shot_lever/0",
+      "wfntm:foley/shot_lever/1",
+      "wfntm:foley/shot_lever/2",
+      "wfntm:foley/shot_lever/3"
+    ]
+  },
+  "foley.shot_far.lever": {
+    "sounds": [
+      "wfntm:foley/shot_far_lever/0",
+      "wfntm:foley/shot_far_lever/1",
+      "wfntm:foley/shot_far_lever/2",
+      "wfntm:foley/shot_far_lever/3"
+    ]
+  },
+  "foley.shot.mas36": {
+    "sounds": [
+      "wfntm:foley/shot_mas36/0",
+      "wfntm:foley/shot_mas36/1",
+      "wfntm:foley/shot_mas36/2",
+      "wfntm:foley/shot_mas36/3"
+    ]
+  },
+  "foley.shot_far.mas36": {
+    "sounds": [
+      "wfntm:foley/shot_far_mas36/0",
+      "wfntm:foley/shot_far_mas36/1",
+      "wfntm:foley/shot_far_mas36/2",
+      "wfntm:foley/shot_far_mas36/3"
+    ]
+  },
+  "foley.shot.amat": {
+    "sounds": [
+      "wfntm:foley/shot_amat/0",
+      "wfntm:foley/shot_amat/1",
+      "wfntm:foley/shot_amat/2",
+      "wfntm:foley/shot_amat/3"
+    ]
+  },
+  "foley.shot_far.amat": {
+    "sounds": [
+      "wfntm:foley/shot_far_amat/0",
+      "wfntm:foley/shot_far_amat/1",
+      "wfntm:foley/shot_far_amat/2",
+      "wfntm:foley/shot_far_amat/3"
+    ]
+  },
+  "foley.shot.spas12": {
+    "sounds": [
+      "wfntm:foley/shot_spas12/0",
+      "wfntm:foley/shot_spas12/1",
+      "wfntm:foley/shot_spas12/2",
+      "wfntm:foley/shot_spas12/3"
+    ]
+  },
+  "foley.shot_far.spas12": {
+    "sounds": [
+      "wfntm:foley/shot_far_spas12/0",
+      "wfntm:foley/shot_far_spas12/1",
+      "wfntm:foley/shot_far_spas12/2",
+      "wfntm:foley/shot_far_spas12/3"
+    ]
+  },
+  "foley.shot.auto_shotgun": {
+    "sounds": [
+      "wfntm:foley/shot_auto_shotgun/0",
+      "wfntm:foley/shot_auto_shotgun/1",
+      "wfntm:foley/shot_auto_shotgun/2",
+      "wfntm:foley/shot_auto_shotgun/3"
+    ]
+  },
+  "foley.shot_far.auto_shotgun": {
+    "sounds": [
+      "wfntm:foley/shot_far_auto_shotgun/0",
+      "wfntm:foley/shot_far_auto_shotgun/1",
+      "wfntm:foley/shot_far_auto_shotgun/2",
+      "wfntm:foley/shot_far_auto_shotgun/3"
+    ]
+  },
+  "foley.shot.double_barrel": {
+    "sounds": [
+      "wfntm:foley/shot_double_barrel/0",
+      "wfntm:foley/shot_double_barrel/1",
+      "wfntm:foley/shot_double_barrel/2",
+      "wfntm:foley/shot_double_barrel/3"
+    ]
+  },
+  "foley.shot_far.double_barrel": {
+    "sounds": [
+      "wfntm:foley/shot_far_double_barrel/0",
+      "wfntm:foley/shot_far_double_barrel/1",
+      "wfntm:foley/shot_far_double_barrel/2",
+      "wfntm:foley/shot_far_double_barrel/3"
+    ]
+  },
+  "foley.shot.liberator": {
+    "sounds": [
+      "wfntm:foley/shot_liberator/0",
+      "wfntm:foley/shot_liberator/1",
+      "wfntm:foley/shot_liberator/2",
+      "wfntm:foley/shot_liberator/3"
+    ]
+  },
+  "foley.shot_far.liberator": {
+    "sounds": [
+      "wfntm:foley/shot_far_liberator/0",
+      "wfntm:foley/shot_far_liberator/1",
+      "wfntm:foley/shot_far_liberator/2",
+      "wfntm:foley/shot_far_liberator/3"
+    ]
+  },
+  "foley.shot.maresleg": {
+    "sounds": [
+      "wfntm:foley/shot_maresleg/0",
+      "wfntm:foley/shot_maresleg/1",
+      "wfntm:foley/shot_maresleg/2",
+      "wfntm:foley/shot_maresleg/3"
+    ]
+  },
+  "foley.shot_far.maresleg": {
+    "sounds": [
+      "wfntm:foley/shot_far_maresleg/0",
+      "wfntm:foley/shot_far_maresleg/1",
+      "wfntm:foley/shot_far_maresleg/2",
+      "wfntm:foley/shot_far_maresleg/3"
+    ]
+  },
+  "foley.shot.aug": {
+    "sounds": [
+      "wfntm:foley/shot_aug/0",
+      "wfntm:foley/shot_aug/1",
+      "wfntm:foley/shot_aug/2",
+      "wfntm:foley/shot_aug/3"
+    ]
+  },
+  "foley.shot_far.aug": {
+    "sounds": [
+      "wfntm:foley/shot_far_aug/0",
+      "wfntm:foley/shot_far_aug/1",
+      "wfntm:foley/shot_far_aug/2",
+      "wfntm:foley/shot_far_aug/3"
+    ]
+  },
+  "foley.shot.g3": {
+    "sounds": [
+      "wfntm:foley/shot_g3/0",
+      "wfntm:foley/shot_g3/1",
+      "wfntm:foley/shot_g3/2",
+      "wfntm:foley/shot_g3/3"
+    ]
+  },
+  "foley.shot_far.g3": {
+    "sounds": [
+      "wfntm:foley/shot_far_g3/0",
+      "wfntm:foley/shot_far_g3/1",
+      "wfntm:foley/shot_far_g3/2",
+      "wfntm:foley/shot_far_g3/3"
+    ]
+  },
+  "foley.shot.carbine": {
+    "sounds": [
+      "wfntm:foley/shot_carbine/0",
+      "wfntm:foley/shot_carbine/1",
+      "wfntm:foley/shot_carbine/2",
+      "wfntm:foley/shot_carbine/3"
+    ]
+  },
+  "foley.shot_far.carbine": {
+    "sounds": [
+      "wfntm:foley/shot_far_carbine/0",
+      "wfntm:foley/shot_far_carbine/1",
+      "wfntm:foley/shot_far_carbine/2",
+      "wfntm:foley/shot_far_carbine/3"
+    ]
+  },
+  "foley.shot.light_pistol": {
+    "sounds": [
+      "wfntm:foley/shot_light_pistol/0",
+      "wfntm:foley/shot_light_pistol/1",
+      "wfntm:foley/shot_light_pistol/2",
+      "wfntm:foley/shot_light_pistol/3"
+    ]
+  },
+  "foley.shot_far.light_pistol": {
+    "sounds": [
+      "wfntm:foley/shot_far_light_pistol/0",
+      "wfntm:foley/shot_far_light_pistol/1",
+      "wfntm:foley/shot_far_light_pistol/2",
+      "wfntm:foley/shot_far_light_pistol/3"
+    ]
+  },
+  "foley.shot.pistol": {
+    "sounds": [
+      "wfntm:foley/shot_pistol/0",
+      "wfntm:foley/shot_pistol/1",
+      "wfntm:foley/shot_pistol/2",
+      "wfntm:foley/shot_pistol/3"
+    ]
+  },
+  "foley.shot_far.pistol": {
+    "sounds": [
+      "wfntm:foley/shot_far_pistol/0",
+      "wfntm:foley/shot_far_pistol/1",
+      "wfntm:foley/shot_far_pistol/2",
+      "wfntm:foley/shot_far_pistol/3"
+    ]
+  },
+  "foley.shot.light_revolver": {
+    "sounds": [
+      "wfntm:foley/shot_light_revolver/0",
+      "wfntm:foley/shot_light_revolver/1",
+      "wfntm:foley/shot_light_revolver/2",
+      "wfntm:foley/shot_light_revolver/3"
+    ]
+  },
+  "foley.shot_far.light_revolver": {
+    "sounds": [
+      "wfntm:foley/shot_far_light_revolver/0",
+      "wfntm:foley/shot_far_light_revolver/1",
+      "wfntm:foley/shot_far_light_revolver/2",
+      "wfntm:foley/shot_far_light_revolver/3"
+    ]
+  },
+  "foley.shot.heavy_revolver": {
+    "sounds": [
+      "wfntm:foley/shot_heavy_revolver/0",
+      "wfntm:foley/shot_heavy_revolver/1",
+      "wfntm:foley/shot_heavy_revolver/2",
+      "wfntm:foley/shot_heavy_revolver/3"
+    ]
+  },
+  "foley.shot_far.heavy_revolver": {
+    "sounds": [
+      "wfntm:foley/shot_far_heavy_revolver/0",
+      "wfntm:foley/shot_far_heavy_revolver/1",
+      "wfntm:foley/shot_far_heavy_revolver/2",
+      "wfntm:foley/shot_far_heavy_revolver/3"
+    ]
+  },
+  "foley.shot.magnum": {
+    "sounds": [
+      "wfntm:foley/shot_magnum/0",
+      "wfntm:foley/shot_magnum/1",
+      "wfntm:foley/shot_magnum/2",
+      "wfntm:foley/shot_magnum/3"
+    ]
+  },
+  "foley.shot_far.magnum": {
+    "sounds": [
+      "wfntm:foley/shot_far_magnum/0",
+      "wfntm:foley/shot_far_magnum/1",
+      "wfntm:foley/shot_far_magnum/2",
+      "wfntm:foley/shot_far_magnum/3"
+    ]
+  },
+  "foley.shot.rocket": {
+    "sounds": [
+      "wfntm:foley/shot_rocket/0",
+      "wfntm:foley/shot_rocket/1",
+      "wfntm:foley/shot_rocket/2",
+      "wfntm:foley/shot_rocket/3"
+    ]
+  },
+  "foley.shot_far.rocket": {
+    "sounds": [
+      "wfntm:foley/shot_far_rocket/0",
+      "wfntm:foley/shot_far_rocket/1",
+      "wfntm:foley/shot_far_rocket/2",
+      "wfntm:foley/shot_far_rocket/3"
+    ]
+  },
+  "foley.shot.m2": {
+    "sounds": [
+      "wfntm:foley/shot_m2/0",
+      "wfntm:foley/shot_m2/1",
+      "wfntm:foley/shot_m2/2",
+      "wfntm:foley/shot_m2/3"
+    ]
+  },
+  "foley.shot_far.m2": {
+    "sounds": [
+      "wfntm:foley/shot_far_m2/0",
+      "wfntm:foley/shot_far_m2/1",
+      "wfntm:foley/shot_far_m2/2",
+      "wfntm:foley/shot_far_m2/3"
+    ]
+  },
+  "foley.quieted.smg": {
+    "sounds": [
+      "wfntm:foley/quieted_smg/0",
+      "wfntm:foley/quieted_smg/1",
+      "wfntm:foley/quieted_smg/2",
+      "wfntm:foley/quieted_smg/3"
+    ]
+  },
+  "foley.quieted.smg45": {
+    "sounds": [
+      "wfntm:foley/quieted_smg45/0",
+      "wfntm:foley/quieted_smg45/1",
+      "wfntm:foley/quieted_smg45/2",
+      "wfntm:foley/quieted_smg45/3"
+    ]
+  },
+  "foley.quieted.pistol": {
+    "sounds": [
+      "wfntm:foley/quieted_pistol/0",
+      "wfntm:foley/quieted_pistol/1",
+      "wfntm:foley/quieted_pistol/2",
+      "wfntm:foley/quieted_pistol/3"
+    ]
+  },
+  "foley.quieted.magnum": {
+    "sounds": [
+      "wfntm:foley/quieted_magnum/0",
+      "wfntm:foley/quieted_magnum/1",
+      "wfntm:foley/quieted_magnum/2",
+      "wfntm:foley/quieted_magnum/3"
+    ]
+  },
+  "foley.quieted.rifle": {
+    "sounds": [
+      "wfntm:foley/quieted_rifle/0",
+      "wfntm:foley/quieted_rifle/1",
+      "wfntm:foley/quieted_rifle/2",
+      "wfntm:foley/quieted_rifle/3"
+    ]
+  },
+  "foley.quieted.aug": {
+    "sounds": [
+      "wfntm:foley/quieted_aug/0",
+      "wfntm:foley/quieted_aug/1",
+      "wfntm:foley/quieted_aug/2",
+      "wfntm:foley/quieted_aug/3"
+    ]
+  },
+  "foley.quieted.shotgun": {
+    "sounds": [
+      "wfntm:foley/quieted_shotgun/0",
+      "wfntm:foley/quieted_shotgun/1",
+      "wfntm:foley/quieted_shotgun/2",
+      "wfntm:foley/quieted_shotgun/3"
+    ]
+  },
+  "foley.quieted.auto_shotgun": {
+    "sounds": [
+      "wfntm:foley/quieted_auto_shotgun/0",
+      "wfntm:foley/quieted_auto_shotgun/1",
+      "wfntm:foley/quieted_auto_shotgun/2",
+      "wfntm:foley/quieted_auto_shotgun/3"
+    ]
+  },
+  "foley.quieted.amat": {
+    "sounds": [
+      "wfntm:foley/quieted_amat/0",
+      "wfntm:foley/quieted_amat/1",
+      "wfntm:foley/quieted_amat/2",
+      "wfntm:foley/quieted_amat/3"
+    ]
+  },
+  "foley.quieted.machine_gun": {
+    "sounds": [
+      "wfntm:foley/quieted_machine_gun/0",
+      "wfntm:foley/quieted_machine_gun/1",
+      "wfntm:foley/quieted_machine_gun/2",
+      "wfntm:foley/quieted_machine_gun/3"
+    ]
+  },
+  "foley.casing.9mm": {
+    "sounds": [
+      "wfntm:foley/casing_9mm/0",
+      "wfntm:foley/casing_9mm/1",
+      "wfntm:foley/casing_9mm/2",
+      "wfntm:foley/casing_9mm/3"
+    ]
+  },
+  "foley.casing.556mm": {
+    "sounds": [
+      "wfntm:foley/casing_556mm/0",
+      "wfntm:foley/casing_556mm/1",
+      "wfntm:foley/casing_556mm/2",
+      "wfntm:foley/casing_556mm/3"
+    ]
+  },
+  "foley.casing.762mm": {
+    "sounds": [
+      "wfntm:foley/casing_762mm/0",
+      "wfntm:foley/casing_762mm/1",
+      "wfntm:foley/casing_762mm/2",
+      "wfntm:foley/casing_762mm/3"
+    ]
+  },
+  "foley.casing.127mm": {
+    "sounds": [
+      "wfntm:foley/casing_127mm/0",
+      "wfntm:foley/casing_127mm/1",
+      "wfntm:foley/casing_127mm/2",
+      "wfntm:foley/casing_127mm/3"
+    ]
+  },
+  "foley.casing.shotgun": {
+    "sounds": [
+      "wfntm:foley/casing_shotgun/0",
+      "wfntm:foley/casing_shotgun/1",
+      "wfntm:foley/casing_shotgun/2",
+      "wfntm:foley/casing_shotgun/3"
+    ]
   }
 }

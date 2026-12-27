@@ -1,0 +1,294 @@
+Shell casings/casings/127mm_concrete_1.ogg
+Shell casings/casings/127mm_concrete_2.ogg
+Shell casings/casings/127mm_concrete_3.ogg
+Shell casings/casings/127mm_concrete_4.ogg
+Shell casings/casings/556mm_concrete_1.ogg
+Shell casings/casings/556mm_concrete_2.ogg
+Shell casings/casings/556mm_concrete_3.ogg
+Shell casings/casings/556mm_concrete_4.ogg
+Shell casings/casings/762mm_concrete_1.ogg
+Shell casings/casings/762mm_concrete_2.ogg
+Shell casings/casings/762mm_concrete_3.ogg
+Shell casings/casings/762mm_concrete_4.ogg
+Shell casings/casings/9mm_concrete_1.ogg
+Shell casings/casings/9mm_concrete_2.ogg
+Shell casings/casings/9mm_concrete_3.ogg
+Shell casings/casings/9mm_concrete_4.ogg
+Shell casings/casings/shotgun_concrete_1.ogg
+Shell casings/casings/shotgun_concrete_2.ogg
+Shell casings/casings/shotgun_concrete_3.ogg
+Shell casings/casings/shotgun_concrete_4.ogg
+Suppressed gunfire/weapons/_sd/stereo/357/sd_close_1.ogg
+Suppressed gunfire/weapons/_sd/stereo/357/sd_close_2.ogg
+Suppressed gunfire/weapons/_sd/stereo/357/sd_close_3.ogg
+Suppressed gunfire/weapons/_sd/stereo/357/sd_close_4.ogg
+Suppressed gunfire/weapons/_sd/stereo/762_nato/sd_close_1.ogg
+Suppressed gunfire/weapons/_sd/stereo/762_nato/sd_close_2.ogg
+Suppressed gunfire/weapons/_sd/stereo/762_nato/sd_close_3.ogg
+Suppressed gunfire/weapons/_sd/stereo/762_nato/sd_close_4.ogg
+Suppressed gunfire/weapons/_sd/stereo/aug/sd_close_1.ogg
+Suppressed gunfire/weapons/_sd/stereo/aug/sd_close_2.ogg
+Suppressed gunfire/weapons/_sd/stereo/aug/sd_close_3.ogg
+Suppressed gunfire/weapons/_sd/stereo/aug/sd_close_4.ogg
+Suppressed gunfire/weapons/_sd/stereo/beretta/sd_close_1.ogg
+Suppressed gunfire/weapons/_sd/stereo/beretta/sd_close_2.ogg
+Suppressed gunfire/weapons/_sd/stereo/beretta/sd_close_3.ogg
+Suppressed gunfire/weapons/_sd/stereo/beretta/sd_close_4.ogg
+Suppressed gunfire/weapons/_sd/stereo/m249/sd_close_1.ogg
+Suppressed gunfire/weapons/_sd/stereo/m249/sd_close_2.ogg
+Suppressed gunfire/weapons/_sd/stereo/m249/sd_close_3.ogg
+Suppressed gunfire/weapons/_sd/stereo/m249/sd_close_4.ogg
+Suppressed gunfire/weapons/_sd/stereo/m82/sd_close_1.ogg
+Suppressed gunfire/weapons/_sd/stereo/m82/sd_close_2.ogg
+Suppressed gunfire/weapons/_sd/stereo/m82/sd_close_3.ogg
+Suppressed gunfire/weapons/_sd/stereo/m82/sd_close_4.ogg
+Suppressed gunfire/weapons/_sd/stereo/smg45/sd_close_1.ogg
+Suppressed gunfire/weapons/_sd/stereo/smg45/sd_close_2.ogg
+Suppressed gunfire/weapons/_sd/stereo/smg45/sd_close_3.ogg
+Suppressed gunfire/weapons/_sd/stereo/smg45/sd_close_4.ogg
+Suppressed gunfire/weapons/_sd/stereo/smg9/sd_close_1.ogg
+Suppressed gunfire/weapons/_sd/stereo/smg9/sd_close_2.ogg
+Suppressed gunfire/weapons/_sd/stereo/smg9/sd_close_3.ogg
+Suppressed gunfire/weapons/_sd/stereo/smg9/sd_close_4.ogg
+Suppressed gunfire/weapons/_sd/stereo/spas12/sd_close_1.ogg
+Suppressed gunfire/weapons/_sd/stereo/spas12/sd_close_2.ogg
+Suppressed gunfire/weapons/_sd/stereo/spas12/sd_close_3.ogg
+Suppressed gunfire/weapons/_sd/stereo/spas12/sd_close_4.ogg
+Suppressed gunfire/weapons/_sd/stereo/usas12/sd_close_1.ogg
+Suppressed gunfire/weapons/_sd/stereo/usas12/sd_close_2.ogg
+Suppressed gunfire/weapons/_sd/stereo/usas12/sd_close_3.ogg
+Suppressed gunfire/weapons/_sd/stereo/usas12/sd_close_4.ogg
+Weapon handling and other effects/weapon/winchester1873/lever.ogg
+Weapon handling and other effects/weapon/winchester1873/win_add_cartridge.ogg
+Weapon handling and other effects/weapon/winchester1873/win_add_cartridge1.ogg
+Weapon handling and other effects/weapon/winchester1873/win_add_cartridge2.ogg
+Weapon handling and other effects/weapon/winchester1873/win_add_cartridge3.ogg
+Weapon handling and other effects/weapon/winchester1873/win_add_cartridge_empty.ogg
+Weapon handling and other effects/weapon/winchester1873/win_misfire.ogg
+Weapon handling and other effects/weapons/92fs/1911_reload_empty.ogg
+Weapon handling and other effects/weapons/92fs/92fs_reload_empty.ogg
+Weapon handling and other effects/weapons/92fs/usp_reload_empty.ogg
+Weapon handling and other effects/weapons/_dryfire/1911_hammer.ogg
+Weapon handling and other effects/weapons/_dryfire/357_dry.ogg
+Weapon handling and other effects/weapons/_dryfire/ar_hammer.ogg
+Weapon handling and other effects/weapons/_dryfire/beretta_hammer.ogg
+Weapon handling and other effects/weapons/_dryfire/fal_hammer.ogg
+Weapon handling and other effects/weapons/_dryfire/glock_hammer.ogg
+Weapon handling and other effects/weapons/_dryfire/k98_hammer.ogg
+Weapon handling and other effects/weapons/_dryfire/m249_bolt.ogg
+Weapon handling and other effects/weapons/_dryfire/mosin_hammer.ogg
+Weapon handling and other effects/weapons/_dryfire/pkm_bolt.ogg
+Weapon handling and other effects/weapons/_dryfire/revolver_dry.ogg
+Weapon handling and other effects/weapons/_dryfire/rpd_bolt.ogg
+Weapon handling and other effects/weapons/_dryfire/rsh12_dry.ogg
+Weapon handling and other effects/weapons/_dryfire/shotgun_hammer.ogg
+Weapon handling and other effects/weapons/_dryfire/sks_hammer.ogg
+Weapon handling and other effects/weapons/_dryfire/sniper_dry.ogg
+Weapon handling and other effects/weapons/_dryfire/uzi_bolt.ogg
+Weapon handling and other effects/weapons/ash12/ash12_reload_empty.ogg
+Weapon handling and other effects/weapons/bm16/bm16_reload_l.ogg
+Weapon handling and other effects/weapons/bm16/bm16_reload_lr.ogg
+Weapon handling and other effects/weapons/g3/g3_reload_empty.ogg
+Weapon handling and other effects/weapons/glock/glock_reload_empty.ogg
+Weapon handling and other effects/weapons/glock/glock_unjam.ogg
+Weapon handling and other effects/weapons/hpsa/hpsa_reload_empty.ogg
+Weapon handling and other effects/weapons/ithacam37/pump.ogg
+Weapon handling and other effects/weapons/ithacam37/pump_t.ogg
+Weapon handling and other effects/weapons/k98/bolt.ogg
+Weapon handling and other effects/weapons/k98/kar98k_cartridge_1.ogg
+Weapon handling and other effects/weapons/k98/kar98k_cartridge_2.ogg
+Weapon handling and other effects/weapons/k98/kar98k_cartridge_3.ogg
+Weapon handling and other effects/weapons/k98/kar98k_cartridge_4.ogg
+Weapon handling and other effects/weapons/k98mod/bolt.ogg
+Weapon handling and other effects/weapons/librarian_hk21/reload_empty.ogg
+Weapon handling and other effects/weapons/librarian_hk21/unjam.ogg
+Weapon handling and other effects/weapons/librarian_m249/reload_empty.ogg
+Weapon handling and other effects/weapons/librarian_m249/unjam_empty.ogg
+Weapon handling and other effects/weapons/m14/m14_reload_empty.ogg
+Weapon handling and other effects/weapons/mac10/mac10_reload.ogg
+Weapon handling and other effects/weapons/mac10/mac10_reload_empty.ogg
+Weapon handling and other effects/weapons/mac10/mac10_unjam.ogg
+Weapon handling and other effects/weapons/mosin/bolt.ogg
+Weapon handling and other effects/weapons/mosin/bolt_new.ogg
+Weapon handling and other effects/weapons/mosin/mosin_unjam.ogg
+Weapon handling and other effects/weapons/mp412/mp412_ammocheck_partial.ogg
+Weapon handling and other effects/weapons/mp412/mp412_cock.ogg
+Weapon handling and other effects/weapons/mp412/mp412_reload.ogg
+Weapon handling and other effects/weapons/mp412/mp412_reload_empty.ogg
+Weapon handling and other effects/weapons/mp412/mp412_reload_partial.ogg
+Weapon handling and other effects/weapons/pkm_prince/pkm_reload_empty.ogg
+Weapon handling and other effects/weapons/pkm_prince/pkm_unjam.ogg
+Weapon handling and other effects/weapons/remington870/pump.ogg
+Weapon handling and other effects/weapons/remington870/rem870_pump.ogg
+Weapon handling and other effects/weapons/remington870/remington870_load.ogg
+Weapon handling and other effects/weapons/rsh12/rsh12_cock.ogg
+Weapon handling and other effects/weapons/rsh12/rsh12_reload.ogg
+Weapon handling and other effects/weapons/rsh12/rsh12_unjam.ogg
+Weapon handling and other effects/weapons/saiga/saiga_reload_empty.ogg
+Weapon handling and other effects/weapons/saiga/saiga_unjam.ogg
+Weapon handling and other effects/weapons/sks/sks_unjam.ogg
+Weapon handling and other effects/weapons/spas/load1.ogg
+Weapon handling and other effects/weapons/spas/load2.ogg
+Weapon handling and other effects/weapons/spas/load4.ogg
+Weapon handling and other effects/weapons/spas/load6.ogg
+Weapon handling and other effects/weapons/thompson/1921_new_reload.ogg
+Weapon handling and other effects/weapons/thompson/1921_new_reload_empty.ogg
+Weapon handling and other effects/weapons/thompson/m1a1_new_reload.ogg
+Weapon handling and other effects/weapons/thompson/m1a1_new_unjam.ogg
+Weapon handling and other effects/weapons/toz34/handling/toz34_teivaz_reload_both.ogg
+Weapon handling and other effects/weapons/toz34/handling/toz34_teivaz_unjam.ogg
+Weapon handling and other effects/weapons/toz34/toz34_reload_lr_new.ogg
+Weapon handling and other effects/weapons/uzi/uzi_reload.ogg
+Weapon handling and other effects/weapons/uzi/uzi_reload_empty.ogg
+Weapon handling and other effects/weapons/uzi/uzi_unjam.ogg
+Weapon handling and other effects/weapons/winchestertco/pump.ogg
+Weapon handling and other effects/weapons/wpn_aug_augmented/aug_new_reload_empty.ogg
+Weapon handling and other effects/weapons/wpn_aug_augmented/aug_new_unjam.ogg
+weapon fire/mgun/mounted_weapon_1.ogg
+weapon fire/mgun/mounted_weapon_2.ogg
+weapon fire/mgun/mounted_weapon_3.ogg
+weapon fire/mgun/mounted_weapon_4.ogg
+weapon fire/weapons/_gunfire/mono/aug/close_1.ogg
+weapon fire/weapons/_gunfire/mono/aug/close_2.ogg
+weapon fire/weapons/_gunfire/mono/aug/close_3.ogg
+weapon fire/weapons/_gunfire/mono/aug/close_4.ogg
+weapon fire/weapons/_gunfire/mono/beretta/close_1.ogg
+weapon fire/weapons/_gunfire/mono/beretta/close_2.ogg
+weapon fire/weapons/_gunfire/mono/beretta/close_3.ogg
+weapon fire/weapons/_gunfire/mono/beretta/close_4.ogg
+weapon fire/weapons/_gunfire/mono/bm16/close_1.ogg
+weapon fire/weapons/_gunfire/mono/bm16/close_2.ogg
+weapon fire/weapons/_gunfire/mono/bm16/close_3.ogg
+weapon fire/weapons/_gunfire/mono/bm16/close_4.ogg
+weapon fire/weapons/_gunfire/mono/deagle/close_1.ogg
+weapon fire/weapons/_gunfire/mono/deagle/close_2.ogg
+weapon fire/weapons/_gunfire/mono/deagle/close_3.ogg
+weapon fire/weapons/_gunfire/mono/deagle/close_4.ogg
+weapon fire/weapons/_gunfire/mono/g3/close_1.ogg
+weapon fire/weapons/_gunfire/mono/g3/close_2.ogg
+weapon fire/weapons/_gunfire/mono/g3/close_3.ogg
+weapon fire/weapons/_gunfire/mono/g3/close_4.ogg
+weapon fire/weapons/_gunfire/mono/k98/close_1.ogg
+weapon fire/weapons/_gunfire/mono/k98/close_2.ogg
+weapon fire/weapons/_gunfire/mono/k98/close_3.ogg
+weapon fire/weapons/_gunfire/mono/k98/close_4.ogg
+weapon fire/weapons/_gunfire/mono/m14/close_1.ogg
+weapon fire/weapons/_gunfire/mono/m14/close_2.ogg
+weapon fire/weapons/_gunfire/mono/m14/close_3.ogg
+weapon fire/weapons/_gunfire/mono/m14/close_4.ogg
+weapon fire/weapons/_gunfire/mono/m82/close_1.ogg
+weapon fire/weapons/_gunfire/mono/m82/close_2.ogg
+weapon fire/weapons/_gunfire/mono/m82/close_3.ogg
+weapon fire/weapons/_gunfire/mono/m82/close_4.ogg
+weapon fire/weapons/_gunfire/mono/mp412/close_1.ogg
+weapon fire/weapons/_gunfire/mono/mp412/close_2.ogg
+weapon fire/weapons/_gunfire/mono/mp412/close_3.ogg
+weapon fire/weapons/_gunfire/mono/mp412/close_4.ogg
+weapon fire/weapons/_gunfire/mono/pm/close_1.ogg
+weapon fire/weapons/_gunfire/mono/pm/close_2.ogg
+weapon fire/weapons/_gunfire/mono/pm/close_3.ogg
+weapon fire/weapons/_gunfire/mono/pm/close_4.ogg
+weapon fire/weapons/_gunfire/mono/ppsh41/close_1.ogg
+weapon fire/weapons/_gunfire/mono/ppsh41/close_2.ogg
+weapon fire/weapons/_gunfire/mono/ppsh41/close_3.ogg
+weapon fire/weapons/_gunfire/mono/ppsh41/close_4.ogg
+weapon fire/weapons/_gunfire/mono/rpg/close_1.ogg
+weapon fire/weapons/_gunfire/mono/rpg/close_2.ogg
+weapon fire/weapons/_gunfire/mono/rpg/close_3.ogg
+weapon fire/weapons/_gunfire/mono/rpg/close_4.ogg
+weapon fire/weapons/_gunfire/mono/spas12/Close_1.ogg
+weapon fire/weapons/_gunfire/mono/spas12/Close_2.ogg
+weapon fire/weapons/_gunfire/mono/spas12/Close_3.ogg
+weapon fire/weapons/_gunfire/mono/spas12/Close_4.ogg
+weapon fire/weapons/_gunfire/mono/thompson/close_1.ogg
+weapon fire/weapons/_gunfire/mono/thompson/close_2.ogg
+weapon fire/weapons/_gunfire/mono/thompson/close_3.ogg
+weapon fire/weapons/_gunfire/mono/thompson/close_4.ogg
+weapon fire/weapons/_gunfire/mono/toz34/Close_1.ogg
+weapon fire/weapons/_gunfire/mono/toz34/Close_2.ogg
+weapon fire/weapons/_gunfire/mono/toz34/Close_3.ogg
+weapon fire/weapons/_gunfire/mono/toz34/Close_4.ogg
+weapon fire/weapons/_gunfire/mono/usas12/close_1.ogg
+weapon fire/weapons/_gunfire/mono/usas12/close_2.ogg
+weapon fire/weapons/_gunfire/mono/usas12/close_3.ogg
+weapon fire/weapons/_gunfire/mono/usas12/close_4.ogg
+weapon fire/weapons/_gunfire/stereo/Rem870/close_1.ogg
+weapon fire/weapons/_gunfire/stereo/Rem870/close_2.ogg
+weapon fire/weapons/_gunfire/stereo/Rem870/close_3.ogg
+weapon fire/weapons/_gunfire/stereo/Rem870/close_4.ogg
+weapon fire/weapons/_gunfire/stereo/aug/close_1.ogg
+weapon fire/weapons/_gunfire/stereo/aug/close_2.ogg
+weapon fire/weapons/_gunfire/stereo/aug/close_3.ogg
+weapon fire/weapons/_gunfire/stereo/aug/close_4.ogg
+weapon fire/weapons/_gunfire/stereo/beretta/close_1.ogg
+weapon fire/weapons/_gunfire/stereo/beretta/close_2.ogg
+weapon fire/weapons/_gunfire/stereo/beretta/close_3.ogg
+weapon fire/weapons/_gunfire/stereo/beretta/close_4.ogg
+weapon fire/weapons/_gunfire/stereo/bm16/close_1.ogg
+weapon fire/weapons/_gunfire/stereo/bm16/close_2.ogg
+weapon fire/weapons/_gunfire/stereo/bm16/close_3.ogg
+weapon fire/weapons/_gunfire/stereo/bm16/close_4.ogg
+weapon fire/weapons/_gunfire/stereo/deagle/close_1.ogg
+weapon fire/weapons/_gunfire/stereo/deagle/close_2.ogg
+weapon fire/weapons/_gunfire/stereo/deagle/close_3.ogg
+weapon fire/weapons/_gunfire/stereo/deagle/close_4.ogg
+weapon fire/weapons/_gunfire/stereo/g3/close_1.ogg
+weapon fire/weapons/_gunfire/stereo/g3/close_2.ogg
+weapon fire/weapons/_gunfire/stereo/g3/close_3.ogg
+weapon fire/weapons/_gunfire/stereo/g3/close_4.ogg
+weapon fire/weapons/_gunfire/stereo/k98/close_1.ogg
+weapon fire/weapons/_gunfire/stereo/k98/close_2.ogg
+weapon fire/weapons/_gunfire/stereo/k98/close_3.ogg
+weapon fire/weapons/_gunfire/stereo/k98/close_4.ogg
+weapon fire/weapons/_gunfire/stereo/m14/close_1.ogg
+weapon fire/weapons/_gunfire/stereo/m14/close_2.ogg
+weapon fire/weapons/_gunfire/stereo/m14/close_3.ogg
+weapon fire/weapons/_gunfire/stereo/m14/close_4.ogg
+weapon fire/weapons/_gunfire/stereo/m82/close_1.ogg
+weapon fire/weapons/_gunfire/stereo/m82/close_2.ogg
+weapon fire/weapons/_gunfire/stereo/m82/close_3.ogg
+weapon fire/weapons/_gunfire/stereo/m82/close_4.ogg
+weapon fire/weapons/_gunfire/stereo/mac10/close_1.ogg
+weapon fire/weapons/_gunfire/stereo/mac10/close_2.ogg
+weapon fire/weapons/_gunfire/stereo/mac10/close_3.ogg
+weapon fire/weapons/_gunfire/stereo/mac10/close_4.ogg
+weapon fire/weapons/_gunfire/stereo/mp412/close_1.ogg
+weapon fire/weapons/_gunfire/stereo/mp412/close_2.ogg
+weapon fire/weapons/_gunfire/stereo/mp412/close_3.ogg
+weapon fire/weapons/_gunfire/stereo/mp412/close_4.ogg
+weapon fire/weapons/_gunfire/stereo/pm/close_1.ogg
+weapon fire/weapons/_gunfire/stereo/pm/close_2.ogg
+weapon fire/weapons/_gunfire/stereo/pm/close_3.ogg
+weapon fire/weapons/_gunfire/stereo/pm/close_4.ogg
+weapon fire/weapons/_gunfire/stereo/ppsh41/close_1.ogg
+weapon fire/weapons/_gunfire/stereo/ppsh41/close_2.ogg
+weapon fire/weapons/_gunfire/stereo/ppsh41/close_3.ogg
+weapon fire/weapons/_gunfire/stereo/ppsh41/close_4.ogg
+weapon fire/weapons/_gunfire/stereo/rpg/close_1.ogg
+weapon fire/weapons/_gunfire/stereo/rpg/close_2.ogg
+weapon fire/weapons/_gunfire/stereo/rpg/close_3.ogg
+weapon fire/weapons/_gunfire/stereo/rpg/close_4.ogg
+weapon fire/weapons/_gunfire/stereo/rsh12/close_1.ogg
+weapon fire/weapons/_gunfire/stereo/rsh12/close_2.ogg
+weapon fire/weapons/_gunfire/stereo/rsh12/close_3.ogg
+weapon fire/weapons/_gunfire/stereo/rsh12/close_4.ogg
+weapon fire/weapons/_gunfire/stereo/spas12/close_1.ogg
+weapon fire/weapons/_gunfire/stereo/spas12/close_2.ogg
+weapon fire/weapons/_gunfire/stereo/spas12/close_3.ogg
+weapon fire/weapons/_gunfire/stereo/spas12/close_4.ogg
+weapon fire/weapons/_gunfire/stereo/thompson/close_1.ogg
+weapon fire/weapons/_gunfire/stereo/thompson/close_2.ogg
+weapon fire/weapons/_gunfire/stereo/thompson/close_3.ogg
+weapon fire/weapons/_gunfire/stereo/thompson/close_4.ogg
+weapon fire/weapons/_gunfire/stereo/toz34/Close_1.ogg
+weapon fire/weapons/_gunfire/stereo/toz34/Close_2.ogg
+weapon fire/weapons/_gunfire/stereo/toz34/Close_3.ogg
+weapon fire/weapons/_gunfire/stereo/toz34/Close_4.ogg
+weapon fire/weapons/_gunfire/stereo/usas12/close_1.ogg
+weapon fire/weapons/_gunfire/stereo/usas12/close_2.ogg
+weapon fire/weapons/_gunfire/stereo/usas12/close_3.ogg
+weapon fire/weapons/_gunfire/stereo/usas12/close_4.ogg
+weapon fire/weapons/_gunfire/stereo/win/close_1.ogg
+weapon fire/weapons/_gunfire/stereo/win/close_2.ogg
+weapon fire/weapons/_gunfire/stereo/win/close_3.ogg
+weapon fire/weapons/_gunfire/stereo/win/close_4.ogg

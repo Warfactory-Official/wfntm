@@ -13,14 +13,15 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 import glb_pivot
+import gun_sounds
 from checkouts import checkout
 
 ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / 'src/main/resources/mineassault_packs/wfntm_guns'
 HBM = checkout('NTM-Continuum') / 'src/main/resources/assets/hbm'
 HANDLING = re.compile(r'(inspect|reload|load|unload|draw|takedown|charge|unjam|cycle|modeSwitch|magCheck)')
-FOLEY = 'm870_inspect_'  # cloth, a gun shifted in the hands, put back in the shoulder
-LOUDEST = {True: -30, False: -20}  # LUFS over 400 ms, foley or not: a shot is about -8, a magazine going in as NTM ships it -18
+FOLEY = re.compile(r'm870_inspect_|foley\.(light|rifle|heavy)\.')  # cloth, a gun shifted in the hands, put back in the shoulder
+LOUDEST = {True: -30, False: -19}  # LUFS over 400 ms, foley or not: a shot is about -8, a magazine going in as NTM ships it -18
 SEATED = ('magsmallinsert', 'insertcanister', 'insertrocket', 'shotgunreload', 'glreload')  # heard as the thing stops, not after
 LATEST = 0.65  # s such a sound may be late; further off it is some other thing's
 INSPECT, RELOAD = ('inspect', 'inspectEmpty', 'inspectUnloaded'), ('reloadTactical', 'reloadEmpty', 'loadStart')
@@ -125,7 +126,7 @@ def placed(d):
     have, seen = clips(d), {}
     for key, sound in d['sounds'].items():
         action = key.split('.')[0]
-        if not HANDLING.match(key) or FOLEY in sound['event'] or key.count('.') == 1 or action not in have or not have[action][0].exists():
+        if not HANDLING.match(key) or FOLEY.search(sound['event']) or key.count('.') == 1 or action not in have or not have[action][0].exists():
             continue
         glb, clip, start, _, speed = have[action]
         if (glb, clip) not in seen:
@@ -154,8 +155,10 @@ def fix(named=()):
                 sound['delay'] = round(max(0.0, sound['delay'] - float(hit - before.max())), 3)
         for key, sound in d['sounds'].items():
             if HANDLING.match(key):
-                cap = 10 ** ((LOUDEST[FOLEY in sound['event']] - heard(sound['event'])[0]) / 20)
+                most = gun_sounds.HEAVY_RACK if gun_sounds.RACKING.search(sound['event']) else LOUDEST[bool(FOLEY.search(sound['event']))]
+                cap = 10 ** ((most - heard(sound['event'])[0]) / 20)
                 sound['volume'] = round(float(min(sound.get('volume', 1), cap)), 2)
+        gun_sounds.place(gun, d)
         file.write_text(json.dumps(d, indent=2) + '\n')
 
 

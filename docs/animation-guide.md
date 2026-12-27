@@ -169,6 +169,7 @@ Always name the guns. With no names a script rebuilds all of its guns, approved 
 - Photos sort by name: pad the times, or 0.2 lands after 0.26.
 - Sound can be captured to a file (`GUN_WAV=out.wav gun_client.py start`), but check timing against the contacts by number: `sound_check.py [gun...]`
   lists handling sounds with nothing moving at their peak; `--fix` levels volumes, brings late seatings forward and applies its `OWN` list.
+  It ends with `gun_sounds.py`, which puts our own recordings where the parts stop ([gun-sounds.md](gun-sounds.md)).
   `hand_load.py` runs the fix for the gun it builds; run it by hand after any other tool rewrites a gun's sounds.
 - The game shows a part that is ever hidden (scale 0) at one constant size, unless its axes are scaled unevenly (`squeezed`). Never shrink it to
   tiny instead: it flashes up as the clip fades out.
@@ -290,3 +291,9 @@ in that repo. Some reload paths follow existing MineAssault clips; check their l
 - The flare gun plays `flaregun_break`, not `flaregun`. Its approved inspect stays: damped, its arms cut through each other.
 - `reach` tuned for a magazine leaves the hand 3 cm short of a charging handle: give the handle its own `lid_reach`, and measure the gap
   while it is held (StG 77: -0.005, 0 cm).
+- The three Henrys and the Mare's Leg are `action: manual` like the MAS-36. The right hand rides the lever in `cycle`, `unjam` and the loads.
+  `slip` (`SLIP` in `lever_reload.py`) draws the fist into the loop as it opens; without it the hand trails the lever. Measure 0 cm.
+- The game fades a clip out before its end: work in the last third of a load end is lost. Do it early, with the gun still up in view.
+- Rebuild a lever gun with `hand_load.py --looks GUN`, then `lever_reload.py GUN`, then `sound_check.py --fix GUN`.
+- `cycle` is one clip for hip and aim. Any sideways move or yaw that looks good from the hip throws an aimed gun off the screen: lift it
+  up and forward instead (Mare's Leg: turn [12, 3, -14], move [0, 0.05, -0.12]), and look at both.

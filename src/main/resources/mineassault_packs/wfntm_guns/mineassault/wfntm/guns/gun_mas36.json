@@ -87,19 +87,19 @@
   "animationFamily": "wfntm:mas36",
   "sounds": {
     "dryFire": {
-      "event": "wfntm:ntm.weapon.reload.dryfireclick",
+      "event": "wfntm:foley.striker.fall",
       "range": 16,
       "volume": 1.0,
       "pitch": 0.75
     },
     "fire": {
-      "event": "wfntm:ntm.weapon.fire.rifleheavy",
+      "event": "wfntm:foley.shot.mas36",
       "range": 64.0,
       "volume": 1.0,
       "pitch": 1.0
     },
     "fire3p": {
-      "event": "wfntm:ntm.weapon.fire.rifleheavy",
+      "event": "wfntm:foley.shot_far.mas36",
       "range": 64.0,
       "volume": 1.0,
       "pitch": 1.0
@@ -109,183 +109,201 @@
       "range": 96.0
     },
     "casing": {
-      "event": "wfntm:ma_synth/casing",
+      "event": "wfntm:foley.casing.762mm",
       "range": 8.0,
       "delay": 0.5
     },
     "draw.0.0": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
+      "event": "wfntm:foley.rifle.raise",
       "range": 16,
-      "delay": 0.0,
-      "volume": 1.0
+      "delay": 0.006,
+      "volume": 0.94
     },
     "draw.0.1": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "event": "wfntm:foley.bolt.lift",
       "range": 16,
-      "delay": 0.62,
-      "volume": 0.68
+      "delay": 0.58,
+      "volume": 1.0
     },
     "draw.0.2": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "event": "wfntm:foley.bolt.back",
       "range": 16,
-      "delay": 0.86,
-      "volume": 0.51
+      "delay": 0.763,
+      "volume": 1.0
     },
     "draw.0.3": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
+      "event": "wfntm:foley.bolt.forward",
       "range": 16,
-      "delay": 1.15,
-      "volume": 0.3
+      "delay": 1.034,
+      "volume": 1.0
+    },
+    "draw.0.4": {
+      "event": "wfntm:foley.rifle.settle",
+      "range": 16,
+      "delay": 1.556,
+      "volume": 1.0
     },
     "inspect.0.0": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
+      "event": "wfntm:foley.bolt.lift",
       "range": 16,
-      "delay": 0.0,
+      "delay": 2.41,
       "volume": 1.0
     },
     "inspect.0.1": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_twist",
+      "event": "wfntm:foley.bolt.back",
       "range": 16,
-      "delay": 1.2,
-      "volume": 0.82
+      "delay": 2.723,
+      "volume": 1.0
     },
     "inspect.0.2": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "event": "wfntm:foley.bolt.forward",
       "range": 16,
-      "delay": 2.45,
-      "volume": 0.68
-    },
-    "inspect.0.3": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
-      "range": 16,
-      "delay": 3.2,
-      "volume": 0.51
-    },
-    "inspect.0.4": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
-      "range": 16,
-      "delay": 3.95,
-      "volume": 0.3
+      "delay": 3.494,
+      "volume": 1.0
     },
     "inspectEmpty.0.0": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_raise",
+      "event": "wfntm:foley.bolt.lift",
       "range": 16,
-      "delay": 0.0,
+      "delay": 2.41,
       "volume": 1.0
     },
     "inspectEmpty.0.1": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_twist",
+      "event": "wfntm:foley.bolt.back",
       "range": 16,
-      "delay": 1.2,
-      "volume": 0.82
+      "delay": 2.723,
+      "volume": 1.0
     },
     "inspectEmpty.0.2": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "event": "wfntm:foley.bolt.forward",
       "range": 16,
-      "delay": 2.45,
-      "volume": 0.68
-    },
-    "inspectEmpty.0.3": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
-      "range": 16,
-      "delay": 3.2,
-      "volume": 0.51
-    },
-    "inspectEmpty.0.4": {
-      "event": "wfntm:ma_motions_pump/m870/m870_inspect_end",
-      "range": 16,
-      "delay": 3.95,
-      "volume": 0.3
+      "delay": 3.494,
+      "volume": 1.0
     },
     "reloadTactical.0.0": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "event": "wfntm:foley.bolt.lift",
       "range": 16,
-      "delay": 0.14,
-      "volume": 0.68
+      "delay": 0.19,
+      "volume": 1.0
     },
     "reloadTactical.0.1": {
-      "event": "wfntm:ntm.weapon.reload.riflecock",
+      "event": "wfntm:foley.bolt.back",
       "range": 16,
-      "delay": 1.28,
-      "volume": 0.45
+      "delay": 0.453,
+      "volume": 1.0
     },
     "reloadTactical.0.2": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "event": "wfntm:foley.rifle_round_in",
       "range": 16,
-      "delay": 2.14,
-      "volume": 0.51
+      "delay": 1.288,
+      "volume": 0.7
+    },
+    "reloadTactical.0.3": {
+      "event": "wfntm:foley.bolt.forward",
+      "range": 16,
+      "delay": 2.314,
+      "volume": 1.0
     },
     "reloadEmpty.0.0": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "event": "wfntm:foley.bolt.lift",
       "range": 16,
-      "delay": 0.14,
-      "volume": 0.68
+      "delay": 0.19,
+      "volume": 1.0
     },
     "reloadEmpty.0.1": {
-      "event": "wfntm:ntm.weapon.reload.riflecock",
+      "event": "wfntm:foley.bolt.back",
       "range": 16,
-      "delay": 1.28,
-      "volume": 0.45
+      "delay": 0.453,
+      "volume": 1.0
     },
     "reloadEmpty.0.2": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "event": "wfntm:foley.rifle_round_in",
       "range": 16,
-      "delay": 2.14,
-      "volume": 0.51
+      "delay": 1.288,
+      "volume": 0.7
+    },
+    "reloadEmpty.0.3": {
+      "event": "wfntm:foley.bolt.forward",
+      "range": 16,
+      "delay": 2.314,
+      "volume": 1.0
     },
     "loadStart.0.0": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "event": "wfntm:foley.bolt.lift",
       "range": 16,
-      "delay": 0.14,
-      "volume": 0.68
+      "delay": 0.19,
+      "volume": 1.0
     },
     "loadStart.0.1": {
-      "event": "wfntm:ntm.weapon.reload.riflecock",
+      "event": "wfntm:foley.bolt.back",
       "range": 16,
-      "delay": 1.28,
-      "volume": 0.45
+      "delay": 0.453,
+      "volume": 1.0
     },
     "loadStart.0.2": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "event": "wfntm:foley.rifle_round_in",
       "range": 16,
-      "delay": 2.14,
-      "volume": 0.51
+      "delay": 1.288,
+      "volume": 0.7
+    },
+    "loadStart.0.3": {
+      "event": "wfntm:foley.bolt.forward",
+      "range": 16,
+      "delay": 2.314,
+      "volume": 1.0
     },
     "cycle.0.0": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "event": "wfntm:foley.bolt.lift",
       "range": 16,
-      "delay": 0.24,
-      "volume": 0.68
+      "delay": 0.2,
+      "volume": 1.0
     },
     "cycle.0.1": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "event": "wfntm:foley.bolt.back",
       "range": 16,
-      "delay": 0.5,
-      "volume": 0.51
+      "delay": 0.413,
+      "volume": 1.0
+    },
+    "cycle.0.2": {
+      "event": "wfntm:foley.bolt.forward",
+      "range": 16,
+      "delay": 0.734,
+      "volume": 1.0
     },
     "unjam.0.0": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "event": "wfntm:foley.bolt.lift",
       "range": 16,
-      "delay": 0.44,
-      "volume": 0.68
+      "delay": 0.4,
+      "volume": 1.0
     },
     "unjam.0.1": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "event": "wfntm:foley.bolt.back",
       "range": 16,
-      "delay": 0.72,
-      "volume": 0.51
+      "delay": 0.613,
+      "volume": 1.0
     },
     "unjam.0.2": {
-      "event": "wfntm:ntm.weapon.reload.boltopen",
+      "event": "wfntm:foley.bolt.forward",
       "range": 16,
-      "delay": 1.22,
-      "volume": 0.68
+      "delay": 0.934,
+      "volume": 1.0
     },
     "unjam.0.3": {
-      "event": "wfntm:ntm.weapon.reload.boltclose",
+      "event": "wfntm:foley.bolt.lift",
       "range": 16,
-      "delay": 1.5,
-      "volume": 0.51
+      "delay": 1.18,
+      "volume": 1.0
+    },
+    "unjam.0.4": {
+      "event": "wfntm:foley.bolt.back",
+      "range": 16,
+      "delay": 1.393,
+      "volume": 1.0
+    },
+    "unjam.0.5": {
+      "event": "wfntm:foley.bolt.forward",
+      "range": 16,
+      "delay": 1.714,
+      "volume": 1.0
     }
   },
   "barrel": {
