@@ -1,0 +1,43 @@
+{
+  "type": "wfntm:vehicle_assembly",
+  "name": "wfntm.vehicle.walker_biped",
+  "input_items": [
+    {
+      "ingredient": "wfntm:vehicle_frame_dura_steel",
+      "count": 2
+    },
+    {
+      "ingredient": "wfntm:vehicle_engine_dura_steel",
+      "count": 1
+    },
+    {
+      "ingredient": "wfntm:vehicle_cockpit_dura_steel",
+      "count": 1
+    },
+    {
+      "ingredient": "wfntm:vehicle_weapons_dura_steel",
+      "count": 1
+    },
+    {
+      "ingredient": "hbm:motor_desh",
+      "count": 4
+    },
+    {
+      "ingredient": "hbm:circuit_advanced",
+      "count": 2
+    }
+  ],
+  "output_items": [
+    {
+      "id": "combinedassault:vehicle_spawn_item",
+      "components": {
+        "minecraft:custom_data": {
+          "CombinedAssaultId": "combinedassault:walker_biped"
+        }
+      }
+    }
+  ],
+  "duration": 3000,
+  "power": 2500,
+  "order": 25
+}

@@ -1,0 +1,54 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle.nimitz",
+  "input_items": [
+    {
+      "material": "steel",
+      "shape": "weldedplate",
+      "count": 64
+    },
+    {
+      "material": "steel",
+      "shape": "weldedplate",
+      "count": 64
+    },
+    {
+      "material": "steel",
+      "shape": "castplate",
+      "count": 64
+    },
+    {
+      "ingredient": "hbm:motor_desh",
+      "count": 32
+    },
+    {
+      "ingredient": "hbm:circuit_controller",
+      "count": 8
+    },
+    {
+      "ingredient": "#c:mechanisms/weaponsteel",
+      "count": 16
+    },
+    {
+      "ingredient": "hbm:crt_display",
+      "count": 8
+    },
+    {
+      "ingredient": "hbm:machine_large_turbine",
+      "count": 4
+    }
+  ],
+  "output_items": [
+    {
+      "id": "combinedassault:vehicle_spawn_item",
+      "components": {
+        "minecraft:custom_data": {
+          "CombinedAssaultId": "combinedassault:nimitz"
+        }
+      }
+    }
+  ],
+  "duration": 12000,
+  "power": 25000,
+  "order": 200033
+}

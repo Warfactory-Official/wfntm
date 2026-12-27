@@ -1,0 +1,39 @@
+{
+  "type": "wfntm:vehicle_assembly",
+  "name": "wfntm.vehicle.m142",
+  "input_items": [
+    {
+      "ingredient": "wfntm:vehicle_frame_steel",
+      "count": 4
+    },
+    {
+      "ingredient": "wfntm:vehicle_engine_dura_steel",
+      "count": 1
+    },
+    {
+      "ingredient": "wfntm:vehicle_cockpit_steel",
+      "count": 1
+    },
+    {
+      "ingredient": "wfntm:vehicle_weapons_steel",
+      "count": 1
+    },
+    {
+      "ingredient": "wfntm:vehicle_wheel",
+      "count": 6
+    }
+  ],
+  "output_items": [
+    {
+      "id": "combinedassault:vehicle_spawn_item",
+      "components": {
+        "minecraft:custom_data": {
+          "CombinedAssaultId": "combinedassault:m142"
+        }
+      }
+    }
+  ],
+  "duration": 2400,
+  "power": 1000,
+  "order": 14
+}

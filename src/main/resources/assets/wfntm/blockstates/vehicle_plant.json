@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "wfntm:block/vehicle_plant"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "type": "wfntm:vehicle_assembly",
+  "name": "wfntm.vehicle.t84",
+  "input_items": [
+    {
+      "ingredient": "wfntm:vehicle_frame_dura_steel",
+      "count": 2
+    },
+    {
+      "ingredient": "wfntm:vehicle_track_dura_steel",
+      "count": 2
+    },
+    {
+      "ingredient": "wfntm:vehicle_engine_dura_steel",
+      "count": 1
+    },
+    {
+      "ingredient": "wfntm:vehicle_cockpit_dura_steel",
+      "count": 1
+    },
+    {
+      "ingredient": "wfntm:vehicle_weapons_dura_steel",
+      "count": 1
+    },
+    {
+      "ingredient": "wfntm:vehicle_barrel",
+      "count": 1
+    },
+    {
+      "ingredient": "wfntm:vehicle_armour",
+      "count": 4
+    }
+  ],
+  "output_items": [
+    {
+      "id": "combinedassault:vehicle_spawn_item",
+      "components": {
+        "minecraft:custom_data": {
+          "CombinedAssaultId": "combinedassault:t84"
+        }
+      }
+    }
+  ],
+  "duration": 3600,
+  "power": 2500,
+  "order": 22
+}

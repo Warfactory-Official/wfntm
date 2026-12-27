@@ -1,0 +1,28 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_weapons_steel",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/steel",
+      "count": 8
+    },
+    {
+      "ingredient": "hbm:motor",
+      "count": 1
+    },
+    {
+      "ingredient": "hbm:circuit_advanced",
+      "count": 2
+    },
+    {
+      "ingredient": "#c:mechanisms/weaponsteel",
+      "count": 2
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_weapons_steel"
+  ],
+  "duration": 300,
+  "power": 100,
+  "order": 199905
+}

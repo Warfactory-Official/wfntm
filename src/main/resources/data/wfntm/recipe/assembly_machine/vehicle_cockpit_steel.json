@@ -1,0 +1,24 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_cockpit_steel",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/steel",
+      "count": 4
+    },
+    {
+      "ingredient": "hbm:motor",
+      "count": 1
+    },
+    {
+      "ingredient": "hbm:circuit_basic",
+      "count": 2
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_cockpit_steel"
+  ],
+  "duration": 200,
+  "power": 100,
+  "order": 199904
+}

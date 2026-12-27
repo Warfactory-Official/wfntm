@@ -1,0 +1,49 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle.meko_a200",
+  "input_items": [
+    {
+      "material": "steel",
+      "shape": "weldedplate",
+      "count": 32
+    },
+    {
+      "material": "steel",
+      "shape": "castplate",
+      "count": 64
+    },
+    {
+      "ingredient": "hbm:motor_desh",
+      "count": 16
+    },
+    {
+      "ingredient": "hbm:circuit_advanced",
+      "count": 16
+    },
+    {
+      "ingredient": "#c:mechanisms/weaponsteel",
+      "count": 16
+    },
+    {
+      "ingredient": "hbm:crt_display",
+      "count": 4
+    },
+    {
+      "ingredient": "hbm:machine_combustion_engine",
+      "count": 4
+    }
+  ],
+  "output_items": [
+    {
+      "id": "combinedassault:vehicle_spawn_item",
+      "components": {
+        "minecraft:custom_data": {
+          "CombinedAssaultId": "combinedassault:meko_a200"
+        }
+      }
+    }
+  ],
+  "duration": 6000,
+  "power": 5000,
+  "order": 200030
+}

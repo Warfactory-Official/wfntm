@@ -73,6 +73,7 @@ public final class WfNtm {
         }
         com.wf.wfntm.turret.NtmTurrets.init(modBus);
         com.wf.wfntm.turret.NtmTurretConversion.init();
+        com.wf.wfntm.plant.VehiclePlant.init(modBus);
         if (com.wf.wfntm.empyrean.NtmCoverage.EMPYREAN) {
             com.wf.wfntm.empyrean.EmpyreanCompat.init(modBus);
         }
@@ -92,10 +93,12 @@ public final class WfNtm {
             com.wf.wfntm.gun.NtmExtinguisher.initClient();
             com.wf.wfntm.gun.client.NtmGrappleClient.init();
             com.wf.wfntm.turret.client.NtmBeams.init();
+            com.wf.wfntm.plant.client.VehiclePlantRenderer.init(modBus);
             modBus.addListener(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent.class, event -> {
                 event.register(com.wf.wfntm.turret.NtmTurretMenu.TYPE.get(), com.wf.wfntm.turret.client.NtmTurretScreen::new);
                 event.register(com.wf.wfntm.turret.NtmTurretMenu.FILTER.get(),
                         com.wf.wfntm.turret.client.NtmMobFilterScreen::new);
+                event.register(com.wf.wfntm.plant.VehiclePlant.MENU.get(), com.wf.wfntm.plant.client.VehiclePlantScreen::new);
             });
         }
     }

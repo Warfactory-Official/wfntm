@@ -1,0 +1,28 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_cockpit_dura_steel",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/dura_steel",
+      "count": 4
+    },
+    {
+      "ingredient": "hbm:motor_desh",
+      "count": 1
+    },
+    {
+      "ingredient": "hbm:circuit_advanced",
+      "count": 2
+    },
+    {
+      "ingredient": "hbm:crt_display",
+      "count": 1
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_cockpit_dura_steel"
+  ],
+  "duration": 400,
+  "power": 250,
+  "order": 199909
+}

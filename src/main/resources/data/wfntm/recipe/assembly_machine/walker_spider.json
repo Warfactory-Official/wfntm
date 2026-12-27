@@ -1,0 +1,48 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle.walker_spider",
+  "input_items": [
+    {
+      "material": "steel",
+      "shape": "castplate",
+      "count": 32
+    },
+    {
+      "ingredient": "#c:plates/dura_steel",
+      "count": 48
+    },
+    {
+      "ingredient": "hbm:motor_desh",
+      "count": 16
+    },
+    {
+      "ingredient": "hbm:circuit_advanced",
+      "count": 12
+    },
+    {
+      "ingredient": "#c:mechanisms/weaponsteel",
+      "count": 8
+    },
+    {
+      "ingredient": "hbm:crt_display",
+      "count": 1
+    },
+    {
+      "ingredient": "hbm:machine_combustion_engine",
+      "count": 2
+    }
+  ],
+  "output_items": [
+    {
+      "id": "combinedassault:vehicle_spawn_item",
+      "components": {
+        "minecraft:custom_data": {
+          "CombinedAssaultId": "combinedassault:walker_spider"
+        }
+      }
+    }
+  ],
+  "duration": 3000,
+  "power": 2500,
+  "order": 200002
+}

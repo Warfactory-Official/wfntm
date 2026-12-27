@@ -1,0 +1,49 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wflib:system",
+      "system": "combinedassault:aircraft"
+    }
+  ],
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle.su33",
+  "input_items": [
+    {
+      "ingredient": "#c:plates/aluminium",
+      "count": 64
+    },
+    {
+      "ingredient": "#c:plates/titanium",
+      "count": 48
+    },
+    {
+      "ingredient": "hbm:motor_desh",
+      "count": 4
+    },
+    {
+      "ingredient": "hbm:turbine_tungsten",
+      "count": 4
+    },
+    {
+      "ingredient": "hbm:circuit_advanced",
+      "count": 12
+    },
+    {
+      "ingredient": "hbm:crt_display",
+      "count": 2
+    }
+  ],
+  "output_items": [
+    {
+      "id": "combinedassault:vehicle_spawn_item",
+      "components": {
+        "minecraft:custom_data": {
+          "CombinedAssaultId": "combinedassault:su33"
+        }
+      }
+    }
+  ],
+  "duration": 3600,
+  "power": 2500,
+  "order": 200019
+}

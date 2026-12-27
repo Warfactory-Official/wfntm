@@ -1,0 +1,17 @@
+{
+  "type": "hbm:assembly_machine",
+  "name": "wfntm.vehicle_armour",
+  "input_items": [
+    {
+      "material": "steel",
+      "shape": "castplate",
+      "count": 4
+    }
+  ],
+  "output_items": [
+    "wfntm:vehicle_armour"
+  ],
+  "duration": 200,
+  "power": 250,
+  "order": 199912
+}
