@@ -98,6 +98,8 @@ def requests(pack, only, out):
 
 def trace(batch, out):
     (out / 'traces').mkdir(parents=True, exist_ok=True)
+    for b in batch:  # a failed run must not leave the last one's traces to be measured
+        Path(b['out']).unlink(missing_ok=True)
     request = out / 'batch.json'
     request.write_text(json.dumps({'batch': batch}))
     done = subprocess.run([str(MA / 'gradlew'), *shlex.split(os.environ.get('GRADLE_ARGS', '')), 'test', '--tests', '*MotionTraceTest',

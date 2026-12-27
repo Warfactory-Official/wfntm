@@ -196,12 +196,12 @@ NTM's own. The side screen is `imfe()` in `gun_screens.fsh` (one ink, a picture 
 model by `ntm_zomg_pack.py`); it flips at `NtmGunScreens.CLICK`, which must match the `modeSwitch` clip's jolt and sound. Block damage: `NtmImfe.burn` and `burst` (claims checked in both,
 tested in `ClaimGameTests`); `NtmScorch` paints the marks from the terrain's depth, `NtmDissolve.blocks` takes the blocks away. The three canisters on the right never move.
 
-**Batch 7, waiting for approval** (tested at FOV 110, which `gun_client.py` now sets: MineAssault no longer fixes the hands at 70):
+**Batch 7, approved 2026-12-26** (tested at FOV 110, which `gun_client.py` now sets: MineAssault no longer fixes the hands at 70):
 draws that show the whole gun coming up (`drawn()` in `hand_load.py`: Congo Lake, double barrels, SPAS-12, Liberator, StG 77, all launchers, pepperbox),
 MAS-36 and pepperbox inspects, the flamethrowers' tank swap, lower revolver grips (`grip_seat.py`), the Panzerschreck's eye further
 back, and the SPAS-12's front post raised over its folded stock (`raised_post`).
 
-**Batch 7, second round (user's feedback 2026-12-26), waiting for approval:**
+**Batch 7, second round (user's feedback 2026-12-26), approved the same day:**
 - Revolvers (three heavy, two light): six open chambers, rounds loaded one by one, cases thrown out. `revolver_rounds.py` makes the
   chambers, then `hand_load.py`. Heavy ones have their own family `swing_revolver` (no spin in the inspect). The two light guns share
   a family: build them one after the other, not at once.
@@ -255,3 +255,11 @@ Small guns are held up 0.17 to 0.2 m from the eye for a reload, or the arms hide
 **Known and left alone:** both Mare's Legs hold the gun still for about 0.65 of each shell loaded (just over the scan's limit). Unjams were
 only previewed, no real jam was played. Quake Pro FOV needs MineAssault's fixed hip FOV (`WeaponPose.HIP_FOV`), which is a separate change
 in that repo. Some reload paths follow existing MineAssault clips; check their licences before reusing them elsewhere.
+
+**Batch 8, approved 2026-12-26** (Star F, Aberrator, Comically Long Pistol, the three miniguns, MK108, Shredder):
+- The pistols load close up, and the hand pulls the back of the slide, so the gun stays in view (`PULLED`).
+- The miniguns lie in the lap for the box (`LAP`) and have a real `charge` and `unjam`.
+- The MK108 rests 6 cm lower (`hip`), which keeps its parts out of the right arm, and has its own `unjam`. Its `charge` still does nothing.
+- The Shredder has the auto shotguns' `struck_looks`. Its left palm lies on the drum's side, in the hold and in the reload: the drum is too wide for the arm to reach the handguard past it.
+- A hand on a carried part needs both checks: how deep it goes in, and the gap to it over the whole carry. Measure on the scan's
+  recorded arms; the offline preview's arm is up to 3 cm off the game's.
