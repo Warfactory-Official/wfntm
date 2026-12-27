@@ -127,6 +127,18 @@ public final class ClaimGameTests {
         helper.succeed();
     }
 
+    /** Crater, stripped land around it and the detonations in it. */
+    @GameTest(template = "empty_80", timeoutTicks = 1200, batch = "claim_balefire")
+    public static void balefireSparesClaims(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Patches p = patches(level, 900, Blocks.GLASS);
+        var blast = com.wf.wfntm.balefire.NtmBalefire.detonate(level, new Vec3(p.x(), Y + 3, p.z()), 40, null);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(blast.isRemoved(), "the blast is still running");
+            p.assertProtected(helper, level, Blocks.GLASS, "balefire");
+        });
+    }
+
     /** A grenade beside a fuel barrel, and a bullet into one, on each kind of land. */
     @GameTest(template = "empty_80", timeoutTicks = 200, batch = "claim_fuel")
     public static void fuelBarrelsInClaimsStaySafe(GameTestHelper helper) {

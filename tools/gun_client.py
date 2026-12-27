@@ -66,7 +66,7 @@ def prepare():
     for key, value in (('soundCategory_master', '1.0' if WAV else '0.0'), ('soundCategory_music', '0.0'),
                        ('soundCategory_ambient', '0.0'), ('soundCategory_weather', '0.0'), ('pauseOnLostFocus', 'false'), ('onboardAccessibility', 'false'),
                        ('tutorialStep', 'none'), ('fov', '1.0'),  # 110, the FOV the user plays at: guns are drawn at it
-                       ('skipMultiplayerWarning', 'true'), ('renderDistance', '6'),
+                       ('skipMultiplayerWarning', 'true'), ('renderDistance', os.environ.get('GUN_VIEW', '6')),
                        ('enableVsync', 'false'), ('maxFps', '60')):
         patch(options, key, value, ':')
     neo = GAME / 'config/neoforge-client.toml'  # a load warning screen would stall the harness before the title

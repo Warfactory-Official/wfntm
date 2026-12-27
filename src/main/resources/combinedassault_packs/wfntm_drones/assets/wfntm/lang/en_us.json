@@ -1,0 +1,8 @@
+{
+    "entity.wfntm.drone_patrol": "Transport Drone",
+    "wfntm.drone_patrol": "Transport Drone",
+    "entity.wfntm.drone_express": "Express Transport Drone",
+    "wfntm.drone_express": "Express Transport Drone",
+    "entity.wfntm.drone_request": "Logistics Drone",
+    "wfntm.drone_request": "Logistics Drone"
+}

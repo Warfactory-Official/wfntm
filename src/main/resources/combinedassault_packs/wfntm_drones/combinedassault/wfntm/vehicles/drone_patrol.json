@@ -1,0 +1,115 @@
+{
+    "type": "combinedassault:rotary_wing_vehicle",
+    "towing": {
+        "towable": {
+            "cable": false
+        }
+    },
+    "attributes": {
+        "main_rotor_force": 216,
+        "multirotor": {
+            "thrust": 470,
+            "max_tilt": 45,
+            "tilt_rate": 10,
+            "linear_drag": 0.006,
+            "quadratic_drag": 0.0145,
+            "max_climb": 1.2,
+            "max_descent": 1.2,
+            "max_speed": 0.375,
+            "climb_speed": 0.3,
+            "mode": "stabilized",
+            "acro": {
+                "pitch_rate": 6,
+                "roll_rate": 7,
+                "yaw_rate": 4,
+                "camera_tilt": 10
+            }
+        }
+    },
+    "physics_info": {
+        "mass": 12,
+        "friction": 16
+    },
+    "defense_stats": {
+        "damage_threshold": 1,
+        "impact_speed_threshold": 26,
+        "impact_multiplier": 50
+    },
+    "max_health": 40,
+    "storage": {
+        "slots": 18,
+        "cargo_mass_per_kg": 0
+    },
+    "view_info": {
+        "third_person_distance": 8
+    },
+    "energy_info": {
+        "energy_type": "electric",
+        "energy_capacity": 1,
+        "energy_consumption_per_tick": 0
+    },
+    "pickup": true,
+    "remote": {
+        "autonomy": {
+            "tasks": [
+                "moveto",
+                "loiter",
+                "exfil"
+            ],
+            "cruise_speed": 0.375,
+            "release_speed": 0.375,
+            "cruise_altitude": 20
+        }
+    },
+    "parts": [
+        {
+            "id": "sighting_system",
+            "name": "sighting_system",
+            "type": "combinedassault:weapon",
+            "operator_on_weapon_unit": false,
+            "rot_info": {
+                "x_rot_speed": 9,
+                "y_rot_speed": 9
+            },
+            "optical_sight_type": "crt",
+            "zoom_max": 4,
+            "weapons": []
+        }
+    ],
+    "model": "wfntm:models/drone/drone_patrol.glb",
+    "display": {
+        "controller": "wfntm:ntm_drone_controller",
+        "tab_index": 910,
+        "engine": {
+            "loops": [
+                {
+                    "sound": {
+                        "event": "combinedassault:quadcopter_engine_run",
+                        "range": 64
+                    },
+                    "input": "power",
+                    "volume": [
+                        [
+                            0.2,
+                            0
+                        ],
+                        [
+                            0.5,
+                            1
+                        ]
+                    ],
+                    "pitch": [
+                        [
+                            0.5,
+                            0.6
+                        ],
+                        [
+                            1,
+                            0.75
+                        ]
+                    ]
+                }
+            ]
+        }
+    }
+}

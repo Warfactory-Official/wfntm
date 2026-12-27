@@ -7,6 +7,7 @@ import com.wf.wflib.ammo.api.Calibre;
 import com.wf.wflib.ammo.api.CalibreKind;
 import com.wf.wflib.ammo.api.CaseMaterial;
 import com.google.gson.JsonObject;
+import com.wf.wfntm.balefire.NtmBalefire;
 import com.wf.wfntm.WfNtm;
 import com.wf.wfntm.gun.NtmGrapple;
 import com.wf.wflib.ammo.api.Casing;
@@ -49,7 +50,10 @@ public final class NtmGunAmmo {
         ResourceLocation nuke = calibre("ntm_nuke", "Mini nuke", CalibreKind.GRENADE, 150f, 12f, CaseMaterial.NONE);
         kinetic(nuke, "standard", "Mini nuke", 40f, 10f, 150f, 100f, 0f, Core.SOFT, mininuke(), 4f,
                 b -> b.look(model("mini_nuke", 295f, 152f)));
+        kinetic(nuke, "balefire", "Balefire mini nuke", 40f, 10f, 150f, 100f, 0f, Core.SOFT, NtmBalefire.WARHEAD, 4f,
+                b -> b.look(model("balefire_nuke", 295f, 152f)));
         NtmAmmo.alias("ammo_standard_nuke_standard", NtmAmmo.rl("ntm_nuke/standard"));
+        NtmAmmo.alias("ammo_standard_nuke_balefire", NtmAmmo.rl("ntm_nuke/balefire"));
 
         ResourceLocation folly = calibre("folly", "Folly shell", CalibreKind.TANK, 200f, 40f, CaseMaterial.BRASS);
         kinetic(folly, "sm", "Starmetal slug", 900f, 30f, 200f, 1000f, 20f, Core.TUNGSTEN, null, 0);
