@@ -94,11 +94,12 @@ public final class WfNtm {
             com.wf.wfntm.gun.client.NtmGrappleClient.init();
             com.wf.wfntm.turret.client.NtmBeams.init();
             com.wf.wfntm.plant.client.VehiclePlantRenderer.init(modBus);
+            com.wf.wfntm.plant.client.VehiclePlantViewer.init();
             modBus.addListener(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent.class, event -> {
                 event.register(com.wf.wfntm.turret.NtmTurretMenu.TYPE.get(), com.wf.wfntm.turret.client.NtmTurretScreen::new);
                 event.register(com.wf.wfntm.turret.NtmTurretMenu.FILTER.get(),
                         com.wf.wfntm.turret.client.NtmMobFilterScreen::new);
-                event.register(com.wf.wfntm.plant.VehiclePlant.MENU.get(), com.wf.wfntm.plant.client.VehiclePlantScreen::new);
+                event.register(com.wf.wfntm.plant.VehiclePlant.MENU.get(), com.wf.wfntm.plant.client.VehiclePlantScreen::of);
             });
         }
     }

@@ -5,8 +5,8 @@
       "system": "combinedassault:aircraft"
     }
   ],
-  "type": "hbm:assembly_machine",
-  "name": "wfntm.vehicle.uh1d",
+  "type": "wfntm:aircraft_assembly",
+  "name": "wfntm.vehicle.mh60l",
   "input_items": [
     {
       "ingredient": "wfntm:vehicle_airframe_aluminium",
@@ -34,12 +34,12 @@
       "id": "combinedassault:vehicle_spawn_item",
       "components": {
         "minecraft:custom_data": {
-          "CombinedAssaultId": "combinedassault:uh1d"
+          "CombinedAssaultId": "combinedassault:mh60l"
         }
       }
     }
   ],
   "duration": 2400,
   "power": 1000,
-  "order": 200009
+  "order": 4
 }

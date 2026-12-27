@@ -78,6 +78,7 @@ repositories {
         url = 'https://cursemaven.com'
         content { includeGroup 'curse.maven' }
     }
+    maven { name = 'JEI'; url = 'https://maven.blamejared.com'; content { includeGroup 'mezz.jei' } }
     maven { name = 'FirstDark'; url = 'https://maven.firstdark.dev/snapshots'; content { includeGroupAndSubgroups 'com.lowdragmc' } }
     mavenLocal { content { includeGroup 'com.flansmod.warforge'; includeGroup 'com.wf.wflib'; includeGroup 'com.wf.gemrender'; includeGroup 'com.wf.wfweight'; includeGroup 'com.wf.mineassault'; includeGroup 'com.wf.combinedassault'; includeGroup 'com.wf.wfmedical'; includeGroup 'dev.golem'; includeGroup 'com.hbm'; if (localAhf) includeGroup 'com.wf.ahf' } }
     maven {
@@ -138,6 +139,11 @@ dependencies {
     compileOnly ntmSpace
     if (project.hasProperty('withNtmSpace')) {
         localRuntime ntmSpace
+    }
+    // JEI is optional; -PwithJei runs with it
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:19.44.0.401"
+    if (project.hasProperty('withJei')) {
+        localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:19.44.0.401"
     }
     // WFMedical is optional; a local build. -PwithWfmedical runs only its tests, with it loaded
     compileOnly "com.wf.wfmedical:wfmedical:0.3.3-SNAPSHOT"

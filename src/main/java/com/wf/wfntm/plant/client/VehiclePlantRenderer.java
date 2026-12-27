@@ -1,11 +1,10 @@
 package com.wf.wfntm.plant.client;
 
-import com.hbm.client.model.WavefrontObj;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wf.combinedassault.render.fx.WorkshopFx;
 import com.wf.combinedassault.render.gem.VehicleAssembly;
-import com.wf.wfntm.WfNtm;
+import com.wf.combinedassault.render.gem.VehicleAssembly.Stage;
 import com.wf.wfntm.mixin.VehicleAssemblyAccessor;
 import com.wf.wfntm.plant.VehiclePlant;
 import com.wf.wfntm.plant.VehiclePlantTile;
@@ -14,9 +13,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -28,9 +25,11 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 
@@ -38,7 +37,7 @@ import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
  * CombinedAssault's {@link VehicleAssembly} worked on by four arms and a travelling crane (tools/vehicle_plant_model.py).
  * Rig coordinates: machine frame of {@link VehiclePlant}, turned and moved to the vehicle's origin.
  */
-public final class VehiclePlantRenderer implements BlockEntityRenderer<VehiclePlantTile> {
+public final class VehiclePlantRenderer implements PlantRenderer {
 
     /** Lengths of tools/vehicle_plant_model.py: both links of an arm together, wrist to a tool's contact, bed to shoulder. */
     static final float REACH = 4.4F;
@@ -65,38 +64,36 @@ public final class VehiclePlantRenderer implements BlockEntityRenderer<VehiclePl
     private static final int SWISH = 4;
     private static final float HOOK = 5.4F;
     /** One third of a turn apart on the wrist; the first is out when idle. */
-    private static final String[] TOOLS = {"Torch", "Grip", "Spray"};
+    static final String[] TOOLS = {"Torch", "Grip", "Spray"};
     static final float THIRD = Mth.TWO_PI / 3;
     /** Share of its time the assembly is told it has: a third fewer, larger groups of plates, and time for the arms to move them. */
     private static final float PACE = 0.42F;
-    private static final int VIEW = 128;
+    static final int VIEW = 128;
     private static final float JOIN = 30;
     /** {@link VehicleAssembly#STANDARD} with a walker's legs, and time to fetch wheels and doors without a rush; stages a vehicle has nothing for are left out. */
     private static final VehicleAssembly.Scheme SCHEME;
 
     static {
-        var stages = new java.util.LinkedHashMap<VehicleAssembly.Stage, Float>();
+        var stages = new java.util.LinkedHashMap<Stage, Float>();
         VehicleAssembly.STANDARD.stages().forEach((stage, share) -> {
             stages.put(stage, switch (stage) {
                 case RUNNING -> 0.22F;
                 case OPENING, ARMAMENT -> 0.13F;
                 default -> share;
             });
-            if (stage == VehicleAssembly.Stage.CHASSIS) {
-                stages.put(VehicleAssembly.Stage.LEGS, 0.2F);
+            if (stage == Stage.CHASSIS) {
+                stages.put(Stage.LEGS, 0.2F);
             }
         });
         SCHEME = new VehicleAssembly.Scheme(stages, null, false, false, null);
     }
 
-    private static final long PATIENCE = 10_000;
+    static final long PATIENCE = 10_000;
     static final Vector3f UP = new Vector3f(0, 1, 0);
     private static final Vector3f[] ENGINES = {new Vector3f(0.8F, 0.9F, 1.2F), new Vector3f(1.1F, 1, 1.7F)};
-    private static final DustParticleOptions PRIMER = new DustParticleOptions(new Vector3f(0.55F, 0.55F, 0.55F), 1);
+    static final DustParticleOptions PRIMER = new DustParticleOptions(new Vector3f(0.55F, 0.55F, 0.55F), 1);
 
-    private static final RenderType TYPE = RenderType.entityCutoutNoCull(
-            ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "textures/machine/vehicle_plant.png"));
-    private final WavefrontObj model = WavefrontObj.load(ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "models/machine/vehicle_plant.obj"));
+    private final PlantModel machinery = new PlantModel("vehicle_plant");
 
     /** What one plant is showing; lives in its {@link VehiclePlantTile#release}. */
     private static final class Build implements Runnable {
@@ -132,8 +129,10 @@ public final class VehiclePlantRenderer implements BlockEntityRenderer<VehiclePl
     }
 
     public static void init(IEventBus modBus) {
-        modBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
-                event -> event.registerBlockEntityRenderer(VehiclePlant.TILE.get(), context -> new VehiclePlantRenderer()));
+        modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, event -> {
+            event.registerBlockEntityRenderer(VehiclePlant.TILE.get(), context -> new VehiclePlantRenderer());
+            event.registerBlockEntityRenderer(VehiclePlant.HALL_TILE.get(), context -> new AircraftHallRenderer());
+        });
     }
 
     @org.jetbrains.annotations.Nullable
@@ -148,7 +147,7 @@ public final class VehiclePlantRenderer implements BlockEntityRenderer<VehiclePl
             build.run();
             plant.release = null;
         }
-        Vec3 origin = vehicle == null ? null : VehiclePlant.origin(plant.getBlockPos(), plant.facing(), vehicle);
+        Vec3 origin = vehicle == null ? null : plant.origin(vehicle);
         if (origin == null) {
             return null;
         }
@@ -246,8 +245,8 @@ public final class VehiclePlantRenderer implements BlockEntityRenderer<VehiclePl
         pose.translate(from.x, from.y, from.z);
         Vector3f core = Vec3.atBottomCenterOf(plant.getBlockPos()).subtract(origin).toVector3f().add(0, BED, 0);
         Quaternionf yaw = new Quaternionf().rotateY((float) Math.toRadians(-plant.facing().toYRot()));
-        part("Frame", core, yaw, pose, buffers, light);
-        part("Store", core, yaw, pose, buffers, light);
+        machinery.part("Frame", core, yaw, pose, buffers, light);
+        machinery.part("Store", core, yaw, pose, buffers, light);
         bins(core, yaw, build != null && build.ready ? plant.progress(partial) : 0, pose, buffers, light);
         if (build != null && build.ready) {
             float progress = plant.progress(partial);
@@ -273,8 +272,8 @@ public final class VehiclePlantRenderer implements BlockEntityRenderer<VehiclePl
             if (propped > 0) {
                 for (Vector3f stand : build.assembly.stands()) {
                     Vector3f foot = new Vector3f(stand.x, 0, stand.z);
-                    part("Pad", foot, yaw, pose, buffers, light);
-                    stretched("Post", foot, stand.y * propped, yaw, pose, buffers, light);
+                    machinery.part("Pad", foot, yaw, pose, buffers, light);
+                    machinery.stretched("Post", foot, stand.y * propped, yaw, pose, buffers, light);
                 }
             }
         } else {
@@ -288,8 +287,8 @@ public final class VehiclePlantRenderer implements BlockEntityRenderer<VehiclePl
         pose.popPose();
     }
 
-    /** The vehicle as far as it is built, {@code pose} at its origin. */
-    void built(VehiclePlantTile plant, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+    @Override
+    public void built(VehiclePlantTile plant, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         if (!(plant.release instanceof Build build && build.ready)) {
             return;
         }
@@ -299,19 +298,26 @@ public final class VehiclePlantRenderer implements BlockEntityRenderer<VehiclePl
         if (build.assembly.engine(progress, at)) {
             pose.pushPose();
             pose.mulPose(at);
-            model.renderPart(build.assembly.tracked() ? "EngineBig" : "EngineSmall", pose.last(), buffers.getBuffer(TYPE), light, NO_OVERLAY);
+            machinery.model().renderPart(build.assembly.tracked() ? "EngineBig" : "EngineSmall", pose.last(), buffers.getBuffer(machinery.type()), light, NO_OVERLAY);
             pose.popPose();
         }
     }
 
-    /** From when to when each of its stages takes, shares of the build; empty while there is none. */
-    static Map<VehicleAssembly.Stage, float[]> stages(VehiclePlantTile plant) {
-        return plant.release instanceof Build build && build.ready
-                ? ((VehicleAssemblyAccessor) (Object) build.assembly).wfntm$windows() : Map.of();
+    /** The wheels' is also for tracks and legs. */
+    @Override
+    public List<float[]> stages(VehiclePlantTile plant) {
+        if (!(plant.release instanceof Build build && build.ready)) {
+            return List.of();
+        }
+        Map<Stage, float[]> windows = ((VehicleAssemblyAccessor) (Object) build.assembly).wfntm$windows();
+        return Stream.of(windows.get(Stage.CHASSIS), PlantRenderer.whole(windows.get(Stage.RUNNING), windows.get(Stage.TRACKS), windows.get(Stage.LEGS)),
+                windows.get(Stage.ENGINE), windows.get(Stage.INTERIOR), windows.get(Stage.BODY), windows.get(Stage.OPENING),
+                windows.get(Stage.ARMAMENT), windows.get(Stage.PAINT)).toList();
     }
 
-    /** How far the build is raised onto its soles, for what has legs. */
-    static float lift(VehiclePlantTile plant, Vec3 hull) {
+    /** For what has legs. */
+    @Override
+    public float lift(VehiclePlantTile plant, Vec3 hull) {
         return plant.release instanceof Build build && build.ready
                 ? ((VehicleAssemblyAccessor) (Object) build.assembly).wfntm$frame().transformPosition(hull.toVector3f()).y - (float) hull.y : 0;
     }
@@ -332,14 +338,14 @@ public final class VehiclePlantRenderer implements BlockEntityRenderer<VehiclePl
         across.normalize();
         Vector3f elbow = VehiclePlantClearance.elbow(shoulder, wrist);
 
-        part("Pedestal", new Vector3f(shoulder.x, shoulder.y - SHOULDER, shoulder.z), new Quaternionf(), pose, buffers, light);
-        part("Turret", shoulder, VehiclePlantMotion.along(UP, across), pose, buffers, light);
-        part("Lower", shoulder, VehiclePlantMotion.along(new Vector3f(elbow).sub(shoulder), across), pose, buffers, light);
-        part("Upper", elbow, VehiclePlantMotion.along(new Vector3f(wrist).sub(elbow), across), pose, buffers, light);
+        machinery.part("Pedestal", new Vector3f(shoulder.x, shoulder.y - SHOULDER, shoulder.z), new Quaternionf(), pose, buffers, light);
+        machinery.part("Turret", shoulder, VehiclePlantMotion.along(UP, across), pose, buffers, light);
+        machinery.part("Lower", shoulder, VehiclePlantMotion.along(new Vector3f(elbow).sub(shoulder), across), pose, buffers, light);
+        machinery.part("Upper", elbow, VehiclePlantMotion.along(new Vector3f(wrist).sub(elbow), across), pose, buffers, light);
         Quaternionf hub = VehiclePlantMotion.along(normal, side).rotateX(turned);
-        part("Hub", wrist, hub, pose, buffers, light);
+        machinery.part("Hub", wrist, hub, pose, buffers, light);
         for (String tool : TOOLS) {
-            part(tool, wrist, hub, pose, buffers, light);
+            machinery.part(tool, wrist, hub, pose, buffers, light);
             hub.rotateX(THIRD);
         }
     }
@@ -350,9 +356,9 @@ public final class VehiclePlantRenderer implements BlockEntityRenderer<VehiclePl
         for (int lane = 0; lane < VehicleAssembly.ARMS; lane++) {
             Vector3f at = new Vector3f(lane % 2 == 0 ? BIN_X : -BIN_X, 0, lane < 2 ? BIN_Z : -BIN_Z).rotate(yaw).add(core);
             Quaternionf turn = new Quaternionf(yaw).rotateY(lane < 2 ? 0 : Mth.PI);
-            part("Bin", at, turn, pose, buffers, light);
+            machinery.part("Bin", at, turn, pose, buffers, light);
             if (stock > 0) {
-                part("Stock", at.sub(0, STOCK * (1 - stock), 0), turn, pose, buffers, light);
+                machinery.part("Stock", at.sub(0, STOCK * (1 - stock), 0), turn, pose, buffers, light);
             }
         }
     }
@@ -367,34 +373,17 @@ public final class VehiclePlantRenderer implements BlockEntityRenderer<VehiclePl
         for (int i = 0; i < 11; i++) {
             float x = (i - 5) * 7.7F / 16;
             Quaternionf swung = new Quaternionf(yaw).rotateX(-open * (1.1F + 0.05F * Math.abs(i - 5)));
-            part("Strip", new Vector3f(x, CURTAIN_Y, CURTAIN_Z).rotate(yaw).add(core), swung, pose, buffers, light);
+            machinery.part("Strip", new Vector3f(x, CURTAIN_Y, CURTAIN_Z).rotate(yaw).add(core), swung, pose, buffers, light);
         }
     }
 
     /** Bridge over the bed, trolley on it, magnet on its cables at {@code hook}. */
     private void crane(Vector3f core, Quaternionf yaw, Vector3f hook, PoseStack pose, MultiBufferSource buffers, int light) {
         Vector3f off = new Vector3f(hook).sub(core).rotate(new Quaternionf(yaw).conjugate());
-        part("Bridge", new Vector3f(0, RUNWAY, off.z).rotate(yaw).add(core), yaw, pose, buffers, light);
-        part("Trolley", new Vector3f(off.x, RUNWAY, off.z).rotate(yaw).add(core), yaw, pose, buffers, light);
-        part("Magnet", hook, yaw, pose, buffers, light);
-        stretched("Cable", new Vector3f(hook).add(0, MAGNET, 0), RUNWAY + TROLLEY - off.y - MAGNET, yaw, pose, buffers, light);
-    }
-
-    private void part(String name, Vector3f at, Quaternionf turn, PoseStack pose, MultiBufferSource buffers, int light) {
-        stretched(name, at, 1, turn, pose, buffers, light);
-    }
-
-    /** {@code height}: of its own, along its y. */
-    private void stretched(String name, Vector3f at, float height, Quaternionf turn, PoseStack pose, MultiBufferSource buffers, int light) {
-        if (height <= 0) {
-            return;
-        }
-        pose.pushPose();
-        pose.translate(at.x, at.y, at.z);
-        pose.mulPose(turn);
-        pose.scale(1, height, 1);
-        model.renderPart(name, pose.last(), buffers.getBuffer(TYPE), light, NO_OVERLAY);
-        pose.popPose();
+        machinery.part("Bridge", new Vector3f(0, RUNWAY, off.z).rotate(yaw).add(core), yaw, pose, buffers, light);
+        machinery.part("Trolley", new Vector3f(off.x, RUNWAY, off.z).rotate(yaw).add(core), yaw, pose, buffers, light);
+        machinery.part("Magnet", hook, yaw, pose, buffers, light);
+        machinery.stretched("Cable", new Vector3f(hook).add(0, MAGNET, 0), RUNWAY + TROLLEY - off.y - MAGNET, yaw, pose, buffers, light);
     }
 
     @Override

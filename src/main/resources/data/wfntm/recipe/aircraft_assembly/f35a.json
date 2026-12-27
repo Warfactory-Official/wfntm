@@ -5,8 +5,8 @@
       "system": "combinedassault:aircraft"
     }
   ],
-  "type": "hbm:assembly_machine",
-  "name": "wfntm.vehicle.f22a",
+  "type": "wfntm:aircraft_assembly",
+  "name": "wfntm.vehicle.f35a",
   "input_items": [
     {
       "ingredient": "wfntm:vehicle_airframe_aluminium",
@@ -38,12 +38,12 @@
       "id": "combinedassault:vehicle_spawn_item",
       "components": {
         "minecraft:custom_data": {
-          "CombinedAssaultId": "combinedassault:f22a"
+          "CombinedAssaultId": "combinedassault:f35a"
         }
       }
     }
   ],
   "duration": 3600,
   "power": 2500,
-  "order": 200016
+  "order": 13
 }

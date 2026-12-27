@@ -14,6 +14,7 @@ import com.hbm.tileentity.IUpgradeInfoProvider;
 import com.hbm.tileentity.TileEntityMachineBase;
 import com.hbm.tileentity.TilePort.PortDef;
 import com.wf.combinedassault.vehicle.api.VehicleCatalogue;
+import com.wf.wfntm.plant.client.AircraftHallRenderer;
 import com.wf.wfntm.plant.client.VehiclePlantRenderer;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
@@ -38,6 +39,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -69,8 +71,18 @@ public final class VehiclePlantTile extends TileEntityMachineBase implements Men
     public Runnable release;
 
     public VehiclePlantTile(BlockPos pos, BlockState state) {
-        super(VehiclePlant.TILE.get(), pos, state, SLOTS);
-        VehicleRecipes.INSTANCE.registerRecipes();
+        super(((VehiclePlant) state.getBlock()).kind.tile(), pos, state, SLOTS);
+        kind().recipes.registerRecipes();
+    }
+
+    public VehiclePlant.Kind kind() {
+        return ((VehiclePlant) getBlockState().getBlock()).kind;
+    }
+
+    /** Where the vehicle's origin goes; null = unknown or too big. */
+    @Nullable
+    public Vec3 origin(ResourceLocation vehicle) {
+        return kind().block().get().origin(worldPosition, facing(), vehicle);
     }
 
     public Direction facing() {
@@ -88,7 +100,7 @@ public final class VehiclePlantTile extends TileEntityMachineBase implements Men
 
         @Override
         public GenericRecipes getRecipeSet() {
-            return VehicleRecipes.INSTANCE;
+            return kind().recipes;
         }
 
         @Override
@@ -144,21 +156,21 @@ public final class VehiclePlantTile extends TileEntityMachineBase implements Men
     @Nullable
     private Vec3 place(GenericRecipe recipe) {
         ResourceLocation vehicle = VehicleRecipes.vehicle(recipe);
-        return vehicle == null ? null : VehiclePlant.origin(worldPosition, facing(), vehicle);
+        return vehicle == null ? null : origin(vehicle);
     }
 
     /** Nobody on the bed, no blocks where the vehicle goes. */
     private boolean clear(GenericRecipe recipe) {
         Vec3 middle = Vec3.atBottomCenterOf(worldPosition).add(0, VehiclePlant.BED, 0);
         boolean alongX = facing().getAxis() == Direction.Axis.X;
-        double x = (alongX ? VehiclePlant.BED_LENGTH : VehiclePlant.BED_WIDTH) / 2;
-        double z = (alongX ? VehiclePlant.BED_WIDTH : VehiclePlant.BED_LENGTH) / 2;
-        AABB bed = new AABB(middle.x - x, middle.y, middle.z - z, middle.x + x, middle.y + VehiclePlant.CLEARANCE, middle.z + z)
+        double x = (alongX ? kind().length() : kind().width()) / 2;
+        double z = (alongX ? kind().width() : kind().length()) / 2;
+        AABB bed = new AABB(middle.x - x, middle.y, middle.z - z, middle.x + x, middle.y + kind().clearance, middle.z + z)
                 .deflate(0.01);
         if (!level.getEntities((Entity) null, bed, e -> !e.isSpectator() && e.isPickable()).isEmpty()) {
             return false;
         }
-        AABB hull = VehicleCatalogue.footprint(VehicleRecipes.vehicle(recipe), place(recipe), facing().toYRot(), VehiclePlant.CLEARANCE)
+        AABB hull = VehicleCatalogue.footprint(VehicleRecipes.vehicle(recipe), place(recipe), facing().toYRot(), kind().clearance)
                 .orElseThrow().deflate(0.01);
         return !level.getBlockCollisions(null, hull).iterator().hasNext();
     }
@@ -194,7 +206,11 @@ public final class VehiclePlantTile extends TileEntityMachineBase implements Men
 
     static void clientTick(Level level, BlockPos pos, BlockState state, VehiclePlantTile plant) {
         plant.follow();
-        VehiclePlantRenderer.tick(plant);
+        if (plant.kind() == VehiclePlant.Kind.GROUND) {
+            VehiclePlantRenderer.tick(plant);
+        } else {
+            AircraftHallRenderer.tick(plant);
+        }
     }
 
     /** Client: a clock of its own that leans towards the server's, whose packets come none, one or two to a tick. */
@@ -220,11 +236,9 @@ public final class VehiclePlantTile extends TileEntityMachineBase implements Men
 
     private PortDef[] ports() {
         if (ports == null) {
-            Direction facing = facing(), across = facing.getClockWise();
-            ports = IntStream.rangeClosed(-VehiclePlant.HALF_LENGTH, VehiclePlant.HALF_LENGTH).boxed()
-                    .flatMap(along -> java.util.stream.Stream.of(across, across.getOpposite()).map(side -> PortDef.make(
-                            worldPosition.relative(facing, along).relative(side, VehiclePlant.SIDE), ForgeDirection.getOrientation(side))))
-                    .toArray(PortDef[]::new);
+            List<PortDef> all = new ArrayList<>();
+            kind().block().get().visitPorts(worldPosition, facing(), (port, side) -> all.add(PortDef.make(port, ForgeDirection.getOrientation(side))));
+            ports = all.toArray(PortDef[]::new);
         }
         return ports;
     }
@@ -291,7 +305,7 @@ public final class VehiclePlantTile extends TileEntityMachineBase implements Men
 
     @Override
     public String getDefaultName() {
-        return "block.wfntm.vehicle_plant";
+        return "block.wfntm." + kind().id;
     }
 
     @Override
@@ -328,7 +342,7 @@ public final class VehiclePlantTile extends TileEntityMachineBase implements Men
 
     @Override
     public void provideInfo(UpgradeType type, int level, List<Component> info, boolean extended) {
-        info.add(IUpgradeInfoProvider.getStandardLabel(VehiclePlant.BLOCK.get()));
+        info.add(IUpgradeInfoProvider.getStandardLabel(kind().block().get()));
         switch (type) {
             case SPEED -> {
                 info.add(Component.translatable(KEY_SPEED, "+" + level * 100 / 3 + "%").withStyle(ChatFormatting.GREEN));

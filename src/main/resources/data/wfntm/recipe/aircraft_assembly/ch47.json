@@ -5,8 +5,8 @@
       "system": "combinedassault:aircraft"
     }
   ],
-  "type": "hbm:assembly_machine",
-  "name": "wfntm.vehicle.ah64d",
+  "type": "wfntm:aircraft_assembly",
+  "name": "wfntm.vehicle.ch47",
   "input_items": [
     {
       "ingredient": "wfntm:vehicle_airframe_aluminium",
@@ -34,12 +34,12 @@
       "id": "combinedassault:vehicle_spawn_item",
       "components": {
         "minecraft:custom_data": {
-          "CombinedAssaultId": "combinedassault:ah64d"
+          "CombinedAssaultId": "combinedassault:ch47"
         }
       }
     }
   ],
   "duration": 2400,
   "power": 1000,
-  "order": 200003
+  "order": 2
 }

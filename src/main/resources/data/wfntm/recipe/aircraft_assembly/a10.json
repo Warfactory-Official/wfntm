@@ -5,15 +5,15 @@
       "system": "combinedassault:aircraft"
     }
   ],
-  "type": "hbm:assembly_machine",
-  "name": "wfntm.vehicle.mh60l",
+  "type": "wfntm:aircraft_assembly",
+  "name": "wfntm.vehicle.a10",
   "input_items": [
     {
       "ingredient": "wfntm:vehicle_airframe_aluminium",
       "count": 3
     },
     {
-      "ingredient": "wfntm:vehicle_rotor_aluminium",
+      "ingredient": "wfntm:vehicle_wing_aluminium",
       "count": 2
     },
     {
@@ -22,11 +22,11 @@
     },
     {
       "ingredient": "wfntm:vehicle_jet_engine_titanium",
-      "count": 2
+      "count": 4
     },
     {
       "ingredient": "hbm:circuit_advanced",
-      "count": 4
+      "count": 10
     }
   ],
   "output_items": [
@@ -34,12 +34,12 @@
       "id": "combinedassault:vehicle_spawn_item",
       "components": {
         "minecraft:custom_data": {
-          "CombinedAssaultId": "combinedassault:mh60l"
+          "CombinedAssaultId": "combinedassault:a10"
         }
       }
     }
   ],
-  "duration": 2400,
-  "power": 1000,
-  "order": 200007
+  "duration": 3600,
+  "power": 2500,
+  "order": 8
 }

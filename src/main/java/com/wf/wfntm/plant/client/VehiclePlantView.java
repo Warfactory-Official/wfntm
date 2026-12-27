@@ -17,7 +17,6 @@ import com.wf.combinedassault.vehicle.entity.AbstractVehicle;
 import com.wf.gemrender.direct.DirectRenderer;
 import com.wf.gemrender.gltf.GemRenderGltfModel;
 import com.wf.wfntm.mixin.VehicleModelAccessor;
-import com.wf.wfntm.plant.VehiclePlant;
 import com.wf.wfntm.plant.VehiclePlantTile;
 import com.wf.wfntm.plant.VehicleRecipes;
 import net.minecraft.Util;
@@ -60,7 +59,7 @@ final class VehiclePlantView {
 
     void draw(GuiGraphics graphics, VehiclePlantTile plant, int x, int y, int width, int height, float partial) {
         ResourceLocation wanted = VehicleRecipes.vehicle(plant.module.getRecipe());
-        Vec3 origin = wanted == null ? null : VehiclePlant.origin(plant.getBlockPos(), plant.facing(), wanted);
+        Vec3 origin = wanted == null ? null : plant.origin(wanted);
         if (origin == null) {
             return;
         }
@@ -108,8 +107,8 @@ final class VehiclePlantView {
         GemRenderPreview.draw(ghost, pose, LightTexture.FULL_BRIGHT);
         green(graphics, x, y, width, height);
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
-        if (Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(plant) instanceof VehiclePlantRenderer renderer) {
-            pose.translate(0, -VehiclePlantRenderer.lift(plant, hull), 0);
+        if (Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(plant) instanceof PlantRenderer renderer) {
+            pose.translate(0, -renderer.lift(plant, hull), 0);
             renderer.built(plant, partial, pose, graphics.bufferSource(), LightTexture.FULL_BRIGHT);
             graphics.flush();
             DirectRenderer.flushGui();

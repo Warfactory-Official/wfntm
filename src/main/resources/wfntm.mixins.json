@@ -84,6 +84,8 @@
     "VehicleAssemblyAccessor",
     "VehicleAssemblyTiltMixin",
     "VehicleAssemblyUnitAccessor",
+    "AircraftHoistMixin",
+    "AircraftPartAccessor",
     "VehicleModelAccessor"
   ],
   "injectors": {

@@ -14,6 +14,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 import java.util.HashMap;
@@ -37,7 +38,8 @@ final class VehiclePlantSounds {
     private float heard = -1;
     private int next;
 
-    VehiclePlantSounds(VehiclePlantTile plant, Vec3 origin, VehiclePlantMotion motion) {
+    /** {@code motion}: null = its owner calls what is heard. */
+    VehiclePlantSounds(VehiclePlantTile plant, Vec3 origin, @Nullable VehiclePlantMotion motion) {
         this.plant = plant;
         this.origin = origin;
         this.motion = motion;
@@ -77,7 +79,7 @@ final class VehiclePlantSounds {
         loop("hall", 0, new Vector3f(0, 1, 0), went > 0 ? 0.35F : 0, 1);
     }
 
-    private void motor(String name, int lane, Vector3f at, float speed, float loudest) {
+    void motor(String name, int lane, Vector3f at, float speed, float loudest) {
         float s = Mth.clamp(speed / FAST, 0, 1);
         loop(name, lane, at, s < 0.02F ? 0 : loudest * Mth.sqrt(s), 0.72F + 0.5F * s + 0.03F * lane);
     }
@@ -113,7 +115,7 @@ final class VehiclePlantSounds {
         return Vec3.atCenterOf(plant.getBlockPos().above(2));
     }
 
-    private void play(String name, Vec3 at, float volume, float pitch) {
+    void play(String name, Vec3 at, float volume, float pitch) {
         play(plant, name, at, volume, pitch);
     }
 
@@ -127,7 +129,7 @@ final class VehiclePlantSounds {
         return SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(WfNtm.MOD_ID, "vehicle_plant." + name));
     }
 
-    private void loop(String name, int lane, Vector3f at, float volume, float pitch) {
+    void loop(String name, int lane, Vector3f at, float volume, float pitch) {
         Loop loop = loops.get(name + lane);
         if (loop == null || loop.isStopped()) {
             if (volume <= 0) {

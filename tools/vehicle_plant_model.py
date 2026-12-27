@@ -1,4 +1,4 @@
-"""Models and paints the Vehicle Assembly Plant's machinery: vehicle_plant.obj + .png.
+"""Models and paints the machinery of the Vehicle Assembly Plant: vehicle_plant.obj + .png. The hall's: aircraft_hall_model.py.
 
 usage: python3 tools/vehicle_plant_model.py
 

@@ -5,8 +5,8 @@
       "system": "combinedassault:aircraft"
     }
   ],
-  "type": "hbm:assembly_machine",
-  "name": "wfntm.vehicle.a10",
+  "type": "wfntm:aircraft_assembly",
+  "name": "wfntm.vehicle.mq9",
   "input_items": [
     {
       "ingredient": "wfntm:vehicle_airframe_aluminium",
@@ -34,12 +34,12 @@
       "id": "combinedassault:vehicle_spawn_item",
       "components": {
         "minecraft:custom_data": {
-          "CombinedAssaultId": "combinedassault:a10"
+          "CombinedAssaultId": "combinedassault:mq9"
         }
       }
     }
   ],
   "duration": 3600,
   "power": 2500,
-  "order": 200011
+  "order": 10
 }

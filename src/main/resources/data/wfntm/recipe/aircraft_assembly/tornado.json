@@ -5,8 +5,8 @@
       "system": "combinedassault:aircraft"
     }
   ],
-  "type": "hbm:assembly_machine",
-  "name": "wfntm.vehicle.f16c",
+  "type": "wfntm:aircraft_assembly",
+  "name": "wfntm.vehicle.tornado",
   "input_items": [
     {
       "ingredient": "wfntm:vehicle_airframe_aluminium",
@@ -38,12 +38,12 @@
       "id": "combinedassault:vehicle_spawn_item",
       "components": {
         "minecraft:custom_data": {
-          "CombinedAssaultId": "combinedassault:f16c"
+          "CombinedAssaultId": "combinedassault:tornado"
         }
       }
     }
   ],
   "duration": 3600,
   "power": 2500,
-  "order": 200015
+  "order": 17
 }

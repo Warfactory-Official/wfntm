@@ -1,4 +1,4 @@
-"""Puts the Vehicle Assembly Plant's screen together out of NTM's own (its assembly machine's, widened; lamps of the missile
+"""Puts the screens of the Vehicle Assembly Plant and the Aircraft Assembly Hall together out of NTM's own (its assembly machine's, widened; lamps of the missile
 assembly station; slot frames of the Soyuz pad; monitor of the annihilator). The build stages' icons: the part items' (tools/vehicle_parts.py).
 Places: VehiclePlantMenu, VehiclePlantScreen.
 
@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw
 from vehicle_parts import PARTS
 
 NTM = pathlib.Path(sys.argv[1])
-OUT = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources/assets/wfntm/textures/gui/vehicle_plant.png"
+OUT = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources/assets/wfntm/textures/gui"
 WIDER = 80
 FACE, DARK, LIGHT, SLOT = (148, 143, 121, 255), (68, 67, 63, 255), (199, 193, 163, 255), (120, 119, 112, 255)
 # pressed into the panel, darkest .. highlight: the shades 0-5 of tools/vehicle_parts.py
@@ -78,6 +78,12 @@ ICONS = {
 ..........032210
 ...........0000.""",
 }
+WHEEL = ICONS["running"]
+SCREENS = {
+    "vehicle_plant": list(ICONS.values()),
+    "aircraft_hall": [PARTS["airframe"][1], WHEEL, ICONS["interior"], PARTS["wing"][1], PARTS["jet_engine"][1], PARTS["canopy"][1],
+                      ICONS["armament"], ICONS["paint"]],
+}
 
 
 def ntm(name):
@@ -119,14 +125,8 @@ image.paste(assembler.crop((62, 49, 79, 58)), (62, 49))
 well(82, 18, 130, 64, (0, 0, 0, 255))
 image.paste(annihilator.crop((25, 80, 52, 98)), (7, 100))
 image.paste(annihilator.crop((88, 80, 115, 98)), (34, 100))
-for i, icon in enumerate(ICONS.values()):
+for i in range(8):
     well(69 + 18 * i, 101, 16, 16, SLOT)
-    rows = icon.split()
-    assert [len(row) for row in rows] == [16] * 16, icon
-    for y, row in enumerate(rows):
-        for x, dot in enumerate(row):
-            if dot != ".":
-                image.putpixel((69 + 18 * i + x, 101 + y), ENGRAVED[SHADES[dot]])
     image.paste(beige(missile.crop((12, 22, 20, 34))), (73 + 18 * i, 88))
     image.paste(beige(missile.crop((67, 23, 73, 31))), (74 + 18 * i, 89))
 
@@ -140,4 +140,13 @@ image.paste(assembler.crop((192, 0, 195, 6)), (18, 198))
 image.paste(assembler.crop((195, 0, 198, 6)), (21, 198))
 for x in range(150):
     draw.line((x, 256, x, 271), (127 + 128 * x // 149, 0, 0, 255))
-image.save(OUT)
+for name, icons in SCREENS.items():
+    screen = image.copy()
+    for i, icon in enumerate(icons):
+        rows = icon.split()
+        assert [len(row) for row in rows] == [16] * 16, icon
+        for y, row in enumerate(rows):
+            for x, dot in enumerate(row):
+                if dot != ".":
+                    screen.putpixel((69 + 18 * i + x, 101 + y), ENGRAVED[SHADES[dot]])
+    screen.save(OUT / f"{name}.png")

@@ -4,7 +4,8 @@ usage: python3 tools/vehicle_recipes.py
 
 - PARTS: vehicle parts (icons: tools/vehicle_parts.py), by NTM's assembly machine.
 - GROUND: the Vehicle Assembly Plant (wfntm:vehicle_assembly), from those parts.
-- OTHER: too big for its bed or nothing CombinedAssault can show being built: NTM's assembly machine makes the spawn item.
+- AIRCRAFT: the Aircraft Assembly Hall (wfntm:aircraft_assembly), likewise.
+- OTHER: too big for either or nothing CombinedAssault can show being built: NTM's assembly machine makes the spawn item.
 """
 import json
 import pathlib
@@ -109,20 +110,25 @@ GROUND = {
     "walker_biped": ("walker_biped", 3000, 2500, [*WALKER, part("leg_dura_steel", 2), item(DESH, 2)]),
     "walker_quad": ("walker_quad", 3000, 2500, [*WALKER, part("leg_dura_steel", 4)]),
 }
-OTHER = {
-    "drone": ("amazog mavic", 200, 100, [item(ALUMINIUM, 8), item(MOTOR, 4), item(BASIC, 2)]),
-    "walker": ("walker_spider", 3000, 2500,
-               [part("frame_tcalloy", 2), part("leg_tcalloy", 8), part("engine_dura_steel", 2), part("cockpit_dura_steel"),
-                part("weapons_dura_steel", 2), part("armour_steel", 4)]),
+AIRCRAFT = {
     "helicopter": ("ah64d ah_6 ch47 ka52 mh60l mi24 uh1d w3", 2400, 1000,
                    [part("airframe_aluminium", 3), part("rotor_aluminium", 2), part("canopy_aluminium"), part("jet_engine_titanium", 2),
                     item(ADVANCED, 4)]),
-    "plane": ("a10 av8b mq9 mv22", 3600, 2500,
+    "plane": ("a10 av8b mq9", 3600, 2500,
               [part("airframe_aluminium", 3), part("wing_aluminium", 2), part("canopy_aluminium"), part("jet_engine_titanium", 4),
                item(ADVANCED, 10)]),
     "fast_plane": ("f16c f22a f35a rafale su33 su47 tornado", 3600, 2500,
                    [part("airframe_aluminium", 2), part("airframe_titanium"), part("wing_titanium", 2), part("canopy_titanium"),
                     part("jet_engine_titanium", 4), item(ADVANCED, 10)]),
+}
+OTHER = {
+    "drone": ("amazog mavic", 200, 100, [item(ALUMINIUM, 8), item(MOTOR, 4), item(BASIC, 2)]),
+    "walker": ("walker_spider", 3000, 2500,
+               [part("frame_tcalloy", 2), part("leg_tcalloy", 8), part("engine_dura_steel", 2), part("cockpit_dura_steel"),
+                part("weapons_dura_steel", 2), part("armour_steel", 4)]),
+    "tiltrotor": ("mv22", 3600, 2500,
+              [part("airframe_aluminium", 3), part("wing_aluminium", 2), part("canopy_aluminium"), part("jet_engine_titanium", 4),
+               item(ADVANCED, 10)]),
     "large_plane": ("c130j c5 tu95ms", 6000, 5000,
                     [part("airframe_aluminium", 6), part("wing_aluminium", 4), part("canopy_aluminium", 2),
                      part("jet_engine_titanium", 8), item(CONTROL, 2), item(CRT, 2)]),
@@ -137,7 +143,7 @@ OTHER = {
                 [part("hull_steel", 14), part("hull_tcalloy", 2), part("weapons_desh", 4), part("propeller_dura_steel", 4),
                  item("hbm:machine_large_turbine", 4), item(CONTROL, 8), item(DESH, 20), item(CRT, 8)]),
 }
-SYSTEM = dict.fromkeys(("helicopter", "plane", "fast_plane", "large_plane", "stealth_bomber"), "aircraft")
+SYSTEM = dict.fromkeys((*AIRCRAFT, "tiltrotor", "large_plane", "stealth_bomber"), "aircraft")
 
 
 def write(kind, name, order, vehicle, ticks, power, parts, system=None):
@@ -154,7 +160,7 @@ def write(kind, name, order, vehicle, ticks, power, parts, system=None):
     (folder / f"{vehicle}.json").write_text(json.dumps(recipe, indent=2) + "\n")
 
 
-for kind, table, order in (("wfntm:vehicle_assembly", GROUND, 0), ("hbm:assembly_machine", OTHER, 200_000)):
+for kind, table, order in (("wfntm:vehicle_assembly", GROUND, 0), ("wfntm:aircraft_assembly", AIRCRAFT, 0), ("hbm:assembly_machine", OTHER, 200_000)):
     shutil.rmtree(OUT / kind.split(":")[1], ignore_errors=True)
     for name, (vehicles, ticks, power, parts) in table.items():
         for vehicle in vehicles.split():
@@ -166,8 +172,13 @@ for order, (name, (ticks, power, materials)) in enumerate(PARTS.items(), 199_800
         "type": "hbm:assembly_machine", "name": f"wfntm.vehicle_{name}", "input_items": materials,
         "output_items": [f"wfntm:vehicle_{name}"], "duration": ticks, "power": power, "order": order}, indent=2) + "\n")
 
-(OUT / "assembly_machine/vehicle_plant.json").write_text(json.dumps({
-    "type": "hbm:assembly_machine", "name": "wfntm.vehicle_plant",
-    "input_items": [item("#c:concretes", 64), steel(CAST, 16), item("hbm:steel_beam", 16), item(MOTOR, 8), item(ADVANCED, 4),
-                    item("hbm:machine_assembly_machine", 2)],
-    "output_items": ["wfntm:vehicle_plant"], "duration": 1200, "power": 100, "order": 199_999}, indent=2) + "\n")
+PLANTS = {
+    "vehicle_plant": (1200, 100, [item("#c:concretes", 64), steel(CAST, 16), item("hbm:steel_beam", 16), item(MOTOR, 8), item(ADVANCED, 4),
+                                  item("hbm:machine_assembly_machine", 2)]),
+    "aircraft_hall": (2400, 250, [item("#c:concretes", 64), steel(CAST, 32), item("hbm:steel_beam", 64), item(DESH, 8), item(ADVANCED, 8),
+                                  item("hbm:machine_assembly_machine", 4)]),
+}
+for order, (name, (ticks, power, materials)) in enumerate(PLANTS.items(), 199_998):
+    (OUT / f"assembly_machine/{name}.json").write_text(json.dumps({
+        "type": "hbm:assembly_machine", "name": f"wfntm.{name}", "input_items": materials,
+        "output_items": [f"wfntm:{name}"], "duration": ticks, "power": power, "order": order}, indent=2) + "\n")
