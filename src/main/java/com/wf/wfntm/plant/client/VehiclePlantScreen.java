@@ -208,7 +208,7 @@ public abstract class VehiclePlantScreen extends CompatContainerScreen<VehiclePl
             Component use = Component.translatable("gui.wfntm.vehicle_plant.use",
                     BobMathUtil.getShortNumber((long) (recipe.power * plant.rate().power())) + "HE/t");
             lines = List.of(Component.translatable("gui.wfntm.vehicle_plant.time", timeLeft()), use);
-        } else if (isHovering(69, 88, 144, 29, mouseX, mouseY)) {
+        } else if (isHovering(70, 88, 142, 29, mouseX, mouseY)) { // isHovering adds a pixel on each side: 69 to 212, eight lamps
             lines = List.of(Component.translatable("gui.wfntm.vehicle_plant.stage."
                     + lamps.get((mouseX - leftPos - 69) / 18)));
         } else if (recipe != null && isHovering(82, 18, 130, 64, mouseX, mouseY)) {
